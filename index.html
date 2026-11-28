@@ -690,7 +690,7 @@ button,.product-card,.side-action-item,.bottom-nav-item,.desktop-nav-circle,.pre
 .fullscreen-iframe-body{flex:1;width:100%;height:100%;border:none;background:#000;}
 .category-transparent-overlay,.saved-gallery-overlay{z-index:6500!important;bottom:54px!important;height:calc(100dvh - 54px)!important;}
 
-/* ======= FIX CATEGORY OVERLAY TOP CLIPPING & SCROLLING ======= */
+/* ======= FLAT 8-CATEGORY OVERLAY STYLES ======= */
 #categoryTransparentOverlay.category-transparent-overlay{
   position:fixed!important;
   top:0!important;
@@ -729,7 +729,7 @@ button,.product-card,.side-action-item,.bottom-nav-item,.desktop-nav-circle,.pre
   display:flex;
   justify-content:space-between;
   align-items:center;
-  margin-bottom:4px;
+  margin-bottom:8px;
   width:100%;
   padding:4px 2px;
 }
@@ -754,32 +754,88 @@ button,.product-card,.side-action-item,.bottom-nav-item,.desktop-nav-circle,.pre
 #categoryTransparentOverlay .cat-back-pill:active{
   transform:scale(0.94);
 }
-#categoryTransparentOverlay .accordion-category-box{
-  background:rgba(16,16,24,0.9)!important;
-  border:none!important;
-  border-radius:14px!important;
-  box-shadow:0 6px 20px rgba(0,0,0,0.55)!important;
-  margin-bottom:2px!important;
-  transition:opacity 0.2s ease,transform 0.2s ease;
+#categoryTransparentOverlay .direct-cat-grid{
+  display:grid;
+  grid-template-columns:repeat(2, minmax(0, 1fr));
+  gap:10px;
+  width:100%;
 }
-#categoryTransparentOverlay.focused-mode .accordion-category-box:not(.active){
-  display:none!important;
+@media (min-width:640px){
+  #categoryTransparentOverlay .direct-cat-grid{
+    grid-template-columns:repeat(4, minmax(0, 1fr));
+    gap:12px;
+  }
 }
-#categoryTransparentOverlay .accordion-header{
-  padding:13px 15px!important;
+#categoryTransparentOverlay .direct-cat-card{
+  position:relative;
+  overflow:hidden;
+  background:linear-gradient(145deg,rgba(18,18,28,0.96) 0%,rgba(10,10,16,0.98) 100%);
+  border:none;
+  border-radius:14px;
+  padding:16px 14px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  gap:9px;
+  cursor:pointer;
+  box-shadow:0 8px 22px rgba(0,0,0,0.6),inset 0 1px 0 rgba(252,246,186,0.08);
+  transition:background 0.2s ease,transform 0.14s ease,box-shadow 0.2s ease;
+  min-height:96px;
 }
-#categoryTransparentOverlay .accordion-header:hover{
-  background:rgba(255,255,255,0.04)!important;
+#categoryTransparentOverlay .direct-cat-card::after{
+  content:'';
+  position:absolute;
+  top:0;
+  left:-130%;
+  width:70%;
+  height:100%;
+  background:linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(252,246,186,0.06) 30%,
+    rgba(252,246,186,0.26) 50%,
+    rgba(255,42,133,0.12) 70%,
+    transparent 100%
+  );
+  transform:skewX(-22deg);
+  animation:priceShimmerSweep 2.6s infinite ease-in-out;
+  pointer-events:none;
 }
-#categoryTransparentOverlay .sub-cat-item{
-  background:rgba(255,255,255,0.05)!important;
-  border:none!important;
-  border-radius:10px!important;
-  padding:10px 11px!important;
-  box-shadow:0 3px 10px rgba(0,0,0,0.35)!important;
+#categoryTransparentOverlay .direct-cat-card:hover{
+  background:linear-gradient(145deg,rgba(26,24,38,0.98) 0%,rgba(18,16,26,0.98) 100%);
+  box-shadow:0 12px 26px rgba(0,0,0,0.75),inset 0 1px 0 rgba(252,246,186,0.2);
 }
-#categoryTransparentOverlay .sub-cat-item:hover{
-  background:rgba(212,175,55,0.14)!important;
+#categoryTransparentOverlay .direct-cat-card:active{
+  transform:scale(0.96);
+}
+#categoryTransparentOverlay .direct-cat-card i{
+  font-size:1.3rem;
+  background:var(--gold-gradient);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  flex-shrink:0;
+}
+#categoryTransparentOverlay .direct-cat-card span{
+  font-size:0.74rem;
+  font-weight:800;
+  letter-spacing:0.35px;
+  line-height:1.25;
+  white-space:nowrap;
+  background:var(--gold-gradient);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+@media (max-width:420px){
+  #categoryTransparentOverlay .direct-cat-card{
+    padding:15px 10px;
+    min-height:88px;
+  }
+  #categoryTransparentOverlay .direct-cat-card span{
+    font-size:0.68rem;
+    letter-spacing:0.2px;
+  }
 }
 .fs-profile-header-box{display:flex;flex-direction:column;align-items:center;margin-bottom:15px;gap:8px;width:100%;}
 .fs-profile-name{font-size:1rem;font-weight:800;background:var(--gold-gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:0.5px;}
@@ -1051,7 +1107,18 @@ const REELS_BATCH_SIZE=6;
 const GRID_CHUNK_SIZE=16;
 const SIMILAR_CHUNK_SIZE=16;
 
-let globalMasterProductsList=[{id:'101',sku:'ROR-DEMO-01',title:'rorraxy Premium Matte Black Edition',category:'Fashion',price:'49.99',discount_rate:'20',image_url:FALLBACK_LOGO,description:'Luxury matte finish crafted with highest precision.'}];
+const DEFAULT_FLAT_CATEGORIES = [
+    { id: "cat-watches", title: "WATCHES", key: "watches", icon: "fa-solid fa-clock" },
+    { id: "cat-jewelry", title: "JEWELRY", key: "jewelry", icon: "fa-solid fa-gem" },
+    { id: "cat-bracelets", title: "BRACELETS", key: "bracelets", icon: "fa-solid fa-ring" },
+    { id: "cat-clocks", title: "CLOCKS", key: "clocks", icon: "fa-solid fa-clock-rotate-left" },
+    { id: "cat-lamps-lighting", title: "LAMPS & LIGHTING", key: "lamps-lighting", icon: "fa-solid fa-lightbulb" },
+    { id: "cat-wall-art-decor", title: "WALL ART & DECOR", key: "wall-art-decor", icon: "fa-solid fa-image" },
+    { id: "cat-luxury-gifts", title: "LUXURY GIFTS", key: "luxury-gifts", icon: "fa-solid fa-gift" },
+    { id: "cat-accessories", title: "ACCESSORIES", key: "accessories", icon: "fa-solid fa-crown" }
+];
+
+let globalMasterProductsList=[{id:'101',sku:'ROR-DEMO-01',title:'rorraxy Premium Matte Black Edition',category:'watches',price:'49.99',discount_rate:'20',image_url:FALLBACK_LOGO,description:'Luxury matte finish crafted with highest precision.'}];
 let activeProductList=[];
 let renderedReelsCount=0;
 let currentReelIndex=0;
@@ -1213,83 +1280,82 @@ if(grid.scrollHeight - (grid.scrollTop + grid.clientHeight) < 600){
 },{passive:true});
 }
 
+/* ======= DIRECT FLAT 8-CATEGORY RENDERER (NO SUBCATEGORIES) ======= */
 function buildCategoriesAccordion(){
-const container=$('categoryMainListView');
-if(!container)return;
-const list=(typeof rorraxyCategoriesData!=='undefined'&&Array.isArray(rorraxyCategoriesData))?rorraxyCategoriesData:[];
-if(!list.length){container.innerHTML=`<div style="color:#fff;text-align:center;padding:20px;">CATEGORIES LOADING...</div>`;return;}
-let html=`<div class="cat-top-bar">
-<button type="button" id="catOverlayBackBtn" class="cat-back-pill" onclick="handleCategoryBackAction()"><i class="fa-solid fa-arrow-left"></i><span>HOME</span></button>
-<span style="font-size:0.88rem;font-weight:800;background:var(--gold-gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">CATEGORIES</span>
-<button type="button" onclick="handleHomeToggle()" style="background:rgba(255,255,255,0.08);border:none;color:#fff;width:28px;height:28px;border-radius:50%;font-size:1.25rem;cursor:pointer;line-height:1;display:flex;align-items:center;justify-content:center;">×</button>
-</div>`;
-list.forEach((cat,idx)=>{
-const subs=(cat.subCategories||[]).map(sub=>`<div class="sub-cat-item" onclick="selectSubCategoryItem('${sub.key}','${sub.name.replace(/'/g,"\\'")}')"><i class="${sub.icon||'fa-solid fa-tag'}"></i><span class="sub-cat-name">${sub.name}</span></div>`).join('');
-html+=`<div class="accordion-category-box ${idx===0?'active':''}" id="catBox_${cat.id}"><div class="accordion-header" onclick="toggleAccordionBox('catBox_${cat.id}')"><div class="accordion-title-wrap"><i class="${cat.icon} cat-main-icon"></i><span class="accordion-main-title">${cat.title}</span></div><i class="fa-solid fa-chevron-down accordion-arrow"></i></div><div class="accordion-content"><div class="sub-categories-grid">${subs}</div></div></div>`;
-});
-html+=`<div class="shimmer-back-home-wrap" style="margin-top:10px;"><button type="button" class="shimmer-back-home-btn" onclick="handleHomeToggle()"><i class="fa-solid fa-house"></i><span>GO TO HOME</span></button></div>`;
-container.innerHTML=html;
-syncCategoryBackButton();
+  const container=$('categoryMainListView');
+  if(!container)return;
+
+  const rawList=(typeof rorraxyCategoriesData!=='undefined'&&Array.isArray(rorraxyCategoriesData)&&rorraxyCategoriesData.length)
+    ? rorraxyCategoriesData
+    : DEFAULT_FLAT_CATEGORIES;
+
+  const list = rawList.map(cat => {
+    const key = cat.key || String(cat.title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    return {
+      id: cat.id || `cat-${key}`,
+      title: cat.title || key.toUpperCase(),
+      key: key,
+      icon: cat.icon || 'fa-solid fa-tag'
+    };
+  });
+
+  const cardsHtml = list.map(cat => {
+    const safeKey = String(cat.key).replace(/'/g, "\\'");
+    const safeTitle = String(cat.title).replace(/'/g, "\\'");
+    const safeIcon = cat.icon || 'fa-solid fa-crown';
+    return `<div class="direct-cat-card" onclick="selectSubCategoryItem('${safeKey}','${safeTitle}')">
+      <i class="${safeIcon}"></i>
+      <span>${cat.title}</span>
+    </div>`;
+  }).join('');
+
+  container.innerHTML = `
+    <div class="cat-top-bar">
+      <button type="button" id="catOverlayBackBtn" class="cat-back-pill" onclick="handleHomeToggle()">
+        <i class="fa-solid fa-arrow-left"></i><span>HOME</span>
+      </button>
+      <span style="font-size:0.88rem;font-weight:800;background:var(--gold-gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">CATEGORIES</span>
+      <button type="button" onclick="handleHomeToggle()" style="background:rgba(255,255,255,0.08);border:none;color:#fff;width:28px;height:28px;border-radius:50%;font-size:1.25rem;cursor:pointer;line-height:1;display:flex;align-items:center;justify-content:center;">×</button>
+    </div>
+    <div class="direct-cat-grid">${cardsHtml}</div>
+    <div class="shimmer-back-home-wrap" style="margin-top:12px;">
+      <button type="button" class="shimmer-back-home-btn" onclick="handleHomeToggle()">
+        <i class="fa-solid fa-house"></i><span>GO TO HOME</span>
+      </button>
+    </div>
+  `;
 }
-function syncCategoryBackButton(){
-const overlay=$('categoryTransparentOverlay');
-const backBtn=$('catOverlayBackBtn');
-const hasActive=!!document.querySelector('#categoryTransparentOverlay .accordion-category-box.active');
-if(overlay)overlay.classList.toggle('focused-mode',hasActive);
-if(backBtn){
-  backBtn.innerHTML=hasActive
-    ? `<i class="fa-solid fa-arrow-left"></i><span>ALL CATEGORIES</span>`
-    : `<i class="fa-solid fa-arrow-left"></i><span>HOME</span>`;
-}
-}
+
 function handleCategoryBackAction(){
-const activeBox=document.querySelector('#categoryTransparentOverlay .accordion-category-box.active');
-if(activeBox){
-  activeBox.classList.remove('active');
-  syncCategoryBackButton();
-  const overlay=$('categoryTransparentOverlay');
-  if(overlay)overlay.scrollTo({top:0,behavior:'smooth'});
-}else{
   handleHomeToggle();
 }
-}
+
 function toggleAccordionBox(boxId){
-  const target=$(boxId);
-  if(!target)return;
-  const wasActive=target.classList.contains('active');
-  document.querySelectorAll('.accordion-category-box').forEach(b=>b.classList.remove('active'));
-  if(!wasActive){
-    target.classList.add('active');
-    syncCategoryBackButton();
-    const overlay=$('categoryTransparentOverlay');
-    if(overlay){
-      requestAnimationFrame(()=>{
-        overlay.scrollTo({top:0,behavior:'smooth'});
-      });
-    }
-  }else{
-    syncCategoryBackButton();
-  }
+  // Flat categories mode: no accordion expansion
 }
-function selectSubCategoryItem(subKey,subName){
-const overlay=$('categoryTransparentOverlay');
-if(overlay){overlay.classList.remove('focused-mode');overlay.style.display='none';}
-switchToGridMode(true);
-const keyClean=subKey.toLowerCase().replace(/-/g,' ');
-const nameClean=subName.toLowerCase();
-const filtered=globalMasterProductsList.filter(item=>{
-const blob=`${item.category||''} ${item.subcategory||item.sub_category||''} ${item.title||''} ${item.description||''}`.toLowerCase();
-return blob.includes(keyClean)||blob.includes(nameClean);
-});
-activeProductList=filtered.length?filtered:[...globalMasterProductsList];
-renderPinterestHomeGrid(activeProductList);
+
+function selectSubCategoryItem(subKey, subName){
+  const overlay=$('categoryTransparentOverlay');
+  if(overlay){overlay.style.display='none';}
+  switchToGridMode(true);
+  const keyRaw = String(subKey || '').toLowerCase().trim();
+  const keyClean = keyRaw.replace(/-/g, ' ');
+  const nameClean = String(subName || '').toLowerCase().trim();
+  const filtered = globalMasterProductsList.filter(item => {
+    const catField = String(item.category || '').toLowerCase().trim();
+    const subField = String(item.subcategory || item.sub_category || '').toLowerCase().trim();
+    const blob = `${catField} ${subField} ${item.title || ''} ${item.description || ''}`.toLowerCase();
+    return catField === keyRaw || catField === keyClean || catField === nameClean || blob.includes(keyRaw) || blob.includes(keyClean) || blob.includes(nameClean);
+  });
+  activeProductList = filtered.length ? filtered : [...globalMasterProductsList];
+  renderPinterestHomeGrid(activeProductList);
 }
+
 function toggleCategoryModal(e){
   if(e)e.stopPropagation();
   const overlay=$('categoryTransparentOverlay');
   if(!overlay)return;
   if(overlay.style.display==='flex'){
-    overlay.classList.remove('focused-mode');
     overlay.style.display='none';
     updateBottomNavActiveState();
   }else{
@@ -1298,15 +1364,13 @@ function toggleCategoryModal(e){
     closeInpageDetails();
     closeSimilarModal();
     if($('savedGalleryOverlay'))$('savedGalleryOverlay').style.display='none';
-    if(!$('categoryMainListView').innerHTML.trim())buildCategoriesAccordion();
-    overlay.classList.remove('focused-mode');
-    document.querySelectorAll('.accordion-category-box').forEach(b=>b.classList.remove('active'));
-    syncCategoryBackButton();
+    buildCategoriesAccordion();
     overlay.style.display='flex';
     overlay.scrollTop=0;
     updateBottomNavActiveState();
   }
 }
+
 function switchToGridMode(showSearch=true){
   $('reelModalOverlay')?.classList.add('hidden-reels');
   $('appContainer')?.classList.add('active-grid');
@@ -1396,7 +1460,7 @@ function handleBottomDetails(){
 
 function handleHomeToggle(){
 if($('fullscreenIframeOverlay')?.style.display==='flex'){$('fullscreenIframeOverlay').style.display='none';$('fullscreenIframeBody').src='';}
-if($('categoryTransparentOverlay')){$('categoryTransparentOverlay').classList.remove('focused-mode');$('categoryTransparentOverlay').style.display='none';}
+if($('categoryTransparentOverlay')){$('categoryTransparentOverlay').style.display='none';}
 if($('savedGalleryOverlay'))$('savedGalleryOverlay').style.display='none';
 if($('similarOverlay'))$('similarOverlay').style.display='none';
 similarRenderingActive=false;
