@@ -13,25 +13,36 @@
 
     <style>
         :root {
-            --bg-black: #030303;
-            --surface-bg: #0a0a0a;
+            --bg-black: #030305;
+            --surface-bg: linear-gradient(145deg, rgba(18, 18, 24, 0.92), rgba(10, 10, 14, 0.96));
+            --widget-bg: rgba(0, 0, 0, 0.55);
             --gold-gradient: linear-gradient(135deg, #bf953f, #fcf6ba, #b38728, #fbf5b7, #aa771c);
+            --gold-shimmer: linear-gradient(90deg, transparent, rgba(252, 246, 186, 0.08), transparent);
             --gold-solid: #d4af37;
+            --gold-bright: #fcf6ba;
             --text-white: #ffffff;
-            --text-gray: #bcbcbc;
+            --text-gray: #b8b8c2;
             --font-luxury: 'Cinzel', serif;
             --font-body: 'Poppins', sans-serif;
         }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        *, *::before, *::after { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+            -webkit-tap-highlight-color: transparent; 
+        }
         
         html, body { 
             width: 100%; 
             max-width: 100%;
             background-color: var(--bg-black); 
+            background-image: 
+                radial-gradient(circle at 20% 8%, rgba(212, 175, 55, 0.07) 0%, transparent 45%),
+                radial-gradient(circle at 80% 85%, rgba(191, 149, 63, 0.05) 0%, transparent 50%);
             color: var(--text-white); 
             font-family: var(--font-body); 
-            padding: 25px 0 60px 0; 
+            padding: 28px 0 65px 0; 
             overflow-x: hidden; 
             -webkit-font-smoothing: antialiased; 
             scroll-behavior: smooth;
@@ -39,41 +50,71 @@
 
         h1, h2, h3, h4 { font-family: var(--font-luxury); }
 
+        /* গ্লোবাল শিমার অ্যানিমেশন */
+        @keyframes textShimmer {
+            0% { background-position: 0% center; }
+            100% { background-position: 200% center; }
+        }
+
+        @keyframes cardShimmerSweep {
+            0% { transform: translateX(-160%) skewX(-22deg); }
+            100% { transform: translateX(260%) skewX(-22deg); }
+        }
+
         /* মেইন কন্টেইনার */
         .main-wrapper { 
             width: 100%; 
-            max-width: 900px; 
+            max-width: 920px; 
             margin: 0 auto; 
-            padding: 0 16px; 
+            padding: 0 18px; 
             display: flex;
             flex-direction: column;
-            gap: 22px;
+            gap: 24px;
         }
 
-        /* হিরো সেকশন - লোগো এখন নরমাল কন্টেন্টের ভেতরে থাকবে */
+        /* হিরো সেকশন - সম্পূর্ণ বর্ডারলেস সফট লাক্সারি + শিমার */
         .luxury-hero { 
+            position: relative;
+            overflow: hidden;
             background: var(--surface-bg); 
-            border-radius: 18px;
-            padding: 28px 20px; 
+            border-radius: 22px;
+            padding: 34px 24px; 
             text-align: center; 
-            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
-            border: 1px solid rgba(212, 175, 55, 0.2);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.05);
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 12px;
+            gap: 14px;
+        }
+        .luxury-hero::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 45%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(252, 246, 186, 0.06), transparent);
+            animation: cardShimmerSweep 3s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+            pointer-events: none;
+        }
+
+        .hero-logo-link {
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
         }
 
         .hero-logo-img {
-            width: 65px;
-            height: 65px;
+            width: 68px;
+            height: 68px;
             object-fit: contain;
-            filter: drop-shadow(0 0 10px rgba(212, 175, 55, 0.35));
-            transition: transform 0.3s ease;
+            filter: drop-shadow(0 0 14px rgba(212, 175, 55, 0.4));
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .hero-logo-img:hover {
-            transform: scale(1.05);
+            transform: scale(1.06);
         }
 
         .hero-title { 
@@ -83,150 +124,354 @@
             width: 100%;
         }
         .hero-top-text {
-            font-size: clamp(1rem, 3.5vw, 1.35rem);
+            font-size: clamp(1.05rem, 3.5vw, 1.4rem);
             font-weight: 800;
             background: var(--gold-gradient);
+            background-size: 200% auto;
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             text-transform: uppercase;
-            letter-spacing: 1.2px;
+            letter-spacing: 1.5px;
+            animation: textShimmer 2.8s linear infinite;
         }
         .hero-mid-text {
-            font-size: clamp(0.75rem, 2.5vw, 0.9rem);
+            font-size: clamp(0.75rem, 2.5vw, 0.92rem);
             font-weight: 700;
             color: var(--text-white);
             text-transform: uppercase;
-            letter-spacing: 2px;
+            letter-spacing: 2.5px;
+            opacity: 0.9;
         }
         .hero-bot-text {
-            font-size: clamp(0.85rem, 3vw, 1.2rem);
+            font-size: clamp(0.9rem, 3vw, 1.28rem);
             font-weight: 900;
             background: var(--gold-gradient);
+            background-size: 200% auto;
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.8px;
+            animation: textShimmer 3.2s linear infinite;
         }
         .hero-sub { 
-            font-size: 0.8rem; 
+            font-size: 0.82rem; 
             color: var(--text-gray); 
-            line-height: 1.6; 
+            line-height: 1.7; 
             max-width: 750px; 
             margin: 0 auto; 
+            font-weight: 300;
         }
 
         /* মিশন লিস্ট সেকশন */
         .mission-flow-list {
             display: flex;
             flex-direction: column;
-            gap: 18px;
+            gap: 20px;
         }
 
         .mission-item-card {
+            position: relative;
+            overflow: hidden;
             background: var(--surface-bg);
-            border-radius: 16px;
-            padding: 22px 18px;
+            border-radius: 20px;
+            padding: 24px 20px;
             display: flex;
             flex-direction: column;
             align-items: center;
             text-align: center;
-            gap: 14px;
-            box-shadow: 0 6px 20px rgba(0,0,0,0.5);
-            border: 1px solid rgba(212, 175, 55, 0.12);
-            transition: transform 0.3s ease, border-color 0.3s ease;
+            gap: 16px;
+            box-shadow: 0 14px 35px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+        }
+        .mission-item-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 40%;
+            height: 100%;
+            background: var(--gold-shimmer);
+            animation: cardShimmerSweep 3.5s ease-in-out infinite;
+            pointer-events: none;
+        }
+        .mission-item-card:nth-child(even)::before {
+            animation-delay: 1.5s;
         }
         .mission-item-card:hover {
-            transform: translateY(-2px);
-            border-color: rgba(212, 175, 55, 0.35);
+            transform: translateY(-4px);
+            box-shadow: 0 22px 45px rgba(0, 0, 0, 0.88), 0 0 25px rgba(212, 175, 55, 0.08);
         }
 
-        /* সম্পূর্ণ আনকমন গ্রাফ বক্স উইজেট কন্টেইনার */
+        /* বর্ডারলেস সফট ইনসেট গ্রাফ উইজেট বক্স */
         .anim-graph-box {
             width: 100%;
-            height: 52px;
+            height: 60px;
             display: flex;
             align-items: center;
             justify-content: center;
-            background: rgba(0, 0, 0, 0.5);
-            border-radius: 10px;
-            border: 1px solid rgba(212, 175, 55, 0.12);
+            background: var(--widget-bg);
+            border-radius: 14px;
+            box-shadow: inset 0 4px 18px rgba(0, 0, 0, 0.85);
             position: relative;
             overflow: hidden;
         }
 
-        /* ১. সাইবার কনসেন্ট্রিক অর্বিটাল স্ক্যানার (Uncommon 1) */
-        .g-orbital { width: 32px; height: 32px; border: 2px solid rgba(212,175,55,0.2); border-top-color: var(--gold-solid); border-bottom-color: var(--gold-solid); border-radius: 50%; animation: spinOrbit 2.5s linear infinite; display: flex; align-items: center; justify-content: center; }
-        .g-orbital-core { width: 10px; height: 10px; background: var(--gold-gradient); border-radius: 50%; box-shadow: 0 0 10px var(--gold-solid); }
-        @keyframes spinOrbit { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        /* ১. ডুয়াল কনসেন্ট্রিক অর্বিটাল স্ক্যানার (সুপার ফাস্ট ও হাই-কোয়ালিটি) */
+        .g-orbital-wrap {
+            position: relative;
+            width: 38px;
+            height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .g-orbital-outer {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, transparent 0%, var(--gold-solid) 60%, var(--gold-bright) 100%);
+            -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #fff 0);
+            mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #fff 0);
+            animation: spinOrbitFast 1.1s linear infinite;
+        }
+        .g-orbital-inner {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: conic-gradient(from 180deg, transparent 0%, var(--gold-bright) 70%, transparent 100%);
+            -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #fff 0);
+            mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #fff 0);
+            animation: spinOrbitReverse 0.9s linear infinite;
+        }
+        .g-orbital-core {
+            width: 9px;
+            height: 9px;
+            background: var(--gold-gradient);
+            border-radius: 50%;
+            box-shadow: 0 0 12px var(--gold-bright);
+            animation: corePulse 0.8s ease-in-out infinite alternate;
+        }
+        @keyframes spinOrbitFast { 100% { transform: rotate(360deg); } }
+        @keyframes spinOrbitReverse { 100% { transform: rotate(-360deg); } }
+        @keyframes corePulse { 0% { transform: scale(0.8); } 100% { transform: scale(1.25); } }
 
-        /* ২. ৩ডি রোটেটিং কিউব ওয়্যারফ্রেম (Uncommon 2) */
-        .g-cube { width: 22px; height: 22px; border: 2px solid var(--gold-solid); transform: rotate(45deg); animation: rotateCube 3s cubic-bezier(0.68, -0.55, 0.27, 1.55) infinite alternate; }
-        @keyframes rotateCube { 0% { transform: rotate(45deg) scale(0.7); } 100% { transform: rotate(225deg) scale(1.1); box-shadow: 0 0 12px var(--gold-solid); } }
+        /* ২. ৩ডি মর্ফিং গোল্ডেন ডায়মন্ড (বর্ডারলেস ও স্মুথ) */
+        .g-cube {
+            width: 24px;
+            height: 24px;
+            background: var(--gold-gradient);
+            border-radius: 5px;
+            box-shadow: 0 0 16px rgba(212, 175, 55, 0.45);
+            animation: rotateCubeFast 1.4s cubic-bezier(0.34, 1.56, 0.64, 1) infinite alternate;
+        }
+        @keyframes rotateCubeFast {
+            0% { transform: rotate(45deg) scale(0.72); border-radius: 6px; filter: brightness(0.9); }
+            100% { transform: rotate(225deg) scale(1.08); border-radius: 3px; filter: brightness(1.2); box-shadow: 0 0 22px rgba(252, 246, 186, 0.7); }
+        }
 
-        /* ৩. কোয়াড স্পেকট্রাম ফ্রিকোয়েন্সি বার (Uncommon 3) */
-        .g-spectrum { display: flex; gap: 4px; align-items: center; height: 26px; }
-        .g-spec-bar { width: 4px; background: var(--gold-gradient); border-radius: 2px; animation: specAnim 1.2s ease-in-out infinite alternate; }
-        .g-spec-bar:nth-child(1) { height: 30%; animation-delay: 0.1s; }
-        .g-spec-bar:nth-child(2) { height: 90%; animation-delay: 0.3s; }
-        .g-spec-bar:nth-child(3) { height: 50%; animation-delay: 0.2s; }
-        .g-spec-bar:nth-child(4) { height: 100%; animation-delay: 0.4s; }
-        @keyframes specAnim { 0% { transform: scaleY(0.3); } 100% { transform: scaleY(1); } }
+        /* ৩. হাই-ফ্রিকোয়েন্সি স্পেকট্রাম ইকুয়ালাইজার */
+        .g-spectrum { display: flex; gap: 5px; align-items: center; height: 32px; }
+        .g-spec-bar {
+            width: 5px;
+            background: var(--gold-gradient);
+            border-radius: 99px;
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.35);
+            animation: specAnimFast 0.65s cubic-bezier(0.4, 0, 0.2, 1) infinite alternate;
+        }
+        .g-spec-bar:nth-child(1) { height: 45%; animation-delay: 0.05s; }
+        .g-spec-bar:nth-child(2) { height: 95%; animation-delay: 0.2s; }
+        .g-spec-bar:nth-child(3) { height: 60%; animation-delay: 0.1s; }
+        .g-spec-bar:nth-child(4) { height: 100%; animation-delay: 0.3s; }
+        .g-spec-bar:nth-child(5) { height: 70%; animation-delay: 0.15s; }
+        @keyframes specAnimFast { 0% { transform: scaleY(0.35); opacity: 0.7; } 100% { transform: scaleY(1); opacity: 1; } }
 
-        /* ৪. ডায়নামিক পালসিং হেক্সাগন গ্রিড (Uncommon 4) */
-        .g-hex-grid { display: flex; gap: 6px; align-items: center; }
-        .g-hex-item { width: 10px; height: 10px; background: var(--gold-gradient); clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%); animation: hexPulse 1.5s ease-in-out infinite alternate; }
-        .g-hex-item:nth-child(2) { animation-delay: 0.3s; }
-        .g-hex-item:nth-child(3) { animation-delay: 0.6s; }
-        @keyframes hexPulse { 0% { transform: scale(0.6); opacity: 0.3; } 100% { transform: scale(1.2); opacity: 1; filter: drop-shadow(0 0 6px var(--gold-solid)); } }
+        /* ৪. ডায়নামিক পালসিং হেক্সাগন গ্রিড */
+        .g-hex-grid { display: flex; gap: 9px; align-items: center; }
+        .g-hex-item {
+            width: 14px;
+            height: 14px;
+            background: var(--gold-gradient);
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            animation: hexPulseFast 0.75s cubic-bezier(0.34, 1.56, 0.64, 1) infinite alternate;
+        }
+        .g-hex-item:nth-child(2) { animation-delay: 0.15s; }
+        .g-hex-item:nth-child(3) { animation-delay: 0.3s; }
+        .g-hex-item:nth-child(4) { animation-delay: 0.45s; }
+        @keyframes hexPulseFast {
+            0% { transform: scale(0.65) rotate(0deg); opacity: 0.45; }
+            100% { transform: scale(1.22) rotate(30deg); opacity: 1; filter: drop-shadow(0 0 8px var(--gold-bright)); }
+        }
 
-        /* ৫. বি-ডাইরেকশনাল মেটেরিয়াল বিম (Uncommon 5) */
-        .g-beam-track { width: 85%; height: 5px; background: #121215; border-radius: 3px; position: relative; overflow: hidden; }
-        .g-beam-fill { position: absolute; height: 100%; width: 40%; background: var(--gold-gradient); border-radius: 3px; animation: beamSlide 1.8s ease-in-out infinite alternate; }
-        @keyframes beamSlide { 0% { left: 0%; } 100% { left: 60%; } }
+        /* ৫. আল্ট্রা-ফাস্ট হাইপার বিম ট্র্যাক */
+        .g-beam-track {
+            width: 82%;
+            height: 7px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 99px;
+            position: relative;
+            overflow: hidden;
+        }
+        .g-beam-fill {
+            position: absolute;
+            height: 100%;
+            width: 38%;
+            background: var(--gold-gradient);
+            border-radius: 99px;
+            box-shadow: 0 0 16px rgba(252, 246, 186, 0.75);
+            animation: beamSlideFast 0.9s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite alternate;
+        }
+        @keyframes beamSlideFast { 0% { left: 0%; } 100% { left: 62%; } }
 
-        /* ৬. ট্রিপল ইন্টারলকিং কনসেন্ট্রিক ট্রায়াঙ্গেল (Uncommon 6) */
-        .g-tri-prism { width: 26px; height: 26px; border-left: 13px solid transparent; border-right: 13px solid transparent; border-bottom: 24px solid var(--gold-solid); animation: triGlow 1.6s ease-in-out infinite alternate; }
-        @keyframes triGlow { 0% { transform: scale(0.8); opacity: 0.5; } 100% { transform: scale(1.15); opacity: 1; filter: drop-shadow(0 0 10px var(--gold-solid)); } }
+        /* ৬. ইন্টারলকিং ডুয়াল প্রিজম Core */
+        .g-tri-wrap {
+            position: relative;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .g-tri-prism {
+            position: absolute;
+            width: 26px;
+            height: 26px;
+            background: var(--gold-gradient);
+            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+            animation: triGlowFast 0.9s ease-in-out infinite alternate;
+        }
+        .g-tri-prism-inv {
+            position: absolute;
+            width: 26px;
+            height: 26px;
+            background: var(--gold-gradient);
+            opacity: 0.4;
+            clip-path: polygon(50% 100%, 0% 0%, 100% 0%);
+            animation: triGlowInv 0.9s ease-in-out infinite alternate;
+        }
+        @keyframes triGlowFast { 0% { transform: scale(0.8); } 100% { transform: scale(1.15); filter: drop-shadow(0 0 12px var(--gold-solid)); } }
+        @keyframes triGlowInv { 0% { transform: scale(1.1) rotate(0deg); } 100% { transform: scale(0.75) rotate(180deg); } }
 
-        /* ৭. রাডার লেজার স্ক্যানিং নেটওয়ার্ক (Uncommon 7) */
-        .g-radar { width: 30px; height: 30px; border: 2px solid rgba(212,175,55,0.3); border-radius: 50%; position: relative; display: flex; align-items: center; justify-content: center; }
-        .g-radar-line { width: 50%; height: 2px; background: var(--gold-solid); position: absolute; top: 50%; left: 50%; transform-origin: 0% 50%; animation: radarSweep 2s linear infinite; }
-        @keyframes radarSweep { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        /* ৭. ৩৬০° রাডার সনিক সুইপ (বর্ডারলেস সফট গ্লো) */
+        .g-radar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(212,175,55,0.2) 0%, rgba(212,175,55,0.03) 70%);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .g-radar-sweep {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: conic-gradient(from 0deg, transparent 0%, rgba(252, 246, 186, 0.65) 100%);
+            border-radius: 50%;
+            animation: radarSweepFast 1.1s linear infinite;
+        }
+        .g-radar-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--gold-bright);
+            border-radius: 50%;
+            z-index: 2;
+            box-shadow: 0 0 10px var(--gold-bright);
+        }
+        @keyframes radarSweepFast { 100% { transform: rotate(360deg); } }
 
-        /* ৮. ডিজিটাল পালসিং নোড ওয়েব (Uncommon 8) */
-        .g-node-web { display: flex; align-items: center; gap: 4px; }
-        .g-node-point { width: 8px; height: 8px; background: var(--gold-solid); border-radius: 50%; box-shadow: 0 0 8px var(--gold-solid); }
-        .g-node-link { width: 14px; height: 2px; background: var(--gold-gradient); animation: linkPulse 1.2s ease-in-out infinite alternate; }
-        @keyframes linkPulse { 0% { opacity: 0.2; transform: scaleX(0.5); } 100% { opacity: 1; transform: scaleX(1); } }
+        /* ৮. হাই-স্পিড সিকিউরিটি ডাটা নোড ওয়েব */
+        .g-node-web { display: flex; align-items: center; gap: 6px; }
+        .g-node-point {
+            width: 11px;
+            height: 11px;
+            background: var(--gold-gradient);
+            border-radius: 50%;
+            box-shadow: 0 0 12px rgba(252, 246, 186, 0.7);
+            animation: nodePop 0.7s ease-in-out infinite alternate;
+        }
+        .g-node-point:nth-child(3) { animation-delay: 0.2s; }
+        .g-node-point:nth-child(5) { animation-delay: 0.4s; }
+        .g-node-link {
+            width: 24px;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 3px;
+            position: relative;
+            overflow: hidden;
+        }
+        .g-node-link::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: var(--gold-gradient);
+            animation: linkFlowFast 0.8s linear infinite;
+        }
+        @keyframes nodePop { 0% { transform: scale(0.85); } 100% { transform: scale(1.25); } }
+        @keyframes linkFlowFast { 100% { left: 100%; } }
 
-        /* ৯. ইনফিনিটি লুপ ওয়েভ ফ্লো (Uncommon 9) */
-        .g-infinity { width: 80%; height: 18px; border: 2px solid var(--gold-solid); border-radius: 10px; animation: infPulse 2s ease-in-out infinite alternate; }
-        @keyframes infPulse { 0% { transform: scaleX(0.85); opacity: 0.5; } 100% { transform: scaleX(1.05); opacity: 1; box-shadow: 0 0 12px var(--gold-solid); } }
+        /* ৯. ইনফিনিটি ইকোসিস্টেম সিনক্রোনাইজার (বর্ডারলেস ডুয়াল ওয়েভ) */
+        .g-infinity-wrap {
+            width: 78%;
+            height: 22px;
+            background: rgba(212, 175, 55, 0.08);
+            border-radius: 99px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 0 12px rgba(212, 175, 55, 0.2);
+            animation: infBreathing 1.1s ease-in-out infinite alternate;
+        }
+        .g-infinity-wave {
+            position: absolute;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(252, 246, 186, 0.55), transparent);
+            animation: infSweepFast 1.1s ease-in-out infinite alternate;
+        }
+        @keyframes infBreathing {
+            0% { transform: scaleX(0.92); }
+            100% { transform: scaleX(1.03); box-shadow: 0 0 18px rgba(212, 175, 55, 0.35); }
+        }
+        @keyframes infSweepFast {
+            0% { left: -20%; }
+            100% { left: 70%; }
+        }
 
         .mission-content-box {
             display: flex;
             flex-direction: column;
-            gap: 6px;
+            gap: 7px;
             width: 100%;
         }
 
         .mission-title {
-            font-size: clamp(0.8rem, 3vw, 1.05rem);
-            font-weight: 700;
+            font-size: clamp(0.85rem, 3vw, 1.1rem);
+            font-weight: 800;
             background: var(--gold-gradient);
+            background-size: 200% auto;
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             text-transform: uppercase;
             font-family: var(--font-luxury);
-            letter-spacing: 0.4px;
+            letter-spacing: 0.6px;
         }
 
         .mission-desc {
-            font-size: 0.78rem;
+            font-size: 0.8rem;
             color: var(--text-gray);
-            line-height: 1.6;
-            max-width: 750px;
+            line-height: 1.65;
+            max-width: 740px;
             margin: 0 auto;
+            font-weight: 300;
         }
     </style>
 </head>
@@ -234,9 +479,9 @@
 
     <div class="main-wrapper">
         
-        <!-- হিরো সেকশন - লোগো সহ (যেটি পেজের সাথে স্ক্রল হয়ে উপরে চলে যাবে) -->
+        <!-- হিরো সেকশন -->
         <div class="luxury-hero">
-            <a href="https://rorraxy.com" style="text-decoration: none;">
+            <a href="https://rorraxy.com" class="hero-logo-link">
                 <img src="https://lh3.googleusercontent.com/d/1PD_g_agcbmm7bbJTHoOWss8YtQ17LNsb=s400" alt="Logo" class="hero-logo-img">
             </a>
             <h1 class="hero-title">
@@ -249,12 +494,18 @@
             </p>
         </div>
 
-        <!-- মিশন লিস্ট (আনকমন গ্রাফসহ) -->
+        <!-- মিশন লিস্ট (হাই-কোয়ালিটি অ্যানিমেটেড উইজেটসহ) -->
         <div class="mission-flow-list">
             
             <!-- ১ -->
             <div class="mission-item-card">
-                <div class="anim-graph-box"><div class="g-orbital"><div class="g-orbital-core"></div></div></div>
+                <div class="anim-graph-box">
+                    <div class="g-orbital-wrap">
+                        <div class="g-orbital-outer"></div>
+                        <div class="g-orbital-inner"></div>
+                        <div class="g-orbital-core"></div>
+                    </div>
+                </div>
                 <div class="mission-content-box">
                     <h3 class="mission-title">Strategic Planning & Blueprinting</h3>
                     <p class="mission-desc">First, a comprehensive project plan and blueprint are formulated to map out long-term digital goals with pinpoint precision.</p>
@@ -272,7 +523,15 @@
 
             <!-- ৩ -->
             <div class="mission-item-card">
-                <div class="anim-graph-box"><div class="g-spectrum"><div class="g-spec-bar"></div><div class="g-spec-bar"></div><div class="g-spec-bar"></div><div class="g-spec-bar"></div></div></div>
+                <div class="anim-graph-box">
+                    <div class="g-spectrum">
+                        <div class="g-spec-bar"></div>
+                        <div class="g-spec-bar"></div>
+                        <div class="g-spec-bar"></div>
+                        <div class="g-spec-bar"></div>
+                        <div class="g-spec-bar"></div>
+                    </div>
+                </div>
                 <div class="mission-content-box">
                     <h3 class="mission-title">Domain & Sub-domain Architecture</h3>
                     <p class="mission-desc">Subsequently, the entire platform is systematically organized into the main domain and specific specialized sub-domains.</p>
@@ -281,7 +540,14 @@
 
             <!-- ৪ -->
             <div class="mission-item-card">
-                <div class="anim-graph-box"><div class="g-hex-grid"><div class="g-hex-item"></div><div class="g-hex-item"></div><div class="g-hex-item"></div></div></div>
+                <div class="anim-graph-box">
+                    <div class="g-hex-grid">
+                        <div class="g-hex-item"></div>
+                        <div class="g-hex-item"></div>
+                        <div class="g-hex-item"></div>
+                        <div class="g-hex-item"></div>
+                    </div>
+                </div>
                 <div class="mission-content-box">
                     <h3 class="mission-title">Front-end Page Structuring</h3>
                     <p class="mission-desc">Then, separate pages and necessary front-end features are structured carefully for each sub-domain to ensure an immersive user experience.</p>
@@ -299,7 +565,12 @@
 
             <!-- ৬ -->
             <div class="mission-item-card">
-                <div class="anim-graph-box"><div class="g-tri-prism"></div></div>
+                <div class="anim-graph-box">
+                    <div class="g-tri-wrap">
+                        <div class="g-tri-prism-inv"></div>
+                        <div class="g-tri-prism"></div>
+                    </div>
+                </div>
                 <div class="mission-content-box">
                     <h3 class="mission-title">Back-end & Accounting Integration</h3>
                     <p class="mission-desc">Afterward, back-end operations, database management, and enterprise accounting systems are integrated to handle all automated calculations.</p>
@@ -308,7 +579,12 @@
 
             <!-- ৭ -->
             <div class="mission-item-card">
-                <div class="anim-graph-box"><div class="g-radar"><div class="g-radar-line"></div></div></div>
+                <div class="anim-graph-box">
+                    <div class="g-radar">
+                        <div class="g-radar-sweep"></div>
+                        <div class="g-radar-dot"></div>
+                    </div>
+                </div>
                 <div class="mission-content-box">
                     <h3 class="mission-title">Global Tax & Financial Compliance</h3>
                     <p class="mission-desc">Then, international financial compliance and complex tax management are securely established to maintain absolute legal transparency.</p>
@@ -317,7 +593,15 @@
 
             <!-- ৮ -->
             <div class="mission-item-card">
-                <div class="anim-graph-box"><div class="g-node-web"><div class="g-node-point"></div><div class="g-node-link"></div><div class="g-node-point"></div><div class="g-node-link"></div><div class="g-node-point"></div></div></div>
+                <div class="anim-graph-box">
+                    <div class="g-node-web">
+                        <div class="g-node-point"></div>
+                        <div class="g-node-link"></div>
+                        <div class="g-node-point"></div>
+                        <div class="g-node-link"></div>
+                        <div class="g-node-point"></div>
+                    </div>
+                </div>
                 <div class="mission-content-box">
                     <h3 class="mission-title">Advanced Security Implementation</h3>
                     <p class="mission-desc">Next, top-tier and reliable security protocols are implemented to safeguard data streams against modern digital threats.</p>
@@ -326,7 +610,11 @@
 
             <!-- ৯ -->
             <div class="mission-item-card">
-                <div class="anim-graph-box"><div class="g-infinity"></div></div>
+                <div class="anim-graph-box">
+                    <div class="g-infinity-wrap">
+                        <div class="g-infinity-wave"></div>
+                    </div>
+                </div>
                 <div class="mission-content-box">
                     <h3 class="mission-title">Ecosystem Unification</h3>
                     <p class="mission-desc">Finally, the front-end, back-end accounting, and all sub-domains and services are systematically unified to realize a complete all-in-one global ecosystem.</p>
