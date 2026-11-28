@@ -14,13 +14,16 @@
 
     <style>
         :root {
-            --bg-deep: #000000;
-            --card-bg: rgba(15, 15, 18, 0.96);
+            --bg-deep: #030305;
+            --card-surface: linear-gradient(145deg, rgba(18, 18, 23, 0.9), rgba(10, 10, 14, 0.95));
+            --sub-surface: rgba(255, 255, 255, 0.025);
+            --graph-surface: rgba(0, 0, 0, 0.55);
             --gold-grad: linear-gradient(135deg, #bf953f, #fcf6ba, #b38728, #fbf5b7, #aa771c);
+            --gold-shimmer: linear-gradient(90deg, transparent, rgba(252, 246, 186, 0.09), transparent);
             --gold-solid: #d4af37;
+            --gold-bright: #fcf6ba;
             --text-main: #ffffff;
-            --text-muted: #c0c0c8;
-            --border-glow: rgba(212, 175, 55, 0.25);
+            --text-muted: #b8b8c2;
             --font-head: 'Cinzel', serif;
             --font-body: 'Poppins', sans-serif;
         }
@@ -41,259 +44,336 @@
             width: 100%; 
             min-height: 100vh; 
             background-color: var(--bg-deep); 
+            background-image: 
+                radial-gradient(circle at 15% 10%, rgba(212, 175, 55, 0.06) 0%, transparent 45%),
+                radial-gradient(circle at 85% 80%, rgba(191, 149, 63, 0.05) 0%, transparent 50%);
             color: var(--text-main); 
             font-family: var(--font-body); 
-            padding-top: 80px; 
-            padding-bottom: 50px; 
+            padding-top: 86px; 
+            padding-bottom: 60px; 
             overflow-x: hidden; 
             -webkit-font-smoothing: antialiased;
             word-wrap: break-word;
         }
 
-        /* হেডার */
+        /* হেডার - সম্পূর্ণ বর্ডারলেস ও সফট গ্লাস ইফেক্ট */
         header.app-header {
             display: flex; 
             justify-content: center; 
             align-items: center; 
-            padding: 14px 20px;
-            background: rgba(0, 0, 0, 0.95); 
+            padding: 15px 20px;
+            background: rgba(3, 3, 5, 0.85); 
             position: fixed; 
             top: 0; 
             left: 0; 
             z-index: 1000;
-            backdrop-filter: blur(15px); 
+            backdrop-filter: blur(20px); 
+            -webkit-backdrop-filter: blur(20px);
             width: 100%; 
-            border-bottom: 1px solid var(--border-glow);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
         }
         .brand-container { 
             display: flex; 
             align-items: center; 
             gap: 12px;
             text-decoration: none; 
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .brand-container:hover {
+            transform: scale(1.03);
         }
         .logo { 
             width: 38px; 
             height: 38px; 
             object-fit: contain; 
+            filter: drop-shadow(0 0 8px rgba(212, 175, 55, 0.3));
         }
         .brand-text {
             font-family: var(--font-head);
-            font-size: 1.1rem;
+            font-size: 1.15rem;
             font-weight: 800;
             background: var(--gold-grad);
+            background-size: 200% auto;
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            letter-spacing: 2px;
+            letter-spacing: 2.5px;
+            animation: textShimmer 3s linear infinite;
+        }
+
+        /* গ্লোবাল শিমার অ্যানিমেশন */
+        @keyframes textShimmer {
+            0% { background-position: 0% center; }
+            100% { background-position: 200% center; }
+        }
+
+        @keyframes cardShimmerSweep {
+            0% { transform: translateX(-150%) skewX(-20deg); }
+            100% { transform: translateX(250%) skewX(-20deg); }
         }
 
         /* মেইন র‍্যাপার */
         .main-wrapper { 
             width: 100%; 
-            max-width: 1100px; 
+            max-width: 1080px; 
             margin: 0 auto; 
-            padding: 0 16px; 
+            padding: 0 18px; 
             display: flex;
             flex-direction: column;
-            gap: 20px;
+            gap: 24px;
         }
 
-        /* হিরো সেকশন */
+        /* হিরো সেকশন - বর্ডারলেস লাক্সারি কার্ড + শিমার */
         .luxury-hero { 
-            background: var(--card-bg); 
-            border: 1px solid var(--border-glow);
-            border-radius: 16px; 
-            padding: 30px 20px; 
+            position: relative;
+            overflow: hidden;
+            background: var(--card-surface); 
+            border-radius: 22px; 
+            padding: 36px 24px; 
             text-align: center; 
-            box-shadow: 0 10px 30px rgba(0,0,0,0.8); 
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.05); 
+        }
+        .luxury-hero::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 45%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(252, 246, 186, 0.06), transparent);
+            animation: cardShimmerSweep 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+            pointer-events: none;
         }
         .hero-title { 
             font-family: var(--font-head);
-            font-size: clamp(1.2rem, 3vw, 1.8rem); 
+            font-size: clamp(1.35rem, 3.2vw, 2rem); 
             font-weight: 900; 
             background: var(--gold-grad); 
+            background-size: 200% auto;
             -webkit-background-clip: text; 
             -webkit-text-fill-color: transparent; 
             text-transform: uppercase; 
-            margin-bottom: 10px; 
-            letter-spacing: 1px;
+            margin-bottom: 12px; 
+            letter-spacing: 1.5px;
+            animation: textShimmer 2.8s linear infinite;
         }
         .hero-sub { 
-            font-size: 0.8rem; 
+            font-size: 0.84rem; 
             color: var(--text-muted); 
-            line-height: 1.7; 
-            max-width: 800px; 
+            line-height: 1.75; 
+            max-width: 780px; 
             margin: 0 auto; 
+            font-weight: 300;
         }
 
         /* ফ্লো লিস্ট */
         .ecosystem-flow-container {
             display: flex;
             flex-direction: column;
-            gap: 20px;
+            gap: 22px;
         }
 
         .flow-section-item {
-            background: var(--card-bg);
-            border: 1px solid rgba(212, 175, 55, 0.15);
-            border-radius: 16px;
-            padding: 20px;
-            box-shadow: 0 8px 25px rgba(0,0,0,0.6);
-            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            background: var(--card-surface);
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 14px 35px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+        }
+        .flow-section-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 40%;
+            height: 100%;
+            background: var(--gold-shimmer);
+            animation: cardShimmerSweep 3.8s ease-in-out infinite;
+            pointer-events: none;
+        }
+        .flow-section-item:nth-child(even)::before {
+            animation-delay: 1.6s;
         }
         .flow-section-item:hover {
-            border-color: var(--border-glow);
-            box-shadow: 0 12px 30px rgba(212,175,55,0.1);
+            transform: translateY(-4px);
+            box-shadow: 0 22px 45px rgba(0, 0, 0, 0.85), 0 0 25px rgba(212, 175, 55, 0.08);
         }
 
         .section-header-title {
             font-family: var(--font-head);
-            font-size: 1.05rem;
+            font-size: 1.08rem;
             font-weight: 800;
             background: var(--gold-grad);
+            background-size: 200% auto;
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             text-transform: uppercase;
-            margin-bottom: 16px;
+            margin-bottom: 18px;
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 12px;
+            letter-spacing: 0.6px;
         }
         .section-header-title i {
             background: var(--gold-grad);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            font-size: 1rem;
+            font-size: 1.05rem;
+            filter: drop-shadow(0 0 6px rgba(212, 175, 55, 0.25));
         }
 
         .points-grid-sub {
             display: grid;
             grid-template-columns: 1fr;
             gap: 14px;
-            margin-bottom: 18px;
+            margin-bottom: 20px;
         }
         @media(min-width: 768px) {
-            .points-grid-sub { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+            .points-grid-sub { grid-template-columns: repeat(2, 1fr); gap: 18px; }
         }
 
+        /* সাব-পয়েন্ট বক্স - সম্পূর্ণ বর্ডারলেস সফট সারফেস */
         .point-box {
-            background: rgba(10, 10, 13, 0.8);
-            border: 1px solid rgba(212, 175, 55, 0.1);
-            padding: 16px;
-            border-radius: 12px;
+            background: var(--sub-surface);
+            padding: 18px;
+            border-radius: 16px;
             height: 100%;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+            transition: background 0.25s ease, transform 0.25s ease;
+        }
+        .point-box:hover {
+            background: rgba(255, 255, 255, 0.045);
+            transform: translateY(-2px);
         }
         .point-box strong {
             font-family: var(--font-head);
             color: var(--gold-solid);
-            font-size: 0.82rem;
+            font-size: 0.85rem;
             display: block;
-            margin-bottom: 6px;
+            margin-bottom: 7px;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.6px;
         }
         .point-box span {
-            font-size: 0.75rem;
+            font-size: 0.78rem;
             color: var(--text-muted);
-            line-height: 1.6;
+            line-height: 1.65;
             display: block;
+            font-weight: 300;
         }
 
-        /* অ্যানিমেটেড গ্রাফ উইজেট */
+        /* অ্যানিমেটেড গ্রাফ উইজেট - সফট ইনসেট ও শিমার */
         .analytics-graph-box {
-            background: #050508;
-            border-radius: 12px;
-            padding: 18px;
-            border: 1px solid rgba(212, 175, 55, 0.2);
-            box-shadow: inset 0 0 15px rgba(0,0,0,0.9);
+            position: relative;
+            overflow: hidden;
+            background: var(--graph-surface);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: inset 0 4px 20px rgba(0, 0, 0, 0.85);
         }
         .graph-meta-info {
             display: flex;
             justify-content: space-between;
-            font-size: 0.7rem;
+            align-items: center;
+            font-size: 0.72rem;
             color: var(--gold-solid);
             text-transform: uppercase;
             font-weight: 700;
-            margin-bottom: 14px;
-            letter-spacing: 0.8px;
+            margin-bottom: 16px;
+            letter-spacing: 1px;
             font-family: var(--font-head);
         }
+        .graph-meta-info span:last-child {
+            background: rgba(212, 175, 55, 0.12);
+            color: var(--gold-bright);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.65rem;
+            letter-spacing: 0.8px;
+        }
 
-        /* ১. ক্যাপিটাল ডোনাট ও লেজার গ্রাফ */
+        /* ১. ক্যাপিটাল ডোনাট ও লেজার গ্রাফ (সুপার ফাস্ট ও স্মুথ) */
         .capital-exec-layout {
             display: flex;
             align-items: center;
-            gap: 20px;
+            gap: 22px;
         }
         .exec-donut {
-            width: 75px;
-            height: 75px;
+            width: 78px;
+            height: 78px;
             border-radius: 50%;
-            background: conic-gradient(var(--gold-solid) 0% 88%, #1a1a1a 88% 100%);
+            background: conic-gradient(#fcf6ba 0%, #d4af37 45%, #aa771c 88%, rgba(255,255,255,0.06) 88% 100%);
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            box-shadow: 0 0 15px rgba(212,175,55,0.2);
-            animation: rotateSoft 8s linear infinite;
+            box-shadow: 0 0 22px rgba(212, 175, 55, 0.25);
+            animation: fastDonutPulse 2s cubic-bezier(0.4, 0, 0.2, 1) infinite alternate;
         }
-        @keyframes rotateSoft {
-            0% { filter: brightness(0.9); }
-            50% { filter: brightness(1.2); }
-            100% { filter: brightness(0.9); }
+        @keyframes fastDonutPulse {
+            0% { transform: scale(0.97) rotate(0deg); filter: brightness(0.95); }
+            100% { transform: scale(1.03) rotate(12deg); filter: brightness(1.2); }
         }
         .exec-donut-core {
-            width: 58px;
-            height: 58px;
-            background: #050508;
+            width: 60px;
+            height: 60px;
+            background: #060609;
             border-radius: 50%;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.9);
         }
         .exec-donut-core span:first-child {
-            font-size: 0.78rem;
+            font-size: 0.82rem;
             font-weight: 900;
             background: var(--gold-grad);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
         .exec-donut-core span:last-child {
-            font-size: 0.45rem;
+            font-size: 0.48rem;
             color: var(--text-muted);
             text-transform: uppercase;
+            letter-spacing: 0.5px;
         }
         .exec-bars {
             flex: 1;
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 12px;
         }
         .exec-bar-track {
             width: 100%;
-            height: 6px;
-            background: #121215;
-            border-radius: 3px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 99px;
             overflow: hidden;
+            position: relative;
         }
         .exec-bar-fill {
             height: 100%;
             background: var(--gold-grad);
-            border-radius: 3px;
-            animation: softLoad 3s ease-in-out infinite alternate;
+            background-size: 200% auto;
+            border-radius: 99px;
+            box-shadow: 0 0 12px rgba(212, 175, 55, 0.4);
+            animation: fastProgressFill 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite alternate, textShimmer 1.5s linear infinite;
         }
-        @keyframes softLoad {
-            0% { width: 40%; opacity: 0.7; }
-            100% { width: 90%; opacity: 1; }
+        @keyframes fastProgressFill {
+            0% { width: 52%; }
+            100% { width: 92%; }
         }
 
-        /* ২. ইনভেন্টরি ক্যান্ডেলস্টিক চার্ট */
+        /* ২. ইনভেন্টরি ক্যান্ডেলস্টিক চার্ট (হাই কোয়ালিটি ও ফাস্ট) */
         .inventory-candles {
             display: flex;
             align-items: flex-end;
             justify-content: space-between;
-            height: 60px;
-            gap: 10px;
+            height: 65px;
+            gap: 12px;
+            padding: 0 6px;
         }
         .candle-item {
             flex: 1;
@@ -306,64 +386,76 @@
         }
         .candle-wick {
             width: 2px;
-            background: var(--gold-solid);
+            background: linear-gradient(to top, transparent, var(--gold-solid), transparent);
             position: absolute;
             top: 0;
             bottom: 0;
-            opacity: 0.4;
+            opacity: 0.5;
         }
         .candle-body {
-            width: 75%;
+            width: 65%;
+            max-width: 28px;
             background: var(--gold-grad);
-            border-radius: 4px 4px 0 0;
-            animation: softCandle 2.5s ease-in-out infinite alternate;
+            background-size: 100% 200%;
+            border-radius: 6px;
+            box-shadow: 0 0 12px rgba(212, 175, 55, 0.25);
+            animation: fastCandle 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) infinite alternate;
             transform-origin: bottom;
             z-index: 2;
         }
-        .candle-item:nth-child(1) .candle-body { animation-delay: 0.2s; height: 55%; }
-        .candle-item:nth-child(2) .candle-body { animation-delay: 0.6s; height: 80%; }
-        .candle-item:nth-child(3) .candle-body { animation-delay: 0.4s; height: 65%; }
-        .candle-item:nth-child(4) .candle-body { animation-delay: 0.8s; height: 90%; }
-        .candle-item:nth-child(5) .candle-body { animation-delay: 0.3s; height: 75%; }
-        .candle-item:nth-child(6) .candle-body { animation-delay: 0.7s; height: 85%; }
-        @keyframes softCandle {
-            0% { transform: scaleY(0.7); opacity: 0.6; }
-            100% { transform: scaleY(1); opacity: 1; }
+        .candle-item:nth-child(1) .candle-body { animation-delay: 0.1s; height: 55%; }
+        .candle-item:nth-child(2) .candle-body { animation-delay: 0.3s; height: 85%; }
+        .candle-item:nth-child(3) .candle-body { animation-delay: 0.2s; height: 65%; }
+        .candle-item:nth-child(4) .candle-body { animation-delay: 0.45s; height: 95%; }
+        .candle-item:nth-child(5) .candle-body { animation-delay: 0.15s; height: 75%; }
+        .candle-item:nth-child(6) .candle-body { animation-delay: 0.35s; height: 88%; }
+        @keyframes fastCandle {
+            0% { transform: scaleY(0.68); filter: brightness(0.85); }
+            100% { transform: scaleY(1); filter: brightness(1.15); }
         }
 
-        /* ৩. মার্কেটিং লাইন কার্ভ */
+        /* ৩. মার্কেটিং লাইন কার্ভ (গ্লোয়িং শিমার লাইন + এরিয়া ফিল) */
         .marketing-curve-box {
             position: relative;
-            height: 45px;
+            height: 54px;
             width: 100%;
             display: flex;
             align-items: flex-end;
         }
         .curve-svg {
             width: 100%;
-            height: 40px;
+            height: 50px;
             overflow: visible;
         }
-        .curve-svg path {
+        .curve-area {
+            fill: url(#goldAreaGrad);
+            opacity: 0.35;
+            animation: areaPulse 1.8s ease-in-out infinite alternate;
+        }
+        @keyframes areaPulse {
+            0% { opacity: 0.2; }
+            100% { opacity: 0.45; }
+        }
+        .curve-line {
             fill: none;
             stroke: url(#goldGradId);
-            stroke-width: 2.5;
+            stroke-width: 3;
             stroke-linecap: round;
-            stroke-dasharray: 400;
-            animation: softWave 4s linear infinite;
+            stroke-dasharray: 350;
+            filter: drop-shadow(0 0 6px rgba(252, 246, 186, 0.5));
+            animation: fastWave 2s linear infinite;
         }
-        @keyframes softWave {
-            0% { stroke-dashoffset: 400; opacity: 0.5; }
-            50% { opacity: 1; }
-            100% { stroke-dashoffset: 0; opacity: 0.5; }
+        @keyframes fastWave {
+            0% { stroke-dashoffset: 350; }
+            100% { stroke-dashoffset: 0; }
         }
 
         /* ৪. মাল্টি-চ্যানেল গ্রিড বার */
         .multichannel-grid-bars {
             display: flex;
             align-items: flex-end;
-            gap: 8px;
-            height: 55px;
+            gap: 10px;
+            height: 62px;
         }
         .mc-col {
             flex: 1;
@@ -372,77 +464,97 @@
             align-items: center;
             height: 100%;
             justify-content: flex-end;
-            gap: 4px;
+            gap: 6px;
         }
         .mc-fill {
             width: 100%;
+            max-width: 36px;
             background: var(--gold-grad);
-            border-radius: 3px 3px 0 0;
-            animation: softBounce 2.2s ease-in-out infinite alternate;
+            border-radius: 6px;
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.2);
+            animation: fastBounce 1.1s cubic-bezier(0.25, 1, 0.5, 1) infinite alternate;
+            transform-origin: bottom;
         }
-        .mc-col:nth-child(1) .mc-fill { animation-delay: 0.2s; height: 70%; }
-        .mc-col:nth-child(2) .mc-fill { animation-delay: 0.5s; height: 90%; }
-        .mc-col:nth-child(3) .mc-fill { animation-delay: 0.3s; height: 60%; }
-        .mc-col:nth-child(4) .mc-fill { animation-delay: 0.7s; height: 85%; }
-        .mc-col:nth-child(5) .mc-fill { animation-delay: 0.4s; height: 75%; }
-        .mc-col:nth-child(6) .mc-fill { animation-delay: 0.6s; height: 95%; }
-        @keyframes softBounce {
-            0% { transform: scaleY(0.6); opacity: 0.7; }
+        .mc-col:nth-child(1) .mc-fill { animation-delay: 0.1s; height: 70%; }
+        .mc-col:nth-child(2) .mc-fill { animation-delay: 0.25s; height: 92%; }
+        .mc-col:nth-child(3) .mc-fill { animation-delay: 0.15s; height: 62%; }
+        .mc-col:nth-child(4) .mc-fill { animation-delay: 0.35s; height: 86%; }
+        .mc-col:nth-child(5) .mc-fill { animation-delay: 0.2s; height: 76%; }
+        .mc-col:nth-child(6) .mc-fill { animation-delay: 0.4s; height: 96%; }
+        @keyframes fastBounce {
+            0% { transform: scaleY(0.6); opacity: 0.75; }
             100% { transform: scaleY(1); opacity: 1; }
         }
         .mc-lbl {
-            font-size: 0.55rem;
+            font-size: 0.58rem;
             color: var(--text-muted);
             text-transform: uppercase;
+            font-weight: 500;
+            letter-spacing: 0.5px;
         }
 
-        /* ৫. এফিলিয়েট নোড লেজার */
+        /* ৫. এফিলিয়েট নোড লেজার (বর্ডারলেস গ্লোয়িং পালস নোডস + ডাটা ফ্লো) */
         .affiliate-nodes-line {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            height: 40px;
+            height: 46px;
             position: relative;
-            padding: 0 15px;
+            padding: 0 18px;
         }
         .node-connector {
             position: absolute;
-            width: 85%;
-            height: 2px;
-            background: linear-gradient(90deg, transparent, var(--gold-solid), transparent);
-            left: 7.5%;
-            opacity: 0.4;
+            width: calc(100% - 36px);
+            height: 3px;
+            background: rgba(255, 255, 255, 0.06);
+            left: 18px;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .node-connector::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -40%;
+            width: 40%;
+            height: 100%;
+            background: var(--gold-grad);
+            animation: fastDataPulse 1.4s linear infinite;
+        }
+        @keyframes fastDataPulse {
+            0% { left: -40%; }
+            100% { left: 100%; }
         }
         .node-dot {
-            width: 10px;
-            height: 10px;
-            background: #050508;
-            border: 2px solid var(--gold-solid);
+            width: 14px;
+            height: 14px;
+            background: var(--gold-grad);
             border-radius: 50%;
             z-index: 2;
-            animation: softNode 2s ease-in-out infinite alternate;
+            box-shadow: 0 0 14px rgba(252, 246, 186, 0.6);
+            animation: fastNodePulse 1s ease-in-out infinite alternate;
         }
-        .node-dot:nth-child(2) { animation-delay: 0.2s; }
-        .node-dot:nth-child(3) { animation-delay: 0.5s; }
-        .node-dot:nth-child(4) { animation-delay: 0.3s; }
-        .node-dot:nth-child(5) { animation-delay: 0.7s; }
-        @keyframes softNode {
-            0% { transform: scale(0.9); opacity: 0.6; }
-            100% { transform: scale(1.2); opacity: 1; }
+        .node-dot:nth-child(2) { animation-delay: 0.15s; }
+        .node-dot:nth-child(3) { animation-delay: 0.3s; }
+        .node-dot:nth-child(4) { animation-delay: 0.45s; }
+        .node-dot:nth-child(5) { animation-delay: 0.6s; }
+        @keyframes fastNodePulse {
+            0% { transform: scale(0.85); box-shadow: 0 0 6px rgba(212, 175, 55, 0.4); }
+            100% { transform: scale(1.25); box-shadow: 0 0 18px rgba(252, 246, 186, 0.9); }
         }
 
-        /* ৬. রিটার্ন ও রিফান্ড ফ্লো */
+        /* ৬. রিটার্ন ও রিফান্ড ফ্লো (সুপার ফাস্ট বাই-ডাইরেকশনাল স্ট্রিম) */
         .refund-stream-lines {
             display: flex;
             flex-direction: column;
-            gap: 10px;
-            padding: 8px 0;
+            gap: 12px;
+            padding: 6px 0;
         }
         .ref-line-track {
             width: 100%;
-            height: 6px;
-            background: #121215;
-            border-radius: 3px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 99px;
             overflow: hidden;
             position: relative;
         }
@@ -450,49 +562,55 @@
             position: absolute;
             height: 100%;
             background: var(--gold-grad);
-            border-radius: 3px;
-            animation: softStream 3s linear infinite;
+            border-radius: 99px;
+            box-shadow: 0 0 12px rgba(252, 246, 186, 0.5);
+            animation: fastStreamRight 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
         }
         .ref-line-track:nth-child(2) .ref-line-active {
-            animation-delay: 1.5s;
             background: linear-gradient(90deg, #aa771c, #fcf6ba, #bf953f);
+            animation: fastStreamLeft 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
         }
-        @keyframes softStream {
-            0% { left: -30%; width: 25%; opacity: 0.3; }
-            50% { opacity: 1; }
-            100% { left: 100%; width: 25%; opacity: 0.3; }
+        @keyframes fastStreamRight {
+            0% { left: -35%; width: 35%; }
+            100% { left: 100%; width: 35%; }
+        }
+        @keyframes fastStreamLeft {
+            0% { right: -35%; width: 35%; }
+            100% { right: 100%; width: 35%; }
         }
 
         /* ৭. ক্যাশ ফ্লো ও নেট প্রফিট বার */
         .cashflow-dash {
             display: flex;
             align-items: flex-end;
-            gap: 6px;
-            height: 45px;
+            gap: 8px;
+            height: 52px;
         }
         .cf-bar {
             flex: 1;
             background: var(--gold-grad);
-            border-radius: 3px 3px 0 0;
-            animation: softCash 2s ease-in-out infinite alternate;
+            border-radius: 6px;
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.2);
+            animation: fastCash 1s cubic-bezier(0.34, 1.56, 0.64, 1) infinite alternate;
+            transform-origin: bottom;
         }
-        .cf-bar:nth-child(1) { animation-delay: 0.2s; height: 55%; }
-        .cf-bar:nth-child(2) { animation-delay: 0.5s; height: 80%; }
-        .cf-bar:nth-child(3) { animation-delay: 0.3s; height: 65%; }
-        .cf-bar:nth-child(4) { animation-delay: 0.7s; height: 90%; }
-        .cf-bar:nth-child(5) { animation-delay: 0.4s; height: 70%; }
-        .cf-bar:nth-child(6) { animation-delay: 0.6s; height: 95%; }
-        @keyframes softCash {
-            0% { transform: scaleY(0.5); opacity: 0.6; }
+        .cf-bar:nth-child(1) { animation-delay: 0.1s; height: 55%; }
+        .cf-bar:nth-child(2) { animation-delay: 0.25s; height: 82%; }
+        .cf-bar:nth-child(3) { animation-delay: 0.15s; height: 68%; }
+        .cf-bar:nth-child(4) { animation-delay: 0.35s; height: 92%; }
+        .cf-bar:nth-child(5) { animation-delay: 0.2s; height: 74%; }
+        .cf-bar:nth-child(6) { animation-delay: 0.4s; height: 98%; }
+        @keyframes fastCash {
+            0% { transform: scaleY(0.55); opacity: 0.7; }
             100% { transform: scaleY(1); opacity: 1; }
         }
 
-        /* ৮. ট্যাক্স স্ক্যানার বার */
+        /* ৮. ট্যাক্স স্ক্যানার বার (হাই-স্পিড লেজার স্ক্যানার) */
         .tax-scanner-box {
             width: 100%;
-            height: 6px;
-            background: #121215;
-            border-radius: 3px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 99px;
             overflow: hidden;
             position: relative;
         }
@@ -501,12 +619,13 @@
             height: 100%;
             width: 45%;
             background: var(--gold-grad);
-            border-radius: 3px;
-            animation: softScan 2.5s ease-in-out infinite alternate;
+            border-radius: 99px;
+            box-shadow: 0 0 15px rgba(252, 246, 186, 0.7);
+            animation: fastScan 1.1s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite alternate;
         }
-        @keyframes softScan {
-            0% { left: 5%; opacity: 0.6; }
-            100% { left: 50%; opacity: 1; }
+        @keyframes fastScan {
+            0% { left: 0%; }
+            100% { left: 55%; }
         }
     </style>
 </head>
@@ -559,7 +678,7 @@
                         </div>
                         <div class="exec-bars">
                             <div class="exec-bar-track"><div class="exec-bar-fill"></div></div>
-                            <div class="exec-bar-track"><div class="exec-bar-fill" style="animation-delay: 0.8s;"></div></div>
+                            <div class="exec-bar-track"><div class="exec-bar-fill" style="animation-delay: 0.45s;"></div></div>
                         </div>
                     </div>
                 </div>
@@ -611,15 +730,20 @@
                 <div class="analytics-graph-box">
                     <div class="graph-meta-info"><span>Ad-Spend Trend Curve Graph</span><span>Real-Time Stream</span></div>
                     <div class="marketing-curve-box">
-                        <svg class="curve-svg" viewBox="0 0 300 40">
+                        <svg class="curve-svg" viewBox="0 0 300 50" preserveAspectRatio="none">
                             <defs>
                                 <linearGradient id="goldGradId" x1="0%" y1="0%" x2="100%" y2="0%">
                                     <stop offset="0%" stop-color="#bf953f" />
                                     <stop offset="50%" stop-color="#fcf6ba" />
                                     <stop offset="100%" stop-color="#aa771c" />
                                 </linearGradient>
+                                <linearGradient id="goldAreaGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" stop-color="#d4af37" stop-opacity="0.5" />
+                                    <stop offset="100%" stop-color="#d4af37" stop-opacity="0" />
+                                </linearGradient>
                             </defs>
-                            <path d="M 0,35 Q 75,5 150,22 T 300,10" />
+                            <path class="curve-area" d="M 0,42 Q 75,6 150,26 T 300,10 L 300,50 L 0,50 Z" />
+                            <path class="curve-line" d="M 0,42 Q 75,6 150,26 T 300,10" />
                         </svg>
                     </div>
                 </div>
