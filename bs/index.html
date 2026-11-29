@@ -884,7 +884,6 @@
         .floating-share-btn:hover {
             animation-play-state: paused;
             transform: scale(1.18) rotate(-8deg);
-            filter: drop-shadow(0 0 22px rgba(252, 246, 186, 1));
         }
 
         .floating-share-btn:active {
@@ -895,9 +894,9 @@
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(0, 0, 0, 0.85);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
+            background: rgba(0, 0, 0, 0.82);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
             z-index: 99999;
             align-items: center;
             justify-content: center;
@@ -907,17 +906,17 @@
 
         .share-modal-box {
             background: var(--surface-bg);
-            border-radius: 22px;
+            border-radius: 20px;
             width: 100%;
-            max-width: 410px;
-            padding: 24px 20px;
+            max-width: 390px;
+            padding: 22px 18px;
             display: flex;
             flex-direction: column;
-            gap: 16px;
-            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            gap: 14px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.05);
         }
         .share-modal-title {
-            font-size: 0.98rem;
+            font-size: 0.9rem;
             font-weight: 800;
             background: var(--gold-gradient);
             -webkit-background-clip: text;
@@ -926,39 +925,9 @@
             text-transform: uppercase;
             letter-spacing: 0.8px;
         }
-        .universal-share-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 10px;
-        }
-        .share-target-btn {
-            background: rgba(6, 6, 10, 0.85);
-            border: none;
-            border-radius: 14px;
-            padding: 12px 6px;
-            color: #ffffff;
-            font-size: 0.64rem;
-            font-weight: 700;
-            cursor: pointer;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            text-decoration: none;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.03);
-            transition: all 0.2s ease;
-        }
-        .share-target-btn:hover {
-            background: var(--gold-gradient);
-            color: #000000;
-            transform: translateY(-2px);
-        }
-        .share-target-btn i { font-size: 1.15rem; }
         .share-link-copy-row {
             display: flex;
             gap: 8px;
-            margin-top: 4px;
         }
         .share-link-box {
             flex: 1;
@@ -966,9 +935,9 @@
             background: rgba(4, 4, 7, 0.85);
             border: none;
             border-radius: 10px;
-            padding: 10px 12px;
+            padding: 11px 12px;
             color: var(--gold-bright);
-            font-size: 0.68rem;
+            font-size: 0.72rem;
             outline: none;
             text-transform: none;
             box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.85);
@@ -980,7 +949,7 @@
             padding: 0 16px;
             border-radius: 10px;
             font-weight: 800;
-            font-size: 0.68rem;
+            font-size: 0.7rem;
             cursor: pointer;
             letter-spacing: 0.5px;
         }
@@ -988,10 +957,10 @@
             background: rgba(255, 255, 255, 0.06);
             color: #fff;
             border: none;
-            padding: 11px;
-            border-radius: 12px;
-            font-weight: 800;
-            font-size: 0.75rem;
+            padding: 10px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.72rem;
             cursor: pointer;
             letter-spacing: 0.8px;
             transition: background 0.2s ease;
@@ -1082,13 +1051,12 @@
     </div>
 
     <!-- Floating Share Button -->
-    <button class="floating-share-btn" onclick="openShareModal()"><i class="fa-solid fa-share-nodes"></i></button>
+    <button type="button" class="floating-share-btn" onclick="openShareModal()" aria-label="Share"><i class="fa-solid fa-share-nodes"></i></button>
 
-    <!-- Share Modal -->
+    <!-- Fallback Link Copy Modal (Only shown if browser blocks native OS share sheet) -->
     <div id="universalShareModal" class="share-modal-overlay" onclick="if(event.target===this) closeShareModal()">
         <div class="share-modal-box">
-            <div class="share-modal-title"><i class="fa-solid fa-share-nodes"></i> SHARE BUSINESS PORTAL</div>
-            <div id="shareTargetGrid" class="universal-share-grid"></div>
+            <div class="share-modal-title"><i class="fa-solid fa-link"></i> SHARE LINK</div>
             <div class="share-link-copy-row">
                 <input type="text" id="shareModalUrlInput" class="share-link-box" readonly>
                 <button type="button" id="shareModalCopyBtn" onclick="copyShareLinkFromModal()" class="copy-btn">COPY</button>
@@ -1143,46 +1111,35 @@
             return `${baseUrl}?ref=${encodeURIComponent(affId)}&rate=${rate}&platform=${platform}`;
         }
 
-        function openShareModal() {
+        async function openShareModal() {
+            const shareUrl = buildShareUrl();
+            const shareTitle = 'rorraxy | Global Ecosystem';
+
+            // Primary: Open Native OS Share Sheet directly (URL first + all device apps)
+            if (navigator.share) {
+                try {
+                    await navigator.share({
+                        title: shareTitle,
+                        url: shareUrl
+                    });
+                    return;
+                } catch (err) {
+                    if (err && err.name === 'AbortError') return;
+                }
+            }
+
+            // Fallback for desktop browsers without native share sheet: auto-copy & show clean URL box
+            await copyTextToClipboard(shareUrl);
             const modal = document.getElementById('universalShareModal');
-            const grid = document.getElementById('shareTargetGrid');
             const urlInput = document.getElementById('shareModalUrlInput');
             const copyBtn = document.getElementById('shareModalCopyBtn');
 
-            const shareUrl = buildShareUrl();
-            const shareText = `rorraxy Business Problem Solving - Global Ecosystem`;
-            const shareTitle = `rorraxy Business Solutions`;
-
-            if (copyBtn) copyBtn.innerText = 'COPY';
             if (urlInput) urlInput.value = shareUrl;
-
-            const encUrl = encodeURIComponent(shareUrl);
-            const encText = encodeURIComponent(`${shareText}\n${shareUrl}`);
-            const encTitle = encodeURIComponent(shareTitle);
-
-            const targets = [
-                { name: 'WHATSAPP', icon: 'fa-brands fa-whatsapp', href: `https://wa.me/?text=${encText}` },
-                { name: 'TELEGRAM', icon: 'fa-brands fa-telegram', href: `https://t.me/share/url?url=${encUrl}&text=${encText}` },
-                { name: 'MESSENGER', icon: 'fa-brands fa-facebook-messenger', href: `https://www.facebook.com/dialog/send?link=${encUrl}&app_id=291494419107518&redirect_uri=${encUrl}` },
-                { name: 'FACEBOOK', icon: 'fa-brands fa-facebook', href: `https://www.facebook.com/sharer/sharer.php?u=${encUrl}` },
-                { name: 'X / TWITTER', icon: 'fa-brands fa-x-twitter', href: `https://twitter.com/intent/tweet?url=${encUrl}&text=${encText}` },
-                { name: 'LINKEDIN', icon: 'fa-brands fa-linkedin', href: `https://www.linkedin.com/sharing/share-offsite/?url=${encUrl}` },
-                { name: 'EMAIL APP', icon: 'fa-solid fa-envelope', href: `mailto:?subject=${encTitle}&body=${encText}` },
-                { name: 'SYSTEM SHARE', icon: 'fa-solid fa-up-right-from-square', href: '#', onclick: `triggerNativeShare(event, '${shareUrl}', '${shareTitle}')` }
-            ];
-
-            grid.innerHTML = targets.map(t => {
-                let onclickAttr = t.onclick ? `onclick="${t.onclick}"` : '';
-                let hrefAttr = t.href && t.href !== '#' ? `href="${t.href}" target="_blank" rel="noopener noreferrer"` : `href="#"`;
-                return `
-                    <a class="share-target-btn" ${hrefAttr} ${onclickAttr}>
-                        <i class="${t.icon}"></i>
-                        <span>${t.name}</span>
-                    </a>
-                `;
-            }).join('');
-
-            modal.classList.add('active');
+            if (copyBtn) {
+                copyBtn.innerText = 'COPIED';
+                setTimeout(() => { copyBtn.innerText = 'COPY'; }, 1800);
+            }
+            if (modal) modal.classList.add('active');
         }
 
         function closeShareModal() {
@@ -1221,23 +1178,6 @@
             if (btn) {
                 btn.innerText = 'COPIED';
                 setTimeout(() => { btn.innerText = 'COPY'; }, 1400);
-            }
-        }
-
-        async function triggerNativeShare(event, url, title) {
-            if (event) event.preventDefault();
-            if (navigator.share) {
-                try {
-                    await navigator.share({ title: title, url: url });
-                    closeShareModal();
-                } catch (e) {}
-            } else {
-                await copyTextToClipboard(url);
-                const btn = document.getElementById('shareModalCopyBtn');
-                if (btn) {
-                    btn.innerText = 'COPIED';
-                    setTimeout(() => { btn.innerText = 'COPY'; }, 1400);
-                }
             }
         }
 
