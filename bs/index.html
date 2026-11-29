@@ -6,6 +6,8 @@
     <title>rorraxy | Ecosystem</title>
     
     <script src="/ecosystem-core.js"></script>
+    <!-- Cloudflare Turnstile Bot Verification Script -->
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -660,9 +662,92 @@
             box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.9), 0 0 16px rgba(212, 175, 55, 0.16);
         }
 
+        /* হোলসেল থেকে আনা কান্ট্রি কোড + ফ্ল্যাগ ফোন গ্রুপ স্টাইল */
+        .phone-input-group {
+            display: flex;
+            align-items: center;
+            background: rgba(4, 4, 7, 0.78);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.85);
+            transition: background 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .phone-input-group:focus-within {
+            background: rgba(10, 10, 16, 0.95);
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.9), 0 0 16px rgba(212, 175, 55, 0.16);
+        }
+
+        .country-code-select {
+            background: rgba(14, 14, 22, 0.92);
+            color: var(--gold-solid);
+            border: none;
+            padding: 14px 10px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            font-family: var(--font-body);
+            outline: none;
+            cursor: pointer;
+            max-width: 132px;
+        }
+
+        .country-code-select option {
+            background: #0a0a12;
+            color: #ffffff;
+        }
+
+        .phone-control {
+            border-radius: 0 !important;
+            background: transparent !important;
+            flex: 1;
+            box-shadow: none !important;
+        }
+
         .form-textarea {
             min-height: 115px;
             resize: vertical;
+        }
+
+        /* ফর্ম স্ট্যাটাস মেসেজ ও ক্লাউডফ্লেয়ার টার্নস্টাইল বট কন্টেইনার */
+        .form-status-msg {
+            font-size: 0.78rem;
+            display: none;
+            text-align: center;
+            padding: 10px 14px;
+            border-radius: 12px;
+            line-height: 1.4;
+            font-weight: 600;
+        }
+        .form-status-msg.error {
+            color: #ff6b6b;
+            background: rgba(255, 77, 77, 0.12);
+        }
+        .form-status-msg.success {
+            color: #4ade80;
+            background: rgba(74, 222, 128, 0.12);
+        }
+
+        .turnstile-bottom-wrap {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 4px;
+        }
+
+        .turnstile-clip {
+            width: 298px;
+            height: 63px;
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .turnstile-clip .cf-turnstile {
+            transform: scale(1.01);
+            transform-origin: center;
         }
 
         .inline-submit-btn {
@@ -696,18 +781,18 @@
             box-shadow: 0 12px 28px rgba(252, 246, 186, 0.45);
         }
 
-        /* ফিক্সড বটম নেভিগেশন - সম্পূর্ণ বর্ডারলেস ও সফট গ্লাস */
+        /* ফিক্সড বটম নেভিগেশন - সম্পূর্ণ বর্ডারলেস, কম্প্যাক্ট ও সফট গ্লাস */
         .fixed-bottom-nav {
             position: fixed;
             bottom: 0;
             left: 0;
             width: 100%;
-            background: rgba(3, 3, 5, 0.9);
+            background: rgba(3, 3, 5, 0.92);
             backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
-            box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.85);
+            box-shadow: 0 -8px 25px rgba(0, 0, 0, 0.85);
             z-index: 9999;
-            padding: 12px 14px;
+            padding: 7px 12px;
         }
 
         .fixed-nav-container {
@@ -715,19 +800,19 @@
             margin: 0 auto;
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 15px;
+            gap: 10px;
             text-align: center;
         }
 
         .fixed-nav-item {
             background: transparent;
             border: none;
-            padding: 6px;
+            padding: 3px 4px;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 5px;
+            gap: 3px;
             text-decoration: none;
             transition: transform 0.2s ease;
         }
@@ -736,7 +821,7 @@
         }
 
         .fixed-nav-icon {
-            font-size: 1.25rem;
+            font-size: 1.12rem;
             background: var(--gold-gradient);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
@@ -744,7 +829,7 @@
         }
 
         .fixed-nav-title {
-            font-size: 0.66rem;
+            font-size: 0.62rem;
             font-weight: 800;
             font-family: var(--font-luxury);
             background: var(--gold-gradient);
@@ -754,28 +839,57 @@
             letter-spacing: 0.5px;
         }
 
-        /* ==== SHARE BUTTON & MODAL - বর্ডারলেস ==== */
+        /* ==== FLOATING GOLDEN GRADIENT SHARE ICON (SHAPE-FREE & SHIMMERING) ==== */
+        @keyframes shareFloatPulse {
+            0%, 100% {
+                transform: translateY(0) scale(1);
+                filter: drop-shadow(0 0 10px rgba(212, 175, 55, 0.55)) drop-shadow(0 4px 12px rgba(0, 0, 0, 0.9));
+            }
+            50% {
+                transform: translateY(-5px) scale(1.1);
+                filter: drop-shadow(0 0 18px rgba(252, 246, 186, 0.9)) drop-shadow(0 8px 16px rgba(0, 0, 0, 0.95));
+            }
+        }
+
         .floating-share-btn {
             position: fixed;
-            bottom: 88px;
-            right: 20px;
-            width: 52px;
-            height: 52px;
-            border-radius: 50%;
-            background: var(--gold-gradient);
-            color: #000;
-            display: flex;
+            bottom: 72px;
+            right: 18px;
+            width: auto;
+            height: auto;
+            padding: 8px;
+            background: transparent !important;
+            border: none !important;
+            outline: none !important;
+            box-shadow: none !important;
+            display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.3rem;
-            box-shadow: 0 8px 25px rgba(212, 175, 55, 0.45);
             cursor: pointer;
-            z-index: 9998;
-            border: none;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            z-index: 10002;
+            animation: shareFloatPulse 2.4s ease-in-out infinite;
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
         }
-        .floating-share-btn:hover { transform: scale(1.06); box-shadow: 0 12px 30px rgba(252, 246, 186, 0.6); }
-        .floating-share-btn:active { transform: scale(0.92); }
+
+        .floating-share-btn i {
+            font-size: 1.85rem;
+            background: var(--gold-gradient);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: textShimmer 2.5s linear infinite;
+        }
+
+        .floating-share-btn:hover {
+            animation-play-state: paused;
+            transform: scale(1.18) rotate(-8deg);
+            filter: drop-shadow(0 0 22px rgba(252, 246, 186, 1));
+        }
+
+        .floating-share-btn:active {
+            transform: scale(0.92);
+        }
 
         .share-modal-overlay {
             display: none;
@@ -918,21 +1032,26 @@
                 
                 <div class="box-top-bar">
                     <div class="detected-location-badge" id="detectedLocationBadge">
-                        <span id="locText">Detecting Location...</span>
+                        <span id="locText"><img src="https://flagcdn.com/w40/bd.png" alt="BD"> Bangladesh</span>
                     </div>
                 </div>
 
-                <form class="ecosystem-form" id="ecosystemContactForm">
+                <form class="ecosystem-form" id="ecosystemContactForm" novalidate>
                     <div class="form-group">
-                        <input type="text" id="fullName" class="form-input" placeholder="Enter your full name *" required>
+                        <input type="text" id="fullName" class="form-input" placeholder="Enter your full name *" required autocomplete="name">
                     </div>
 
                     <div class="form-group">
-                        <input type="email" id="email" class="form-input" placeholder="Enter your email (e.g., Gmail, Apple, Outlook, Yahoo) *" required>
+                        <input type="email" id="email" class="form-input" placeholder="Enter your email (e.g., Gmail, Apple, Outlook, Yahoo) *" required autocomplete="email">
                     </div>
 
                     <div class="form-group">
-                        <input type="tel" id="whatsapp" class="form-input" placeholder="Enter your WhatsApp number *" required>
+                        <div class="phone-input-group">
+                            <select class="country-code-select" id="bsCountryDialCode" aria-label="Country Dial Code">
+                                <option value="+880" data-country="BD" selected>🇧🇩 +880</option>
+                            </select>
+                            <input type="tel" id="whatsapp" class="form-input phone-control" placeholder="Enter your WhatsApp number (e.g. 1700000000) *" pattern="[0-9]*" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '')" required>
+                        </div>
                     </div>
 
                     <div class="form-group">
@@ -943,9 +1062,18 @@
                         <textarea id="businessPlan" class="form-textarea" placeholder="Describe your project requirements and goals... *" required></textarea>
                     </div>
 
+                    <div id="bsFormStatus" class="form-status-msg"></div>
+
                     <button type="submit" id="submitProposalBtn" class="inline-submit-btn">
                         SUBMIT
                     </button>
+
+                    <!-- Cloudflare Turnstile Bot Verification (Wholesale Portal Style) -->
+                    <div class="turnstile-bottom-wrap">
+                        <div class="turnstile-clip">
+                            <div class="cf-turnstile" data-sitekey="0x4AAAAAAGYVWyF9x23SfIId" data-theme="dark"></div>
+                        </div>
+                    </div>
                 </form>
 
             </div>
@@ -1113,27 +1241,169 @@
             }
         }
 
+        // All World Countries with Dial Codes (Complete List from Wholesale Portal)
+        const BS_COUNTRIES = [
+            { code: "AF", name: "Afghanistan", dial: "+93" }, { code: "AX", name: "Aland Islands", dial: "+358" }, { code: "AL", name: "Albania", dial: "+355" }, { code: "DZ", name: "Algeria", dial: "+213" },
+            { code: "AS", name: "American Samoa", dial: "+1684" }, { code: "AD", name: "Andorra", dial: "+376" }, { code: "AO", name: "Angola", dial: "+244" }, { code: "AI", name: "Anguilla", dial: "+1264" },
+            { code: "AQ", name: "Antarctica", dial: "+672" }, { code: "AG", name: "Antigua and Barbuda", dial: "+1268" }, { code: "AR", name: "Argentina", dial: "+54" }, { code: "AM", name: "Armenia", dial: "+374" },
+            { code: "AW", name: "Aruba", dial: "+297" }, { code: "AU", name: "Australia", dial: "+61" }, { code: "AT", name: "Austria", dial: "+43" }, { code: "AZ", name: "Azerbaijan", dial: "+994" },
+            { code: "BS", name: "Bahamas", dial: "+1242" }, { code: "BH", name: "Bahrain", dial: "+973" }, { code: "BD", name: "Bangladesh", dial: "+880" }, { code: "BB", name: "Barbados", dial: "+1246" },
+            { code: "BY", name: "Belarus", dial: "+375" }, { code: "BE", name: "Belgium", dial: "+32" }, { code: "BZ", name: "Belize", dial: "+501" }, { code: "BJ", name: "Benin", dial: "+229" },
+            { code: "BM", name: "Bermuda", dial: "+1441" }, { code: "BT", name: "Bhutan", dial: "+975" }, { code: "BO", name: "Bolivia", dial: "+591" }, { code: "BA", name: "Bosnia and Herzegovina", dial: "+387" },
+            { code: "BW", name: "Botswana", dial: "+267" }, { code: "BR", name: "Brazil", dial: "+55" }, { code: "IO", name: "British Indian Ocean Territory", dial: "+246" }, { code: "VG", name: "British Virgin Islands", dial: "+1284" },
+            { code: "BN", name: "Brunei", dial: "+673" }, { code: "BG", name: "Bulgaria", dial: "+359" }, { code: "BF", name: "Burkina Faso", dial: "+226" }, { code: "BI", name: "Burundi", dial: "+257" },
+            { code: "KH", name: "Cambodia", dial: "+855" }, { code: "CM", name: "Cameroon", dial: "+237" }, { code: "CA", name: "Canada", dial: "+1" }, { code: "CV", name: "Cape Verde", dial: "+238" },
+            { code: "BQ", name: "Caribbean Netherlands", dial: "+599" }, { code: "KY", name: "Cayman Islands", dial: "+1345" }, { code: "CF", name: "Central African Republic", dial: "+236" }, { code: "TD", name: "Chad", dial: "+235" },
+            { code: "CL", name: "Chile", dial: "+56" }, { code: "CN", name: "China", dial: "+86" }, { code: "CX", name: "Christmas Island", dial: "+61" }, { code: "CC", name: "Cocos Islands", dial: "+61" },
+            { code: "CO", name: "Colombia", dial: "+57" }, { code: "KM", name: "Comoros", dial: "+269" }, { code: "CG", name: "Congo", dial: "+242" }, { code: "CD", name: "DR Congo", dial: "+243" },
+            { code: "CK", name: "Cook Islands", dial: "+682" }, { code: "CR", name: "Costa Rica", dial: "+506" }, { code: "CI", name: "Cote d'Ivoire", dial: "+225" }, { code: "HR", name: "Croatia", dial: "+385" },
+            { code: "CU", name: "Cuba", dial: "+53" }, { code: "CW", name: "Curacao", dial: "+599" }, { code: "CY", name: "Cyprus", dial: "+357" }, { code: "CZ", name: "Czech Republic", dial: "+420" },
+            { code: "DK", name: "Denmark", dial: "+45" }, { code: "DJ", name: "Djibouti", dial: "+253" }, { code: "DM", name: "Dominica", dial: "+1767" }, { code: "DO", name: "Dominican Republic", dial: "+1809" },
+            { code: "EC", name: "Ecuador", dial: "+593" }, { code: "EG", name: "Egypt", dial: "+20" }, { code: "SV", name: "El Salvador", dial: "+503" }, { code: "GQ", name: "Equatorial Guinea", dial: "+240" },
+            { code: "ER", name: "Eritrea", dial: "+291" }, { code: "EE", name: "Estonia", dial: "+372" }, { code: "SZ", name: "Eswatini", dial: "+268" }, { code: "ET", name: "Ethiopia", dial: "+251" },
+            { code: "FK", name: "Falkland Islands", dial: "+500" }, { code: "FO", name: "Faroe Islands", dial: "+298" }, { code: "FJ", name: "Fiji", dial: "+679" }, { code: "FI", name: "Finland", dial: "+358" },
+            { code: "FR", name: "France", dial: "+33" }, { code: "GF", name: "French Guiana", dial: "+594" }, { code: "PF", name: "French Polynesia", dial: "+689" }, { code: "GA", name: "Gabon", dial: "+241" },
+            { code: "GM", name: "Gambia", dial: "+220" }, { code: "GE", name: "Georgia", dial: "+995" }, { code: "DE", name: "Germany", dial: "+49" }, { code: "GH", name: "Ghana", dial: "+233" },
+            { code: "GI", name: "Gibraltar", dial: "+350" }, { code: "GR", name: "Greece", dial: "+30" }, { code: "GL", name: "Greenland", dial: "+299" }, { code: "GD", name: "Grenada", dial: "+1473" },
+            { code: "GP", name: "Guadeloupe", dial: "+590" }, { code: "GU", name: "Guam", dial: "+1671" }, { code: "GT", name: "Guatemala", dial: "+502" }, { code: "GG", name: "Guernsey", dial: "+44" },
+            { code: "GN", name: "Guinea", dial: "+224" }, { code: "GW", name: "Guinea-Bissau", dial: "+245" }, { code: "GY", name: "Guyana", dial: "+592" }, { code: "HT", name: "Haiti", dial: "+509" },
+            { code: "HN", name: "Honduras", dial: "+504" }, { code: "HK", name: "Hong Kong", dial: "+852" }, { code: "HU", name: "Hungary", dial: "+36" }, { code: "IS", name: "Iceland", dial: "+354" },
+            { code: "IN", name: "India", dial: "+91" }, { code: "ID", name: "Indonesia", dial: "+62" }, { code: "IR", name: "Iran", dial: "+98" }, { code: "IQ", name: "Iraq", dial: "+964" },
+            { code: "IE", name: "Ireland", dial: "+353" }, { code: "IM", name: "Isle of Man", dial: "+44" }, { code: "IL", name: "Israel", dial: "+972" }, { code: "IT", name: "Italy", dial: "+39" },
+            { code: "JM", name: "Jamaica", dial: "+1876" }, { code: "JP", name: "Japan", dial: "+81" }, { code: "JE", name: "Jersey", dial: "+44" }, { code: "JO", name: "Jordan", dial: "+962" },
+            { code: "KZ", name: "Kazakhstan", dial: "+7" }, { code: "KE", name: "Kenya", dial: "+254" }, { code: "KI", name: "Kiribati", dial: "+686" }, { code: "XK", name: "Kosovo", dial: "+383" },
+            { code: "KW", name: "Kuwait", dial: "+965" }, { code: "KG", name: "Kyrgyzstan", dial: "+996" }, { code: "LA", name: "Laos", dial: "+856" }, { code: "LV", name: "Latvia", dial: "+371" },
+            { code: "LB", name: "Lebanon", dial: "+961" }, { code: "LS", name: "Lesotho", dial: "+266" }, { code: "LR", name: "Liberia", dial: "+231" }, { code: "LY", name: "Libya", dial: "+218" },
+            { code: "LI", name: "Liechtenstein", dial: "+423" }, { code: "LT", name: "Lithuania", dial: "+370" }, { code: "LU", name: "Luxembourg", dial: "+352" }, { code: "MO", name: "Macau", dial: "+853" },
+            { code: "MK", name: "North Macedonia", dial: "+389" }, { code: "MG", name: "Madagascar", dial: "+261" }, { code: "MW", name: "Malawi", dial: "+265" }, { code: "MY", name: "Malaysia", dial: "+60" },
+            { code: "MV", name: "Maldives", dial: "+960" }, { code: "ML", name: "Mali", dial: "+223" }, { code: "MT", name: "Malta", dial: "+356" }, { code: "MH", name: "Marshall Islands", dial: "+692" },
+            { code: "MQ", name: "Martinique", dial: "+596" }, { code: "MR", name: "Mauritania", dial: "+222" }, { code: "MU", name: "Mauritius", dial: "+230" }, { code: "YT", name: "Mayotte", dial: "+262" },
+            { code: "MX", name: "Mexico", dial: "+52" }, { code: "FM", name: "Micronesia", dial: "+691" }, { code: "MD", name: "Moldova", dial: "+373" }, { code: "MC", name: "Monaco", dial: "+377" },
+            { code: "MN", name: "Mongolia", dial: "+976" }, { code: "ME", name: "Montenegro", dial: "+382" }, { code: "MS", name: "Montserrat", dial: "+1664" }, { code: "MA", name: "Morocco", dial: "+212" },
+            { code: "MZ", name: "Mozambique", dial: "+258" }, { code: "MM", name: "Myanmar", dial: "+95" }, { code: "NA", name: "Namibia", dial: "+264" }, { code: "NR", name: "Nauru", dial: "+674" },
+            { code: "NP", name: "Nepal", dial: "+977" }, { code: "NL", name: "Netherlands", dial: "+31" }, { code: "NC", name: "New Caledonia", dial: "+687" }, { code: "NZ", name: "New Zealand", dial: "+64" },
+            { code: "NI", name: "Nicaragua", dial: "+505" }, { code: "NE", name: "Niger", dial: "+227" }, { code: "NG", name: "Nigeria", dial: "+234" }, { code: "NU", name: "Niue", dial: "+683" },
+            { code: "NF", name: "Norfolk Island", dial: "+672" }, { code: "KP", name: "North Korea", dial: "+850" }, { code: "MP", name: "Northern Mariana Islands", dial: "+1670" }, { code: "NO", name: "Norway", dial: "+47" },
+            { code: "OM", name: "Oman", dial: "+968" }, { code: "PK", name: "Pakistan", dial: "+92" }, { code: "PW", name: "Palau", dial: "+680" }, { code: "PS", name: "Palestine", dial: "+970" },
+            { code: "PA", name: "Panama", dial: "+507" }, { code: "PG", name: "Papua New Guinea", dial: "+675" }, { code: "PY", name: "Paraguay", dial: "+595" }, { code: "PE", name: "Peru", dial: "+51" },
+            { code: "PH", name: "Philippines", dial: "+63" }, { code: "PL", name: "Poland", dial: "+48" }, { code: "PT", name: "Portugal", dial: "+351" }, { code: "PR", name: "Puerto Rico", dial: "+1787" },
+            { code: "QA", name: "Qatar", dial: "+974" }, { code: "RE", name: "Reunion", dial: "+262" }, { code: "RO", name: "Romania", dial: "+40" }, { code: "RU", name: "Russia", dial: "+7" },
+            { code: "RW", name: "Rwanda", dial: "+250" }, { code: "WS", name: "Samoa", dial: "+685" }, { code: "SM", name: "San Marino", dial: "+378" }, { code: "ST", name: "Sao Tome and Principe", dial: "+239" },
+            { code: "SA", name: "Saudi Arabia", dial: "+966" }, { code: "SN", name: "Senegal", dial: "+221" }, { code: "RS", name: "Serbia", dial: "+381" }, { code: "SC", name: "Seychelles", dial: "+248" },
+            { code: "SL", name: "Sierra Leone", dial: "+232" }, { code: "SG", name: "Singapore", dial: "+65" }, { code: "SX", name: "Sint Maarten", dial: "+1721" }, { code: "SK", name: "Slovakia", dial: "+421" },
+            { code: "SI", name: "Slovenia", dial: "+386" }, { code: "SB", name: "Solomon Islands", dial: "+677" }, { code: "SO", name: "Somalia", dial: "+252" }, { code: "ZA", name: "South Africa", dial: "+27" },
+            { code: "KR", name: "South Korea", dial: "+82" }, { code: "SS", name: "South Sudan", dial: "+211" }, { code: "ES", name: "Spain", dial: "+34" }, { code: "LK", name: "Sri Lanka", dial: "+94" },
+            { code: "BL", name: "Saint Barthelemy", dial: "+590" }, { code: "SH", name: "Saint Helena", dial: "+290" }, { code: "KN", name: "Saint Kitts and Nevis", dial: "+1869" }, { code: "LC", name: "Saint Lucia", dial: "+1758" },
+            { code: "MF", name: "Saint Martin", dial: "+590" }, { code: "PM", name: "Saint Pierre and Miquelon", dial: "+508" }, { code: "VC", name: "Saint Vincent and the Grenadines", dial: "+1784" }, { code: "SD", name: "Sudan", dial: "+249" },
+            { code: "SR", name: "Suriname", dial: "+597" }, { code: "SJ", name: "Svalbard and Jan Mayen", dial: "+47" }, { code: "SE", name: "Sweden", dial: "+46" }, { code: "CH", name: "Switzerland", dial: "+41" },
+            { code: "SY", name: "Syria", dial: "+963" }, { code: "TW", name: "Taiwan", dial: "+886" }, { code: "TJ", name: "Tajikistan", dial: "+992" }, { code: "TZ", name: "Tanzania", dial: "+255" },
+            { code: "TH", name: "Thailand", dial: "+66" }, { code: "TL", name: "Timor-Leste", dial: "+670" }, { code: "TG", name: "Togo", dial: "+228" }, { code: "TK", name: "Tokelau", dial: "+690" },
+            { code: "TO", name: "Tonga", dial: "+676" }, { code: "TT", name: "Trinidad and Tobago", dial: "+1868" }, { code: "TN", name: "Tunisia", dial: "+216" }, { code: "TR", name: "Turkey", dial: "+90" },
+            { code: "TM", name: "Turkmenistan", dial: "+993" }, { code: "TC", name: "Turks and Caicos Islands", dial: "+1649" }, { code: "TV", name: "Tuvalu", dial: "+688" }, { code: "VI", name: "US Virgin Islands", dial: "+1340" },
+            { code: "UG", name: "Uganda", dial: "+256" }, { code: "UA", name: "Ukraine", dial: "+380" }, { code: "AE", name: "United Arab Emirates", dial: "+971" }, { code: "GB", name: "United Kingdom", dial: "+44" },
+            { code: "US", name: "United States", dial: "+1" }, { code: "UY", name: "Uruguay", dial: "+598" }, { code: "UZ", name: "Uzbekistan", dial: "+998" }, { code: "VU", name: "Vanuatu", dial: "+678" },
+            { code: "VA", name: "Vatican City", dial: "+379" }, { code: "VE", name: "Venezuela", dial: "+58" }, { code: "VN", name: "Vietnam", dial: "+84" }, { code: "WF", name: "Wallis and Futuna", dial: "+681" },
+            { code: "EH", name: "Western Sahara", dial: "+212" }, { code: "YE", name: "Yemen", dial: "+967" }, { code: "ZM", name: "Zambia", dial: "+260" }, { code: "ZW", name: "Zimbabwe", dial: "+263" }
+        ];
+
+        function countryCodeToFlag(code) {
+            if (!code || code.length !== 2) return "🌍";
+            return code.toUpperCase().replace(/./g, c => String.fromCodePoint(127397 + c.charCodeAt(0)));
+        }
+
         const ecosystemContactForm = document.getElementById('ecosystemContactForm');
         const submitProposalBtn = document.getElementById('submitProposalBtn');
         const locText = document.getElementById('locText');
+        const countryDialSelect = document.getElementById('bsCountryDialCode');
+        const formStatusEl = document.getElementById('bsFormStatus');
 
-        let userCountryInfo = { country: "Global Region", countryCode: "un", ip: "", dialCode: "" };
+        // Default fallback is Bangladesh (+880 / BD) if location cannot be tracked
+        let userCountryInfo = { country: "Bangladesh", countryCode: "bd", ip: "", dialCode: "+880" };
+
+        function showBsFormStatus(msg, isError = false) {
+            if (!formStatusEl) return;
+            formStatusEl.innerText = msg;
+            formStatusEl.className = 'form-status-msg ' + (isError ? 'error' : 'success');
+            formStatusEl.style.display = 'block';
+        }
+
+        function setSelectedCountryUI(cCodeUpper, cName, ip = "") {
+            const codeUpper = (cCodeUpper || 'BD').toUpperCase();
+            const codeLower = codeUpper.toLowerCase();
+            const matched = BS_COUNTRIES.find(item => item.code === codeUpper) || BS_COUNTRIES.find(item => item.code === 'BD');
+            const finalName = cName || (matched ? matched.name : "Bangladesh");
+            const finalDial = matched ? matched.dial : "+880";
+
+            userCountryInfo = {
+                country: finalName,
+                countryCode: codeLower,
+                ip: ip || userCountryInfo.ip,
+                dialCode: finalDial
+            };
+
+            if (locText) {
+                locText.innerHTML = `<img src="https://flagcdn.com/w40/${codeLower}.png" alt="${codeUpper}" onerror="this.src='https://flagcdn.com/w40/bd.png'"> ${finalName}`;
+            }
+
+            if (countryDialSelect) {
+                for (let opt of countryDialSelect.options) {
+                    if (opt.dataset.country === codeUpper) {
+                        countryDialSelect.value = opt.value;
+                        break;
+                    }
+                }
+            }
+        }
+
+        function initBusinessCountrySelect() {
+            if (!countryDialSelect) return;
+            countryDialSelect.innerHTML = '';
+            BS_COUNTRIES.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c.dial;
+                opt.dataset.country = c.code;
+                opt.dataset.name = c.name;
+                opt.textContent = `${countryCodeToFlag(c.code)} ${c.dial}`;
+                if (c.code === 'BD') opt.selected = true;
+                countryDialSelect.appendChild(opt);
+            });
+
+            // Sync top location badge if user manually changes country dropdown
+            countryDialSelect.addEventListener('change', () => {
+                const selectedOpt = countryDialSelect.options[countryDialSelect.selectedIndex];
+                if (selectedOpt) {
+                    const selCode = selectedOpt.dataset.country || 'BD';
+                    const selName = selectedOpt.dataset.name || 'Bangladesh';
+                    userCountryInfo.country = selName;
+                    userCountryInfo.countryCode = selCode.toLowerCase();
+                    userCountryInfo.dialCode = selectedOpt.value;
+                    if (locText) {
+                        locText.innerHTML = `<img src="https://flagcdn.com/w40/${selCode.toLowerCase()}.png" alt="${selCode}" onerror="this.src='https://flagcdn.com/w40/bd.png'"> ${selName}`;
+                    }
+                }
+            });
+
+            // Timezone instant detection before IP API resolves
+            try {
+                const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+                const tzMap = {
+                    'Asia/Dhaka': 'BD', 'Asia/Kolkata': 'IN', 'Asia/Karachi': 'PK',
+                    'Asia/Dubai': 'AE', 'Asia/Riyadh': 'SA', 'Asia/Singapore': 'SG',
+                    'Asia/Kuala_Lumpur': 'MY', 'Europe/London': 'GB', 'America/New_York': 'US'
+                };
+                const detectedCode = tzMap[tz] || 'BD';
+                setSelectedCountryUI(detectedCode, null, '');
+            } catch (_) {
+                setSelectedCountryUI('BD', 'Bangladesh', '');
+            }
+        }
 
         async function fetchEcosystemGeoLocation() {
             try {
                 const response = await fetch('https://ipapi.co/json/');
                 const data = await response.json();
                 if (data && data.country_code) {
-                    const cCode = data.country_code.toUpperCase();
-                    const cName = data.country_name;
-                    const dialCode = data.country_calling_code || '';
-                    userCountryInfo.country = cName;
-                    userCountryInfo.countryCode = cCode.toLowerCase();
-                    userCountryInfo.ip = data.ip;
-                    userCountryInfo.dialCode = dialCode;
-
-                    locText.innerHTML = `<img src="https://flagcdn.com/w40/${userCountryInfo.countryCode}.png" alt="${cCode}"> ${cName}`;
-                    document.getElementById('whatsapp').placeholder = `Enter WhatsApp (e.g. ${dialCode} 1700000000) *`;
+                    setSelectedCountryUI(data.country_code, data.country_name, data.ip || '');
                     return;
                 }
             } catch (e) {}
@@ -1141,36 +1411,43 @@
             try {
                 const fallbackRes = await fetch('https://ipwho.is/');
                 const fallbackData = await fallbackRes.json();
-                if (fallbackData && fallbackData.success) {
-                    const cCode = fallbackData.country_code.toUpperCase();
-                    const cName = fallbackData.country;
-                    const dialCode = fallbackData.calling_code ? '+' + fallbackData.calling_code : '';
-                    userCountryInfo.country = cName;
-                    userCountryInfo.countryCode = cCode.toLowerCase();
-                    userCountryInfo.ip = fallbackData.ip;
-                    userCountryInfo.dialCode = dialCode;
-
-                    locText.innerHTML = `<img src="https://flagcdn.com/w40/${userCountryInfo.countryCode}.png" alt="${cCode}"> ${cName}`;
-                    document.getElementById('whatsapp').placeholder = `Enter WhatsApp (e.g. ${dialCode} 1700000000) *`;
-                } else {
-                    locText.innerHTML = `Global Region`;
+                if (fallbackData && fallbackData.success && fallbackData.country_code) {
+                    setSelectedCountryUI(fallbackData.country_code, fallbackData.country, fallbackData.ip || '');
+                    return;
                 }
-            } catch (err) {
-                locText.innerHTML = `Global Region`;
+            } catch (err) {}
+
+            // Fallback to Bangladesh if geolocation is blocked/unavailable
+            if (!userCountryInfo.countryCode || userCountryInfo.countryCode === 'un') {
+                setSelectedCountryUI('BD', 'Bangladesh', '');
             }
         }
+
+        initBusinessCountrySelect();
         fetchEcosystemGeoLocation();
 
         ecosystemContactForm.addEventListener('submit', async (e) => {
             e.preventDefault();
+            if (formStatusEl) formStatusEl.style.display = 'none';
 
             const fullName = document.getElementById('fullName').value.trim();
             const email = document.getElementById('email').value.trim();
-            const whatsapp = document.getElementById('whatsapp').value.trim();
+            const rawWhatsapp = document.getElementById('whatsapp').value.trim();
+            const selectedDial = countryDialSelect ? countryDialSelect.value : '+880';
+            const fullWhatsapp = rawWhatsapp ? `${selectedDial}${rawWhatsapp}` : '';
             const budget = document.getElementById('budget').value;
             const businessPlan = document.getElementById('businessPlan').value.trim();
 
-            if (!fullName || !email || !whatsapp || !budget || !businessPlan) {
+            if (!fullName || !email || !rawWhatsapp || !budget || !businessPlan) {
+                showBsFormStatus('Please fill in all required fields.', true);
+                return;
+            }
+
+            // Cloudflare Turnstile Bot Verification Check
+            const turnstileInput = document.querySelector('#ecosystemContactForm [name="cf-turnstile-response"]');
+            const turnstileToken = turnstileInput ? turnstileInput.value : '';
+            if (!turnstileToken) {
+                showBsFormStatus('Please complete the Cloudflare bot security verification first.', true);
                 return;
             }
 
@@ -1181,14 +1458,15 @@
                 const payload = {
                     fullName: fullName,
                     email: email,
-                    whatsapp: whatsapp,
+                    whatsapp: fullWhatsapp,
                     budget: Number(budget),
                     projectDetails: businessPlan,
-                    country: userCountryInfo.country,
-                    countryCode: userCountryInfo.countryCode,
-                    dialCode: userCountryInfo.dialCode,
+                    country: userCountryInfo.country || 'Bangladesh',
+                    countryCode: userCountryInfo.countryCode || 'bd',
+                    dialCode: selectedDial,
                     ipAddress: userCountryInfo.ip,
-                    affiliateRef: getActiveAffiliateId()
+                    affiliateRef: getActiveAffiliateId(),
+                    turnstileToken: turnstileToken
                 };
 
                 const response = await fetch('/api/business', {
@@ -1199,18 +1477,34 @@
                     body: JSON.stringify(payload)
                 });
 
+                const resData = await response.json().catch(() => ({}));
+
                 if (response.ok) {
                     ecosystemContactForm.reset();
+                    // Keep country selection intact after reset
+                    setSelectedCountryUI((userCountryInfo.countryCode || 'bd').toUpperCase(), userCountryInfo.country || 'Bangladesh', userCountryInfo.ip);
+                    if (window.turnstile) {
+                        try { window.turnstile.reset(); } catch (_) {}
+                    }
+                    showBsFormStatus('Your business inquiry has been submitted successfully!', false);
                     submitProposalBtn.innerText = 'SUBMITTED ✓';
-                    setTimeout(() => { submitProposalBtn.innerText = 'SUBMIT'; }, 2000);
+                    setTimeout(() => { submitProposalBtn.innerText = 'SUBMIT'; }, 2500);
+                } else {
+                    showBsFormStatus(resData.error || 'Submission failed. Please verify and try again.', true);
+                    if (window.turnstile) {
+                        try { window.turnstile.reset(); } catch (_) {}
+                    }
+                    submitProposalBtn.innerText = 'SUBMIT';
                 }
             } catch (error) {
                 console.error("Submission Error:", error);
+                showBsFormStatus('Network error. Please try again.', true);
+                if (window.turnstile) {
+                    try { window.turnstile.reset(); } catch (_) {}
+                }
+                submitProposalBtn.innerText = 'SUBMIT';
             } finally {
                 submitProposalBtn.disabled = false;
-                if (submitProposalBtn.innerText === 'SENDING...') {
-                    submitProposalBtn.innerText = 'SUBMIT';
-                }
             }
         });
     </script>
