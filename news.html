@@ -39,7 +39,6 @@
       --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* Borderless philosophy across layout elements */
     *, *::before, *::after {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
@@ -85,7 +84,6 @@
       color: var(--gold-solid);
     }
 
-    /* Subtle ambient surface sheen */
     @keyframes gentleSheen {
       0% { transform: translateX(-150%) skewX(-20deg); }
       55%, 100% { transform: translateX(280%) skewX(-20deg); }
@@ -151,13 +149,6 @@
       letter-spacing: 0.3px;
       line-height: 1.15;
       white-space: nowrap;
-    }
-
-    .brand-subtitle {
-      font-size: 0.72rem;
-      color: var(--text-secondary);
-      font-weight: 500;
-      letter-spacing: 0.2px;
     }
 
     .topbar-actions {
@@ -297,13 +288,6 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-    }
-
-    .bulletin-copy p {
-      margin: 0;
-      font-size: 0.88rem;
-      color: var(--text-secondary);
-      max-width: 720px;
     }
 
     /* ================= FILTER & SEARCH CONTROLS ================= */
@@ -458,6 +442,31 @@
       font-weight: 500;
     }
 
+    .input-with-upload {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .upload-trigger-btn {
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      background: rgba(212, 175, 55, 0.14);
+      color: var(--gold-light);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s ease;
+    }
+
+    .upload-trigger-btn:hover {
+      background: rgba(212, 175, 55, 0.24);
+    }
+
     .soft-input,
     .soft-select,
     .soft-textarea {
@@ -482,33 +491,6 @@
     .soft-textarea {
       min-height: 110px;
       resize: vertical;
-    }
-
-    .seo-subbox {
-      grid-column: 1 / -1;
-      background: rgba(255, 255, 255, 0.025);
-      border-radius: var(--radius-md);
-      padding: 16px;
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 14px;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
-    }
-
-    @media (max-width: 768px) {
-      .seo-subbox {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .seo-subbox-title {
-      grid-column: 1 / -1;
-      font-family: var(--font-display);
-      font-size: 0.84rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 8px;
     }
 
     .composer-footer {
@@ -604,22 +586,6 @@
       font-size: 0.9rem;
       color: var(--text-secondary);
       line-height: 1.68;
-    }
-
-    .seo-preview-strip {
-      background: rgba(255, 255, 255, 0.03);
-      border-radius: var(--radius-sm);
-      padding: 10px 12px;
-      font-size: 0.72rem;
-      color: var(--text-muted);
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-
-    .seo-preview-strip strong {
-      color: var(--gold-solid);
-      font-weight: 600;
     }
 
     .card-actions-row {
@@ -783,18 +749,6 @@
       margin-top: 6px;
     }
 
-    .seo-keyword-line {
-      font-size: 0.69rem;
-      color: var(--text-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .seo-keyword-line span {
-      color: var(--gold-solid);
-    }
-
     /* ================= READER MODAL ================= */
     .reader-overlay {
       position: fixed;
@@ -858,6 +812,9 @@
       border-radius: var(--radius-md);
       overflow: hidden;
       background: #050509;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
 
     .reader-media-box img,
@@ -866,6 +823,7 @@
       max-height: 400px;
       object-fit: cover;
       display: block;
+      border-radius: var(--radius-md);
     }
 
     .reader-title {
@@ -1034,7 +992,7 @@
       </button>
     </section>
 
-    <!-- Hidden Admin News Publisher (Title, Description, Image & Video Only) -->
+    <!-- Hidden Admin News Publisher (Cloudinary Image/Video, Title & Description) -->
     <section id="composerPanel" class="composer-panel" aria-label="Admin News Publisher">
       <div class="composer-header">
         <h2><i class="fa-solid fa-feather-pointed gold-icon"></i> <span class="gold-text">Publish News / Notification</span></h2>
@@ -1067,18 +1025,32 @@
 
           <div class="field-group">
             <label class="field-label" for="newsImageInput">
-              <span>Image URL</span>
-              <span class="field-hint">Optional</span>
+              <span>Cloudinary Image URL</span>
+              <span class="field-hint">Image / Poster</span>
             </label>
-            <input type="url" id="newsImageInput" class="soft-input" placeholder="https://example.com/photo.jpg" />
+            <div class="input-with-upload">
+              <input type="url" id="newsImageInput" class="soft-input" placeholder="https://res.cloudinary.com/.../image.jpg" />
+              <label class="upload-trigger-btn" title="Upload Image to Cloudinary">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+                <span>Upload</span>
+                <input type="file" accept="image/*" style="display:none;" onchange="uploadToCloudinary(this, 'image')" />
+              </label>
+            </div>
           </div>
 
           <div class="field-group">
             <label class="field-label" for="newsVideoInput">
-              <span>Video URL</span>
+              <span>Cloudinary Video URL</span>
               <span class="field-hint">Optional (MP4 / WebM)</span>
             </label>
-            <input type="url" id="newsVideoInput" class="soft-input" placeholder="https://example.com/video.mp4" />
+            <div class="input-with-upload">
+              <input type="url" id="newsVideoInput" class="soft-input" placeholder="https://res.cloudinary.com/.../video.mp4" />
+              <label class="upload-trigger-btn" title="Upload Video to Cloudinary">
+                <i class="fa-solid fa-video"></i>
+                <span>Upload</span>
+                <input type="file" accept="video/*" style="display:none;" onchange="uploadToCloudinary(this, 'video')" />
+              </label>
+            </div>
           </div>
 
           <div class="field-group full-row">
@@ -1092,8 +1064,8 @@
 
         <div class="composer-footer">
           <div class="sync-status-note">
-            <i class="fa-solid fa-lock gold-icon"></i>
-            <span>Hidden Admin Mode • Syncs with <code>/api/shorts</code> &amp; local feed</span>
+            <i class="fa-solid fa-cloud gold-icon"></i>
+            <span>Cloudinary Ready • Syncs Title, Description, Image &amp; Video with <code>/api/shorts</code></span>
           </div>
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
             <button type="button" class="soft-pill-btn" onclick="resetComposerForm()">Clear</button>
@@ -1190,8 +1162,12 @@
   </nav>
 
   <script>
-    const LOCAL_NEWS_STORAGE_KEY = 'rorraxy_news_feed_items_v1';
+    const LOCAL_NEWS_STORAGE_KEY = 'rorraxy_news_feed_items_v2';
     const FALLBACK_NEWS_IMAGE = 'https://placehold.co/960x540/10101a/e5c158?text=rorraxy+News+Desk';
+
+    // আপনার Cloudinary Cloud Name এবং Unsigned Upload Preset এখানে বসিয়ে সরাসরি আপলোড করতে পারবেন
+    const CLOUDINARY_CLOUD_NAME = 'rorraxy';
+    const CLOUDINARY_UPLOAD_PRESET = 'rorraxy_unsigned';
 
     const DEFAULT_NEWS_STORIES = [
       {
@@ -1221,34 +1197,6 @@
           metaDescription: 'Important shipping schedule updates and dispatch windows for rorraxy partners.',
           keywords: 'logistics, dispatch schedule, shipping notice, supply chain'
         }
-      },
-      {
-        id: 'notice-03',
-        title: 'Video Briefing: Streamlining Multi-Channel Operations',
-        category: 'Media & Video',
-        description: 'Watch how synchronized catalog updates, direct partner communication, and transparent records help teams scale with less friction.',
-        image_url: 'https://placehold.co/800x500/141422/fff6c2?text=Video+Briefing+%E2%80%A2+Operations',
-        video_url: '',
-        published_at: 'Yesterday • Media Desk',
-        seo: {
-          metaTitle: 'Video Briefing: Streamlining Multi-Channel Operations',
-          metaDescription: 'Video overview of streamlined operations and unified workflows at rorraxy.',
-          keywords: 'video briefing, operations, workflow, media update'
-        }
-      },
-      {
-        id: 'notice-04',
-        title: 'Partner Readiness & Account Verification Guidelines',
-        category: 'Business Update',
-        description: 'We have simplified profile review steps and added clear status notifications so verified merchants and affiliates can launch campaigns with confidence.',
-        image_url: 'https://placehold.co/800x500/0d0d16/d4af37?text=Partner+Readiness+%26+Guidelines',
-        video_url: '',
-        published_at: '2 days ago • Partner Program',
-        seo: {
-          metaTitle: 'Partner Readiness & Verification Guidelines | rorraxy',
-          metaDescription: 'Updated verification guidelines and status notifications for business partners.',
-          keywords: 'partner guidelines, verification, business update, affiliate'
-        }
       }
     ];
 
@@ -1266,7 +1214,7 @@
       clearTimeout(toastTimeout);
       toastTimeout = setTimeout(() => {
         toast.classList.remove('visible');
-      }, 2400);
+      }, 2600);
     }
 
     function escapeHtml(value) {
@@ -1276,6 +1224,54 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
+    }
+
+    function isVideoUrl(url) {
+      if (!url) return false;
+      const clean = url.split('?')[0].toLowerCase();
+      return (
+        clean.endsWith('.mp4') ||
+        clean.endsWith('.webm') ||
+        clean.endsWith('.mov') ||
+        clean.endsWith('.m3u8') ||
+        url.includes('/video/upload/')
+      );
+    }
+
+    // Cloudinary লিংককে দ্রুত লোড করার জন্য অটো-অপ্টিমাইজ (f_auto,q_auto)
+    function optimizeCloudinaryUrl(url, type = 'image') {
+      if (!url || !url.includes('res.cloudinary.com')) return url;
+      if (url.includes('/upload/f_auto') || url.includes('/upload/q_auto')) return url;
+      return url.replace('/upload/', '/upload/f_auto,q_auto/');
+    }
+
+    async function uploadToCloudinary(inputEl, mediaType) {
+      const file = inputEl.files && inputEl.files[0];
+      if (!file) return;
+
+      showToast(`Uploading ${mediaType} to Cloudinary...`);
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+
+      try {
+        const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/${mediaType}/upload`, {
+          method: 'POST',
+          body: formData
+        });
+        const data = await res.json();
+        if (data && data.secure_url) {
+          const targetInput = document.getElementById(mediaType === 'video' ? 'newsVideoInput' : 'newsImageInput');
+          if (targetInput) targetInput.value = data.secure_url;
+          showToast(`${mediaType === 'video' ? 'Video' : 'Image'} uploaded to Cloudinary!`);
+        } else {
+          showToast('Upload failed: Check Cloudinary preset or paste URL directly');
+        }
+      } catch (err) {
+        showToast('Upload error: You can paste Cloudinary URL directly');
+      } finally {
+        inputEl.value = '';
+      }
     }
 
     function loadStoredNews() {
@@ -1301,32 +1297,28 @@
       }
     }
 
-    // Normalizes backend rows from /api/shorts so existing & newly created entries render seamlessly
     function mapBackendItemToStory(row, index) {
-      let extraMeta = {};
-      if (row.thumbnail_url && typeof row.thumbnail_url === 'string' && row.thumbnail_url.startsWith('{')) {
-        try {
-          extraMeta = JSON.parse(row.thumbnail_url);
-        } catch (_) {}
-      }
+      const title = row.title || `Update #${index + 1}`;
+      const description = row.description || 'Published update from the rorraxy news feed.';
+      const rawVideo = (row.video_url || '').trim();
+      const rawImage = (row.image_url || row.thumbnail_url || '').trim();
 
-      const title = row.title || extraMeta.title || `Update #${index + 1}`;
-      const description = row.description || extraMeta.description || 'Published update from the rorraxy news feed.';
-      const imageUrl = row.image_url || extraMeta.image_url || (!extraMeta.is_meta_blob ? row.thumbnail_url : '') || '';
-      const videoUrl = row.video_url || extraMeta.video_url || '';
+      // পুরনো রেকর্ডে যদি image লিংক ভুলবশত video_url এ সেভ হয়ে থাকে তা ঠিক করা
+      const validVideo = isVideoUrl(rawVideo) ? optimizeCloudinaryUrl(rawVideo, 'video') : '';
+      const validImage = optimizeCloudinaryUrl(rawImage || (!validVideo && rawVideo ? rawVideo : ''), 'image');
 
       return {
         id: row.id ? `api-${row.id}` : `story-${index}-${Date.now()}`,
         title,
-        category: extraMeta.category || (videoUrl ? 'Media & Video' : 'Important Info'),
+        category: row.category || (validVideo ? 'Media & Video' : 'Important Info'),
         description,
-        image_url: imageUrl,
-        video_url: videoUrl,
-        published_at: row.created_at || extraMeta.published_at || '',
+        image_url: validImage,
+        video_url: validVideo,
+        published_at: row.created_at || 'Official Desk',
         seo: {
-          metaTitle: extraMeta.metaTitle || title,
-          metaDescription: extraMeta.metaDescription || description.slice(0, 155),
-          keywords: extraMeta.keywords || 'rorraxy, news'
+          metaTitle: title,
+          metaDescription: description.slice(0, 155),
+          keywords: `rorraxy, ${(row.category || 'news').toLowerCase()}, updates`
         }
       };
     }
@@ -1344,8 +1336,8 @@
           const mappedApiItems = payload.shorts.map(mapBackendItemToStory);
           const mergedMap = new Map();
 
-          // Keep user-created local items & default stories, plus API records
-          [...localItems, ...mappedApiItems].forEach((item) => {
+          // API ডাটাকে অগ্রাধিকার দিয়ে লোকাল স্টোরির সাথে মার্জ করা
+          [...mappedApiItems, ...localItems].forEach((item) => {
             const key = String(item.id);
             if (!mergedMap.has(key)) {
               mergedMap.set(key, item);
@@ -1357,7 +1349,7 @@
           renderNewsFeed();
         }
       } catch (err) {
-        // Offline or preview environment fallback works smoothly via local state
+        // অফলাইন বা প্রিভিউ মোডে লোকাল ডাটা কাজ করবে
       }
     }
 
@@ -1386,9 +1378,6 @@
       const imageInput = document.getElementById('newsImageInput');
       const videoInput = document.getElementById('newsVideoInput');
       const descInput = document.getElementById('newsDescInput');
-      const metaTitleInput = document.getElementById('seoMetaTitleInput');
-      const metaKeywordsInput = document.getElementById('seoKeywordsInput');
-      const metaDescInput = document.getElementById('seoMetaDescInput');
       const submitBtn = document.getElementById('submitNewsBtn');
 
       const title = titleInput.value.trim();
@@ -1399,8 +1388,8 @@
       }
 
       const category = categorySelect.value;
-      const imageUrl = imageInput.value.trim();
-      const videoUrl = videoInput.value.trim();
+      const imageUrl = optimizeCloudinaryUrl(imageInput.value.trim(), 'image');
+      const videoUrl = optimizeCloudinaryUrl(videoInput.value.trim(), 'video');
       const metaTitle = title;
       const keywords = `rorraxy, ${category.toLowerCase()}, news`;
       const metaDescription = description.slice(0, 155);
@@ -1428,27 +1417,33 @@
       if (submitBtn) submitBtn.disabled = true;
 
       try {
-        await fetch('/api/shorts', {
+        const res = await fetch('/api/shorts', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             title,
             description,
             image_url: imageUrl,
-            video_url: videoUrl || imageUrl || 'https://rorraxy.com/news.html',
-            thumbnail_url: imageUrl || '',
+            video_url: videoUrl, // শুধুমাত্র আসল ভিডিও লিংক থাকলে যাবে, ইমেজ লিংক নয়
+            thumbnail_url: imageUrl,
+            category,
             is_long: Boolean(videoUrl)
           })
         });
+        const result = await res.json();
+        if (result && result.success) {
+          showToast('Saved to database & published!');
+        } else {
+          showToast('Published locally (check API connection)');
+        }
       } catch (_) {
-        // Local post already published cleanly
+        showToast('Published to local news feed');
       } finally {
         if (submitBtn) submitBtn.disabled = false;
       }
 
       resetComposerForm();
       toggleComposer(false);
-      showToast('Published to news feed');
     }
 
     function setActiveFilter(filterName, btnEl) {
@@ -1487,12 +1482,18 @@
     }
 
     function renderMediaBlock(story, isFeatured = false) {
-      if (story.video_url) {
+      const hasVideo = Boolean(story.video_url);
+      const hasImage = Boolean(story.image_url);
+
+      if (hasVideo) {
         return `
           <video src="${escapeHtml(story.video_url)}" controls playsinline preload="metadata" poster="${escapeHtml(story.image_url || FALLBACK_NEWS_IMAGE)}"></video>
-          <span class="media-type-badge"><i class="fa-solid fa-play"></i> Video</span>
+          <span class="media-type-badge">
+            <i class="fa-solid fa-play"></i> Video${hasImage ? ' + Photo' : ''}
+          </span>
         `;
       }
+
       const imgSrc = story.image_url || (isFeatured ? FALLBACK_NEWS_IMAGE : '');
       if (!imgSrc) {
         return `
@@ -1641,12 +1642,16 @@
       }
 
       if (mediaBox) {
+        let mediaHtml = '';
         if (story.video_url) {
-          mediaBox.innerHTML = `<video src="${escapeHtml(story.video_url)}" controls autoplay playsinline poster="${escapeHtml(story.image_url || FALLBACK_NEWS_IMAGE)}"></video>`;
-        } else {
-          const src = story.image_url || FALLBACK_NEWS_IMAGE;
-          mediaBox.innerHTML = `<img src="${escapeHtml(src)}" alt="${escapeHtml(story.title)}" onerror="this.onerror=null;this.src='${escapeHtml(FALLBACK_NEWS_IMAGE)}';" />`;
+          mediaHtml += `<video src="${escapeHtml(story.video_url)}" controls autoplay playsinline poster="${escapeHtml(story.image_url || FALLBACK_NEWS_IMAGE)}"></video>`;
         }
+        if (story.image_url) {
+          mediaHtml += `<img src="${escapeHtml(story.image_url)}" alt="${escapeHtml(story.title)}" onerror="this.onerror=null;this.src='${escapeHtml(FALLBACK_NEWS_IMAGE)}';" />`;
+        } else if (!story.video_url) {
+          mediaHtml += `<img src="${escapeHtml(FALLBACK_NEWS_IMAGE)}" alt="${escapeHtml(story.title)}" />`;
+        }
+        mediaBox.innerHTML = mediaHtml;
       }
 
       if (titleEl) titleEl.textContent = story.title;
@@ -1750,7 +1755,6 @@
     document.addEventListener('DOMContentLoaded', () => {
       syncNewsFromApi();
 
-      // Secret admin unlock: ?admin=1, Ctrl+Shift+A, or 5 taps on brand logo
       const params = new URLSearchParams(window.location.search);
       const storyParam = params.get('story');
       if (storyParam) {
