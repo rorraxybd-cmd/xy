@@ -603,6 +603,8 @@
         let wsGeneratedCode = '';
         let wsPendingData = { full_name: '', email: '', phone: '' };
         let wsStep2WidgetId = null;
+        let pendingSharedProductId = '';
+        let hasAutoRedirectedToProduct = false;
 
         const WS_COUNTRIES = [
             { code: "AF", dial: "+93" }, { code: "AX", dial: "+358" }, { code: "AL", dial: "+355" }, { code: "DZ", dial: "+213" },
@@ -719,6 +721,29 @@
             if (gate) gate.classList.add('hidden-gate');
             document.body.style.overflow = '';
             initializeWholesaleFeed();
+
+            const targetProductId = getSharedProductIdFromUrl() || pendingSharedProductId;
+            if (targetProductId && !hasAutoRedirectedToProduct) {
+                hasAutoRedirectedToProduct = true;
+                const urlParams = new URLSearchParams(window.location.search);
+                const affId = getActiveAffiliateId();
+                const rate = urlParams.get('rate') || localStorage.getItem('rorraxy_active_commission_rate') || '3';
+                const platform = urlParams.get('platform') || localStorage.getItem('rorraxy_active_platform') || 'wholesale';
+                let targetUrl = `pd.html?id=${encodeURIComponent(targetProductId)}`;
+                if (affId) targetUrl += `&ref=${encodeURIComponent(affId)}&rate=${encodeURIComponent(rate)}&platform=${encodeURIComponent(platform)}`;
+                setTimeout(() => {
+                    window.location.replace(targetUrl);
+                }, 180);
+            }
+        }
+
+        function getSharedProductIdFromUrl() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                return (params.get('id') || params.get('pid') || params.get('product') || params.get('product_id') || '').trim();
+            } catch (_) {
+                return '';
+            }
         }
 
         function resetWholesaleGate() {
@@ -878,6 +903,16 @@
 
         document.addEventListener('DOMContentLoaded', () => {
             initWholesaleCountrySelect();
+            pendingSharedProductId = getSharedProductIdFromUrl();
+            if (pendingSharedProductId) {
+                try {
+                    sessionStorage.setItem('rorraxy_pending_ws_product_id', pendingSharedProductId);
+                } catch (_) {}
+            } else {
+                try {
+                    pendingSharedProductId = sessionStorage.getItem('rorraxy_pending_ws_product_id') || '';
+                } catch (_) {}
+            }
 
             if (isWholesaleVerified()) {
                 unlockWholesalePortal();
@@ -998,15 +1033,16 @@
                 localStorage.setItem('rorraxy_wholesale_name', wsPendingData.full_name);
                 localStorage.setItem('rorraxy_wholesale_email', wsPendingData.email);
                 localStorage.setItem('rorraxy_wholesale_phone', wsPendingData.phone);
+                try { sessionStorage.removeItem('rorraxy_pending_ws_product_id'); } catch (_) {}
 
                 if (typeof confetti === 'function') {
                     confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
                 }
 
-                showGateStatus(statusEl, 'Verified! Entering Wholesale B2B Portal...', false);
+                showGateStatus(statusEl, 'Verified! Taking you to the wholesale product...', false);
                 setTimeout(() => {
                     unlockWholesalePortal();
-                    showFastToast('WELCOME TO WHOLESALE PORTAL');
+                    showFastToast('VERIFIED — OPENING PRODUCT');
                 }, 450);
             });
         });
