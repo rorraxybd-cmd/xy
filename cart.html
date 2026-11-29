@@ -104,7 +104,7 @@ html, body {
   gap: 14px;
 }
 
-/* Header - Logo Removed, Clean Cart & Checkout Title */
+/* Header - Clean Cart & Checkout Title */
 .brand-header-wrap {
   display: flex;
   flex-direction: column;
@@ -500,7 +500,7 @@ html, body {
   text-align: right;
 }
 
-/* Compact Summary Box (Total Payable + Clean Unit Count Underneath without Icon) */
+/* Compact Summary Box */
 .summary-card-box.compact-summary {
   padding: 15px 18px;
   gap: 0;
@@ -562,7 +562,7 @@ html, body {
   color: var(--signature-pink);
 }
 
-/* Borderless Soft Luxury Form Inputs with Subtle Placeholders */
+/* Borderless Soft Luxury Form Inputs */
 .luxury-form-grid {
   display: flex;
   flex-direction: column;
@@ -613,7 +613,7 @@ html, body {
   box-shadow: 0 0 0 2px rgba(255, 42, 133, 0.75) !important;
 }
 
-/* Intl-Tel-Input Luxury Styling - No Extra Vertical Line */
+/* Intl-Tel-Input Luxury Styling */
 .iti {
   width: 100% !important;
   display: block;
@@ -901,7 +901,6 @@ html, body {
   background: rgba(255, 255, 255, 0.14);
 }
 
-/* Golden Gradient Button with Crisp Signature Pink Shimmer */
 .btn-action-main {
   position: relative;
   overflow: hidden;
@@ -933,7 +932,6 @@ html, body {
   z-index: 2;
 }
 
-/* Crisp Signature Pink Shimmer Sweep */
 .btn-action-main::after {
   content: '';
   position: absolute;
@@ -1033,7 +1031,7 @@ html, body {
 </div>
 
 <div class="checkout-container">
-  <!-- Clean Header (Logo Removed for Maximum Space) -->
+  <!-- Clean Header -->
   <div class="brand-header-wrap">
     <div class="page-main-title">
       <i class="fa-solid fa-bag-shopping" style="color:var(--signature-pink);font-size:0.82rem;"></i>
@@ -1191,7 +1189,9 @@ window.selectedPaymentType = "International Cards";
 function getRetailCartItems() {
   try {
     const raw = JSON.parse(localStorage.getItem(RETAIL_CART_KEY)) || [];
+    if (!Array.isArray(raw)) return [];
     return raw.filter(item => {
+      if (!item || typeof item !== 'object') return false;
       const plat = (item.platform || item.mode || 'retail').toString().toLowerCase().trim();
       return plat !== 'wholesale' && !item.isWholesale;
     });
@@ -1199,6 +1199,30 @@ function getRetailCartItems() {
     return [];
   }
 }
+
+function syncParentBadge() {
+  try {
+    if (window.parent && typeof window.parent.updateCartBadgeCount === 'function') {
+      window.parent.updateCartBadgeCount();
+    }
+  } catch (e) {}
+}
+
+window.addEventListener('storage', (e) => {
+  if (e.key === RETAIL_CART_KEY) {
+    renderCartList();
+  }
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) {
+    renderCartList();
+  }
+});
+
+window.addEventListener('focus', () => {
+  renderCartList();
+});
 
 window.addEventListener('DOMContentLoaded', () => {
   renderCartList();
@@ -1334,6 +1358,8 @@ function renderCartList() {
   let headerBadgeEl = document.getElementById('headerItemCountBadge');
   let expandBtn = document.getElementById('toggleExpandCartBtn');
 
+  if (!container) return;
+
   headerBadgeEl.innerText = `${cart.length} ${cart.length === 1 ? 'ITEM' : 'ITEMS'}`;
 
   if (cart.length > 3) {
@@ -1355,6 +1381,7 @@ function renderCartList() {
     localValEl.innerText = `${currentCountryFlag} ${currentCurrencyCode} 0.00`;
     totalQtyEl.innerText = `0 UNITS`;
     updateSummaryTotals(0);
+    syncParentBadge();
     return;
   }
 
@@ -1461,11 +1488,14 @@ function renderCartList() {
   totalQtyEl.innerText = `${totalQty} ${totalQty === 1 ? 'UNIT' : 'UNITS'}`;
 
   updateSummaryTotals(totalAmt);
+  syncParentBadge();
 
   document.querySelectorAll('.btn-qty-minus').forEach(btn => btn.addEventListener('click', (e) => changeQty(e.currentTarget.dataset.index, -1)));
   document.querySelectorAll('.btn-qty-plus').forEach(btn => btn.addEventListener('click', (e) => changeQty(e.currentTarget.dataset.index, 1)));
   document.querySelectorAll('.btn-qty-remove').forEach(btn => btn.addEventListener('click', (e) => removeCartItem(e.currentTarget.dataset.index)));
 }
+
+window.renderCartList = renderCartList;
 
 function toggleProductDetails(index) {
   let box = document.getElementById(`prodDetails-${index}`);
@@ -1715,6 +1745,7 @@ async function finalizeAndConfirmOrderToCloudflare() {
   localStorage.setItem('rorraxy_last_order', JSON.stringify(cloudflareDbPayload));
   localStorage.removeItem('rorraxy_current_checkout');
   localStorage.removeItem(RETAIL_CART_KEY);
+  syncParentBadge();
   showToast("Order Confirmed Successfully!");
   setTimeout(() => {
     window.location.href = `/account.html`;
