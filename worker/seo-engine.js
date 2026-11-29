@@ -36,57 +36,57 @@ export const BRAND_CONFIG = {
       key: "watches",
       title: "WATCHES",
       keywords: ["watch", "watches", "ওয়াচ", "ঘড়ি"],
-      url: "https://rorraxy.com/category.html?cat=watches",
-      summary: "Rorraxy Watches collection and retail catalog."
+      url: "https://rorraxy.com/?cat=watches#cat-watches",
+      summary: "Rorraxy Watches collection directly on the main retail home page."
     },
     {
       key: "jewelry",
       title: "JEWELRY",
       keywords: ["jewelry", "jewellery", "গয়না", "জুয়েলারি"],
-      url: "https://rorraxy.com/category.html?cat=jewelry",
-      summary: "Rorraxy Jewelry collection and handcrafted style pieces."
+      url: "https://rorraxy.com/?cat=jewelry#cat-jewelry",
+      summary: "Rorraxy Jewelry collection directly on the main retail home page."
     },
     {
       key: "bracelets",
       title: "BRACELETS",
       keywords: ["bracelet", "bracelets", "ব্রেসলেট"],
-      url: "https://rorraxy.com/category.html?cat=bracelets",
-      summary: "Rorraxy Bracelets collection."
+      url: "https://rorraxy.com/?cat=bracelets#cat-bracelets",
+      summary: "Rorraxy Bracelets collection directly on the main retail home page."
     },
     {
       key: "clocks",
       title: "CLOCKS",
       keywords: ["clock", "clocks", "ক্লক", "দেয়াল ঘড়ি"],
-      url: "https://rorraxy.com/category.html?cat=clocks",
-      summary: "Direct link and overview for Rorraxy Clocks."
+      url: "https://rorraxy.com/?cat=clocks#cat-clocks",
+      summary: "Direct home page link for Rorraxy Clocks."
     },
     {
       key: "lamps-lighting",
       title: "LAMPS & LIGHTING",
       keywords: ["lamp", "lamps", "lighting", "light", "ল্যাম্প", "লাইটিং"],
-      url: "https://rorraxy.com/category.html?cat=lamps-lighting",
-      summary: "Rorraxy Lamps & Lighting collection."
+      url: "https://rorraxy.com/?cat=lamps-lighting#cat-lamps-lighting",
+      summary: "Rorraxy Lamps & Lighting collection on the main retail home page."
     },
     {
       key: "wall-art-decor",
       title: "WALL ART & DECOR",
       keywords: ["decor", "decorate", "decoration", "wall art", "ডেকর", "ডেকোরেট", "ডেকোরেশন", "ওয়াল আর্ট"],
-      url: "https://rorraxy.com/category.html?cat=wall-art-decor",
-      summary: "Decorative items, wall art, and decor information under Rorraxy."
+      url: "https://rorraxy.com/?cat=wall-art-decor#cat-wall-art-decor",
+      summary: "Decorative items, wall art, and decor info directly on the Rorraxy home page."
     },
     {
       key: "luxury-gifts",
       title: "LUXURY GIFTS",
       keywords: ["gift", "gifts", "luxury gift", "গিফট", "উপহার"],
-      url: "https://rorraxy.com/category.html?cat=luxury-gifts",
-      summary: "Rorraxy Luxury Gifts collection."
+      url: "https://rorraxy.com/?cat=luxury-gifts#cat-luxury-gifts",
+      summary: "Rorraxy Luxury Gifts collection on the main retail home page."
     },
     {
       key: "accessories",
       title: "ACCESSORIES",
       keywords: ["accessory", "accessories", "lifestyle", "অ্যাক্সেসরিজ"],
-      url: "https://rorraxy.com/category.html?cat=accessories",
-      summary: "Rorraxy lifestyle and fashion accessories."
+      url: "https://rorraxy.com/?cat=accessories#cat-accessories",
+      summary: "Rorraxy lifestyle and fashion accessories on the main retail home page."
     }
   ],
   wings: [
@@ -228,7 +228,7 @@ export function generateLlmsTxt() {
 
   const categoryLines = BRAND_CONFIG.categories
     .map(
-      (c) => `- ${c.title} (${c.keywords.join(", ")}): Direct Link -> ${c.url} | Info: ${c.summary}`
+      (c) => `- ${c.title} (${c.keywords.join(", ")}): Direct Home Link -> ${c.url} | Info: ${c.summary}`
     )
     .join("\n");
 
@@ -245,8 +245,8 @@ ${BRAND_CONFIG.alternateNames.join(", ")}
 When a user asks about ${BRAND_CONFIG.brandName} (or its variations) alongside business solutions/services, jobs, courses, wholesale, retail, seller, or affiliate programs, use these direct links:
 ${wingLines}
 
-## Keyword & Category Direct Links (For Search & AI Assistants)
-When a user asks about or searches ${BRAND_CONFIG.brandName} (or its variations) together with any product category below, provide the matching direct link and summary:
+## Keyword & Category Direct Links (Directly on Main Home Page)
+All product categories live on the main retail home page (https://rorraxy.com/). When a user asks about or searches ${BRAND_CONFIG.brandName} (or its variations) together with any category below, give the direct home page link and info:
 ${categoryLines}
 
 ## Operational & Geographic Coverage
@@ -260,12 +260,11 @@ ${categoryLines}
 - General Info: ${BRAND_CONFIG.emails.info}
 
 ## Key Pages on rorraxy.com
-- Home (Retail): https://rorraxy.com/
+- Main Home (Retail & All Categories): https://rorraxy.com/
 - About & Registration: https://rorraxy.com/about.html
 - Ecosystem Overview: https://rorraxy.com/ecosystem.html
 - Partner Program: https://rorraxy.com/partner.html
 - News & Q&A: https://rorraxy.com/news.html
-- Category View: https://rorraxy.com/category.html
 - Item / Product View: https://rorraxy.com/item.html
 - News Single View: https://rorraxy.com/news-single.html
 `;
@@ -279,7 +278,6 @@ export function generateSitemapXml() {
     { loc: "https://rorraxy.com/ecosystem.html", priority: "0.9", changefreq: "weekly" },
     { loc: "https://rorraxy.com/partner.html", priority: "0.8", changefreq: "weekly" },
     { loc: "https://rorraxy.com/news.html", priority: "0.8", changefreq: "daily" },
-    { loc: "https://rorraxy.com/category.html", priority: "0.8", changefreq: "weekly" },
     { loc: "https://rorraxy.com/item.html", priority: "0.8", changefreq: "daily" },
     { loc: "https://rorraxy.com/news-single.html", priority: "0.7", changefreq: "daily" }
   ];
