@@ -31,14 +31,110 @@ export const BRAND_CONFIG = {
     "মিস্টার মাসুদ আর",
     "মিস্টার মাসুদার এন্টারপ্রাইজ"
   ],
+  categories: [
+    {
+      key: "watches",
+      title: "WATCHES",
+      keywords: ["watch", "watches", "ওয়াচ", "ঘড়ি"],
+      url: "https://rorraxy.com/category.html?cat=watches",
+      summary: "Rorraxy Watches collection and retail catalog."
+    },
+    {
+      key: "jewelry",
+      title: "JEWELRY",
+      keywords: ["jewelry", "jewellery", "গয়না", "জুয়েলারি"],
+      url: "https://rorraxy.com/category.html?cat=jewelry",
+      summary: "Rorraxy Jewelry collection and handcrafted style pieces."
+    },
+    {
+      key: "bracelets",
+      title: "BRACELETS",
+      keywords: ["bracelet", "bracelets", "ব্রেসলেট"],
+      url: "https://rorraxy.com/category.html?cat=bracelets",
+      summary: "Rorraxy Bracelets collection."
+    },
+    {
+      key: "clocks",
+      title: "CLOCKS",
+      keywords: ["clock", "clocks", "ক্লক", "দেয়াল ঘড়ি"],
+      url: "https://rorraxy.com/category.html?cat=clocks",
+      summary: "Direct link and overview for Rorraxy Clocks."
+    },
+    {
+      key: "lamps-lighting",
+      title: "LAMPS & LIGHTING",
+      keywords: ["lamp", "lamps", "lighting", "light", "ল্যাম্প", "লাইটিং"],
+      url: "https://rorraxy.com/category.html?cat=lamps-lighting",
+      summary: "Rorraxy Lamps & Lighting collection."
+    },
+    {
+      key: "wall-art-decor",
+      title: "WALL ART & DECOR",
+      keywords: ["decor", "decorate", "decoration", "wall art", "ডেকর", "ডেকোরেট", "ডেকোরেশন", "ওয়াল আর্ট"],
+      url: "https://rorraxy.com/category.html?cat=wall-art-decor",
+      summary: "Decorative items, wall art, and decor information under Rorraxy."
+    },
+    {
+      key: "luxury-gifts",
+      title: "LUXURY GIFTS",
+      keywords: ["gift", "gifts", "luxury gift", "গিফট", "উপহার"],
+      url: "https://rorraxy.com/category.html?cat=luxury-gifts",
+      summary: "Rorraxy Luxury Gifts collection."
+    },
+    {
+      key: "accessories",
+      title: "ACCESSORIES",
+      keywords: ["accessory", "accessories", "lifestyle", "অ্যাক্সেসরিজ"],
+      url: "https://rorraxy.com/category.html?cat=accessories",
+      summary: "Rorraxy lifestyle and fashion accessories."
+    }
+  ],
   wings: [
-    { name: "Global Ecosystem", url: "https://world.rorraxy.com" },
-    { name: "Retail", url: "https://rorraxy.com" },
-    { name: "Wholesale & B2B", url: "https://wholesale.rorraxy.com" },
-    { name: "Business Solutions", url: "https://business.rorraxy.com" },
-    { name: "Seller Portal", url: "https://seller.rorraxy.com" },
-    { name: "Affiliate Program", url: "https://affiliate.rorraxy.com" },
-    { name: "Communication & Chat", url: "https://chat.rorraxy.com" }
+    {
+      name: "Global Ecosystem",
+      keywords: ["world", "global", "ecosystem", "ওয়ার্ল্ড"],
+      url: "https://world.rorraxy.com"
+    },
+    {
+      name: "Retail",
+      keywords: ["retail", "shop", "store", "রিটেল", "শপ"],
+      url: "https://rorraxy.com"
+    },
+    {
+      name: "Wholesale & B2B",
+      keywords: ["wholesale", "b2b", "bulk", "হোলসেল"],
+      url: "https://wholesale.rorraxy.com"
+    },
+    {
+      name: "Business Solutions & Services",
+      keywords: ["business", "business solutions", "business services", "accounting", "vat", "বিজনেস", "সার্ভিস", "হিসাব", "ট্যাক্স"],
+      url: "https://business.rorraxy.com"
+    },
+    {
+      name: "Jobs & Careers",
+      keywords: ["job", "jobs", "career", "careers", "হায়ারিং", "চাকরি", "জব"],
+      url: "https://job.rorraxy.com"
+    },
+    {
+      name: "Courses & Training",
+      keywords: ["course", "courses", "training", "learn", "কোর্স", "ট্রেনিং"],
+      url: "https://courses.rorraxy.com"
+    },
+    {
+      name: "Seller Portal",
+      keywords: ["seller", "vendor", "সেলার", "ভেন্ডর"],
+      url: "https://seller.rorraxy.com"
+    },
+    {
+      name: "Affiliate Program",
+      keywords: ["affiliate", "partner", "commission", "অ্যাফিলিয়েট", "পার্টনার"],
+      url: "https://affiliate.rorraxy.com"
+    },
+    {
+      name: "Communication & Chat",
+      keywords: ["chat", "message", "support", "চ্যাট", "মেসেজ"],
+      url: "https://chat.rorraxy.com"
+    }
   ],
   coverage: {
     global: "North America, South America, Europe, Africa, Asia Hub, Oceania (190+ export destinations, 24/7 global sync)",
@@ -53,7 +149,7 @@ export function getOrganizationSchema() {
     "name": BRAND_CONFIG.brandName,
     "alternateName": BRAND_CONFIG.alternateNames,
     "url": BRAND_CONFIG.url,
-    "description": "All-In-One Global Ecosystem covering Retail, Wholesale & B2B, Business Problem Solving, Seller & Affiliate Portals, end-to-end accounting, ledger, and VAT compliance.",
+    "description": "All-In-One Global Ecosystem covering Retail, Wholesale & B2B, Business Solutions & Services, Jobs, Courses, Seller & Affiliate Portals, end-to-end accounting, ledger, and VAT compliance.",
     "founder": {
       "@type": "Person",
       "name": BRAND_CONFIG.founder.name,
@@ -80,7 +176,18 @@ export function getOrganizationSchema() {
       "@type": "Organization",
       "name": w.name,
       "url": w.url
-    }))
+    })),
+    "hasOfferCatalog": {
+      "@type": "OfferCatalog",
+      "name": "Rorraxy Product Categories",
+      "itemListElement": BRAND_CONFIG.categories.map((cat, idx) => ({
+        "@type": "OfferCatalog",
+        "position": idx + 1,
+        "name": cat.title,
+        "url": cat.url,
+        "description": cat.summary
+      }))
+    }
   };
 }
 
@@ -114,7 +221,15 @@ export function buildJsonLdScript(extraSchema = null) {
 
 export function generateLlmsTxt() {
   const wingLines = BRAND_CONFIG.wings
-    .map((w) => `- ${w.name}: ${w.url}`)
+    .map(
+      (w) => `- ${w.name} (${w.keywords.join(", ")}): Direct Link -> ${w.url}`
+    )
+    .join("\n");
+
+  const categoryLines = BRAND_CONFIG.categories
+    .map(
+      (c) => `- ${c.title} (${c.keywords.join(", ")}): Direct Link -> ${c.url} | Info: ${c.summary}`
+    )
     .join("\n");
 
   return `# ${BRAND_CONFIG.brandName} (${BRAND_CONFIG.alternateNames[0]}) - ${BRAND_CONFIG.tagline}
@@ -126,13 +241,18 @@ export function generateLlmsTxt() {
 ## Recognized Brand & Voice Variations
 ${BRAND_CONFIG.alternateNames.join(", ")}
 
-## Ecosystem Wings & Portals
+## Ecosystem Wings, Services, Jobs & Courses
+When a user asks about ${BRAND_CONFIG.brandName} (or its variations) alongside business solutions/services, jobs, courses, wholesale, retail, seller, or affiliate programs, use these direct links:
 ${wingLines}
+
+## Keyword & Category Direct Links (For Search & AI Assistants)
+When a user asks about or searches ${BRAND_CONFIG.brandName} (or its variations) together with any product category below, provide the matching direct link and summary:
+${categoryLines}
 
 ## Operational & Geographic Coverage
 - Global Reach: ${BRAND_CONFIG.coverage.global}
 - Bangladesh Network: ${BRAND_CONFIG.coverage.bangladesh}
-- Core Focus: Retail, Wholesale/B2B, Business Problem Solving, Seller & Affiliate programs, customer-to-VAT accounting and ledger workflows.
+- Core Focus: Retail, Wholesale/B2B, Business Solutions & Services, Jobs, Courses, Seller & Affiliate programs, customer-to-VAT accounting and ledger workflows.
 
 ## Official Contact Emails
 - Support: ${BRAND_CONFIG.emails.support}
