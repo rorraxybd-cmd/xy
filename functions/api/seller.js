@@ -160,16 +160,18 @@ export async function onRequest(context) {
         );
       }
 
+      const existing = await db.prepare("SELECT admin_approval_status, seller_id FROM sellers WHERE email = ?").bind(email).first();
       const emailPrefix = email.split('@')[0].replace(/[^a-z0-9]/g, '').substring(0, 6);
       const fallbackSellerId = `rorraxy-${emailPrefix}-${Math.random().toString(36).substring(2, 8)}`;
-      const finalSellerId = data.seller_id && data.seller_id.startsWith('rorraxy-') ? data.seller_id : fallbackSellerId;
+      const finalSellerId = existing?.seller_id || (data.seller_id && data.seller_id.startsWith('rorraxy-') ? data.seller_id : fallbackSellerId);
+      const preservedStatus = existing?.admin_approval_status === 'approved' ? 'approved' : 'pending';
 
       const sqlUpsert = `
         INSERT INTO sellers (
           seller_id, email, mobile_number, brand_name, full_name, business_desc,
           whatsapp, emergency_phone, country, full_address, doc_type, doc_number,
           trade_license, logo_url, is_verified, admin_approval_status, last_ip, ip_country, user_agent, created_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 'pending', ?, ?, ?, COALESCE((SELECT created_at FROM sellers WHERE email = ?), ?))
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, COALESCE((SELECT created_at FROM sellers WHERE email = ?), ?))
         ON CONFLICT(email) DO UPDATE SET
           seller_id = COALESCE(NULLIF(sellers.seller_id, ''), excluded.seller_id),
           mobile_number = COALESCE(NULLIF(excluded.mobile_number, ''), sellers.mobile_number),
@@ -183,7 +185,7 @@ export async function onRequest(context) {
           doc_type = excluded.doc_type,
           doc_number = excluded.doc_number,
           trade_license = excluded.trade_license,
-          logo_url = excluded.logo_url,
+          logo_url = COALESCE(NULLIF(excluded.logo_url, ''), sellers.logo_url),
           last_ip = excluded.last_ip,
           ip_country = excluded.ip_country,
           user_agent = excluded.user_agent
@@ -204,6 +206,7 @@ export async function onRequest(context) {
         data.doc_number || "",
         data.trade_license || "N/A",
         data.logo_url || "",
+        preservedStatus,
         clientIp,
         country,
         userAgent,
@@ -211,7 +214,7 @@ export async function onRequest(context) {
         now
       ).run();
 
-      const sellerRecord = await db.prepare("SELECT id, seller_id, email FROM sellers WHERE email = ?").bind(email).first();
+      const sellerRecord = await db.prepare("SELECT id, seller_id, email, admin_approval_status FROM sellers WHERE email = ?").bind(email).first();
 
       return new Response(
         JSON.stringify({
@@ -219,6 +222,7 @@ export async function onRequest(context) {
           message: "Seller data saved successfully",
           seller_id: sellerRecord ? sellerRecord.seller_id : finalSellerId,
           email: email,
+          admin_approval_status: sellerRecord ? sellerRecord.admin_approval_status : preservedStatus
         }),
         {
           status: 200,
@@ -229,12 +233,26 @@ export async function onRequest(context) {
 
     if (request.method === "GET") {
       const email = url.searchParams.get("email");
+      const sellerId = url.searchParams.get("seller_id");
       if (email) {
         const sqlFetch = "SELECT * FROM sellers WHERE email = ?";
         const seller = await db.prepare(sqlFetch).bind(email.toLowerCase()).all();
 
         return new Response(
           JSON.stringify({ success: true, data: seller.results }),
+          {
+            status: 200,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          }
+        );
+      }
+
+      if (sellerId) {
+        const sqlFetchId = "SELECT * FROM sellers WHERE seller_id = ?";
+        const sellerById = await db.prepare(sqlFetchId).bind(sellerId).all();
+
+        return new Response(
+          JSON.stringify({ success: true, data: sellerById.results }),
           {
             status: 200,
             headers: { ...corsHeaders, "Content-Type": "application/json" },
