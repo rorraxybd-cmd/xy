@@ -22,29 +22,33 @@ export async function onRequest(context) {
     return json({ success: false, error: "Database binding not found" }, 500);
   }
 
-  // ==== BDT Currency Rate (env.BDT_RATE or default 120) ====
   const BDT_RATE = parseFloat(env.BDT_RATE || "120");
+  const MAX_PRODUCTS_PER_SELLER = 50;
+  const PLATFORM_FEE_RATE = 8;   // 8% Platform Share
+  const AFFILIATE_FEE_RATE = 7;  // 7% Affiliate Share
+  const TOTAL_COMMISSION_RATE = PLATFORM_FEE_RATE + AFFILIATE_FEE_RATE; // 15% Total
 
-  // Helper: Format Price Range String
   function formatRange(min, max, symbol, isBdt = false) {
     const minVal = isBdt ? Math.round(min) : Number(min.toFixed(2));
     const maxVal = isBdt ? Math.round(max) : Number(max.toFixed(2));
     const fmt = (n) => (isBdt ? n.toLocaleString("en-US") : n.toString());
-
     if (minVal <= 0 && maxVal <= 0) return `${symbol}0`;
     if (maxVal <= minVal || maxVal === 0) return `${symbol}${fmt(minVal)}`;
     return `${symbol}${fmt(minVal)} – ${symbol}${fmt(maxVal)}`;
   }
 
-  // Enrich each product with Retail & Wholesale USD/BDT Ranges
   function enrichProductData(row) {
     if (!row || typeof row !== "object") return row;
 
-    // Retail USD
+    const platRate = parseFloat(row.platform_commission_rate) || PLATFORM_FEE_RATE;
+    const affRate = parseFloat(row.affiliate_commission_rate) || AFFILIATE_FEE_RATE;
+    const totalRate = parseFloat(row.total_commission_rate) || (platRate + affRate);
+    const netMultiplier = Math.max(0, (100 - totalRate) / 100);
+    const affMultiplier = affRate / 100;
+    const platMultiplier = platRate / 100;
+
     const rMinUsd = parseFloat(row.retail_min_price) || 0;
     const rMaxUsd = Math.max(parseFloat(row.retail_max_price) || 0, rMinUsd);
-
-    // Retail BDT (Auto calculate if null)
     const rMinBdt =
       row.retail_min_price_bdt != null && row.retail_min_price_bdt !== ""
         ? Math.round(parseFloat(row.retail_min_price_bdt))
@@ -54,11 +58,8 @@ export async function onRequest(context) {
         ? Math.round(parseFloat(row.retail_max_price_bdt))
         : Math.round(rMaxUsd * BDT_RATE);
 
-    // Wholesale USD
     const wMinUsd = parseFloat(row.wholesale_min_price) || 0;
     const wMaxUsd = Math.max(parseFloat(row.wholesale_max_price) || 0, wMinUsd);
-
-    // Wholesale BDT (Auto calculate if null)
     const wMinBdt =
       row.wholesale_min_price_bdt != null && row.wholesale_min_price_bdt !== ""
         ? Math.round(parseFloat(row.wholesale_min_price_bdt))
@@ -70,20 +71,31 @@ export async function onRequest(context) {
 
     return {
       ...row,
+      platform_commission_rate: platRate,
+      affiliate_commission_rate: affRate,
+      total_commission_rate: totalRate,
       retail_min_price: rMinUsd,
       retail_max_price: rMaxUsd,
       retail_min_price_bdt: rMinBdt,
       retail_max_price_bdt: rMaxBdt,
       retail_range_usd: formatRange(rMinUsd, rMaxUsd, "$", false),
       retail_range_bdt: formatRange(rMinBdt, rMaxBdt, "৳", true),
-
+      seller_net_retail_usd: formatRange(rMinUsd * netMultiplier, rMaxUsd * netMultiplier, "$", false),
+      seller_net_retail_bdt: formatRange(rMinBdt * netMultiplier, rMaxBdt * netMultiplier, "৳", true),
+      affiliate_earn_retail_usd: formatRange(rMinUsd * affMultiplier, rMaxUsd * affMultiplier, "$", false),
+      affiliate_earn_retail_bdt: formatRange(rMinBdt * affMultiplier, rMaxBdt * affMultiplier, "৳", true),
+      platform_earn_retail_usd: formatRange(rMinUsd * platMultiplier, rMaxUsd * platMultiplier, "$", false),
+      platform_earn_retail_bdt: formatRange(rMinBdt * platMultiplier, rMaxBdt * platMultiplier, "৳", true),
       wholesale_min_price: wMinUsd,
       wholesale_max_price: wMaxUsd,
       wholesale_min_price_bdt: wMinBdt,
       wholesale_max_price_bdt: wMaxBdt,
       wholesale_range_usd: formatRange(wMinUsd, wMaxUsd, "$", false),
       wholesale_range_bdt: formatRange(wMinBdt, wMaxBdt, "৳", true),
-
+      seller_net_wholesale_usd: formatRange(wMinUsd * netMultiplier, wMaxUsd * netMultiplier, "$", false),
+      seller_net_wholesale_bdt: formatRange(wMinBdt * netMultiplier, wMaxBdt * netMultiplier, "৳", true),
+      affiliate_earn_wholesale_usd: formatRange(wMinUsd * affMultiplier, wMaxUsd * affMultiplier, "$", false),
+      affiliate_earn_wholesale_bdt: formatRange(wMinBdt * affMultiplier, wMaxBdt * affMultiplier, "৳", true),
       bdt_rate: BDT_RATE,
     };
   }
@@ -91,40 +103,37 @@ export async function onRequest(context) {
   try {
     const url = new URL(request.url);
 
-    // ========== GET ==========
     if (request.method === "GET") {
       const productCode = url.searchParams.get("code") || url.searchParams.get("id");
       const sku = url.searchParams.get("sku");
       const sellerId = url.searchParams.get("seller_id");
       const mode = url.searchParams.get("mode");
+      const category = url.searchParams.get("category");
 
       let query = "SELECT * FROM products";
       const params = [];
       const conditions = [];
 
       if (productCode) {
-        conditions.push(
-          "(product_code = ? OR id = ? OR UPPER(TRIM(sku)) = UPPER(TRIM(?)))"
-        );
+        conditions.push("(product_code = ? OR id = ? OR UPPER(TRIM(sku)) = UPPER(TRIM(?)))");
         params.push(productCode.trim(), productCode.trim(), productCode.trim());
       }
-
       if (sku) {
         conditions.push("UPPER(TRIM(sku)) = UPPER(TRIM(?))");
         params.push(sku.trim());
       }
-
       if (sellerId) {
         conditions.push("seller_id = ?");
         params.push(sellerId.trim());
       }
-
+      if (category && category.toLowerCase() !== "all") {
+        conditions.push("LOWER(TRIM(category)) = LOWER(TRIM(?))");
+        params.push(category.trim());
+      }
       if (mode && mode.toLowerCase() !== "all") {
         const cleanMode = mode.toLowerCase().trim();
         if (cleanMode === "wholesale" || cleanMode === "retail") {
-          conditions.push(
-            "(LOWER(upload_mode) = ? OR LOWER(upload_mode) = 'both' OR upload_mode IS NULL OR upload_mode = '')"
-          );
+          conditions.push("(LOWER(upload_mode) = ? OR LOWER(upload_mode) = 'both' OR upload_mode IS NULL OR upload_mode = '')");
           params.push(cleanMode);
         } else {
           conditions.push("LOWER(upload_mode) = ?");
@@ -132,17 +141,21 @@ export async function onRequest(context) {
         }
       }
 
-      if (conditions.length > 0) {
-        query += " WHERE " + conditions.join(" AND ");
-      }
-
+      if (conditions.length > 0) query += " WHERE " + conditions.join(" AND ");
       query += " ORDER BY created_at DESC";
+
       const { results } = await db.prepare(query).bind(...params).all();
       const data = (results || []).map(enrichProductData);
-      return json({ success: true, data, bdt_rate: BDT_RATE });
+      return json({
+        success: true,
+        data,
+        bdt_rate: BDT_RATE,
+        platform_commission_rate: PLATFORM_FEE_RATE,
+        affiliate_commission_rate: AFFILIATE_FEE_RATE,
+        total_commission_rate: TOTAL_COMMISSION_RATE,
+      });
     }
 
-    // ========== POST (Create) ==========
     if (request.method === "POST") {
       const body = await request.json();
 
@@ -153,17 +166,23 @@ export async function onRequest(context) {
         return json({ success: false, error: "Title is required." }, 400);
       }
 
-      const cleanSku = String(body.sku).trim().toUpperCase();
+      if (body.seller_id) {
+        const countRow = await db
+          .prepare("SELECT COUNT(*) as total FROM products WHERE seller_id = ?")
+          .bind(body.seller_id)
+          .first();
+        if ((countRow?.total || 0) >= MAX_PRODUCTS_PER_SELLER) {
+          return json({ success: false, error: `Maximum ${MAX_PRODUCTS_PER_SELLER} products allowed per seller.` }, 403);
+        }
+      }
 
+      const cleanSku = String(body.sku).trim().toUpperCase();
       const existing = await db
         .prepare("SELECT id FROM products WHERE UPPER(TRIM(sku)) = ?")
         .bind(cleanSku)
         .first();
       if (existing) {
-        return json(
-          { success: false, error: "SKU already exists. Please use a unique SKU." },
-          409
-        );
+        return json({ success: false, error: "SKU already exists. Use a unique SKU." }, 409);
       }
 
       const rMin = parseFloat(body.retail_min_price) || 0;
@@ -181,10 +200,11 @@ export async function onRequest(context) {
           seller_id, seller_email, product_code, sku, title, upload_mode, category,
           retail_min_price, retail_max_price, retail_min_price_bdt, retail_max_price_bdt,
           wholesale_min_price, wholesale_max_price, wholesale_min_price_bdt, wholesale_max_price_bdt,
+          platform_commission_rate, affiliate_commission_rate, total_commission_rate,
           stock, moq, discount_rate, image_url, images_json, variants_sku_json,
           video_url, youtube_video, youtube_live, facebook_live,
           target_country, allow_custom_note, chat_with_seller, description, like_count, created_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, datetime('now'))
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, datetime('now'))
       `;
 
       const result = await db
@@ -205,20 +225,15 @@ export async function onRequest(context) {
           wMax,
           wMinBdt,
           wMaxBdt,
+          PLATFORM_FEE_RATE,
+          AFFILIATE_FEE_RATE,
+          TOTAL_COMMISSION_RATE,
           parseInt(body.stock) || 0,
           parseInt(body.moq) || 1,
           body.discount_rate ?? "0",
           body.image_url || null,
-          body.images_json
-            ? typeof body.images_json === "string"
-              ? body.images_json
-              : JSON.stringify(body.images_json)
-            : null,
-          body.variants_sku_json
-            ? typeof body.variants_sku_json === "string"
-              ? body.variants_sku_json
-              : JSON.stringify(body.variants_sku_json)
-            : null,
+          body.images_json ? (typeof body.images_json === "string" ? body.images_json : JSON.stringify(body.images_json)) : null,
+          body.variants_sku_json ? (typeof body.variants_sku_json === "string" ? body.variants_sku_json : JSON.stringify(body.variants_sku_json)) : null,
           body.video_url || null,
           body.youtube_video || null,
           body.youtube_live || null,
@@ -232,33 +247,26 @@ export async function onRequest(context) {
 
       return json({
         success: true,
-        message: "Handcraft product saved with price range successfully!",
+        message: "Product uploaded successfully!",
         id: result.meta?.last_row_id ?? null,
         sku: cleanSku,
+        platform_commission_rate: PLATFORM_FEE_RATE,
+        affiliate_commission_rate: AFFILIATE_FEE_RATE,
+        total_commission_rate: TOTAL_COMMISSION_RATE,
         bdt_rate: BDT_RATE,
       });
     }
 
-    // ========== PUT (Update) ==========
     if (request.method === "PUT") {
       const body = await request.json();
-      const targetId =
-        body.id || url.searchParams.get("id") || body.product_code || body.sku;
-
-      if (!targetId) {
-        return json({ success: false, error: "Product ID / SKU is required." }, 400);
-      }
+      const targetId = body.id || url.searchParams.get("id") || body.product_code || body.sku;
+      if (!targetId) return json({ success: false, error: "Product ID / SKU is required." }, 400);
 
       const target = await db
-        .prepare(
-          "SELECT id, sku FROM products WHERE id = ? OR product_code = ? OR UPPER(TRIM(sku)) = UPPER(TRIM(?)) LIMIT 1"
-        )
+        .prepare("SELECT id, sku FROM products WHERE id = ? OR product_code = ? OR UPPER(TRIM(sku)) = UPPER(TRIM(?)) LIMIT 1")
         .bind(targetId, targetId, targetId)
         .first();
-
-      if (!target) {
-        return json({ success: false, error: "Product not found." }, 404);
-      }
+      if (!target) return json({ success: false, error: "Product not found." }, 404);
 
       if (body.sku) {
         const newSku = String(body.sku).trim().toUpperCase();
@@ -266,9 +274,7 @@ export async function onRequest(context) {
           .prepare("SELECT id FROM products WHERE UPPER(TRIM(sku)) = ? AND id != ?")
           .bind(newSku, target.id)
           .first();
-        if (dup) {
-          return json({ success: false, error: "SKU already exists." }, 409);
-        }
+        if (dup) return json({ success: false, error: "SKU already exists." }, 409);
       }
 
       const allowedFields = [
@@ -286,23 +292,16 @@ export async function onRequest(context) {
       for (const field of allowedFields) {
         if (body[field] === undefined) continue;
         let val = body[field];
-
         if (field === "sku" && val !== null) val = String(val).trim().toUpperCase();
         if ((field === "images_json" || field === "variants_sku_json") && val !== null && typeof val !== "string") {
           val = JSON.stringify(val);
         }
-        if (field === "allow_custom_note" || field === "chat_with_seller") {
-          val = val ? 1 : 0;
-        }
-
+        if (field === "allow_custom_note" || field === "chat_with_seller") val = val ? 1 : 0;
         setParts.push(`${field} = ?`);
         values.push(val);
       }
 
-      if (setParts.length === 0) {
-        return json({ success: false, error: "No fields to update." }, 400);
-      }
-
+      if (setParts.length === 0) return json({ success: false, error: "No fields to update." }, 400);
       values.push(target.id);
 
       const result = await db
@@ -317,24 +316,14 @@ export async function onRequest(context) {
       });
     }
 
-    // ========== DELETE ==========
     if (request.method === "DELETE") {
-      const deleteId =
-        url.searchParams.get("id") ||
-        url.searchParams.get("sku") ||
-        url.pathname.split("/").pop();
-
+      const deleteId = url.searchParams.get("id") || url.searchParams.get("sku") || url.pathname.split("/").pop();
       if (!deleteId || deleteId === "products") {
-        return json(
-          { success: false, error: "Valid Product ID / SKU is required." },
-          400
-        );
+        return json({ success: false, error: "Valid Product ID / SKU is required." }, 400);
       }
 
       const result = await db
-        .prepare(
-          "DELETE FROM products WHERE id = ? OR product_code = ? OR UPPER(TRIM(sku)) = UPPER(TRIM(?))"
-        )
+        .prepare("DELETE FROM products WHERE id = ? OR product_code = ? OR UPPER(TRIM(sku)) = UPPER(TRIM(?))")
         .bind(deleteId, deleteId, deleteId)
         .run();
 
