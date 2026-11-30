@@ -77,6 +77,7 @@ button, input, textarea { font-family: var(--font-main); border: none; outline: 
 .floating-search-input { flex: 1; background: transparent; color: #ffffff; font-size: 0.85rem; }
 .floating-search-input::placeholder { color: #71717a; }
 .floating-search-btn-circle {
+  position: relative; overflow: hidden;
   width: 34px; height: 34px; border-radius: 50%; background: var(--gold); color: #000000;
   font-size: 0.86rem; cursor: pointer; display: flex; align-items: center; justify-content: center;
 }
@@ -110,6 +111,8 @@ button, input, textarea { font-family: var(--font-main); border: none; outline: 
 }
 .side-cart-badge.pink-pop { display: flex !important; animation: pinkBadgePop 0.35s ease; }
 @keyframes pinkBadgePop { 0% { transform: scale(0.75); } 55% { transform: scale(1.22); } 100% { transform: scale(1); } }
+.cart-landing-pulse { animation: cartBouncePop 0.42s cubic-bezier(0.16, 1, 0.3, 1); }
+@keyframes cartBouncePop { 0% { transform: scale(1); } 40% { transform: scale(1.32); } 70% { transform: scale(0.92); } 100% { transform: scale(1); } }
 .action-pure-icon {
   font-size: 1.32rem; line-height: 1.25; background: var(--gold);
   -webkit-background-clip: text; -webkit-text-fill-color: transparent;
@@ -171,29 +174,36 @@ button, input, textarea { font-family: var(--font-main); border: none; outline: 
 
 .reel-card {
   width: 100%; height: 100%; scroll-snap-align: start; scroll-snap-stop: always;
-  display: flex; align-items: center; justify-content: center; padding: 4px 6px 8px 6px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; padding: 2px 6px 2px 6px; flex-shrink: 0;
 }
 .reel-media-box {
-  position: relative; height: 100%; max-height: calc(100dvh - var(--nav-h) - 12px);
+  position: relative; height: 100%; max-height: calc(100dvh - var(--nav-h) - 4px);
   width: auto; max-width: 100%; aspect-ratio: 9 / 16; border-radius: 16px; overflow: hidden;
   background: #000000; cursor: pointer; display: flex; align-items: center; justify-content: center;
 }
 @media (max-width: 480px) { .reel-media-box { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 14px; } }
 .reel-media-box video { width: 100%; height: 100%; object-fit: cover; display: block; background: #000000; }
 
-/* Bottom Dock & Shimmer */
+/* Bottom Dock & Shimmer - Fixed Center Price + Similar & Lowered Seller Profile */
 .reel-bottom-dock {
-  position: absolute; bottom: 12px; left: 12px; right: 58px; z-index: 60;
-  display: flex; flex-direction: column; align-items: flex-start; gap: 8px; pointer-events: none;
+  position: absolute; bottom: 2px; left: 10px; right: 54px; z-index: 60;
+  display: flex; flex-direction: column; align-items: center; gap: 3px; pointer-events: none;
 }
-.reel-middle-controls-row { width: 100%; display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; pointer-events: none; }
+@media (min-width: 768px) {
+  .reel-bottom-dock { left: 14px; right: 14px; bottom: 4px; }
+}
+.reel-middle-controls-row {
+  width: 100%; display: flex; align-items: center; justify-content: center;
+  gap: 10px; pointer-events: none;
+}
 .reel-bottom-price-overlay {
-  pointer-events: auto; position: relative; overflow: hidden; padding: 6px 11px; border-radius: 12px;
-  background: rgba(0, 0, 0, 0.38); backdrop-filter: blur(4px);
+  pointer-events: auto; position: relative; overflow: hidden; padding: 6px 12px; border-radius: 12px;
+  background: rgba(0, 0, 0, 0.46); backdrop-filter: blur(5px);
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
 }
-.reel-bottom-price-overlay::after, .confirm-order-shimmer-btn::after, .shimmer-back-home-btn::after,
-.direct-cat-card::after, .seller-home-shimmer-btn::after {
+.reel-bottom-price-overlay::after, .reel-similar-popup::after, .reel-bottom-sub-btn::after, .sub-btn::after,
+.floating-search-btn-circle::after, .card-bottom-price-strip::after, .confirm-order-shimmer-btn::after,
+.shimmer-back-home-btn::after, .direct-cat-card::after, .seller-home-shimmer-btn::after {
   content: ''; position: absolute; top: 0; left: -130%; width: 65%; height: 100%;
   background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.08) 38%, rgba(252,246,186,0.3) 50%, rgba(212,175,55,0.14) 62%, transparent 100%);
   transform: skewX(-16deg); animation: softShimmerSweep 3.4s infinite ease-in-out; pointer-events: none;
@@ -213,47 +223,59 @@ button, input, textarea { font-family: var(--font-main); border: none; outline: 
 }
 .disc-flag-emoji { font-size: 0.7rem; line-height: 1; }
 .price-ship-tag { font-size: 0.62rem; font-weight: 800; letter-spacing: 0.25px; white-space: nowrap; }
-
-/* Draggable SIMILAR Action */
+/* Fixed SIMILAR Action with Golden Gradient Icon, Pink Label & Shimmer */
 .reel-similar-popup {
-  pointer-events: auto; background: transparent !important; padding: 4px 6px; cursor: grab;
+  pointer-events: auto; position: relative; overflow: hidden;
+  background: rgba(0, 0, 0, 0.46); backdrop-filter: blur(5px);
+  padding: 6px 11px; border-radius: 12px; cursor: pointer;
   display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 3px; line-height: 1.1; user-select: none; touch-action: none; transition: transform 0.14s ease;
+  gap: 2px; line-height: 1.1; user-select: none; transition: transform 0.14s ease;
 }
-.reel-similar-popup:active { cursor: grabbing; transform: scale(0.95); }
-.ai-golden-icon { display: inline-flex; align-items: center; justify-content: center; font-size: 1.28rem; line-height: 1; }
+.reel-similar-popup:active { transform: scale(0.95); }
+.ai-golden-icon { display: inline-flex; align-items: center; justify-content: center; font-size: 1.24rem; line-height: 1; }
 .ai-golden-icon i {
   background: var(--gold) !important; -webkit-background-clip: text !important; background-clip: text !important;
   -webkit-text-fill-color: transparent !important; color: transparent !important;
   filter: drop-shadow(0 1px 4px rgba(0,0,0,0.9)) drop-shadow(0 0 8px rgba(252,246,186,0.55));
 }
-.reel-similar-label { font-size: 0.62rem; font-weight: 800; letter-spacing: 0.5px; color: var(--pink); text-shadow: 0 1px 3px rgba(0,0,0,0.95); white-space: nowrap; }
-
-/* Seller Bottom Row (Uppercase Brand Name + Logo + Profile Trigger) */
-.reel-seller-subscribe-bar {
-  pointer-events: auto; display: inline-flex; align-items: center; justify-content: flex-start;
-  flex-wrap: nowrap; gap: 9px; padding: 2px 4px; background: transparent !important;
-  cursor: pointer; max-width: 100%; transition: transform 0.15s ease;
+.reel-similar-label {
+  font-size: 0.62rem; font-weight: 800; letter-spacing: 0.5px; color: var(--pink);
+  text-shadow: 0 1px 3px rgba(0,0,0,0.95); white-space: nowrap;
 }
-.reel-seller-subscribe-bar:active { transform: scale(0.97); }
-.reel-seller-avatar-with-plus { position: relative; width: 34px; height: 34px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+
+/* Seller Bottom Row (Lowered right above bottom bar with full SUBSCRIBE pill) */
+.reel-seller-subscribe-bar {
+  pointer-events: auto; align-self: flex-start; display: inline-flex; align-items: center; justify-content: flex-start;
+  flex-wrap: nowrap; gap: 8px; padding: 0 4px 0 2px; background: transparent !important;
+  cursor: pointer; max-width: 100%; width: 100%; min-width: 0; transition: transform 0.15s ease;
+}
+.reel-seller-avatar-with-plus {
+  position: relative; width: 32px; height: 32px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
 .reel-seller-mini-avatar {
-  width: 34px; height: 34px; border-radius: 50%; background: var(--gold); color: #000000;
-  font-size: 0.88rem; font-weight: 800; display: flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px; border-radius: 50%; background: var(--gold); color: #000000;
+  font-size: 0.85rem; font-weight: 800; display: flex; align-items: center; justify-content: center;
   overflow: hidden; box-shadow: 0 3px 10px rgba(0,0,0,0.8);
 }
 .reel-seller-mini-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.reel-seller-bottom-plus {
-  position: absolute; bottom: -3px; left: 50%; transform: translateX(-50%);
-  width: 15px; height: 15px; border-radius: 50%; background: var(--pink); color: #ffffff;
-  font-size: 0.52rem; font-weight: 800; display: flex; align-items: center; justify-content: center;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.85); transition: opacity 0.22s ease, transform 0.22s ease;
-}
-.reel-seller-subscribe-bar.is-subscribed .reel-seller-bottom-plus { opacity: 0; transform: translateX(-50%) scale(0); pointer-events: none; }
 .reel-seller-mini-name {
-  font-size: 0.78rem; font-weight: 800; letter-spacing: 0.5px; color: #ffffff;
+  font-size: 0.76rem; font-weight: 800; letter-spacing: 0.5px; color: #ffffff;
   text-transform: uppercase; text-shadow: 0 1px 3px rgba(0,0,0,0.95);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  min-width: 0; flex: 0 1 auto;
+}
+.reel-bottom-sub-btn {
+  position: relative; overflow: hidden;
+  flex-shrink: 0; background: var(--pink); color: #ffffff; border-radius: 999px;
+  padding: 4px 11px; font-size: 0.58rem; font-weight: 800; letter-spacing: 0.45px;
+  text-transform: uppercase; cursor: pointer; display: inline-flex; align-items: center;
+  justify-content: center; box-shadow: 0 3px 10px rgba(0,0,0,0.75);
+  transition: opacity 0.22s ease, transform 0.22s ease; white-space: nowrap;
+}
+.reel-bottom-sub-btn:active { transform: scale(0.92); }
+.reel-seller-subscribe-bar.is-subscribed .reel-bottom-sub-btn {
+  display: none !important;
 }
 
 /* Grid & Galleries */
@@ -374,6 +396,7 @@ button, input, textarea { font-family: var(--font-main); border: none; outline: 
 }
 .seller-home-shimmer-btn:hover { transform: scale(1.07); }
 .sub-btn {
+  position: relative; overflow: hidden;
   background: var(--pink); color: #ffffff; border-radius: 999px; padding: 6px 16px;
   font-size: 0.7rem; font-weight: 800; letter-spacing: 0.4px; cursor: pointer;
   display: inline-flex; align-items: center; gap: 6px;
@@ -410,8 +433,10 @@ button, input, textarea { font-family: var(--font-main); border: none; outline: 
 /* Particle Effects */
 .luxury-particle { position: fixed; z-index: 99999; pointer-events: none; font-size: 0.92rem; will-change: transform, opacity; }
 .flying-gold-coin {
-  position: fixed; z-index: 99999; width: 32px; height: 32px; border-radius: 50%; background: var(--gold);
-  color: #000000; display: flex; align-items: center; justify-content: center; font-size: 0.95rem; pointer-events: none;
+  position: fixed; top: 0; left: 0; z-index: 99999; width: 32px; height: 32px; border-radius: 50%; background: var(--gold);
+  color: #000000; display: flex; align-items: center; justify-content: center; font-size: 0.95rem;
+  box-shadow: 0 0 16px rgba(252, 246, 186, 0.85), 0 4px 12px rgba(0, 0, 0, 0.65);
+  pointer-events: none; will-change: transform, opacity;
 }
 </style>
 </head>
@@ -436,7 +461,7 @@ button, input, textarea { font-family: var(--font-main); border: none; outline: 
 </div>
 
 <div id="fixedGlobalActionsBar" class="right-vertical-actions">
-  <div class="side-action-item" id="sideCartActionBtn" onclick="openCartDrawerModal()" title="Cart">
+  <div class="side-action-item" id="sideCartActionBtn" onclick="openCartDrawerModal(event)" title="Cart">
     <span class="side-cart-badge" id="sideCartCountBadge">0</span>
     <i class="fa-solid fa-cart-shopping action-pure-icon"></i>
   </div>
@@ -447,16 +472,16 @@ button, input, textarea { font-family: var(--font-main); border: none; outline: 
     <i class="fa-solid fa-heart action-pure-icon"></i>
     <span class="side-count-text" id="sideLoveCountText">12.4K</span>
   </div>
-  <div class="side-action-item" onclick="toggleReelSearchBox()" title="Search">
+  <div class="side-action-item" onclick="toggleReelSearchBox(event)" title="Search">
     <i class="fa-solid fa-magnifying-glass action-pure-icon"></i>
   </div>
   <div class="side-action-item save-action-btn" id="sideSaveActionBtn" onclick="handlePinterestInterception(event,'save')" title="Save">
     <i class="fa-solid fa-bookmark action-pure-icon"></i>
   </div>
-  <div class="side-action-item" onclick="openNewProductsGallery()" title="New Products">
+  <div class="side-action-item" onclick="openNewProductsGallery(event)" title="New Products">
     <span class="side-new-icon-badge">NEW</span>
   </div>
-  <div class="side-action-item" onclick="openTrendingGallery()" title="Trending">
+  <div class="side-action-item" onclick="openTrendingGallery(event)" title="Trending">
     <i class="fa-solid fa-fire action-pure-icon"></i>
     <span class="side-count-text">TRENDING</span>
   </div>
@@ -465,7 +490,7 @@ button, input, textarea { font-family: var(--font-main); border: none; outline: 
 <nav class="bottom-nav-bar">
   <div id="bottomWorldBtn" class="bottom-nav-item" onclick="toggleWorldPortal()"><i class="fa-solid fa-globe"></i><span>WORLD</span></div>
   <div id="bottomCategoryBtn" class="bottom-nav-item" onclick="toggleCategoryModal(event)"><i class="fa-solid fa-list-check"></i><span>CATEGORY</span></div>
-  <div id="bottomBuyBtn" class="bottom-nav-item" onclick="handleBottomBuy()"><i class="fa-solid fa-bag-shopping"></i><span>ORDER NOW</span></div>
+  <div id="bottomBuyBtn" class="bottom-nav-item" onclick="handleBottomBuy(event)"><i class="fa-solid fa-bag-shopping"></i><span>ORDER NOW</span></div>
   <div id="bottomInboxBtn" class="bottom-nav-item" onclick="toggleInboxHub()"><i class="fa-solid fa-inbox"></i><span>INBOX</span></div>
   <div id="bottomHomeToggleBtn" class="bottom-nav-item nav-active" onclick="handleHomeToggle()"><i class="fa-solid fa-house"></i><span>HOME</span></div>
 </nav>
@@ -710,24 +735,56 @@ function getValidLogoUrl(info, prod) {
 }
 
 function spawnLuxuryParticles(x, y, mode = 'subscribe') {
-  const glyphs = mode === 'like' ? ['♥', '✦', '✨', '♥'] : ['✦', '★', '❖', '✧'];
-  const colors = mode === 'like' ? ['#ff2a85', '#ff6ba9', '#fcf6ba', '#ff2a85'] : ['#fcf6ba', '#d4af37', '#10b981', '#bf953f'];
-  for (let i = 0; i < 14; i++) {
+  const presets = {
+    like:      { glyphs: ['♥', '✦', '✨', '♥'], colors: ['#ff2a85', '#ff6ba9', '#fcf6ba', '#ff2a85'], count: 14 },
+    subscribe: { glyphs: ['✦', '★', '❖', '✨'], colors: ['#ff2a85', '#fcf6ba', '#d4af37', '#10b981'], count: 14 },
+    cart:      { glyphs: ['★', '✦', '●', '✨'], colors: ['#fcf6ba', '#d4af37', '#ff2a85', '#10b981'], count: 12 },
+    order:     { glyphs: ['✦', '❖', '★', '✨'], colors: ['#fcf6ba', '#d4af37', '#bf953f', '#ff2a85'], count: 12 },
+    search:    { glyphs: ['✦', '✧', '○', '✨'], colors: ['#fcf6ba', '#38bdf8', '#d4af37', '#ffffff'], count: 10 },
+    save:      { glyphs: ['★', '✦', '❖', '✧'], colors: ['#ff2a85', '#fcf6ba', '#d4af37', '#ff6ba9'], count: 12 },
+    share:     { glyphs: ['➤', '✦', '✧', '✨'], colors: ['#fcf6ba', '#60a5fa', '#d4af37', '#ffffff'], count: 10 },
+    similar:   { glyphs: ['✦', '✨', '★', '✧'], colors: ['#fcf6ba', '#ff2a85', '#d4af37', '#bf953f'], count: 12 },
+    trending:  { glyphs: ['🔥', '✦', '★', '✨'], colors: ['#ff2a85', '#fb923c', '#fcf6ba', '#facc15'], count: 12 },
+    new:       { glyphs: ['✦', '★', '✨', '✧'], colors: ['#fcf6ba', '#d4af37', '#ff2a85', '#ffffff'], count: 12 }
+  };
+  const cfg = presets[mode] || presets.subscribe;
+  const frag = document.createDocumentFragment();
+  const nodes = [];
+  for (let i = 0; i < cfg.count; i++) {
     const el = document.createElement('div');
     el.className = 'luxury-particle';
-    el.textContent = glyphs[i % glyphs.length];
-    el.style.color = colors[i % colors.length];
+    el.textContent = cfg.glyphs[i % cfg.glyphs.length];
+    el.style.color = cfg.colors[i % cfg.colors.length];
     el.style.left = `${x}px`; el.style.top = `${y}px`;
-    document.body.appendChild(el);
-    const angle = (Math.PI * 2 * i) / 14 + (Math.random() - 0.5) * 0.35;
-    const dist = 36 + Math.random() * 48;
+    frag.appendChild(el);
+    nodes.push(el);
+  }
+  document.body.appendChild(frag);
+  nodes.forEach((el, i) => {
+    const angle = (Math.PI * 2 * i) / cfg.count + (Math.random() - 0.5) * 0.35;
+    const dist = 34 + Math.random() * 46;
     const dx = Math.cos(angle) * dist, dy = Math.sin(angle) * dist - 14, rot = (Math.random() - 0.5) * 220;
     const anim = el.animate([
-      { transform: 'translate(-50%, -50%) scale(0.45) rotate(0deg)', opacity: 1 },
-      { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(1.1) rotate(${rot}deg)`, opacity: 0 }
-    ], { duration: 620 + Math.random() * 180, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' });
+      { transform: 'translate(-50%, -50%) scale(0.42) rotate(0deg)', opacity: 1 },
+      { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(1.12) rotate(${rot}deg)`, opacity: 0 }
+    ], { duration: 560 + Math.random() * 160, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' });
     anim.onfinish = () => el.remove();
+  });
+}
+
+function triggerClickParticles(e, mode, fallbackX = window.innerWidth / 2, fallbackY = window.innerHeight / 2) {
+  let x = fallbackX, y = fallbackY;
+  if (e) {
+    const rect = e.currentTarget?.getBoundingClientRect?.();
+    if (rect && rect.width > 0) {
+      x = rect.left + rect.width / 2;
+      y = rect.top + rect.height / 2;
+    } else if (typeof e.clientX === 'number' && e.clientX > 0) {
+      x = e.clientX;
+      y = e.clientY;
+    }
   }
+  spawnLuxuryParticles(x, y, mode);
 }
 
 async function fetchSellerInfo(sellerId) {
@@ -766,28 +823,13 @@ async function syncRightSellerAvatar(prod) {
 }
 
 function makeSimilarDraggable(el) {
-  if (!el || el.dataset.dragBound) return;
-  el.dataset.dragBound = '1';
-  let startX = 0, startY = 0, curX = 0, curY = 0, dragging = false, moved = false;
-  const onDown = (cx, cy) => { dragging = true; moved = false; startX = cx - curX; startY = cy - curY; };
-  const onMove = (cx, cy) => {
-    if (!dragging) return;
-    const nx = cx - startX, ny = cy - startY;
-    if (Math.abs(nx - curX) > 4 || Math.abs(ny - curY) > 4) moved = true;
-    curX = Math.max(-180, Math.min(40, nx)); curY = Math.max(-360, Math.min(20, ny));
-    el.style.transform = `translate3d(${curX}px, ${curY}px, 0)`;
-  };
-  const onUp = () => {
-    if (!dragging) return;
-    dragging = false;
-    if (!moved) openSimilarModal(Number(el.closest('.reel-card')?.dataset.index || currentReelIndex));
-  };
-  el.addEventListener('mousedown', e => { e.stopPropagation(); onDown(e.clientX, e.clientY); });
-  window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
-  window.addEventListener('mouseup', onUp);
-  el.addEventListener('touchstart', e => { e.stopPropagation(); if (e.touches[0]) onDown(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
-  el.addEventListener('touchmove', e => { if (dragging && e.touches[0]) onMove(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
-  el.addEventListener('touchend', e => { e.stopPropagation(); onUp(); });
+  if (!el || el.dataset.simBound) return;
+  el.dataset.simBound = '1';
+  el.addEventListener('click', e => {
+    e.stopPropagation();
+    const idx = Number(el.closest('.reel-card')?.dataset.index ?? currentReelIndex);
+    openSimilarModal(idx);
+  });
 }
 
 function appendReelsBatch(count) {
@@ -820,27 +862,27 @@ function appendReelsBatch(count) {
     card.dataset.index = idx;
 
     card.innerHTML = `
-      <div class="reel-media-box is-buffering" onclick="openBuyPreviewByIndex(${idx})">
+      <div class="reel-media-box is-buffering" onclick="openBuyPreviewByIndex(${idx}, event)">
         <div class="reel-circular-loader"></div>
         <video src="${vidUrl}" poster="${imgs[0]}" ${idx <= 1 ? 'autoplay preload="auto"' : 'preload="none"'} muted loop playsinline></video>
         <div class="reel-bottom-dock">
           <div class="reel-middle-controls-row">
-            <div class="reel-bottom-price-overlay" onclick="event.stopPropagation();openBuyPreviewByIndex(${idx})">
+            <div class="reel-bottom-price-overlay" onclick="event.stopPropagation();openBuyPreviewByIndex(${idx}, event)">
               ${priceBadgeHtml(p, false)}
             </div>
-            <div class="reel-similar-popup" role="button" tabindex="0" aria-label="Similar Items">
+            <div class="reel-similar-popup" role="button" tabindex="0" aria-label="Similar Items" onclick="event.stopPropagation();openSimilarModal(${idx}, event)">
               <span class="ai-golden-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
               <span class="reel-similar-label">SIMILAR</span>
             </div>
           </div>
-          <div class="reel-seller-subscribe-bar ${isSub ? 'is-subscribed' : ''}" onclick="event.stopPropagation();handleBottomSellerClick(event, ${idx})">
-            <div class="reel-seller-avatar-with-plus" onclick="event.stopPropagation();openCurrentSellerProfile(event)">
+          <div class="reel-seller-subscribe-bar ${isSub ? 'is-subscribed' : ''}" onclick="event.stopPropagation();openCurrentSellerProfile(event)">
+            <div class="reel-seller-avatar-with-plus">
               <div class="reel-seller-mini-avatar">
                 ${sLogo ? `<img src="${sLogo}" onerror="this.parentElement.innerHTML='<span>${sLetter}</span>'" alt="${sName}">` : `<span>${sLetter}</span>`}
               </div>
-              <div class="reel-seller-bottom-plus"><i class="fa-solid fa-plus"></i></div>
             </div>
-            <span class="reel-seller-mini-name" onclick="event.stopPropagation();openCurrentSellerProfile(event)">${sName}</span>
+            <span class="reel-seller-mini-name">${sName}</span>
+            <button type="button" class="reel-bottom-sub-btn" onclick="event.stopPropagation();subscribeFromBottomBar(event, ${idx})">SUBSCRIBE</button>
           </div>
         </div>
       </div>
@@ -854,9 +896,6 @@ function appendReelsBatch(count) {
       vid.addEventListener('playing', () => box.classList.remove('is-buffering'));
       vid.addEventListener('canplay', () => box.classList.remove('is-buffering'));
     }
-
-    const simBtn = card.querySelector('.reel-similar-popup');
-    if (simBtn) makeSimilarDraggable(simBtn);
 
     frag.appendChild(card);
     if (window._reelObs) window._reelObs.observe(card);
@@ -969,7 +1008,7 @@ function subscribeFromBottomBar(e, idx) {
     subs.push(sid);
     localStorage.setItem('rorraxy_subs', JSON.stringify(subs));
     const rect = e?.currentTarget?.getBoundingClientRect?.();
-    spawnLuxuryParticles(rect ? rect.left + 20 : window.innerWidth * 0.25, rect ? rect.top + rect.height / 2 : window.innerHeight - 90, 'subscribe');
+    spawnLuxuryParticles(rect ? rect.left + rect.width / 2 : window.innerWidth * 0.35, rect ? rect.top + rect.height / 2 : window.innerHeight - 80, 'subscribe');
     showSoftToast('Subscribed!');
     syncSubscriptionUiForSeller(sid, true);
     fetch('/api/seller/subscribe', {
@@ -1164,7 +1203,8 @@ function prepareGalleryView() {
   $('appContainer')?.classList.add('active-grid'); $('galleryFloatingBackBar')?.classList.add('visible');
 }
 
-function openNewProductsGallery() {
+function openNewProductsGallery(e) {
+  if (e) triggerClickParticles(e, 'new', window.innerWidth - 32, window.innerHeight - 150);
   prepareGalleryView();
   gridSourceList = [...globalMasterProductsList].sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
   gridRenderedCount = 0; gridRenderingActive = true;
@@ -1172,7 +1212,8 @@ function openNewProductsGallery() {
   appendGridChunk(); updateBottomNavActiveState();
 }
 
-function openTrendingGallery() {
+function openTrendingGallery(e) {
+  if (e) triggerClickParticles(e, 'trending', window.innerWidth - 32, window.innerHeight - 96);
   prepareGalleryView();
   gridSourceList = [...globalMasterProductsList].sort((a, b) => {
     const likeDiff = (parseInt(b.like_count, 10) || 0) - (parseInt(a.like_count, 10) || 0);
@@ -1200,41 +1241,36 @@ function appendGridChunk() {
   container.appendChild(frag);
   gridRenderedCount = end;
 }
-
-function openSimilarModal(idx) {
+function openSimilarModal(idx, e) {
+  if (e) triggerClickParticles(e, 'similar', window.innerWidth * 0.62, window.innerHeight - 110);
   const current = activeProductList[idx] || globalMasterProductsList[0];
   if (!current) return;
+  prepareGalleryView();
   const curId = String(current.id || current.product_id);
   const curCat = String(current.category || '').toLowerCase().trim();
   const related = globalMasterProductsList.filter(p => String(p.id || p.product_id) !== curId && String(p.category || '').toLowerCase().trim() === curCat);
   const others = globalMasterProductsList.filter(p => String(p.id || p.product_id) !== curId && String(p.category || '').toLowerCase().trim() !== curCat);
-  similarSourceList = [current, ...shuffleArray(related), ...shuffleArray(others)];
-  similarRenderedCount = 0; similarRenderingActive = true;
-  if ($('similarSubText')) $('similarSubText').textContent = `${(current.category || 'RETAIL').toUpperCase()} • PHOTOS & SIMILAR ITEMS`;
-  if ($('similarGrid')) $('similarGrid').innerHTML = '';
-  appendSimilarChunk();
-  $('similarOverlay').style.display = 'flex';
+  gridSourceList = [current, ...shuffleArray(related), ...shuffleArray(others)];
+  gridRenderedCount = 0;
+  gridRenderingActive = true;
+  if ($('appContainer')) $('appContainer').innerHTML = '';
+  appendGridChunk();
+  updateBottomNavActiveState();
+}
+
+function openBuyPreviewByIndex(idx, e) {
+  if (e) triggerClickParticles(e, 'order', window.innerWidth * 0.42, window.innerHeight - 110);
+  if (activeProductList[idx]) openBuyPreviewModal(activeProductList[idx]);
 }
 
 function appendSimilarChunk() {
-  const grid = $('similarGrid');
-  if (!grid || !similarRenderingActive || similarRenderedCount >= similarSourceList.length) return;
-  const end = Math.min(similarRenderedCount + SIMILAR_CHUNK_SIZE, similarSourceList.length);
-  const frag = document.createDocumentFragment();
-  for (let i = similarRenderedCount; i < end; i++) {
-    const item = similarSourceList[i];
-    const imgs = extractImages(item);
-    const card = document.createElement('div');
-    card.className = 'product-card';
-    card.innerHTML = `<div class="product-media-box"><img src="${imgs[0]}" onerror="this.onerror=null;this.src='${FALLBACK_LOGO}'" loading="lazy" alt="Similar"></div><div class="card-bottom-price-strip">${priceBadgeHtml(item, true)}</div>`;
-    card.addEventListener('click', () => { closeSimilarModal(); openProductInReels(item.id || item.product_id); });
-    frag.appendChild(card);
-  }
-  grid.appendChild(frag);
-  similarRenderedCount = end;
+  appendGridChunk();
 }
 
-function closeSimilarModal() { similarRenderingActive = false; $('similarOverlay').style.display = 'none'; }
+function closeSimilarModal() {
+  similarRenderingActive = false;
+  if ($('similarOverlay')) $('similarOverlay').style.display = 'none';
+}
 
 function openProductInReels(pid) {
   const target = globalMasterProductsList.find(p => String(p.id || p.product_id) === String(pid)) || globalMasterProductsList[0];
@@ -1244,8 +1280,6 @@ function openProductInReels(pid) {
   activeProductList = getVideoOnlyList([target, ...shuffleArray(related), ...shuffleArray(others)]);
   openReelsModal(0);
 }
-
-function openBuyPreviewByIndex(idx) { if (activeProductList[idx]) openBuyPreviewModal(activeProductList[idx]); }
 
 function openBuyPreviewModal(product) {
   if (!product) return;
@@ -1338,24 +1372,57 @@ function selectToCart(e) {
   });
 
   localStorage.setItem('rorraxy_cart', JSON.stringify(cart));
-  syncCartBadges(); animateCoinToInbox(e); showSoftToast('Added to Cart!'); closeBuyPreview();
+  triggerClickParticles(e, 'order', window.innerWidth / 2, window.innerHeight * 0.68);
+  animateCoinToInbox(e);
+  showSoftToast('Added to Cart!');
+  closeBuyPreview();
 }
 
 function animateCoinToInbox(e) {
   const target = $('sideCartActionBtn') || $('bottomInboxBtn');
   const r = target ? target.getBoundingClientRect() : null;
-  const tx = r ? r.left + r.width / 2 : window.innerWidth - 28, ty = r ? r.top + r.height / 2 : window.innerHeight - 280;
-  const sx = e?.clientX || window.innerWidth / 2, sy = e?.clientY || window.innerHeight / 2;
+  const tx = r ? r.left + r.width / 2 : window.innerWidth - 28;
+  const ty = r ? r.top + r.height / 2 : window.innerHeight - 310;
+  const rect = e?.currentTarget?.getBoundingClientRect?.();
+  const sx = e?.clientX || (rect ? rect.left + rect.width / 2 : window.innerWidth / 2);
+  const sy = e?.clientY || (rect ? rect.top + rect.height / 2 : window.innerHeight * 0.65);
+
+  // Smooth elevated Bezier arc control point for professional flight trajectory
+  const cx = (sx + tx) * 0.5 + (sx < tx ? -45 : 45);
+  const cy = Math.min(sy, ty) - 95;
+
   const coin = document.createElement('div');
-  coin.className = 'flying-gold-coin'; coin.innerHTML = '<i class="fa-solid fa-coins"></i>';
-  coin.style.left = `${sx - 16}px`; coin.style.top = `${sy - 16}px`;
+  coin.className = 'flying-gold-coin';
+  coin.innerHTML = '<i class="fa-solid fa-coins"></i>';
   document.body.appendChild(coin);
+
+  const duration = 560;
   const start = performance.now();
   function frame(now) {
-    const t = Math.min((now - start) / 500, 1);
-    coin.style.left = `${sx + (tx - sx) * t - 16}px`; coin.style.top = `${sy + (ty - sy) * t - 16}px`;
-    coin.style.transform = `scale(${1 - 0.55 * t}) rotate(${540 * t}deg)`; coin.style.opacity = String(1 - t * 0.6);
-    if (t < 1) requestAnimationFrame(frame); else coin.remove();
+    const rawT = Math.min((now - start) / duration, 1);
+    // Smooth easeInOutCubic for natural acceleration & soft landing
+    const t = rawT < 0.5 ? 4 * rawT * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 3) / 2;
+    const inv = 1 - t;
+    const x = inv * inv * sx + 2 * inv * t * cx + t * t * tx;
+    const y = inv * inv * sy + 2 * inv * t * cy + t * t * ty;
+    const scale = 1.12 - 0.58 * t;
+    const rot = 620 * t;
+
+    coin.style.transform = `translate3d(${x - 16}px, ${y - 16}px, 0) scale(${scale}) rotate(${rot}deg)`;
+    coin.style.opacity = String(rawT > 0.85 ? (1 - rawT) / 0.15 : 1);
+
+    if (rawT < 1) {
+      requestAnimationFrame(frame);
+    } else {
+      coin.remove();
+      syncCartBadges();
+      spawnLuxuryParticles(tx, ty, 'cart');
+      if (target) {
+        target.classList.remove('cart-landing-pulse');
+        void target.offsetWidth;
+        target.classList.add('cart-landing-pulse');
+      }
+    }
   }
   requestAnimationFrame(frame);
 }
@@ -1418,7 +1485,8 @@ function toggleInboxHub() {
   }
 }
 
-function openCartDrawerModal() {
+function openCartDrawerModal(e) {
+  if (e) triggerClickParticles(e, 'cart', window.innerWidth - 32, window.innerHeight - 320);
   const drawer = $('cartDrawerOverlay');
   if (!drawer) return;
   if (drawer.style.display === 'flex') { drawer.style.display = 'none'; return; }
@@ -1428,7 +1496,8 @@ function openCartDrawerModal() {
   drawer.style.display = 'flex'; updateBottomNavActiveState();
 }
 
-function handleBottomBuy() {
+function handleBottomBuy(e) {
+  if (e) triggerClickParticles(e, 'order', window.innerWidth / 2, window.innerHeight - 28);
   if ($('buyPreviewOverlay')?.style.display === 'flex') { closeBuyPreview(); return; }
   $('categoryTransparentOverlay').style.display = 'none'; $('inboxHubOverlay').style.display = 'none'; $('cartDrawerOverlay').style.display = 'none';
   closeSellerProfileModal(); closeSimilarModal(); closeSavedGalleryModal();
@@ -1465,8 +1534,8 @@ function updateBottomNavActiveState() {
   $('bottomCategoryBtn')?.classList.toggle('nav-active', catOpen);
   $('bottomHomeToggleBtn')?.classList.toggle('nav-active', !buyOpen && !inbOpen && !cartOpen && !catOpen && !gridOpen);
 }
-
-function toggleReelSearchBox() {
+function toggleReelSearchBox(e) {
+  if (e) triggerClickParticles(e, 'search', window.innerWidth - 32, window.innerHeight - 240);
   const sb = $('floatingSearchContainer');
   if (!sb) return;
   sb.classList.toggle('search-hidden');
@@ -1499,15 +1568,23 @@ function handlePinterestInterception(e, kind) {
     }
     updateSideActionsState();
   } else if (kind === 'save') {
+    triggerClickParticles(e, 'save', window.innerWidth - 32, window.innerHeight - 195);
     let saved = JSON.parse(localStorage.getItem('rorraxy_saved_items') || '[]');
     if (!saved.some(x => String(x.id || x.product_id) === id)) {
       saved.push(p); localStorage.setItem('rorraxy_saved_items', JSON.stringify(saved));
       updateSideActionsState(); showSoftToast('Saved! Tap again to view');
     } else openSavedGalleryModal();
   } else if (kind === 'share') {
+    triggerClickParticles(e, 'share', window.innerWidth - 32, window.innerHeight - 290);
     const url = `${window.location.origin}/index.html?product=${encodeURIComponent(id)}`;
     if (navigator.share) navigator.share({ title: 'rorraxy retail', url }).catch(() => {});
-    else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => showSoftToast('Link copied')).catch(() => {});
+    else {
+      const ta = document.createElement('textarea');
+      ta.value = url; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showSoftToast('Link copied'); } catch (err) {}
+      ta.remove();
+    }
   }
 }
 
@@ -1608,7 +1685,9 @@ window.addEventListener('DOMContentLoaded', () => {
   }, { passive: true });
 
   const sInput = $('floatingSearchInput'), sBtn = $('floatingSearchBtn');
-  const runSearch = () => {
+  const runSearch = (e) => {
+    const btnRect = sBtn?.getBoundingClientRect?.();
+    if (btnRect && btnRect.width > 0) spawnLuxuryParticles(btnRect.left + btnRect.width / 2, btnRect.top + btnRect.height / 2, 'search');
     const q = (sInput?.value || '').trim().toLowerCase();
     if (!q) { handleHomeToggle(); return; }
     const hits = globalMasterProductsList.filter(p => `${p.title || ''} ${p.category || ''} ${p.description || ''}`.toLowerCase().includes(q));
@@ -1616,7 +1695,7 @@ window.addEventListener('DOMContentLoaded', () => {
     openReelsModal(0);
   };
   sBtn?.addEventListener('click', runSearch);
-  sInput?.addEventListener('keypress', e => { if (e.key === 'Enter') runSearch(); });
+  sInput?.addEventListener('keypress', e => { if (e.key === 'Enter') runSearch(e); });
 });
 
 window.addEventListener('storage', e => { if (e.key === 'rorraxy_cart') syncCartBadges(); });
