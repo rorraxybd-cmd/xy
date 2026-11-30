@@ -10,26 +10,22 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.19/css/intlTelInput.css"/>
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
     <style>
         :root {
             --bg-retail: #050508;
-            --glass-bg: rgba(18, 18, 28, 0.75);
-            --glass-card-inner: rgba(26, 26, 40, 0.72);
-            --glass-input: rgba(10, 10, 16, 0.85);
+            --glass-bg: rgba(18, 18, 28, 0.78);
+            --glass-card-inner: rgba(26, 26, 40, 0.75);
+            --glass-input: #0c0c14;
             --royal-gold: #e5c158;
             --royal-gold-light: #fff0b3;
             --signature-pink: #ff2a85;
-            --signature-pink-soft: rgba(255, 42, 133, 0.14);
             --gold-gradient: linear-gradient(135deg, #d4af37 0%, #fff2b2 35%, #e5c158 65%, #b38728 100%);
-            --luxury-accent-gradient: linear-gradient(135deg, #e5c158 0%, #ff2a85 100%);
             --text-white: #ffffff;
             --text-silver: #d4d4e2;
             --text-muted: #9898b0;
             --font-main: 'Plus Jakarta Sans', 'Poppins', sans-serif;
-            --required-red: #ff3b5c;
             --accent-green: #34d399;
         }
 
@@ -38,7 +34,6 @@
             padding: 0;
             box-sizing: border-box !important;
             -webkit-tap-highlight-color: transparent;
-            word-break: break-word;
         }
 
         html, body {
@@ -62,20 +57,9 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 28px 16px 44px 16px;
+            padding: 24px 14px 40px 14px;
         }
 
-        #confetti-canvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            pointer-events: none;
-            z-index: 99999;
-        }
-
-        /* Subtle Golden Gradient Shimmer Effect */
         @keyframes luxuryShimmer {
             0% { transform: translateX(-140%) skewX(-20deg); }
             100% { transform: translateX(260%) skewX(-20deg); }
@@ -83,26 +67,7 @@
 
         .shimmer-surface {
             position: relative;
-            overflow: hidden;
-        }
-
-        .shimmer-surface::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 38%;
-            height: 100%;
-            background: linear-gradient(
-                90deg,
-                rgba(212, 175, 55, 0) 0%,
-                rgba(229, 193, 88, 0.05) 30%,
-                rgba(255, 242, 178, 0.11) 50%,
-                rgba(212, 175, 55, 0.05) 70%,
-                rgba(212, 175, 55, 0) 100%
-            );
-            animation: luxuryShimmer 6.5s infinite ease-in-out;
-            pointer-events: none;
+            overflow: visible;
         }
 
         .portal-wrapper {
@@ -111,7 +76,7 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 20px;
+            gap: 18px;
         }
 
         .portal-card {
@@ -121,18 +86,16 @@
             border: none !important;
             border-radius: 26px;
             width: 100%;
-            padding: 32px 24px;
+            padding: 30px 22px;
             display: flex;
             flex-direction: column;
-            gap: 22px;
+            gap: 20px;
             text-align: center;
-            box-shadow:
-                0 18px 46px rgba(0, 0, 0, 0.6),
-                inset 0 1px 1px rgba(255, 255, 255, 0.09);
+            box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.09);
         }
 
         .portal-logo {
-            width: 120px;
+            width: 112px;
             height: auto;
             object-fit: contain;
             margin: 0 auto;
@@ -149,20 +112,23 @@
             text-align: center;
             margin: 0 auto;
             width: 100%;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
+            display: block;
+            white-space: nowrap;
         }
 
-        .section-subtitle-muted {
-            font-size: 0.88rem;
+        .section-subtitle-one-line {
+            font-size: 0.84rem;
             color: var(--text-silver);
-            margin-top: 4px;
-            line-height: 1.45;
+            margin-top: 6px;
+            line-height: 1.35;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+            display: block;
+            text-align: center;
         }
 
-        /* Primary Gold Button with Shimmer */
         .portal-btn-gold {
             position: relative;
             overflow: hidden;
@@ -170,19 +136,19 @@
             background: var(--gold-gradient);
             border: none !important;
             border-radius: 999px;
-            padding: 15px 24px;
+            padding: 15px 22px;
             color: #09090d;
             font-weight: 800;
-            font-size: 0.94rem;
+            font-size: 0.92rem;
             cursor: pointer;
             letter-spacing: 0.8px;
-            text-decoration: none;
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 10px;
             box-shadow: 0 8px 24px rgba(212, 175, 55, 0.3);
-            transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.2s ease;
+            transition: transform 0.18s ease, filter 0.2s ease;
+            white-space: nowrap;
         }
 
         .portal-btn-gold::after {
@@ -192,20 +158,8 @@
             left: 0;
             width: 40%;
             height: 100%;
-            background: linear-gradient(
-                90deg,
-                transparent,
-                rgba(255, 242, 178, 0.45),
-                rgba(255, 255, 255, 0.6),
-                rgba(255, 242, 178, 0.45),
-                transparent
-            );
+            background: linear-gradient(90deg, transparent, rgba(255, 242, 178, 0.45), rgba(255, 255, 255, 0.6), rgba(255, 242, 178, 0.45), transparent);
             animation: luxuryShimmer 4.5s infinite ease-in-out;
-        }
-
-        .portal-btn-gold:hover {
-            filter: brightness(1.06);
-            box-shadow: 0 10px 28px rgba(212, 175, 55, 0.42);
         }
 
         .portal-btn-gold:active {
@@ -230,13 +184,14 @@
         }
 
         .form-group label {
-            font-size: 0.82rem;
+            font-size: 0.78rem;
             font-weight: 700;
             color: var(--royal-gold-light);
             letter-spacing: 0.6px;
+            white-space: nowrap;
         }
 
-        /* Proper Phone Input & Placeholder Alignment */
+        /* Country Flag & Dial Code High-Contrast Fix */
         .iti {
             width: 100% !important;
             display: block;
@@ -245,63 +200,115 @@
 
         .iti__flag-container {
             padding: 0 !important;
+            z-index: 10;
         }
 
         .iti__selected-flag {
-            background-color: rgba(255, 255, 255, 0.04) !important;
+            background-color: #161622 !important;
             border-radius: 16px 0 0 16px !important;
-            border-right: 1px solid rgba(229, 193, 88, 0.16) !important;
+            border-right: 1px solid rgba(229, 193, 88, 0.28) !important;
             padding: 0 12px 0 14px !important;
-            min-width: 96px !important;
+            min-width: 98px !important;
+            height: 100% !important;
+            display: flex !important;
+            align-items: center !important;
             justify-content: center !important;
         }
 
-        .iti__country-list {
-            background: rgba(16, 16, 26, 0.96) !important;
-            backdrop-filter: blur(20px) !important;
-            color: #fff !important;
-            border: none !important;
-            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85), inset 0 1px 1px rgba(255, 255, 255, 0.12) !important;
-            border-radius: 16px !important;
-            max-height: 240px !important;
-            width: 300px !important;
-            font-size: 0.9rem !important;
-            z-index: 99999 !important;
-        }
-
-        .iti__country {
-            padding: 10px 12px;
-        }
-
-        .iti__country:hover, .iti__country.iti__highlight {
-            background-color: rgba(255, 42, 133, 0.2) !important;
+        .iti__selected-flag:hover,
+        .iti__selected-flag:focus {
+            background-color: #1e1e2e !important;
         }
 
         .iti__selected-dial-code {
-            color: var(--royal-gold-light) !important;
-            font-weight: 700;
-            font-size: 0.92rem;
+            color: #fff0b3 !important;
+            -webkit-text-fill-color: #fff0b3 !important;
+            font-weight: 800 !important;
+            font-size: 0.92rem !important;
             margin-left: 6px !important;
+            opacity: 1 !important;
+            visibility: visible !important;
+        }
+
+        .iti__arrow {
+            border-top-color: #e5c158 !important;
+            margin-left: 6px !important;
+        }
+
+        .iti__arrow--up {
+            border-bottom-color: #e5c158 !important;
+        }
+
+        .iti__country-list {
+            background-color: #12121c !important;
+            color: #ffffff !important;
+            border: 1px solid rgba(229, 193, 88, 0.3) !important;
+            box-shadow: 0 18px 44px rgba(0, 0, 0, 0.92) !important;
+            border-radius: 16px !important;
+            max-height: 240px !important;
+            width: 290px !important;
+            font-size: 0.88rem !important;
+            z-index: 99999 !important;
+            margin-top: 6px !important;
+        }
+
+        .iti__country {
+            padding: 10px 12px !important;
+            color: #ffffff !important;
+            background-color: #12121c !important;
+            display: flex !important;
+            align-items: center !important;
+            gap: 8px !important;
+        }
+
+        .iti__country-name {
+            color: #f4f4f8 !important;
+            font-weight: 600 !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+        }
+
+        .iti__dial-code {
+            color: #e5c158 !important;
+            font-weight: 700 !important;
+            margin-left: auto !important;
+        }
+
+        .iti__country:hover,
+        .iti__country.iti__highlight {
+            background-color: rgba(255, 42, 133, 0.24) !important;
         }
 
         .form-control {
             width: 100% !important;
-            background: var(--glass-input) !important;
-            border: none !important;
+            height: 52px !important;
+            background-color: #0c0c14 !important;
+            border: 1px solid rgba(229, 193, 88, 0.18) !important;
             border-radius: 16px !important;
             padding: 14px 16px !important;
-            color: var(--text-white) !important;
-            font-weight: 600;
+            color: #ffffff !important;
+            -webkit-text-fill-color: #ffffff !important;
+            caret-color: #e5c158 !important;
+            font-weight: 700 !important;
             font-size: 0.98rem !important;
             outline: none !important;
             font-family: var(--font-main) !important;
-            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
-            transition: box-shadow 0.25s ease, background 0.25s ease;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
 
         .form-control:focus {
-            background: rgba(16, 16, 26, 0.95) !important;
-            box-shadow: 0 0 0 2px rgba(229, 193, 88, 0.35), inset 0 2px 5px rgba(0, 0, 0, 0.5) !important;
+            background-color: #10101b !important;
+            border-color: rgba(229, 193, 88, 0.55) !important;
+            box-shadow: 0 0 0 3px rgba(229, 193, 88, 0.14) !important;
+        }
+
+        input.form-control:-webkit-autofill,
+        input.form-control:-webkit-autofill:hover,
+        input.form-control:-webkit-autofill:focus {
+            -webkit-box-shadow: 0 0 0 1000px #0c0c14 inset !important;
+            -webkit-text-fill-color: #ffffff !important;
+            transition: background-color 5000s ease-in-out 0s;
         }
 
         .iti input.form-control,
@@ -313,12 +320,13 @@
 
         .iti input.form-control::placeholder,
         #customerPhone.form-control::placeholder {
-            color: rgba(255, 255, 255, 0.38) !important;
+            color: rgba(255, 255, 255, 0.42) !important;
+            -webkit-text-fill-color: rgba(255, 255, 255, 0.42) !important;
             opacity: 1 !important;
         }
 
         .status-msg {
-            font-size: 0.86rem;
+            font-size: 0.84rem;
             font-weight: 600;
             display: none;
             text-align: center;
@@ -326,90 +334,75 @@
             border-radius: 12px;
         }
 
-        .status-msg.error {
-            color: #ff7eb3;
-            background: rgba(255, 42, 133, 0.14);
-        }
-
-        .status-msg.success {
-            color: var(--accent-green);
-            background: rgba(52, 211, 153, 0.14);
-        }
+        .status-msg.error { color: #ff7eb3; background: rgba(255, 42, 133, 0.14); }
+        .status-msg.success { color: var(--accent-green); background: rgba(52, 211, 153, 0.14); }
 
         /* Account Dashboard Section */
         #accountDashboardSection {
             display: none;
             width: 100%;
             flex-direction: column;
-            gap: 18px;
+            gap: 16px;
             text-align: left;
         }
 
         .user-welcome-box {
-            background: rgba(26, 24, 38, 0.78);
-            border: none !important;
+            background: rgba(26, 24, 38, 0.82);
             box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
             border-radius: 18px;
-            padding: 16px 18px;
+            padding: 14px 16px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
-            flex-wrap: wrap;
+            gap: 10px;
+            flex-wrap: nowrap;
         }
 
         .verified-pill {
             display: inline-flex;
             align-items: center;
             gap: 5px;
-            font-size: 0.74rem;
+            font-size: 0.72rem;
             font-weight: 800;
             color: #ff7eb3;
-            letter-spacing: 0.6px;
-            margin-bottom: 3px;
+            letter-spacing: 0.5px;
+            margin-bottom: 2px;
+            white-space: nowrap;
         }
 
         .user-phone-title {
-            font-size: 1.05rem;
+            font-size: 0.98rem;
             font-weight: 800;
             color: #fff;
             letter-spacing: 0.4px;
+            white-space: nowrap;
         }
 
         .logout-btn {
-            background: rgba(255, 42, 133, 0.14);
-            border: none !important;
+            background: rgba(255, 42, 133, 0.16);
             color: #ff7eb3;
+            border: none;
             border-radius: 999px;
-            padding: 8px 16px;
-            font-size: 0.78rem;
-            font-weight: 700;
+            padding: 8px 14px;
+            font-size: 0.74rem;
+            font-weight: 800;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            transition: background 0.2s ease, transform 0.15s ease;
+            white-space: nowrap;
+            flex-shrink: 0;
         }
 
-        .logout-btn:hover {
-            background: rgba(255, 42, 133, 0.25);
-        }
-
-        .logout-btn:active {
-            transform: scale(0.96);
-        }
-
-        /* Search Box */
         .search-tracking-box {
             width: 100%;
-            background: var(--glass-input);
-            border: none !important;
-            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+            background: #0c0c14;
+            border: 1px solid rgba(255, 255, 255, 0.08);
             border-radius: 16px;
-            padding: 6px 6px 6px 16px;
+            padding: 5px 5px 5px 14px;
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
         }
 
         .search-input-field {
@@ -417,196 +410,156 @@
             background: transparent;
             border: none;
             color: #fff;
-            font-size: 0.92rem;
+            font-size: 0.88rem;
             font-weight: 600;
             outline: none;
             font-family: var(--font-main);
             min-width: 0;
         }
 
-        .search-input-field::placeholder {
-            color: rgba(255, 255, 255, 0.38);
-        }
+        .search-input-field::placeholder { color: rgba(255, 255, 255, 0.38); }
 
         .search-submit-btn {
             background: var(--gold-gradient);
             border: none;
             color: #09090d;
             font-weight: 800;
-            font-size: 0.84rem;
-            padding: 10px 16px;
+            font-size: 0.8rem;
+            padding: 9px 14px;
             border-radius: 12px;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
             gap: 6px;
             flex-shrink: 0;
-            transition: filter 0.2s ease;
-        }
-
-        .search-submit-btn:hover {
-            filter: brightness(1.08);
+            white-space: nowrap;
         }
 
         .dashboard-subtitle {
-            font-size: 0.86rem;
+            font-size: 0.8rem;
             font-weight: 800;
             color: var(--royal-gold-light);
-            letter-spacing: 0.8px;
+            letter-spacing: 0.6px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 8px;
-            padding-top: 2px;
+            white-space: nowrap;
         }
 
-        /* Order History Cards */
         .order-history-list {
             display: flex;
             flex-direction: column;
-            gap: 14px;
-            max-height: 460px;
+            gap: 12px;
+            max-height: 450px;
             overflow-y: auto;
-            padding-right: 4px;
-        }
-
-        .order-history-list::-webkit-scrollbar {
-            width: 5px;
-        }
-
-        .order-history-list::-webkit-scrollbar-track {
-            background: rgba(255, 255, 255, 0.03);
-            border-radius: 10px;
-        }
-
-        .order-history-list::-webkit-scrollbar-thumb {
-            background: rgba(229, 193, 88, 0.35);
-            border-radius: 10px;
+            padding-right: 2px;
         }
 
         .order-card-item {
             background: var(--glass-card-inner);
-            border: none !important;
             box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.07);
             border-radius: 18px;
-            padding: 18px;
+            padding: 16px;
             display: flex;
             flex-direction: column;
-            gap: 12px;
-            transition: transform 0.2s ease;
+            gap: 10px;
         }
 
         .order-card-header {
             display: flex;
             justify-content: space-between;
-            align-items: flex-start;
-            gap: 10px;
+            align-items: center;
+            gap: 8px;
         }
 
         .order-id-txt {
-            font-size: 0.96rem;
+            font-size: 0.92rem;
             font-weight: 800;
             color: #fff;
-            letter-spacing: 0.4px;
+            letter-spacing: 0.3px;
+            white-space: nowrap;
         }
 
         .order-date-txt {
-            font-size: 0.8rem;
+            font-size: 0.76rem;
             color: var(--text-muted);
             margin-top: 2px;
             font-weight: 600;
+            white-space: nowrap;
         }
 
         .order-status-badge {
-            font-size: 0.74rem;
+            font-size: 0.7rem;
             font-weight: 800;
-            padding: 5px 12px;
+            padding: 4px 10px;
             border-radius: 999px;
             background: rgba(52, 211, 153, 0.14);
             color: var(--accent-green);
-            letter-spacing: 0.5px;
+            letter-spacing: 0.4px;
             flex-shrink: 0;
+            white-space: nowrap;
         }
 
         .order-items-preview {
-            font-size: 0.88rem;
+            font-size: 0.84rem;
             color: var(--text-silver);
-            line-height: 1.5;
+            line-height: 1.45;
             background: rgba(12, 12, 20, 0.55);
-            padding: 10px 12px;
+            padding: 9px 12px;
             border-radius: 12px;
             border-left: 3px solid var(--signature-pink);
         }
 
-        .order-items-preview strong {
-            color: var(--royal-gold-light);
-            font-weight: 700;
-        }
+        .order-items-preview strong { color: var(--royal-gold-light); font-weight: 700; }
 
         .order-card-footer {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 12px;
-            padding-top: 4px;
-            flex-wrap: wrap;
+            gap: 10px;
+            padding-top: 2px;
         }
 
-        .order-price-stack {
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-        }
-
+        .order-price-stack { display: flex; flex-direction: column; gap: 2px; }
         .order-total-price {
-            font-size: 1.05rem;
+            font-size: 1rem;
             font-weight: 800;
             background: var(--gold-gradient);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
+            white-space: nowrap;
         }
-
-        .order-total-bdt {
-            font-size: 0.82rem;
-            font-weight: 700;
-            color: #ff7eb3;
-        }
+        .order-total-bdt { font-size: 0.78rem; font-weight: 700; color: #ff7eb3; white-space: nowrap; }
 
         .view-memo-btn {
-            background: rgba(229, 193, 88, 0.14);
-            border: none !important;
+            background: rgba(229, 193, 88, 0.16);
+            border: none;
             color: var(--royal-gold-light);
-            padding: 9px 16px;
+            padding: 8px 14px;
             border-radius: 999px;
-            font-size: 0.8rem;
+            font-size: 0.76rem;
             font-weight: 800;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.4px;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            transition: all 0.2s ease;
-        }
-
-        .view-memo-btn:hover {
-            background: var(--gold-gradient);
-            color: #09090d;
+            white-space: nowrap;
+            flex-shrink: 0;
         }
 
         /* Memo Modal */
         .memo-modal-overlay {
             display: none;
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
+            inset: 0;
             background: rgba(0, 0, 0, 0.85);
             backdrop-filter: blur(12px);
             z-index: 99999;
             align-items: center;
             justify-content: center;
-            padding: 18px;
+            padding: 16px;
         }
 
         .memo-modal-content {
@@ -615,10 +568,10 @@
             border-radius: 20px;
             max-width: 420px;
             width: 100%;
-            padding: 26px 22px;
+            padding: 24px 20px;
             display: flex;
             flex-direction: column;
-            gap: 14px;
+            gap: 12px;
             position: relative;
             text-align: left;
             box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9);
@@ -629,10 +582,10 @@
             top: 14px;
             right: 16px;
             color: #09090d;
-            font-size: 1.25rem;
+            font-size: 1.2rem;
             cursor: pointer;
-            width: 32px;
-            height: 32px;
+            width: 30px;
+            height: 30px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -640,82 +593,53 @@
             background: rgba(0, 0, 0, 0.06);
         }
 
-        .simple-memo-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.84rem;
-            color: #09090d;
-        }
-
-        .simple-memo-table th, .simple-memo-table td {
-            padding: 8px 4px;
-            border-bottom: 1px solid #e5e7eb;
-            text-align: left;
-            color: #09090d;
-            font-weight: 600;
-        }
-
-        .simple-memo-table th {
-            font-weight: 800;
-            color: #374151;
-        }
+        .simple-memo-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; color: #09090d; }
+        .simple-memo-table th, .simple-memo-table td { padding: 8px 4px; border-bottom: 1px solid #e5e7eb; text-align: left; color: #09090d; font-weight: 600; }
+        .simple-memo-table th { font-weight: 800; color: #374151; }
 
         .small-download-btn {
             background: #09090d;
             color: #ffffff;
             border: none;
-            padding: 12px 20px;
+            padding: 12px 18px;
             border-radius: 999px;
-            font-size: 0.84rem;
+            font-size: 0.82rem;
             font-weight: 800;
-            letter-spacing: 0.6px;
+            letter-spacing: 0.5px;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 8px;
-            align-self: center;
-            margin-top: 6px;
+            margin-top: 4px;
             width: 100%;
         }
 
-        .small-download-btn:active {
-            opacity: 0.85;
-        }
-
         .portal-footer-text {
-            font-size: 0.78rem;
+            font-size: 0.76rem;
             color: var(--text-muted);
-            margin-top: 2px;
             text-align: center;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 6px;
+            white-space: nowrap;
         }
 
         /* Mobile Adjustments */
-        @media (max-width: 640px) {
-            .portal-card {
-                padding: 26px 16px;
-                border-radius: 22px;
-            }
-
-            .iti__selected-flag {
-                min-width: 92px !important;
-                padding: 0 10px 0 12px !important;
-            }
-
-            .iti input.form-control,
-            #customerPhone.form-control {
-                padding-left: 106px !important;
-            }
+        @media (max-width: 480px) {
+            body { padding: 16px 10px 32px 10px; }
+            .portal-card { padding: 24px 14px; border-radius: 22px; gap: 16px; }
+            .section-title-centered { font-size: 1.02rem; letter-spacing: 1.4px; }
+            .section-subtitle-one-line { font-size: 0.71rem; letter-spacing: -0.1px; }
+            .iti__selected-flag { min-width: 90px !important; padding: 0 8px 0 10px !important; }
+            .iti input.form-control, #customerPhone.form-control { padding-left: 102px !important; font-size: 0.92rem !important; }
+            .iti__country-list { width: 270px !important; }
+            .dashboard-subtitle { font-size: 0.72rem; }
         }
     </style>
 </head>
 <body>
-    <canvas id="confetti-canvas"></canvas>
-
     <div class="portal-wrapper">
         <div class="portal-card shimmer-surface">
             <img src="https://pub-508ef1e45bab487aadde85a1dba202c4.r2.dev/rorraxyfree/rorraxy.png" alt="rorraxy logo" class="portal-logo">
@@ -723,11 +647,11 @@
             <!-- Verification View -->
             <div id="verificationSection">
                 <div style="text-align:center;">
-                    <h2 class="section-title-centered"><i class="fa-solid fa-crown" style="color:var(--signature-pink);"></i> CUSTOMER ACCOUNT</h2>
-                    <p class="section-subtitle-muted">Access your orders, tracking details & digital invoices</p>
+                    <h2 class="section-title-centered">CUSTOMER ACCOUNT</h2>
+                    <p class="section-subtitle-one-line">Access your orders, tracking details &amp; digital invoices</p>
                 </div>
 
-                <form id="customerAuthForm" style="display: flex; flex-direction: column; gap: 16px; margin-top: 4px;">
+                <form id="customerAuthForm" style="display: flex; flex-direction: column; gap: 16px; margin-top: 2px;">
                     <div class="form-group">
                         <label>WHATSAPP / MOBILE NUMBER <span style="color:var(--signature-pink)">*</span></label>
                         <input type="tel" class="form-control" id="customerPhone" placeholder="Enter mobile number" required autocomplete="tel">
@@ -742,7 +666,7 @@
             <!-- Dashboard View -->
             <div id="accountDashboardSection">
                 <div class="user-welcome-box">
-                    <div>
+                    <div style="min-width:0;">
                         <div class="verified-pill"><i class="fa-solid fa-circle-check"></i> VERIFIED MEMBER</div>
                         <div class="user-phone-title" id="userPhoneDisplay">01XXXXXXXXX</div>
                     </div>
@@ -759,8 +683,8 @@
                 </div>
 
                 <div class="dashboard-subtitle">
-                    <span><i class="fa-solid fa-box-open" style="color:var(--signature-pink);margin-right:6px;"></i> RECENT ORDERS & INVOICES</span>
-                    <span id="orderCountBadge" style="font-size:0.76rem;color:var(--text-muted);">0 ORDERS</span>
+                    <span><i class="fa-solid fa-box-open" style="color:var(--signature-pink);margin-right:5px;"></i> RECENT ORDERS &amp; INVOICES</span>
+                    <span id="orderCountBadge" style="font-size:0.72rem;color:var(--text-muted);">0 ORDERS</span>
                 </div>
 
                 <div class="order-history-list" id="orderHistoryContainer"></div>
@@ -777,10 +701,10 @@
         <div class="memo-modal-content">
             <i class="fa-solid fa-xmark close-modal-btn" onclick="closeMemoModal()"></i>
             <div style="text-align:center; border-bottom:1.5px solid #09090d; padding-bottom:10px;">
-                <h3 style="font-size:1rem; font-weight:900; color:#09090d; letter-spacing:1px;">RORRAXY RETAIL INVOICE</h3>
-                <p style="font-size:0.76rem; color:#4b5563; margin-top:2px;" id="modalOrderDate">Date: N/A</p>
+                <h3 style="font-size:0.98rem; font-weight:900; color:#09090d; letter-spacing:1px;">RORRAXY RETAIL INVOICE</h3>
+                <p style="font-size:0.74rem; color:#4b5563; margin-top:2px;" id="modalOrderDate">Date: N/A</p>
             </div>
-            <div style="font-size:0.84rem; color:#09090d; line-height:1.6;">
+            <div style="font-size:0.82rem; color:#09090d; line-height:1.6;">
                 <strong>ORDER ID:</strong> <span id="modalOrderId" style="font-weight:800;">#RRX-000</span><br>
                 <strong>CUSTOMER PHONE:</strong> <span id="modalCustomerPhone" style="font-weight:700;">N/A</span>
             </div>
@@ -794,11 +718,11 @@
                 </thead>
                 <tbody id="modalItemsBody"></tbody>
             </table>
-            <div style="display:flex; justify-content:space-between; align-items:flex-start; font-size:0.9rem; font-weight:900; color:#09090d; border-top:1.5px solid #09090d; padding-top:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; font-size:0.88rem; font-weight:900; color:#09090d; border-top:1.5px solid #09090d; padding-top:10px;">
                 <span>TOTAL PAYABLE:</span>
                 <div style="text-align:right;">
                     <div id="modalTotalAmount">$0.00 USD</div>
-                    <div id="modalTotalBdtAmount" style="font-size:0.78rem; color:#4b5563; font-weight:700;">৳ 0.00 BDT</div>
+                    <div id="modalTotalBdtAmount" style="font-size:0.76rem; color:#4b5563; font-weight:700;">৳ 0.00 BDT</div>
                 </div>
             </div>
             <button type="button" onclick="downloadMemoPDF()" class="small-download-btn">
@@ -827,14 +751,14 @@
         function initPhoneInput() {
             if (!iti && customerPhoneInput && window.intlTelInput) {
                 iti = window.intlTelInput(customerPhoneInput, {
-                    initialCountry: "auto",
+                    initialCountry: "bd",
                     separateDialCode: true,
                     autoPlaceholder: "off",
                     preferredCountries: ["bd", "us", "cn", "gb", "ca", "au", "in", "ae", "sg", "de", "my"],
                     geoIpLookup: function(callback) {
                         fetch("https://ipapi.co/json")
                             .then(res => res.json())
-                            .then(data => callback(data.country_code))
+                            .then(data => callback(data.country_code || "bd"))
                             .catch(() => callback("bd"));
                     },
                     utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.19/js/utils.js"
@@ -918,15 +842,11 @@
                         device_info: navigator.userAgent
                     })
                 });
+            } catch (_) {}
 
-                localStorage.setItem('rorraxy_customer_token', 'verified_token_' + Date.now());
-                localStorage.setItem('rorraxy_customer_phone', fullPhoneNumber);
-                showDashboard(fullPhoneNumber);
-            } catch (err) {
-                localStorage.setItem('rorraxy_customer_token', 'verified_token_' + Date.now());
-                localStorage.setItem('rorraxy_customer_phone', fullPhoneNumber);
-                showDashboard(fullPhoneNumber);
-            }
+            localStorage.setItem('rorraxy_customer_token', 'verified_token_' + Date.now());
+            localStorage.setItem('rorraxy_customer_phone', fullPhoneNumber);
+            showDashboard(fullPhoneNumber);
         });
 
         function showDashboard(phone) {
@@ -944,7 +864,7 @@
                 try {
                     const parsed = JSON.parse(lastOrderRaw);
                     customerOrdersList.push(parsed);
-                } catch (e) {}
+                } catch (_) {}
             }
 
             if (customerOrdersList.length === 0) {
@@ -956,9 +876,7 @@
                         created_at: "2026-11-07",
                         status: "DISPATCHED",
                         total_amount: "58.00",
-                        items: [
-                            { title: "Smart Motion LED Strip", qty: 1, price: "58.00" }
-                        ]
+                        items: [{ title: "Smart Motion LED Strip", qty: 1, price: "58.00" }]
                     }
                 ];
             }
@@ -975,8 +893,8 @@
 
             if (orders.length === 0) {
                 container.innerHTML = `
-                    <div style="font-size:0.9rem; color:var(--text-silver); text-align:center; padding:26px 14px; display:flex; flex-direction:column; align-items:center; gap:8px;">
-                        <i class="fa-solid fa-box-open" style="font-size:1.8rem; color:var(--royal-gold); opacity:0.7;"></i>
+                    <div style="font-size:0.88rem; color:var(--text-silver); text-align:center; padding:24px 12px; display:flex; flex-direction:column; align-items:center; gap:8px;">
+                        <i class="fa-solid fa-box-open" style="font-size:1.7rem; color:var(--royal-gold); opacity:0.7;"></i>
                         <span>No matching checkout orders found.</span>
                     </div>`;
                 return;
@@ -1062,7 +980,6 @@
                 `;
             });
             document.getElementById('modalItemsBody').innerHTML = itemsHtml;
-
             document.getElementById('memoModalOverlay').style.display = 'flex';
         }
 
