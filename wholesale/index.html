@@ -288,6 +288,21 @@
         .product-media-box img { width: 100%; height: 100%; display: block; object-fit: cover; background: #0a0a10; position: relative; z-index: 1; opacity: 0; transform: scale(1.02); transition: opacity 0.22s ease-out, transform 0.32s var(--luxury-ease); }
         .product-media-box img.loaded-img { opacity: 1; transform: scale(1); }
 
+        .card-share-fab {
+            position: absolute; top: 8px; right: 8px; z-index: 5;
+            width: 30px; height: 30px; border-radius: 50%;
+            background: rgba(8, 8, 14, 0.78); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(212, 175, 55, 0.28);
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65);
+            transition: transform 0.18s ease, background 0.18s ease;
+        }
+        .card-share-fab:hover { transform: scale(1.08); background: rgba(18, 18, 28, 0.95); }
+        .card-share-fab i {
+            font-size: 0.74rem;
+            background: var(--gold-gradient); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+        }
+
         .card-footer-actions {
             display: flex; align-items: center; justify-content: center; padding: 8px 7px;
             background: linear-gradient(180deg, rgba(14, 14, 21, 0.96) 0%, rgba(7, 7, 11, 0.99) 100%) !important;
@@ -549,7 +564,7 @@
     <div class="floating-search-modal" id="universalShareModal" onclick="handleOutsideClick(event, 'universalShareModal')">
         <div class="floating-search-box" style="max-width: 420px; padding: 26px 22px; gap: 16px;">
             <button class="close-modal-btn" onclick="closeShareModal()"><i class="fa-solid fa-xmark"></i></button>
-            <div class="modal-title" style="font-size: 0.95rem;">SHARE &amp; EARN</div>
+            <div class="modal-title" style="font-size: 0.95rem;">SHARE &amp; EARN (2% WHOLESALE)</div>
             <div id="shareTargetGrid" class="universal-share-grid"></div>
             <div class="share-link-copy-row">
                 <input type="text" id="shareModalUrlInput" class="share-link-box" readonly>
@@ -590,6 +605,7 @@
         const FALLBACK_IMG_URL = 'https://pub-508ef1e45bab487aadde85a1dba202c4.r2.dev/rorraxyfree/rorraxy.png';
         const MAGIC_API_URL = '/api/magic';
         const TURNSTILE_SITE_KEY = '0x4AAAAAAGYVWyF9x23SfIId';
+        const WHOLESALE_AFFILIATE_RATE = '2'; // Wholesale Affiliate: 2%, Platform: 5% (Total Seller Fee: 7%)
         const $ = id => document.getElementById(id);
 
         let cachedAffiliateId = null;
@@ -727,8 +743,8 @@
                 hasAutoRedirectedToProduct = true;
                 const urlParams = new URLSearchParams(window.location.search);
                 const affId = getActiveAffiliateId();
-                const rate = urlParams.get('rate') || localStorage.getItem('rorraxy_active_commission_rate') || '3';
-                const platform = urlParams.get('platform') || localStorage.getItem('rorraxy_active_platform') || 'wholesale';
+                const rate = urlParams.get('rate') || WHOLESALE_AFFILIATE_RATE;
+                const platform = urlParams.get('platform') || 'wholesale';
                 let targetUrl = `pd.html?id=${encodeURIComponent(targetProductId)}`;
                 if (affId) targetUrl += `&ref=${encodeURIComponent(affId)}&rate=${encodeURIComponent(rate)}&platform=${encodeURIComponent(platform)}`;
                 setTimeout(() => {
@@ -823,8 +839,8 @@
 
         function buildProductShareUrl(productId) {
             const affId = getActiveAffiliateId();
-            const rate = localStorage.getItem('rorraxy_active_commission_rate') || '3';
-            const platform = localStorage.getItem('rorraxy_active_platform') || 'wholesale';
+            const rate = WHOLESALE_AFFILIATE_RATE; // Fixed 2% affiliate commission on wholesale
+            const platform = 'wholesale';
             let shareUrl = `${window.location.origin}/wholesale/pd.html?id=${encodeURIComponent(productId)}`;
             if (affId) shareUrl += `&ref=${encodeURIComponent(affId)}&rate=${rate}&platform=${platform}`;
             return shareUrl;
@@ -853,13 +869,15 @@
 
             const urlParams = new URLSearchParams(window.location.search);
             const refParam = urlParams.get('ref') || urlParams.get('aff') || urlParams.get('affiliate');
-            const rateParam = urlParams.get('rate') || '3';
-            const platformParam = urlParams.get('platform') || 'wholesale';
+            const rateParam = WHOLESALE_AFFILIATE_RATE;
+            const platformParam = 'wholesale';
+
+            // Enforce Wholesale 2% Affiliate Commission Rate across storage
+            localStorage.setItem('rorraxy_active_commission_rate', rateParam);
+            localStorage.setItem('rorraxy_active_platform', platformParam);
 
             if (refParam) {
                 localStorage.setItem('rorraxy_active_affiliate_ref', refParam);
-                localStorage.setItem('rorraxy_active_commission_rate', rateParam);
-                localStorage.setItem('rorraxy_active_platform', platformParam);
             }
 
             getActiveAffiliateId();
@@ -1320,16 +1338,16 @@
             const endIdx = Math.min(renderedCount + count, activeFilteredList.length);
             const fragment = document.createDocumentFragment();
             const affId = getActiveAffiliateId();
-            const rate = localStorage.getItem('rorraxy_active_commission_rate') || '3';
-            const platform = localStorage.getItem('rorraxy_active_platform') || 'wholesale';
+            const rate = WHOLESALE_AFFILIATE_RATE; // Fixed 2% wholesale affiliate rate
+            const platform = 'wholesale';
             const organicDelays = [0.05, 0.85, 0.35, 1.35, 0.2, 1.1, 0.6, 1.6];
 
             for (let idx = renderedCount; idx < endIdx; idx++) {
                 const p = activeFilteredList[idx];
                 const pTitle = p.title || 'WHOLESALE ITEM';
-                const basePrice = parseFloat(p.price_bulk || p.price_min_whole || p.price || p.wholesale_price) || 25.00;
+                const basePrice = parseFloat(p.wholesale_min_price || p.price_bulk || p.price_min_whole || p.price || p.wholesale_price) || 25.00;
                 const tier100Price = parseFloat(p.price_100) || (basePrice * 0.80);
-                const tier300Price = parseFloat(p.price_300) || (basePrice * 0.72);
+                const tier300Price = parseFloat(p.price_300 || p.wholesale_max_price) || (basePrice * 0.72);
                 const moqQty = parseInt(p.moq || p.MOQ || 1, 10) || 1;
                 const resolvedImageUrl = resolveProductImage(p);
                 const productId = String(p.id || p.product_id || p.product_code || '');
@@ -1349,6 +1367,9 @@
 
                 cardDiv.innerHTML = `
                     <div class="product-media-box">
+                        <button type="button" class="card-share-fab" title="Share & Earn 2% Wholesale Commission" onclick="shareProduct(event, '${escapeJsSingle(pTitle)}', '${escapeJsSingle(productId)}')">
+                            <i class="fa-solid fa-share-nodes"></i>
+                        </button>
                         <img src="${escapeHtmlAttr(resolvedImageUrl)}" alt="${safeTitleAttr}" loading="${isEager ? 'eager' : 'lazy'}" ${isEager ? 'fetchpriority="high"' : ''} decoding="async">
                     </div>
                     <div class="card-footer-actions">
