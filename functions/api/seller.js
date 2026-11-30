@@ -1,3 +1,4 @@
+// Cloudflare Pages / Worker API for Sellers & Seller Subscriptions
 export async function onRequest(context) {
   const { request, env } = context;
   const url = new URL(request.url);
@@ -132,7 +133,7 @@ export async function onRequest(context) {
       );
     }
 
-    // 3. Admin Approval Status Update (Supports both /api/seller/update-status & POST /api/seller with action)
+    // 3. Admin Approval Status Update Helper
     const handleAdminStatusUpdate = async (bodyData) => {
       const email = (bodyData.email || "").toLowerCase().trim();
       const sellerId = (bodyData.seller_id || "").trim();
@@ -188,7 +189,10 @@ export async function onRequest(context) {
 
     if (pathname.includes("/update-status")) {
       if (request.method !== "POST") {
-        return new Response(JSON.stringify({ error: "Method not allowed" }), { status: 405, headers: corsHeaders });
+        return new Response(JSON.stringify({ error: "Method not allowed" }), {
+          status: 405,
+          headers: { ...corsHeaders, "Content-Type": "application/json" }
+        });
       }
       const bodyData = await request.json().catch(() => ({}));
       return handleAdminStatusUpdate(bodyData);
@@ -254,15 +258,19 @@ export async function onRequest(context) {
       );
     }
 
-    // 5. Save or Update Seller Profile
+    // 5. Save or Update Seller Profile (or handle action=update-status)
     if (request.method === "POST") {
       const data = await request.json().catch(() => ({}));
 
-      // Intercept Admin One-Click Status Update sent directly to /api/seller
       if (data.action === "update-status" || data.action === "approve" || data.action === "reject") {
+        const inferredStatus = data.action === "approve" ? "approved" : (data.action === "reject" ? "rejected" : data.status);
         return handleAdminStatusUpdate({
           email: data.email,
           seller_id: data.seller_id,
+          status: inferredStatus
+        });
+      }
+
       const email = (data.email || "").toLowerCase().trim();
       const sellerId = (data.seller_id || "").trim();
       const mobileNumber = data.mobile_number || data.phone || "";
