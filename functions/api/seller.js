@@ -1,4 +1,3 @@
-// Cloudflare Pages / Worker API for Sellers & Seller Subscriptions
 export async function onRequest(context) {
   const { request, env } = context;
   const url = new URL(request.url);
