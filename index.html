@@ -199,13 +199,13 @@ button,.product-card,.side-action-item,.bottom-nav-item,.desktop-nav-circle,.pre
 </div>
 
 <!-- RIGHT SOCIAL VERTICAL ACTIONS (BORDERLESS STORE + SHARE + LIKE + SEARCH + SAVE + TRENDING) -->
+<!-- RIGHT SOCIAL VERTICAL ACTIONS (BORDERLESS STORE AVATAR + SHARE + LIKE + SEARCH + SAVE + TRENDING) -->
 <div id="fixedGlobalActionsBar" class="right-vertical-actions">
-  <div class="side-action-item" onclick="openCurrentSellerProfile(event)" title="Seller Store Profile">
+  <div class="side-action-item" onclick="openCurrentSellerProfile(event)" title="Seller Profile">
     <div class="side-seller-avatar-wrap">
-      <div class="side-seller-avatar-inner" id="sideSellerAvatarInner">S</div>
+      <div class="side-seller-avatar-inner" id="sideSellerAvatarInner">M</div>
       <div class="side-seller-plus"><i class="fa-solid fa-store"></i></div>
     </div>
-    <span class="side-count-text">STORE</span>
   </div>
   <div class="side-action-item" onclick="handlePinterestInterception(event,'share')" title="Share"><i class="fa-solid fa-reply action-pure-icon" style="transform:scaleX(-1)"></i></div>
   <div class="side-action-item love-action-btn" id="sideLoveActionBtn" onclick="handlePinterestInterception(event,'like')" title="Like">
@@ -355,15 +355,20 @@ function getVideoOnlyList(sourceList){
 async function fetchSellerInfo(sellerId){
   const key = (sellerId || 'rorraxy-store').trim();
   if(sellerProfileCache[key]) return sellerProfileCache[key];
-  const fallback = { seller_id: key, brand_name: key.replace(/^rorraxy-/i,'').toUpperCase() || 'RORRAXY STUDIO', business_desc: 'Verified custom handcraft studio on rorraxy.', logo_url: '' };
+  const fallback = {
+    seller_id: key,
+    brand_name: key.replace(/^rorraxy[-_]?/i,'').toUpperCase() || 'M',
+    business_desc: 'Verified custom handcraft studio on rorraxy.',
+    logo_url: ''
+  };
   try{
     const res = await fetch(`/api/seller?seller_id=${encodeURIComponent(key)}`);
     if(res.ok){
       const d = await res.json();
-      const rec = Array.isArray(d.data) && d.data.length ? d.data[0] : null;
-      if(rec){
-        sellerProfileCache[key] = { ...fallback, ...rec };
-        return sellerProfileCache[key];
+      const row = Array.isArray(d.data) ? d.data[0] : (d.data || d);
+      if(row && (row.brand_name || row.logo_url)){
+        sellerProfileCache[key] = row;
+        return row;
       }
     }
   }catch(e){}
@@ -371,17 +376,32 @@ async function fetchSellerInfo(sellerId){
   return fallback;
 }
 
+function getSellerInitialLetter(nameOrId, fallback = 'M'){
+  const clean = String(nameOrId || '').replace(/^rorraxy[-_]?/i, '').trim();
+  const match = clean.match(/[A-Za-z0-9\u0980-\u09FF]/);
+  return match ? match[0].toUpperCase() : fallback;
+}
+
+function renderAvatarInitialBadge(letter){
+  return `<span style="background:var(--gold);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:800;font-size:1.1rem;line-height:1;">${letter}</span>`;
+}
+
 async function updateSideSellerBadge(prod){
   const sid = prod?.seller_id || 'rorraxy-store';
   const info = await fetchSellerInfo(sid);
   const avEl = $('sideSellerAvatarInner');
-  const displayName = (info.brand_name || sid.replace(/^rorraxy-/i,'') || 'STORE').toUpperCase();
+  const displayName = (info.brand_name || sid.replace(/^rorraxy[-_]?/i,'') || 'M').toUpperCase();
+  const letter = getSellerInitialLetter(displayName, 'M');
   if(avEl){
-    if(info.logo_url && info.logo_url.startsWith('http')){
-      avEl.innerHTML = `<img src="${info.logo_url}" alt="${displayName}">`;
+    if(info.logo_url && /^https?:\/\//i.test(info.logo_url)){
+      const img = document.createElement('img');
+      img.src = info.logo_url;
+      img.alt = displayName;
+      img.onerror = () => { avEl.innerHTML = renderAvatarInitialBadge(letter); };
+      avEl.innerHTML = '';
+      avEl.appendChild(img);
     }else{
-      const letter = (displayName.match(/[A-Z0-9]/)||['S'])[0];
-      avEl.innerHTML = letter;
+      avEl.innerHTML = renderAvatarInitialBadge(letter);
     }
   }
 }
@@ -395,10 +415,10 @@ async function openCurrentSellerProfile(e){
   const info = await fetchSellerInfo(sid);
   const sellerProducts = globalMasterProductsList.filter(p => (p.seller_id || 'rorraxy-store') === sid);
   const displayName = info.brand_name || sid.toUpperCase();
-  const letter = (displayName.match(/[a-zA-Z0-9]/)||['S'])[0].toUpperCase();
-  const avatarHtml = (info.logo_url && info.logo_url.startsWith('http'))
-    ? `<img src="${info.logo_url}" style="width:76px;height:76px;border-radius:50%;object-fit:cover;box-shadow:0 8px 24px rgba(212,175,55,0.4);">`
-    : `<div style="width:76px;height:76px;border-radius:50%;background:var(--gold);color:#000;font-size:1.9rem;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(212,175,55,0.4);">${letter}</div>`;
+  const letter = getSellerInitialLetter(displayName, 'M');
+  const avatarHtml = (info.logo_url && /^https?:\/\//i.test(info.logo_url))
+    ? `<img src="${info.logo_url}" onerror="this.outerHTML='<div style=\\'width:76px;height:76px;border-radius:50%;background:var(--gold);color:#000;font-size:2rem;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(212,175,55,0.4);\\'>${letter}</div>'" style="width:76px;height:76px;border-radius:50%;object-fit:cover;box-shadow:0 8px 24px rgba(212,175,55,0.4);">`
+    : `<div style="width:76px;height:76px;border-radius:50%;background:var(--gold);color:#000;font-size:2rem;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(212,175,55,0.4);">${letter}</div>`;
 
   const thumbsHtml = sellerProducts.slice(0,8).map(sp=>{
     const imgs = extractImages(sp);
