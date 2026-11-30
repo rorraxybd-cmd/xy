@@ -223,6 +223,7 @@ button, input, textarea { font-family: var(--font-main); border: none; outline: 
 }
 .disc-flag-emoji { font-size: 0.7rem; line-height: 1; }
 .price-ship-tag { font-size: 0.62rem; font-weight: 800; letter-spacing: 0.25px; white-space: nowrap; }
+
 /* Fixed SIMILAR Action with Golden Gradient Icon, Pink Label & Shimmer */
 .reel-similar-popup {
   pointer-events: auto; position: relative; overflow: hidden;
@@ -364,7 +365,7 @@ button, input, textarea { font-family: var(--font-main); border: none; outline: 
   background: var(--gold); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
 }
 
-/* Similar & Saved Modals */
+/* Saved Modal */
 .similar-modal-content {
   width: 98%; max-width: 1060px; height: 100%; max-height: calc(100dvh - 74px); background: #08080e;
   border-radius: 18px; padding: 14px; margin: auto; display: flex; flex-direction: column; gap: 12px; overflow: hidden;
@@ -510,19 +511,6 @@ button, input, textarea { font-family: var(--font-main); border: none; outline: 
   <div class="cat-inner-wrap" id="categoryMainListView"></div>
 </div>
 
-<div id="similarOverlay" class="overlay-sheet" onclick="if(event.target===this) closeSimilarModal()">
-  <div class="similar-modal-content">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
-      <div>
-        <h3 style="font-size:0.95rem;font-weight:800;background:var(--gold);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">SIMILAR RETAIL ITEMS</h3>
-        <span id="similarSubText" style="font-size:0.68rem;color:var(--text-gray);font-weight:600;">PHOTOS &amp; RELATED PRODUCTS</span>
-      </div>
-      <button type="button" onclick="closeSimilarModal()" style="background:rgba(255,42,133,0.18);color:var(--pink);width:32px;height:32px;border-radius:10px;font-size:1.2rem;font-weight:800;cursor:pointer;">×</button>
-    </div>
-    <div id="similarGrid" class="similar-grid"></div>
-  </div>
-</div>
-
 <div id="savedGalleryOverlay" class="overlay-sheet" onclick="if(event.target===this) closeSavedGalleryModal()">
   <div class="similar-modal-content">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
@@ -610,8 +598,8 @@ let selectedVariantsList = [];
 let currentModalProduct = null;
 let persistentCustomNote = '';
 let gridSourceList = [], gridRenderedCount = 0, gridRenderingActive = false;
-let similarSourceList = [], similarRenderedCount = 0, similarRenderingActive = false;
 let sellerProfileCache = {};
+let isAudioUnlocked = false;
 
 const $ = id => document.getElementById(id);
 
@@ -711,7 +699,6 @@ function priceBadgeHtml(p, compact = false) {
   `;
 }
 
-/* Always return UPPERCASE Business/Brand Name (Never raw ID if brand name exists) */
 function getCleanSellerName(info, prod) {
   let raw = (info && (info.brand_name || info.business_name || info.shop_name || info.full_name))
     || (prod && (prod.brand_name || prod.business_name || prod.shop_name || prod.seller_name)) || '';
@@ -735,56 +722,43 @@ function getValidLogoUrl(info, prod) {
 }
 
 function spawnLuxuryParticles(x, y, mode = 'subscribe') {
-  const presets = {
-    like:      { glyphs: ['♥', '✦', '✨', '♥'], colors: ['#ff2a85', '#ff6ba9', '#fcf6ba', '#ff2a85'], count: 14 },
-    subscribe: { glyphs: ['✦', '★', '❖', '✨'], colors: ['#ff2a85', '#fcf6ba', '#d4af37', '#10b981'], count: 14 },
-    cart:      { glyphs: ['★', '✦', '●', '✨'], colors: ['#fcf6ba', '#d4af37', '#ff2a85', '#10b981'], count: 12 },
-    order:     { glyphs: ['✦', '❖', '★', '✨'], colors: ['#fcf6ba', '#d4af37', '#bf953f', '#ff2a85'], count: 12 },
-    search:    { glyphs: ['✦', '✧', '○', '✨'], colors: ['#fcf6ba', '#38bdf8', '#d4af37', '#ffffff'], count: 10 },
-    save:      { glyphs: ['★', '✦', '❖', '✧'], colors: ['#ff2a85', '#fcf6ba', '#d4af37', '#ff6ba9'], count: 12 },
-    share:     { glyphs: ['➤', '✦', '✧', '✨'], colors: ['#fcf6ba', '#60a5fa', '#d4af37', '#ffffff'], count: 10 },
-    similar:   { glyphs: ['✦', '✨', '★', '✧'], colors: ['#fcf6ba', '#ff2a85', '#d4af37', '#bf953f'], count: 12 },
-    trending:  { glyphs: ['🔥', '✦', '★', '✨'], colors: ['#ff2a85', '#fb923c', '#fcf6ba', '#facc15'], count: 12 },
-    new:       { glyphs: ['✦', '★', '✨', '✧'], colors: ['#fcf6ba', '#d4af37', '#ff2a85', '#ffffff'], count: 12 }
+  const palettes = {
+    like: { glyphs: ['♥', '✦', '✨', '♥'], colors: ['#ff2a85', '#ff6ba9', '#fcf6ba', '#ff2a85'] },
+    subscribe: { glyphs: ['✦', '★', '❖', '✧'], colors: ['#fcf6ba', '#d4af37', '#10b981', '#bf953f'] },
+    cart: { glyphs: ['🛍', '✦', '●', '✨'], colors: ['#fcf6ba', '#ff2a85', '#d4af37', '#10b981'] },
+    order: { glyphs: ['◈', '✦', '❖', '★'], colors: ['#fcf6ba', '#d4af37', '#ff2a85', '#10b981'] },
+    price: { glyphs: ['❖', '✦', '★', '✧'], colors: ['#fcf6ba', '#d4af37', '#10b981', '#ff2a85'] },
+    similar: { glyphs: ['✦', '✧', '✨', '★'], colors: ['#fcf6ba', '#ff2a85', '#d4af37', '#ffffff'] },
+    search: { glyphs: ['◈', '✦', '✧', '✨'], colors: ['#fcf6ba', '#d4af37', '#38bdf8', '#ff2a85'] },
+    save: { glyphs: ['❖', '✦', '★', '✧'], colors: ['#ff2a85', '#fcf6ba', '#d4af37', '#ff6ba9'] },
+    share: { glyphs: ['✦', '✧', '❖', '✨'], colors: ['#38bdf8', '#fcf6ba', '#d4af37', '#10b981'] },
+    new: { glyphs: ['✦', '★', '✨', '❖'], colors: ['#fcf6ba', '#ff2a85', '#d4af37', '#10b981'] },
+    trending: { glyphs: ['◆', '✦', '★', '❖'], colors: ['#ff2a85', '#fb923c', '#fcf6ba', '#d4af37'] }
   };
-  const cfg = presets[mode] || presets.subscribe;
-  const frag = document.createDocumentFragment();
-  const nodes = [];
-  for (let i = 0; i < cfg.count; i++) {
+  const chosen = palettes[mode] || palettes.subscribe;
+  for (let i = 0; i < 14; i++) {
     const el = document.createElement('div');
     el.className = 'luxury-particle';
-    el.textContent = cfg.glyphs[i % cfg.glyphs.length];
-    el.style.color = cfg.colors[i % cfg.colors.length];
+    el.textContent = chosen.glyphs[i % chosen.glyphs.length];
+    el.style.color = chosen.colors[i % chosen.colors.length];
     el.style.left = `${x}px`; el.style.top = `${y}px`;
-    frag.appendChild(el);
-    nodes.push(el);
-  }
-  document.body.appendChild(frag);
-  nodes.forEach((el, i) => {
-    const angle = (Math.PI * 2 * i) / cfg.count + (Math.random() - 0.5) * 0.35;
-    const dist = 34 + Math.random() * 46;
+    document.body.appendChild(el);
+    const angle = (Math.PI * 2 * i) / 14 + (Math.random() - 0.5) * 0.35;
+    const dist = 36 + Math.random() * 48;
     const dx = Math.cos(angle) * dist, dy = Math.sin(angle) * dist - 14, rot = (Math.random() - 0.5) * 220;
     const anim = el.animate([
-      { transform: 'translate(-50%, -50%) scale(0.42) rotate(0deg)', opacity: 1 },
-      { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(1.12) rotate(${rot}deg)`, opacity: 0 }
-    ], { duration: 560 + Math.random() * 160, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' });
+      { transform: 'translate(-50%, -50%) scale(0.45) rotate(0deg)', opacity: 1 },
+      { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(1.1) rotate(${rot}deg)`, opacity: 0 }
+    ], { duration: 620 + Math.random() * 180, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' });
     anim.onfinish = () => el.remove();
-  });
+  }
 }
 
-function triggerClickParticles(e, mode, fallbackX = window.innerWidth / 2, fallbackY = window.innerHeight / 2) {
-  let x = fallbackX, y = fallbackY;
-  if (e) {
-    const rect = e.currentTarget?.getBoundingClientRect?.();
-    if (rect && rect.width > 0) {
-      x = rect.left + rect.width / 2;
-      y = rect.top + rect.height / 2;
-    } else if (typeof e.clientX === 'number' && e.clientX > 0) {
-      x = e.clientX;
-      y = e.clientY;
-    }
-  }
-  spawnLuxuryParticles(x, y, mode);
+function triggerClickParticles(e, mode = 'subscribe') {
+  const rect = e?.currentTarget?.getBoundingClientRect?.();
+  const px = e && e.clientX ? e.clientX : (rect ? rect.left + rect.width / 2 : window.innerWidth / 2);
+  const py = e && e.clientY ? e.clientY : (rect ? rect.top + rect.height / 2 : window.innerHeight / 2);
+  spawnLuxuryParticles(px, py, mode);
 }
 
 async function fetchSellerInfo(sellerId) {
@@ -822,22 +796,11 @@ async function syncRightSellerAvatar(prod) {
   });
 }
 
-function makeSimilarDraggable(el) {
-  if (!el || el.dataset.simBound) return;
-  el.dataset.simBound = '1';
-  el.addEventListener('click', e => {
-    e.stopPropagation();
-    const idx = Number(el.closest('.reel-card')?.dataset.index ?? currentReelIndex);
-    openSimilarModal(idx);
-  });
-}
-
 function appendReelsBatch(count) {
   const wrapper = $('reelModalWrapperBody');
   const list = activeProductList;
   if (!wrapper || !list.length) return;
 
-  // Seamless Infinite Loop: recycle shuffled items when reaching the end
   if (renderedReelsCount >= list.length) {
     activeProductList = activeProductList.concat(shuffleArray(getVideoOnlyList(globalMasterProductsList)));
   }
@@ -864,13 +827,13 @@ function appendReelsBatch(count) {
     card.innerHTML = `
       <div class="reel-media-box is-buffering" onclick="openBuyPreviewByIndex(${idx}, event)">
         <div class="reel-circular-loader"></div>
-        <video src="${vidUrl}" poster="${imgs[0]}" ${idx <= 1 ? 'autoplay preload="auto"' : 'preload="none"'} muted loop playsinline></video>
+        <video src="${vidUrl}" poster="${imgs[0]}" ${idx <= 1 ? 'autoplay preload="auto"' : 'preload="none"'} ${isAudioUnlocked ? '' : 'muted'} loop playsinline></video>
         <div class="reel-bottom-dock">
           <div class="reel-middle-controls-row">
             <div class="reel-bottom-price-overlay" onclick="event.stopPropagation();openBuyPreviewByIndex(${idx}, event)">
               ${priceBadgeHtml(p, false)}
             </div>
-            <div class="reel-similar-popup" role="button" tabindex="0" aria-label="Similar Items" onclick="event.stopPropagation();openSimilarModal(${idx}, event)">
+            <div class="reel-similar-popup" role="button" tabindex="0" aria-label="Similar Items" onclick="event.stopPropagation();openSimilarGallery(${idx}, event)">
               <span class="ai-golden-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
               <span class="reel-similar-label">SIMILAR</span>
             </div>
@@ -947,9 +910,21 @@ function activateReelAtIndex(idx) {
       const cardIdx = Number(v.closest('.reel-card')?.dataset.index);
       if (cardIdx === idx) {
         v.preload = 'auto';
+        v.muted = !isAudioUnlocked;
         if (v.readyState < 3 && box) box.classList.add('is-buffering');
-        v.play().then(() => box?.classList.remove('is-buffering')).catch(() => {});
+        v.play().then(() => {
+          box?.classList.remove('is-buffering');
+          if (!isAudioUnlocked) {
+            v.muted = false;
+            if (!v.paused) isAudioUnlocked = true;
+            else { v.muted = true; v.play().catch(() => {}); }
+          }
+        }).catch(() => {
+          v.muted = true;
+          v.play().then(() => box?.classList.remove('is-buffering')).catch(() => {});
+        });
       } else {
+        v.muted = true;
         if (!v.paused) v.pause();
         if (cardIdx === idx + 1 || cardIdx === idx + 2) v.preload = 'auto';
         else if (Math.abs(cardIdx - idx) <= 4) v.preload = 'metadata';
@@ -963,6 +938,22 @@ function activateReelAtIndex(idx) {
     recordProductView(prod);
   }
   updateSideActionsState();
+}
+
+function unlockReelAudioOnFirstGesture() {
+  if (isAudioUnlocked) return;
+  const activeVid = document.querySelector(`.reel-card[data-index="${currentReelIndex}"] video`);
+  if (!activeVid) return;
+  activeVid.muted = false;
+  activeVid.volume = 1;
+  activeVid.play().then(() => {
+    isAudioUnlocked = true;
+    ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(evt =>
+      window.removeEventListener(evt, unlockReelAudioOnFirstGesture, true)
+    );
+  }).catch(() => {
+    activeVid.muted = true;
+  });
 }
 
 function recordProductView(prod) {
@@ -987,16 +978,6 @@ function syncSubscriptionUiForSeller(sid, isSubscribed) {
   });
 }
 
-function handleBottomSellerClick(e, idx) {
-  if (e) e.stopPropagation();
-  const prod = activeProductList[idx] || activeProductList[currentReelIndex] || globalMasterProductsList[0];
-  if (!prod) return;
-  const sid = prod.seller_id || 'rorraxy-store';
-  const subs = JSON.parse(localStorage.getItem('rorraxy_subs') || '[]');
-  if (subs.includes(sid)) openCurrentSellerProfile(e);
-  else subscribeFromBottomBar(e, idx);
-}
-
 function subscribeFromBottomBar(e, idx) {
   if (e) e.stopPropagation();
   const prod = activeProductList[idx] || activeProductList[currentReelIndex] || globalMasterProductsList[0];
@@ -1007,8 +988,7 @@ function subscribeFromBottomBar(e, idx) {
   if (!subs.includes(sid)) {
     subs.push(sid);
     localStorage.setItem('rorraxy_subs', JSON.stringify(subs));
-    const rect = e?.currentTarget?.getBoundingClientRect?.();
-    spawnLuxuryParticles(rect ? rect.left + rect.width / 2 : window.innerWidth * 0.35, rect ? rect.top + rect.height / 2 : window.innerHeight - 80, 'subscribe');
+    triggerClickParticles(e, 'subscribe');
     showSoftToast('Subscribed!');
     syncSubscriptionUiForSeller(sid, true);
     fetch('/api/seller/subscribe', {
@@ -1018,7 +998,6 @@ function subscribeFromBottomBar(e, idx) {
   }
 }
 
-/* Seller Profile Modal: VIDEO selected by default, UPPERCASE Brand Name, Compact Grid (up to 60 items) */
 async function openCurrentSellerProfile(e) {
   if (e) e.stopPropagation();
   const prod = activeProductList[currentReelIndex] || globalMasterProductsList[0];
@@ -1075,8 +1054,7 @@ function subscribeFromProfile(e, sid) {
   if (!subs.includes(sid)) {
     subs.push(sid);
     localStorage.setItem('rorraxy_subs', JSON.stringify(subs));
-    const rect = e?.currentTarget?.getBoundingClientRect?.();
-    spawnLuxuryParticles(rect ? rect.left + rect.width / 2 : window.innerWidth / 2, rect ? rect.top + rect.height / 2 : 240, 'subscribe');
+    triggerClickParticles(e, 'subscribe');
     showSoftToast('Subscribed!');
     syncSubscriptionUiForSeller(sid, true);
   }
@@ -1196,7 +1174,7 @@ function removeSavedItem(pid) {
 function closeSavedGalleryModal() { $('savedGalleryOverlay').style.display = 'none'; }
 
 function prepareGalleryView() {
-  closeBuyPreview(); closeSimilarModal(); closeSellerProfileModal(); closeSavedGalleryModal();
+  closeBuyPreview(); closeSellerProfileModal(); closeSavedGalleryModal();
   $('inboxHubOverlay').style.display = 'none'; $('cartDrawerOverlay').style.display = 'none'; $('categoryTransparentOverlay').style.display = 'none';
   $('reelModalOverlay')?.classList.add('hidden-reels'); $('fixedGlobalActionsBar')?.classList.add('clean-hidden');
   if ($('desktopReelNav')) $('desktopReelNav').style.display = 'none';
@@ -1204,7 +1182,7 @@ function prepareGalleryView() {
 }
 
 function openNewProductsGallery(e) {
-  if (e) triggerClickParticles(e, 'new', window.innerWidth - 32, window.innerHeight - 150);
+  triggerClickParticles(e, 'new');
   prepareGalleryView();
   gridSourceList = [...globalMasterProductsList].sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
   gridRenderedCount = 0; gridRenderingActive = true;
@@ -1213,12 +1191,27 @@ function openNewProductsGallery(e) {
 }
 
 function openTrendingGallery(e) {
-  if (e) triggerClickParticles(e, 'trending', window.innerWidth - 32, window.innerHeight - 96);
+  triggerClickParticles(e, 'trending');
   prepareGalleryView();
   gridSourceList = [...globalMasterProductsList].sort((a, b) => {
     const likeDiff = (parseInt(b.like_count, 10) || 0) - (parseInt(a.like_count, 10) || 0);
     return likeDiff !== 0 ? likeDiff : new Date(b.created_at || 0) - new Date(a.created_at || 0);
   });
+  gridRenderedCount = 0; gridRenderingActive = true;
+  if ($('appContainer')) $('appContainer').innerHTML = '';
+  appendGridChunk(); updateBottomNavActiveState();
+}
+
+function openSimilarGallery(idx, e) {
+  triggerClickParticles(e, 'similar');
+  const current = activeProductList[idx] || globalMasterProductsList[0];
+  if (!current) return;
+  const curId = String(current.id || current.product_id);
+  const curCat = String(current.category || '').toLowerCase().trim();
+  const related = globalMasterProductsList.filter(p => String(p.id || p.product_id) !== curId && String(p.category || '').toLowerCase().trim() === curCat);
+  const others = globalMasterProductsList.filter(p => String(p.id || p.product_id) !== curId && String(p.category || '').toLowerCase().trim() !== curCat);
+  prepareGalleryView();
+  gridSourceList = [current, ...shuffleArray(related), ...shuffleArray(others)];
   gridRenderedCount = 0; gridRenderingActive = true;
   if ($('appContainer')) $('appContainer').innerHTML = '';
   appendGridChunk(); updateBottomNavActiveState();
@@ -1241,36 +1234,6 @@ function appendGridChunk() {
   container.appendChild(frag);
   gridRenderedCount = end;
 }
-function openSimilarModal(idx, e) {
-  if (e) triggerClickParticles(e, 'similar', window.innerWidth * 0.62, window.innerHeight - 110);
-  const current = activeProductList[idx] || globalMasterProductsList[0];
-  if (!current) return;
-  prepareGalleryView();
-  const curId = String(current.id || current.product_id);
-  const curCat = String(current.category || '').toLowerCase().trim();
-  const related = globalMasterProductsList.filter(p => String(p.id || p.product_id) !== curId && String(p.category || '').toLowerCase().trim() === curCat);
-  const others = globalMasterProductsList.filter(p => String(p.id || p.product_id) !== curId && String(p.category || '').toLowerCase().trim() !== curCat);
-  gridSourceList = [current, ...shuffleArray(related), ...shuffleArray(others)];
-  gridRenderedCount = 0;
-  gridRenderingActive = true;
-  if ($('appContainer')) $('appContainer').innerHTML = '';
-  appendGridChunk();
-  updateBottomNavActiveState();
-}
-
-function openBuyPreviewByIndex(idx, e) {
-  if (e) triggerClickParticles(e, 'order', window.innerWidth * 0.42, window.innerHeight - 110);
-  if (activeProductList[idx]) openBuyPreviewModal(activeProductList[idx]);
-}
-
-function appendSimilarChunk() {
-  appendGridChunk();
-}
-
-function closeSimilarModal() {
-  similarRenderingActive = false;
-  if ($('similarOverlay')) $('similarOverlay').style.display = 'none';
-}
 
 function openProductInReels(pid) {
   const target = globalMasterProductsList.find(p => String(p.id || p.product_id) === String(pid)) || globalMasterProductsList[0];
@@ -1279,6 +1242,11 @@ function openProductInReels(pid) {
   const others = globalMasterProductsList.filter(p => String(p.id || p.product_id) !== String(target.id || target.product_id) && String(p.category || '').toLowerCase() !== cat);
   activeProductList = getVideoOnlyList([target, ...shuffleArray(related), ...shuffleArray(others)]);
   openReelsModal(0);
+}
+
+function openBuyPreviewByIndex(idx, e) {
+  triggerClickParticles(e, 'price');
+  if (activeProductList[idx]) openBuyPreviewModal(activeProductList[idx]);
 }
 
 function openBuyPreviewModal(product) {
@@ -1372,44 +1340,40 @@ function selectToCart(e) {
   });
 
   localStorage.setItem('rorraxy_cart', JSON.stringify(cart));
-  triggerClickParticles(e, 'order', window.innerWidth / 2, window.innerHeight * 0.68);
   animateCoinToInbox(e);
-  showSoftToast('Added to Cart!');
   closeBuyPreview();
+  showSoftToast('Added to Cart!');
 }
 
 function animateCoinToInbox(e) {
   const target = $('sideCartActionBtn') || $('bottomInboxBtn');
   const r = target ? target.getBoundingClientRect() : null;
   const tx = r ? r.left + r.width / 2 : window.innerWidth - 28;
-  const ty = r ? r.top + r.height / 2 : window.innerHeight - 310;
-  const rect = e?.currentTarget?.getBoundingClientRect?.();
-  const sx = e?.clientX || (rect ? rect.left + rect.width / 2 : window.innerWidth / 2);
-  const sy = e?.clientY || (rect ? rect.top + rect.height / 2 : window.innerHeight * 0.65);
-
-  // Smooth elevated Bezier arc control point for professional flight trajectory
-  const cx = (sx + tx) * 0.5 + (sx < tx ? -45 : 45);
-  const cy = Math.min(sy, ty) - 95;
+  const ty = r ? r.top + r.height / 2 : window.innerHeight - 280;
+  const sx = (e && e.clientX) ? e.clientX : window.innerWidth * 0.5;
+  const sy = (e && e.clientY) ? e.clientY : window.innerHeight * 0.72;
+  const ctrlX = (sx + tx) * 0.5 + (sx > tx ? 55 : -55);
+  const ctrlY = Math.min(sy, ty) - 110;
 
   const coin = document.createElement('div');
   coin.className = 'flying-gold-coin';
   coin.innerHTML = '<i class="fa-solid fa-coins"></i>';
   document.body.appendChild(coin);
 
-  const duration = 560;
+  const duration = 640;
   const start = performance.now();
   function frame(now) {
     const rawT = Math.min((now - start) / duration, 1);
-    // Smooth easeInOutCubic for natural acceleration & soft landing
-    const t = rawT < 0.5 ? 4 * rawT * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 3) / 2;
+    const t = 1 - Math.pow(1 - rawT, 3);
     const inv = 1 - t;
-    const x = inv * inv * sx + 2 * inv * t * cx + t * t * tx;
-    const y = inv * inv * sy + 2 * inv * t * cy + t * t * ty;
-    const scale = 1.12 - 0.58 * t;
-    const rot = 620 * t;
+    const x = inv * inv * sx + 2 * inv * t * ctrlX + t * t * tx;
+    const y = inv * inv * sy + 2 * inv * t * ctrlY + t * t * ty;
+    const scale = 1.15 - 0.55 * t;
+    const rot = 720 * t;
+    const opacity = rawT > 0.85 ? Math.max(0, (1 - rawT) / 0.15) : 1;
 
     coin.style.transform = `translate3d(${x - 16}px, ${y - 16}px, 0) scale(${scale}) rotate(${rot}deg)`;
-    coin.style.opacity = String(rawT > 0.85 ? (1 - rawT) / 0.15 : 1);
+    coin.style.opacity = String(opacity);
 
     if (rawT < 1) {
       requestAnimationFrame(frame);
@@ -1459,7 +1423,7 @@ function toggleCategoryModal(e) {
   if (ov.style.display === 'flex') ov.style.display = 'none';
   else {
     $('inboxHubOverlay').style.display = 'none'; $('cartDrawerOverlay').style.display = 'none';
-    closeBuyPreview(); closeSellerProfileModal(); closeSimilarModal(); closeSavedGalleryModal();
+    closeBuyPreview(); closeSellerProfileModal(); closeSavedGalleryModal();
     buildCategoriesGrid(); ov.style.display = 'flex';
   }
   updateBottomNavActiveState();
@@ -1478,7 +1442,7 @@ function toggleInboxHub() {
   if (!hub) return;
   if (hub.style.display === 'flex') { hub.style.display = 'none'; updateBottomNavActiveState(); }
   else {
-    closeBuyPreview(); closeSellerProfileModal(); closeSimilarModal(); closeSavedGalleryModal();
+    closeBuyPreview(); closeSellerProfileModal(); closeSavedGalleryModal();
     $('categoryTransparentOverlay').style.display = 'none'; $('cartDrawerOverlay').style.display = 'none';
     $('inboxAccountIframe').src = '/account.html?mode=customer&direct=1&t=' + Date.now();
     hub.style.display = 'flex'; updateBottomNavActiveState();
@@ -1486,28 +1450,28 @@ function toggleInboxHub() {
 }
 
 function openCartDrawerModal(e) {
-  if (e) triggerClickParticles(e, 'cart', window.innerWidth - 32, window.innerHeight - 320);
+  triggerClickParticles(e, 'cart');
   const drawer = $('cartDrawerOverlay');
   if (!drawer) return;
   if (drawer.style.display === 'flex') { drawer.style.display = 'none'; return; }
-  closeBuyPreview(); closeSellerProfileModal(); closeSimilarModal(); closeSavedGalleryModal();
+  closeBuyPreview(); closeSellerProfileModal(); closeSavedGalleryModal();
   $('categoryTransparentOverlay').style.display = 'none'; $('inboxHubOverlay').style.display = 'none';
   $('cartDrawerIframe').src = '/cart.html?t=' + Date.now();
   drawer.style.display = 'flex'; updateBottomNavActiveState();
 }
 
 function handleBottomBuy(e) {
-  if (e) triggerClickParticles(e, 'order', window.innerWidth / 2, window.innerHeight - 28);
+  triggerClickParticles(e, 'order');
   if ($('buyPreviewOverlay')?.style.display === 'flex') { closeBuyPreview(); return; }
   $('categoryTransparentOverlay').style.display = 'none'; $('inboxHubOverlay').style.display = 'none'; $('cartDrawerOverlay').style.display = 'none';
-  closeSellerProfileModal(); closeSimilarModal(); closeSavedGalleryModal();
+  closeSellerProfileModal(); closeSavedGalleryModal();
   const item = activeProductList[currentReelIndex] || globalMasterProductsList[0];
   if (item) openBuyPreviewModal(item);
 }
 
 function handleHomeToggle() {
   $('inboxHubOverlay').style.display = 'none'; $('cartDrawerOverlay').style.display = 'none'; $('categoryTransparentOverlay').style.display = 'none';
-  closeBuyPreview(); closeSellerProfileModal(); closeSimilarModal(); closeSavedGalleryModal();
+  closeBuyPreview(); closeSellerProfileModal(); closeSavedGalleryModal();
   $('appContainer')?.classList.remove('active-grid'); $('galleryFloatingBackBar')?.classList.remove('visible');
   activeProductList = shuffleArray(getVideoOnlyList(globalMasterProductsList));
   openReelsModal(0);
@@ -1534,8 +1498,9 @@ function updateBottomNavActiveState() {
   $('bottomCategoryBtn')?.classList.toggle('nav-active', catOpen);
   $('bottomHomeToggleBtn')?.classList.toggle('nav-active', !buyOpen && !inbOpen && !cartOpen && !catOpen && !gridOpen);
 }
+
 function toggleReelSearchBox(e) {
-  if (e) triggerClickParticles(e, 'search', window.innerWidth - 32, window.innerHeight - 240);
+  triggerClickParticles(e, 'search');
   const sb = $('floatingSearchContainer');
   if (!sb) return;
   sb.classList.toggle('search-hidden');
@@ -1562,29 +1527,23 @@ function handlePinterestInterception(e, kind) {
   if (kind === 'like') {
     const nextLiked = localStorage.getItem(`rorraxy_like_${id}`) !== 'true';
     localStorage.setItem(`rorraxy_like_${id}`, String(nextLiked));
-    if (nextLiked) {
-      const rect = e?.currentTarget?.getBoundingClientRect?.();
-      spawnLuxuryParticles(rect ? rect.left + 16 : window.innerWidth - 32, rect ? rect.top + 14 : 360, 'like');
-    }
+    if (nextLiked) triggerClickParticles(e, 'like');
     updateSideActionsState();
   } else if (kind === 'save') {
-    triggerClickParticles(e, 'save', window.innerWidth - 32, window.innerHeight - 195);
     let saved = JSON.parse(localStorage.getItem('rorraxy_saved_items') || '[]');
     if (!saved.some(x => String(x.id || x.product_id) === id)) {
       saved.push(p); localStorage.setItem('rorraxy_saved_items', JSON.stringify(saved));
+      triggerClickParticles(e, 'save');
       updateSideActionsState(); showSoftToast('Saved! Tap again to view');
-    } else openSavedGalleryModal();
+    } else {
+      triggerClickParticles(e, 'save');
+      openSavedGalleryModal();
+    }
   } else if (kind === 'share') {
-    triggerClickParticles(e, 'share', window.innerWidth - 32, window.innerHeight - 290);
+    triggerClickParticles(e, 'share');
     const url = `${window.location.origin}/index.html?product=${encodeURIComponent(id)}`;
     if (navigator.share) navigator.share({ title: 'rorraxy retail', url }).catch(() => {});
-    else {
-      const ta = document.createElement('textarea');
-      ta.value = url; ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); showSoftToast('Link copied'); } catch (err) {}
-      ta.remove();
-    }
+    else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => showSoftToast('Link copied')).catch(() => {});
   }
 }
 
@@ -1666,9 +1625,12 @@ window.addEventListener('DOMContentLoaded', () => {
   const ref = params.get('ref') || params.get('affiliate');
   if (ref) localStorage.setItem('rorraxy_active_affiliate_ref', ref);
 
+  ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(evt =>
+    window.addEventListener(evt, unlockReelAudioOnFirstGesture, { capture: true, passive: true })
+  );
+
   syncCartBadges(); initPullToRefreshReels(); loadRetailProducts(false, false);
 
-  // Auto-check every 20s so newly uploaded seller products appear automatically
   setInterval(() => {
     if (!document.hidden) loadRetailProducts(false, true);
   }, 20000);
@@ -1679,15 +1641,9 @@ window.addEventListener('DOMContentLoaded', () => {
     }
   }, { passive: true });
 
-  $('similarGrid')?.addEventListener('scroll', () => {
-    const g = $('similarGrid');
-    if (similarRenderingActive && g && g.scrollHeight - (g.scrollTop + g.clientHeight) < 500) appendSimilarChunk();
-  }, { passive: true });
-
   const sInput = $('floatingSearchInput'), sBtn = $('floatingSearchBtn');
   const runSearch = (e) => {
-    const btnRect = sBtn?.getBoundingClientRect?.();
-    if (btnRect && btnRect.width > 0) spawnLuxuryParticles(btnRect.left + btnRect.width / 2, btnRect.top + btnRect.height / 2, 'search');
+    triggerClickParticles(e, 'search');
     const q = (sInput?.value || '').trim().toLowerCase();
     if (!q) { handleHomeToggle(); return; }
     const hits = globalMasterProductsList.filter(p => `${p.title || ''} ${p.category || ''} ${p.description || ''}`.toLowerCase().includes(q));
