@@ -7,9 +7,7 @@ export async function onRequestPost(context) {
   };
 
   // Wholesale Commission Policy:
-  // মোট কমিশন ৭% ফিক্সড (সেলার সবসময় ৯৩% পাবে)
-  // অ্যাফিলিয়েট থাকলে: ২% অ্যাফিলিয়েট + ৫% প্ল্যাটফর্ম = ৭%
-  // অ্যাফিলিয়েট না থাকলে: ০% অ্যাফিলিয়েট + ৭% প্ল্যাটফর্ম = ৭%
+
   const WHOLESALE_TOTAL_FEE_RATE = 7;
   const WHOLESALE_AFFILIATE_RATE = 2;
 
@@ -50,7 +48,6 @@ export async function onRequestPost(context) {
       });
     }
 
-    // ডাটাবেসে প্রয়োজনীয় কলামগুলো না থাকলে অটোমেটিক তৈরি করে নেওয়া
     for (const col of [
       "custom_note TEXT",
       "platform_commission REAL DEFAULT 0",
@@ -118,9 +115,7 @@ export async function onRequestPost(context) {
       const uniqueNotes = [...new Set(itemNotes)];
       const combinedCustomNote = uniqueNotes.length > 0 ? uniqueNotes.join(' | ') : 'STANDARD BULK';
 
-      // হোলসেল কমিশন ক্যালকুলেশন:
-      // অ্যাফিলিয়েট থাকলে: ২% অ্যাফিলিয়েট এবং ৫% প্ল্যাটফর্ম (মোট ৭%)
-      // অ্যাফিলিয়েট না থাকলে: ০% অ্যাফিলিয়েট এবং ৭% প্ল্যাটফর্ম (মোট ৭%)
+    
       const appliedAffiliateRate = isValidAffiliate ? WHOLESALE_AFFILIATE_RATE : 0;
       const appliedPlatformRate = isValidAffiliate
         ? (WHOLESALE_TOTAL_FEE_RATE - WHOLESALE_AFFILIATE_RATE) // 5%
