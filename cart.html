@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
 <title>rorraxy - Retail Cart & Checkout</title>
-<script src="/ecosystem-core.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1092,9 +1091,9 @@ html, body {
               <span class="badge-global-gold" onclick="event.stopPropagation(); openCurrenciesModal();">150+ CURRENCIES <i class="fa-solid fa-circle-info"></i></span>
             </div>
             <div class="payout-icons-row">
-              <div class="brand-payout-card" title="VISA"><img src="https://pub-508ef1e45bab487aadde85a1dba202c4.r2.dev/1547549.webp" alt="Visa"></div>
-              <div class="brand-payout-card" title="MasterCard"><img src="https://pub-508ef1e45bab487aadde85a1dba202c4.r2.dev/mastercard-svgrepo-com.svg" alt="MasterCard"></div>
-              <div class="brand-payout-card" title="American Express"><img src="https://pub-508ef1e45bab487aadde85a1dba202c4.r2.dev/american-express.svg" alt="Amex"></div>
+              <div class="brand-payout-card" title="VISA"><img src="https://pub-508ef1e45bab487aadde85a1dba202c4.r2.dev/1547549.webp" alt="Visa" onerror="this.style.display='none'"></div>
+              <div class="brand-payout-card" title="MasterCard"><img src="https://pub-508ef1e45bab487aadde85a1dba202c4.r2.dev/mastercard-svgrepo-com.svg" alt="MasterCard" onerror="this.style.display='none'"></div>
+              <div class="brand-payout-card" title="American Express"><img src="https://pub-508ef1e45bab487aadde85a1dba202c4.r2.dev/american-express.svg" alt="Amex" onerror="this.style.display='none'"></div>
             </div>
           </div>
         </div>
@@ -1105,8 +1104,8 @@ html, body {
               <span class="badge-local-bd">BDT PAYMENT</span>
             </div>
             <div class="payout-icons-row">
-              <div class="brand-payout-card" title="bKash"><img src="https://pub-508ef1e45bab487aadde85a1dba202c4.r2.dev/bKash%20Icon%20Vector.svg%20.png" alt="bKash"></div>
-              <div class="brand-payout-card" title="Nagad"><img src="https://pub-508ef1e45bab487aadde85a1dba202c4.r2.dev/idNpcxg37S_1794380383524.png" alt="Nagad"></div>
+              <div class="brand-payout-card" title="bKash"><img src="https://pub-508ef1e45bab487aadde85a1dba202c4.r2.dev/bKash%20Icon%20Vector.svg%20.png" alt="bKash" onerror="this.style.display='none'"></div>
+              <div class="brand-payout-card" title="Nagad"><img src="https://pub-508ef1e45bab487aadde85a1dba202c4.r2.dev/idNpcxg37S_1794380383524.png" alt="Nagad" onerror="this.style.display='none'"></div>
             </div>
           </div>
         </div>
@@ -1162,15 +1161,45 @@ html, body {
 <script>
 const API_BASE_URL = '';
 const RETAIL_CART_KEY = 'rorraxy_cart';
-const RETAIL_AFFILIATE_RATE = 7; // 7% Retail Affiliate Commission
-const RETAIL_PLATFORM_RATE = 8;  // 8% Retail Platform Commission
+const RETAIL_TOTAL_COMMISSION = 15; // মোট ১৫% কমিশন (সেলার সবসময় ৮৫% পাবে)
+const RETAIL_AFFILIATE_RATE = 7;    // অ্যাফিলিয়েট থাকলে ৭%, আর না থাকলে প্ল্যাটফর্ম ডাইরেক্ট ১৫% পাবে
 
-let iti, currentStep = 1, currentExchangeRate = 120, currentCurrencyCode = "BDT", currentCountryFlag = "🇧🇩", isCartExpanded = false, isSubmittingOrder = false;
+let iti = null;
+let currentStep = 1;
+let currentExchangeRate = 120;
+let currentCurrencyCode = "BDT";
+let currentCountryFlag = "🇧🇩";
+let isCartExpanded = false;
+let isSubmittingOrder = false;
 window.selectedPaymentType = "International Cards";
+
+// Safe Storage Helper (Sandbox-proof)
+const memoryStore = {};
+function safeGetStorage(key) {
+  try {
+    return window.localStorage.getItem(key);
+  } catch (e) {
+    return memoryStore[key] || null;
+  }
+}
+function safeSetStorage(key, val) {
+  try {
+    window.localStorage.setItem(key, val);
+  } catch (e) {
+    memoryStore[key] = val;
+  }
+}
+function safeRemoveStorage(key) {
+  try {
+    window.localStorage.removeItem(key);
+  } catch (e) {
+    delete memoryStore[key];
+  }
+}
 
 function getRetailCartItems() {
   try {
-    const raw = JSON.parse(localStorage.getItem(RETAIL_CART_KEY)) || [];
+    const raw = JSON.parse(safeGetStorage(RETAIL_CART_KEY)) || [];
     if (!Array.isArray(raw)) return [];
     return raw.filter(item => {
       if (!item || typeof item !== 'object') return false;
@@ -1182,18 +1211,9 @@ function getRetailCartItems() {
   }
 }
 
-function getOrCreateCustomerId(phoneStr) {
-  let savedCustId = localStorage.getItem('rorraxy_customer_id');
-  if (savedCustId && savedCustId.trim()) return savedCustId.trim();
-  const digits = (phoneStr || '').replace(/\D/g, '').slice(-8) || Math.floor(100000 + Math.random() * 900000);
-  const newId = 'CUST-' + digits;
-  localStorage.setItem('rorraxy_customer_id', newId);
-  return newId;
-}
-
 function syncParentBadge() {
   try {
-    if (window.parent && typeof window.parent.updateCartBadgeCount === 'function') {
+    if (window.parent && window.parent !== window && typeof window.parent.updateCartBadgeCount === 'function') {
       window.parent.updateCartBadgeCount();
     }
   } catch (e) {}
@@ -1216,39 +1236,54 @@ window.addEventListener('DOMContentLoaded', () => {
   initIntlPhoneInput();
   detectUserLocationAndRealtimeCurrency();
   loadSavedAddressToForm();
-  document.getElementById('mainCheckoutBtn').addEventListener('click', handleMainActionButton);
+
+  const mainBtn = document.getElementById('mainCheckoutBtn');
+  if (mainBtn) mainBtn.addEventListener('click', handleMainActionButton);
+
   const phoneInput = document.getElementById('chkPhone');
-  phoneInput.addEventListener('input', (e) => {
-    e.target.value = e.target.value.replace(/\D/g, '');
-    clearError('chkPhone');
-  });
+  if (phoneInput) {
+    phoneInput.addEventListener('input', (e) => {
+      e.target.value = e.target.value.replace(/\D/g, '');
+      clearError('chkPhone');
+    });
+  }
   ['chkFullName', 'chkAddress'].forEach(id => {
-    document.getElementById(id).addEventListener('input', () => clearError(id));
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', () => clearError(id));
   });
 });
 
 function openCurrenciesModal() { document.getElementById('currenciesModal').style.display = 'flex'; }
 function closeCurrenciesModal() { document.getElementById('currenciesModal').style.display = 'none'; }
-function clearError(fieldId) { document.getElementById(fieldId).classList.remove('input-error'); }
+function clearError(fieldId) {
+  const el = document.getElementById(fieldId);
+  if (el) el.classList.remove('input-error');
+}
 
 function initIntlPhoneInput() {
-  const phoneInput = document.querySelector("#chkPhone");
-  iti = window.intlTelInput(phoneInput, {
-    initialCountry: "auto",
-    separateDialCode: true,
-    autoPlaceholder: "off",
-    geoIpLookup: function(success) {
-      fetch('https://ipapi.co/json/')
-        .then(res => res.json())
-        .then(data => success(data.country_code))
-        .catch(() => success('bd'));
+  try {
+    const phoneInput = document.querySelector("#chkPhone");
+    if (phoneInput && typeof window.intlTelInput === 'function') {
+      iti = window.intlTelInput(phoneInput, {
+        initialCountry: "bd",
+        separateDialCode: true,
+        autoPlaceholder: "off",
+        geoIpLookup: function(success) {
+          fetch('https://ipapi.co/json/')
+            .then(res => res.json())
+            .then(data => success(data.country_code || 'bd'))
+            .catch(() => success('bd'));
+        }
+      });
     }
-  });
+  } catch (e) {
+    console.warn("Phone plugin init fallback:", e);
+  }
 }
 
 function loadSavedAddressToForm() {
   try {
-    let saved = JSON.parse(localStorage.getItem('rorraxy_saved_addresses')) || [];
+    let saved = JSON.parse(safeGetStorage('rorraxy_saved_addresses')) || [];
     if (saved.length > 0) {
       let latest = saved[0];
       if (latest.phone) document.getElementById('chkPhone').value = latest.phone;
@@ -1265,22 +1300,25 @@ function detectUserLocationAndRealtimeCurrency() {
       const countryCode = data.country_code || 'BD';
       currentCurrencyCode = data.currency || 'BDT';
       currentCountryFlag = getFlagEmoji(countryCode);
-      fetch('https://open.er-api.com/v6/latest/USD')
-        .then(res => res.json())
-        .then(rateData => {
-          if (rateData && rateData.rates && rateData.rates[currentCurrencyCode]) {
-            currentExchangeRate = rateData.rates[currentCurrencyCode];
-          }
-          renderCartList();
-        })
-        .catch(() => renderCartList());
+      return fetch('https://open.er-api.com/v6/latest/USD');
+    })
+    .then(res => res.json())
+    .then(rateData => {
+      if (rateData && rateData.rates && rateData.rates[currentCurrencyCode]) {
+        currentExchangeRate = rateData.rates[currentCurrencyCode];
+      }
+      renderCartList();
     })
     .catch(() => renderCartList());
 }
 
 function getFlagEmoji(countryCode) {
-  const codePoints = countryCode.toUpperCase().split('').map(char => 127397 + char.charCodeAt());
-  return String.fromCodePoint(...codePoints);
+  try {
+    const codePoints = countryCode.toUpperCase().split('').map(char => 127397 + char.charCodeAt());
+    return String.fromCodePoint(...codePoints);
+  } catch (e) {
+    return "🇧🇩";
+  }
 }
 
 function generateUniqueId(prefix) {
@@ -1459,7 +1497,7 @@ function renderCartList() {
     return item;
   });
 
-  localStorage.setItem(RETAIL_CART_KEY, JSON.stringify(updatedCart));
+  safeSetStorage(RETAIL_CART_KEY, JSON.stringify(updatedCart));
   container.innerHTML = html;
 
   let convertedVal = totalAmt * currentExchangeRate;
@@ -1504,7 +1542,7 @@ function changeQty(index, val) {
     return;
   }
   cart[idx].qty = nextQty;
-  localStorage.setItem(RETAIL_CART_KEY, JSON.stringify(cart));
+  safeSetStorage(RETAIL_CART_KEY, JSON.stringify(cart));
   renderCartList();
 }
 
@@ -1513,7 +1551,7 @@ function removeCartItem(index) {
   let cart = getRetailCartItems();
   if (isNaN(idx) || !cart[idx]) return;
   cart.splice(idx, 1);
-  localStorage.setItem(RETAIL_CART_KEY, JSON.stringify(cart));
+  safeSetStorage(RETAIL_CART_KEY, JSON.stringify(cart));
   renderCartList();
 }
 
@@ -1536,7 +1574,8 @@ function validateAndProceedToNextStep() {
   const address = addressEl.value.trim();
   let hasError = false;
 
-  if (!phone || (iti && !iti.isValidNumber())) {
+  const isPhoneValid = phone.length >= 6 && (!iti || typeof iti.isValidNumber !== 'function' || iti.isValidNumber());
+  if (!isPhoneValid) {
     phoneEl.classList.add('input-error');
     hasError = true;
     showToast("Please enter a valid complete mobile number!", true);
@@ -1553,7 +1592,7 @@ function validateAndProceedToNextStep() {
   }
 
   if (hasError) {
-    if (!phone || (iti && !iti.isValidNumber())) phoneEl.focus();
+    if (!isPhoneValid) phoneEl.focus();
     else if (!name) nameEl.focus();
     else if (!address) addressEl.focus();
   } else {
@@ -1563,33 +1602,36 @@ function validateAndProceedToNextStep() {
 }
 
 function saveAddressToLocalStorage() {
-  let fullPhoneNumber = iti ? iti.getNumber() : document.getElementById('chkPhone').value;
-  let customerId = getOrCreateCustomerId(fullPhoneNumber);
+  let fullPhoneNumber = (iti && typeof iti.getNumber === 'function' && iti.getNumber())
+    ? iti.getNumber()
+    : document.getElementById('chkPhone').value.trim();
+  let customerId = 'CUST-' + fullPhoneNumber.replace(/\D/g, '').slice(-8);
   let cart = getRetailCartItems();
   let checkoutPayload = {
     customer: {
       customerId: customerId,
-      fullName: document.getElementById('chkFullName').value,
+      fullName: document.getElementById('chkFullName').value.trim(),
       phone: fullPhoneNumber,
-      address: document.getElementById('chkAddress').value
+      address: document.getElementById('chkAddress').value.trim()
     },
     items: cart,
     mode: 'retail',
     timestamp: new Date().toISOString()
   };
   if (document.getElementById('saveAddressCheckbox').checked) {
-    let saved = JSON.parse(localStorage.getItem('rorraxy_saved_addresses')) || [];
+    let saved = JSON.parse(safeGetStorage('rorraxy_saved_addresses')) || [];
     let existIndex = saved.findIndex(a => a.phone === fullPhoneNumber);
     if (existIndex >= 0) {
       saved[existIndex] = checkoutPayload.customer;
     } else {
       saved.unshift(checkoutPayload.customer);
     }
-    localStorage.setItem('rorraxy_saved_addresses', JSON.stringify(saved));
+    safeSetStorage('rorraxy_saved_addresses', JSON.stringify(saved));
   }
-  localStorage.setItem('rorraxy_current_checkout', JSON.stringify(checkoutPayload));
-  localStorage.setItem('rorraxy_customer_phone', fullPhoneNumber);
-  localStorage.setItem('rorraxy_customer_token', 'verified_token_' + Date.now());
+  safeSetStorage('rorraxy_current_checkout', JSON.stringify(checkoutPayload));
+  safeSetStorage('rorraxy_customer_phone', fullPhoneNumber);
+  safeSetStorage('rorraxy_customer_id', customerId);
+  safeSetStorage('rorraxy_customer_token', 'verified_token_' + Date.now());
 }
 
 function goToStep(stepNumber) {
@@ -1625,7 +1667,7 @@ function selectPaymentMethod(method, elementId) {
 
 async function finalizeAndConfirmOrderToCloudflare() {
   if (isSubmittingOrder) return;
-  let checkoutData = localStorage.getItem('rorraxy_current_checkout');
+  let checkoutData = safeGetStorage('rorraxy_current_checkout');
   if (!checkoutData) {
     showToast("Checkout session expired!", true);
     goToStep(1);
@@ -1643,8 +1685,7 @@ async function finalizeAndConfirmOrderToCloudflare() {
     ? orderPayload.items[0].orderId
     : generateUniqueId('ORD');
 
-  const storedAffRef = localStorage.getItem('rorraxy_active_affiliate_ref');
-  const customerId = orderPayload.customer.customerId || getOrCreateCustomerId(orderPayload.customer.phone);
+  const storedAffRef = safeGetStorage('rorraxy_active_affiliate_ref');
 
   const structuredItems = orderPayload.items.map(it => {
     const customNote = (it.note || it.custom_note || it.customNote || '').toString().trim();
@@ -1654,6 +1695,7 @@ async function finalizeAndConfirmOrderToCloudflare() {
     const affRef = (it.affiliateRef || it.affiliateId || storedAffRef || 'rorraxy-store').toString().trim();
     const isAffActive = affRef && affRef !== 'rorraxy-store' && affRef !== 'null';
     const commRate = isAffActive ? RETAIL_AFFILIATE_RATE : 0;
+    const platRate = isAffActive ? (RETAIL_TOTAL_COMMISSION - RETAIL_AFFILIATE_RATE) : RETAIL_TOTAL_COMMISSION;
 
     return {
       product_id: String(it.productId || it.product_id || it.id || ''),
@@ -1670,7 +1712,7 @@ async function finalizeAndConfirmOrderToCloudflare() {
       seller_id: it.sellerId || it.seller_id || 'RRX-MAIN-SELLER',
       affiliate_ref: affRef,
       commission_rate: commRate,
-      platform_commission_rate: RETAIL_PLATFORM_RATE,
+      platform_commission_rate: platRate,
       platform: 'retail',
       order_id: it.orderId || singleOrderId,
       tracking_id: it.trackingId || ''
@@ -1681,11 +1723,12 @@ async function finalizeAndConfirmOrderToCloudflare() {
   const topLevelAffRef = firstAffItem ? firstAffItem.affiliate_ref : 'rorraxy-store';
   const hasValidAffiliate = Boolean(firstAffItem);
   const topLevelRate = hasValidAffiliate ? RETAIL_AFFILIATE_RATE : 0;
+  const topLevelPlatformRate = hasValidAffiliate ? (RETAIL_TOTAL_COMMISSION - RETAIL_AFFILIATE_RATE) : RETAIL_TOTAL_COMMISSION;
 
   let cloudflareDbPayload = {
     master_order_id: masterOrderId,
     order_id: singleOrderId,
-    customer_id: customerId,
+    customer_id: orderPayload.customer.customerId,
     customer_name: orderPayload.customer.fullName,
     customer_phone: orderPayload.customer.phone,
     shipping_address: orderPayload.customer.address,
@@ -1704,13 +1747,13 @@ async function finalizeAndConfirmOrderToCloudflare() {
     has_skus: structuredItems.some(i => i.sku.length > 0),
     affiliate_ref: topLevelAffRef,
     commission_rate: topLevelRate,
-    platform_commission_rate: RETAIL_PLATFORM_RATE,
+    platform_commission_rate: topLevelPlatformRate,
     platform: 'retail',
     has_affiliate: hasValidAffiliate
   };
 
   let customerAuthSyncPayload = {
-    customer_id: customerId,
+    customer_id: orderPayload.customer.customerId,
     phone: orderPayload.customer.phone,
     customer_name: orderPayload.customer.fullName,
     shipping_address: orderPayload.customer.address,
@@ -1732,28 +1775,20 @@ async function finalizeAndConfirmOrderToCloudflare() {
       body: JSON.stringify(cloudflareDbPayload)
     });
 
-    const responseText = await orderResponse.text();
-    let orderResult;
-    try {
-      orderResult = JSON.parse(responseText);
-    } catch (parseErr) {
-      throw new Error("Invalid server response: " + responseText.slice(0, 120));
-    }
-
+    const orderResult = await orderResponse.json();
     if (!orderResponse.ok || !orderResult.success) {
       throw new Error(orderResult.error || "Order submission failed on server.");
     }
 
-    // Sync customer profile silently
     await fetch(`${API_BASE_URL}/api/customer-auth-sync`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(customerAuthSyncPayload)
     }).catch(() => {});
 
-    localStorage.setItem('rorraxy_last_order', JSON.stringify(cloudflareDbPayload));
-    localStorage.removeItem('rorraxy_current_checkout');
-    localStorage.removeItem(RETAIL_CART_KEY);
+    safeSetStorage('rorraxy_last_order', JSON.stringify(cloudflareDbPayload));
+    safeRemoveStorage('rorraxy_current_checkout');
+    safeRemoveStorage(RETAIL_CART_KEY);
     syncParentBadge();
     showToast("Order Confirmed Successfully!");
     setTimeout(() => {
@@ -1770,12 +1805,13 @@ async function finalizeAndConfirmOrderToCloudflare() {
 
 function showToast(msg, isErr = false) {
   let toast = document.getElementById('toastBox');
+  if (!toast) return;
   toast.innerText = msg;
   toast.style.color = isErr ? '#ff6b81' : '#ffffff';
   toast.style.display = 'block';
   setTimeout(() => {
     toast.style.display = 'none';
-  }, 3500);
+  }, 3200);
 }
 </script>
 </body>
