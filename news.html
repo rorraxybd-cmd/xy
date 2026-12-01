@@ -181,20 +181,19 @@
   </nav>
 
   <script>
+    // Fallback placeholder if an uploaded story has no image
     const FALLBACK_IMG = 'https://placehold.co/960x540/10101a/e5c158?text=rorraxy+News';
+
+    // Static policy modal content
     const POLICIES = {
       about: { badge: 'About Us', title: 'About rorraxy News & Multi-Venture Ecosystem', content: 'rorraxy is a global multi-venture digital commerce and news platform connecting Retail, B2B Wholesale Supply, Enterprise Business Solutions, and verified updates.' },
       privacy: { badge: 'Privacy Policy', title: 'Privacy Policy & Data Protection', content: 'At rorraxy, we respect your privacy. Our platform is accelerated and protected via Cloudflare global infrastructure to ensure fast, encrypted browsing.' },
       contact: { badge: 'Contact Us', title: 'Contact & Editorial Support Desk', content: 'Official Email: official@rorraxy.com\nPlatform: rorraxy Ecosystem (Retail, Wholesale, Business Solutions & News)' }
     };
 
-    const DEFAULT_NEWS = [
-      { id: 'def-1', title: 'rorraxy Multi-Venture Ecosystem Overview', category: 'General News', description: 'rorraxy operates as an integrated Multi-Venture ecosystem connecting Global Retail, B2B Wholesale Supply, Enterprise Business Solutions, and Digital Commerce.', image_url: 'https://placehold.co/1080x600/12121e/fff6c2?text=rorraxy+Ecosystem', video_url: '', published_at: 'Today' },
-      { id: 'def-2', title: 'Seller & Affiliate Partner Program Guide', category: 'Business', description: 'Sellers can list verified products across retail and wholesale channels with automated order tracking and fast payout settlements.', image_url: 'https://placehold.co/960x540/141422/f4c430?text=Seller+%26+Affiliate+Program', video_url: '', published_at: 'Today' },
-      { id: 'def-3', title: 'Business Services, Sourcing & Partner Solutions', category: 'Business', description: 'Our Business Services desk supports merchants and enterprises with bulk sourcing, operational coordination, and partner onboarding.', image_url: 'https://placehold.co/960x540/10101c/fff6c2?text=Business+Services', video_url: '', published_at: 'Today' }
-    ];
-
-    let allNews = [...DEFAULT_NEWS];
+    // Only live API news will be stored here (no demo entries)
+    let allNews = [];
+    let isLoading = true;
     let currentFilter = 'ALL';
     let showAllCards = false;
     let activeStory = null;
@@ -221,26 +220,34 @@
       return String(d).split('T')[0].split(' ')[0];
     }
 
+    // Fetch live news items from /api/news without merging any demo items
     async function loadNewsFromApi() {
+      isLoading = true;
       renderNewsFeed();
       try {
         const res = await fetch('/api/news', { cache: 'no-store' });
-        if (!res.ok) return;
-        const data = await res.json();
-        if (data.success && Array.isArray(data.news) && data.news.length > 0) {
-          const apiList = data.news.map((r) => ({
-            id: `news-${r.id}`,
-            title: r.title,
-            category: normCat(r.category),
-            description: r.description,
-            image_url: (r.image_url || '').trim(),
-            video_url: (r.video_url || '').trim(),
-            published_at: formatDate(r.created_at)
-          }));
-          allNews = [...apiList, ...DEFAULT_NEWS];
-          renderNewsFeed();
+        if (res.ok) {
+          const data = await res.json();
+          if (data.success && Array.isArray(data.news)) {
+            allNews = data.news.map((r) => ({
+              id: `news-${r.id}`,
+              title: r.title,
+              category: normCat(r.category),
+              description: r.description,
+              image_url: (r.image_url || '').trim(),
+              video_url: (r.video_url || '').trim(),
+              published_at: formatDate(r.created_at)
+            }));
+          } else {
+            allNews = [];
+          }
         }
-      } catch (_) {}
+      } catch (_) {
+        allNews = [];
+      } finally {
+        isLoading = false;
+        renderNewsFeed();
+      }
     }
 
     function setActiveFilter(cat, btn) {
@@ -262,9 +269,19 @@
 
     function renderNewsFeed() {
       const grid = document.getElementById('newsGridContainer');
+
+      if (isLoading) {
+        grid.innerHTML = `<div class="empty-state-box"><p style="margin:0;font-weight:600;color:var(--gold-light);">Loading latest updates...</p></div>`;
+        return;
+      }
+
       const filtered = getFiltered();
       if (!filtered.length) {
-        grid.innerHTML = `<div class="empty-state-box"><p style="margin:0 0 12px;font-weight:600;color:#fff;">No news found.</p><button type="button" class="read-action-btn" onclick="setActiveFilter('ALL', document.querySelector('[data-filter=ALL]'))"><span class="gold-text">Show All</span></button></div>`;
+        const hasSearchOrFilter = currentFilter !== 'ALL' || (document.getElementById('newsSearchInput')?.value || '').trim() !== '';
+        grid.innerHTML = `<div class="empty-state-box">
+          <p style="margin:0 0 12px;font-weight:600;color:#fff;">No news found.</p>
+          ${hasSearchOrFilter ? `<button type="button" class="read-action-btn" onclick="document.getElementById('newsSearchInput').value='';setActiveFilter('ALL', document.querySelector('[data-filter=ALL]'))"><span class="gold-text">Show All</span></button>` : ''}
+        </div>`;
         return;
       }
 
