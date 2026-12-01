@@ -55,8 +55,8 @@ export async function onRequestPost(context) {
       } catch (_) {}
     }
 
-    // কমিশন রেট কনফিগারেশন (Retail: 8% Platform + 7% Affiliate)
-    const PLATFORM_FEE_RATE = 8;
+    // কমিশন রেট কনফিগারেশন (Retail: মোট ১৫% কমিশন ফিক্সড)
+    const TOTAL_COMMISSION_RATE = 15;
     const AFFILIATE_FEE_RATE = 7;
 
     // প্রোডাক্টগুলো সেলার অনুযায়ী গ্রুপ করা
@@ -109,11 +109,15 @@ export async function onRequestPost(context) {
         : null;
       const isValidAffiliate = Boolean(has_affiliate && activeAffRef);
 
-      // কমিশন ও সেলারের নিট প্রাপ্য টাকার হিসাব
+      // কমিশন ও সেলারের নিট প্রাপ্য টাকার হিসাব:
+      // অ্যাফিলিয়েট থাকলে: অ্যাফিলিয়েট ৭% এবং প্ল্যাটফর্ম ৮% (মোট ১৫%)
+      // অ্যাফিলিয়েট না থাকলে: অ্যাফিলিয়েট ০% এবং প্ল্যাটফর্ম ডাইরেক্ট ১৫%
       const appliedAffRate = isValidAffiliate ? AFFILIATE_FEE_RATE : 0;
+      const appliedPlatRate = isValidAffiliate ? (TOTAL_COMMISSION_RATE - AFFILIATE_FEE_RATE) : TOTAL_COMMISSION_RATE;
+
       const calculatedAffiliateComm = Number((subOrderTotal * (appliedAffRate / 100)).toFixed(4));
-      const calculatedAdminComm = Number((subOrderTotal * (PLATFORM_FEE_RATE / 100)).toFixed(4));
-      // বাকি টাকা সরাসরি সেলারের প্যানেলে/মানিব্যাগে যাবে (৮৫% বা ৯২%)
+      const calculatedAdminComm = Number((subOrderTotal * (appliedPlatRate / 100)).toFixed(4));
+      // সেলার সবসময়ই বাকি ৮৫% পাবে
       const calculatedSellerNet = Number((subOrderTotal - calculatedAffiliateComm - calculatedAdminComm).toFixed(4));
 
       const query = `
@@ -191,7 +195,7 @@ export async function onRequestPost(context) {
       message: "Retail orders successfully placed!",
       master_order_id: master_order_id,
       customer_id: generatedCustomerId,
-      platform_commission_rate: PLATFORM_FEE_RATE,
+      platform_commission_rate: finalAffId ? (TOTAL_COMMISSION_RATE - AFFILIATE_FEE_RATE) : TOTAL_COMMISSION_RATE,
       affiliate_commission_rate: finalAffId ? AFFILIATE_FEE_RATE : 0,
       sub_orders: insertedSubOrders
     }), { status: 200, headers: corsHeaders });
