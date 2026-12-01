@@ -1182,6 +1182,15 @@ function getRetailCartItems() {
   }
 }
 
+function getOrCreateCustomerId(phoneStr) {
+  let savedCustId = localStorage.getItem('rorraxy_customer_id');
+  if (savedCustId && savedCustId.trim()) return savedCustId.trim();
+  const digits = (phoneStr || '').replace(/\D/g, '').slice(-8) || Math.floor(100000 + Math.random() * 900000);
+  const newId = 'CUST-' + digits;
+  localStorage.setItem('rorraxy_customer_id', newId);
+  return newId;
+}
+
 function syncParentBadge() {
   try {
     if (window.parent && typeof window.parent.updateCartBadgeCount === 'function') {
@@ -1555,9 +1564,11 @@ function validateAndProceedToNextStep() {
 
 function saveAddressToLocalStorage() {
   let fullPhoneNumber = iti ? iti.getNumber() : document.getElementById('chkPhone').value;
+  let customerId = getOrCreateCustomerId(fullPhoneNumber);
   let cart = getRetailCartItems();
   let checkoutPayload = {
     customer: {
+      customerId: customerId,
       fullName: document.getElementById('chkFullName').value,
       phone: fullPhoneNumber,
       address: document.getElementById('chkAddress').value
@@ -1633,27 +1644,30 @@ async function finalizeAndConfirmOrderToCloudflare() {
     : generateUniqueId('ORD');
 
   const storedAffRef = localStorage.getItem('rorraxy_active_affiliate_ref');
+  const customerId = orderPayload.customer.customerId || getOrCreateCustomerId(orderPayload.customer.phone);
 
   const structuredItems = orderPayload.items.map(it => {
     const customNote = (it.note || it.custom_note || it.customNote || '').toString().trim();
     const priceNum = parseFloat((it.price || "0").toString().replace(/[^0-9.]/g, '')) || 0;
+    const qtyNum = parseInt(it.qty, 10) || 1;
     const skuValue = String(it.sku || it.product_code || it.productCode || '').trim().toUpperCase();
     const affRef = (it.affiliateRef || it.affiliateId || storedAffRef || 'rorraxy-store').toString().trim();
     const isAffActive = affRef && affRef !== 'rorraxy-store' && affRef !== 'null';
     const commRate = isAffActive ? RETAIL_AFFILIATE_RATE : 0;
 
     return {
-      product_id: String(it.productId || it.product_id || ''),
+      product_id: String(it.productId || it.product_id || it.id || ''),
       sku: skuValue,
       title: it.title || it.product_title || '',
-      qty: parseInt(it.qty, 10) || 1,
+      description: it.description || it.desc || '',
+      qty: qtyNum,
       price: priceNum,
+      line_total: Number((priceNum * qtyNum).toFixed(2)),
       price_display: `$${priceNum.toFixed(2)}`,
       image: resolveProductImage(it),
       size: (it.size || '').toString().trim() || 'STANDARD',
       custom_note: customNote,
-      custom_note_uppercase: customNote ? customNote.toUpperCase() : '',
-      seller_id: it.sellerId || it.seller_id || 'rorraxy-store',
+      seller_id: it.sellerId || it.seller_id || 'RRX-MAIN-SELLER',
       affiliate_ref: affRef,
       commission_rate: commRate,
       platform_commission_rate: RETAIL_PLATFORM_RATE,
@@ -1671,6 +1685,7 @@ async function finalizeAndConfirmOrderToCloudflare() {
   let cloudflareDbPayload = {
     master_order_id: masterOrderId,
     order_id: singleOrderId,
+    customer_id: customerId,
     customer_name: orderPayload.customer.fullName,
     customer_phone: orderPayload.customer.phone,
     shipping_address: orderPayload.customer.address,
@@ -1695,6 +1710,7 @@ async function finalizeAndConfirmOrderToCloudflare() {
   };
 
   let customerAuthSyncPayload = {
+    customer_id: customerId,
     phone: orderPayload.customer.phone,
     customer_name: orderPayload.customer.fullName,
     shipping_address: orderPayload.customer.address,
@@ -1716,7 +1732,14 @@ async function finalizeAndConfirmOrderToCloudflare() {
       body: JSON.stringify(cloudflareDbPayload)
     });
 
-    const orderResult = await orderResponse.json();
+    const responseText = await orderResponse.text();
+    let orderResult;
+    try {
+      orderResult = JSON.parse(responseText);
+    } catch (parseErr) {
+      throw new Error("Invalid server response: " + responseText.slice(0, 120));
+    }
+
     if (!orderResponse.ok || !orderResult.success) {
       throw new Error(orderResult.error || "Order submission failed on server.");
     }
@@ -1752,7 +1775,7 @@ function showToast(msg, isErr = false) {
   toast.style.display = 'block';
   setTimeout(() => {
     toast.style.display = 'none';
-  }, 3200);
+  }, 3500);
 }
 </script>
 </body>
