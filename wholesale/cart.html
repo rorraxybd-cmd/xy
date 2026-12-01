@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
 <title>rorraxy - Wholesale Bulk Cart & Checkout</title>
-<script src="/ecosystem-core.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -602,9 +601,10 @@ html, body {
   width: 100%;
 }
 
+/* Pure crisp white labels */
 .luxury-form-label {
-  font-size: 0.75rem;
-  color: var(--royal-gold-light) !important;
+  font-size: 0.76rem;
+  color: #ffffff !important;
   font-weight: 700;
   letter-spacing: 0.6px;
   display: flex;
@@ -626,8 +626,12 @@ html, body {
   transition: box-shadow 0.25s ease, background 0.25s ease;
 }
 
+/* Soft & light placeholder text */
 .luxury-form-input::placeholder {
-  color: rgba(212, 212, 226, 0.22) !important;
+  color: rgba(212, 212, 226, 0.34) !important;
+  font-weight: 400 !important;
+  font-size: 0.85rem !important;
+  opacity: 1 !important;
 }
 
 .luxury-form-input:focus {
@@ -651,6 +655,12 @@ html, body {
   padding-left: 104px !important;
   width: 100% !important;
 }
+.iti input[type="tel"]::placeholder, #chkPhone.luxury-form-input::placeholder {
+  color: rgba(212, 212, 226, 0.34) !important;
+  font-weight: 400 !important;
+  font-size: 0.85rem !important;
+  opacity: 1 !important;
+}
 .iti__country-list {
   background: rgba(16, 16, 26, 0.98) !important;
   border: none !important;
@@ -662,7 +672,7 @@ html, body {
   border-radius: 16px !important;
 }
 .iti__country:hover, .iti__country.iti__highlight { background-color: rgba(229, 193, 88, 0.18) !important; }
-.iti__selected-dial-code { color: var(--royal-gold-light) !important; font-weight: 700; margin-left: 6px !important; }
+.iti__selected-dial-code { color: #ffffff !important; font-weight: 700; margin-left: 6px !important; }
 
 .save-address-checkbox-row {
   display: flex;
@@ -984,11 +994,11 @@ html, body {
             <input type="tel" id="chkPhone" class="luxury-form-input" placeholder="Enter WhatsApp mobile number">
           </div>
           <div class="luxury-field-wrap">
-            <label class="luxury-form-label"><i class="fa-solid fa-building-user" style="color:var(--royal-gold);"></i> BUSINESS / CONTACT NAME <span style="color:var(--signature-pink);">*</span></label>
+            <label class="luxury-form-label"><i class="fa-solid fa-building-user" style="color:#ffffff;"></i> BUSINESS / CONTACT NAME <span style="color:var(--signature-pink);">*</span></label>
             <input type="text" id="chkFullName" class="luxury-form-input" placeholder="e.g. MD MASUDAR RAHMAN / COMPANY">
           </div>
           <div class="luxury-field-wrap">
-            <label class="luxury-form-label"><i class="fa-solid fa-warehouse" style="color:var(--royal-gold);"></i> WAREHOUSE / DELIVERY ADDRESS <span style="color:var(--signature-pink);">*</span></label>
+            <label class="luxury-form-label"><i class="fa-solid fa-warehouse" style="color:#ffffff;"></i> WAREHOUSE / DELIVERY ADDRESS <span style="color:var(--signature-pink);">*</span></label>
             <textarea id="chkAddress" class="luxury-form-input" placeholder="Shop / Warehouse, Road, Area, City, Postal Code" rows="3" style="resize:none;line-height:1.45;"></textarea>
           </div>
           <label class="save-address-checkbox-row">
@@ -1012,30 +1022,57 @@ html, body {
 <script>
 const API_BASE_URL = '';
 const ORDER_MODE = 'wholesale';
-// Wholesale commission policy: 2% Affiliate + 5% Platform = 7% Total Seller Fee
 const WHOLESALE_AFFILIATE_RATE = 2;
-const WHOLESALE_PLATFORM_RATE = 5;
 const WHOLESALE_TOTAL_FEE_RATE = 7;
 
 const WHOLESALE_CART_KEY = 'rorraxy_wholesale_cart';
 const WHOLESALE_DIRECT_KEY = 'rorraxy_wholesale_current_checkout';
 
-let iti, currentExchangeRate = 120, currentCurrencyCode = "BDT", currentCountryFlag = "🇧🇩";
-let isSubmittingOrder = false, isCartExpanded = false;
+let iti = null;
+let currentExchangeRate = 120;
+let currentCurrencyCode = "BDT";
+let currentCountryFlag = "🇧🇩";
+let isSubmittingOrder = false;
+let isCartExpanded = false;
+
+const memoryStore = {};
+function safeGetStorage(key) {
+  try {
+    return window.localStorage.getItem(key);
+  } catch (e) {
+    return memoryStore[key] || null;
+  }
+}
+function safeSetStorage(key, val) {
+  try {
+    window.localStorage.setItem(key, val);
+  } catch (e) {
+    memoryStore[key] = val;
+  }
+}
+function safeRemoveStorage(key) {
+  try {
+    window.localStorage.removeItem(key);
+  } catch (e) {
+    delete memoryStore[key];
+  }
+}
 
 function getWholesaleAffiliateRef() {
   try {
     const params = new URLSearchParams(window.location.search);
     const fromUrl = (params.get('ref') || params.get('aff') || params.get('affiliate') || '').trim();
     if (fromUrl) {
-      localStorage.setItem('rorraxy_active_affiliate_ref', fromUrl);
-      sessionStorage.setItem('rorraxy_active_affiliate_ref', fromUrl);
+      safeSetStorage('rorraxy_active_affiliate_ref', fromUrl);
+      try { sessionStorage.setItem('rorraxy_active_affiliate_ref', fromUrl); } catch (_) {}
       return fromUrl;
     }
-    const fromLocal = (localStorage.getItem('rorraxy_active_affiliate_ref') || '').trim();
+    const fromLocal = (safeGetStorage('rorraxy_active_affiliate_ref') || '').trim();
     if (fromLocal) return fromLocal;
-    const fromSession = (sessionStorage.getItem('rorraxy_active_affiliate_ref') || '').trim();
-    if (fromSession) return fromSession;
+    try {
+      const fromSession = (sessionStorage.getItem('rorraxy_active_affiliate_ref') || '').trim();
+      if (fromSession) return fromSession;
+    } catch (_) {}
   } catch (e) {}
   return 'rorraxy-store';
 }
@@ -1048,41 +1085,52 @@ window.addEventListener('DOMContentLoaded', () => {
   detectUserLocationAndRealtimeCurrency();
   loadSavedAddressToForm();
 
-  document.getElementById('mainCheckoutBtn').addEventListener('click', handleDirectCheckoutSubmission);
+  const mainBtn = document.getElementById('mainCheckoutBtn');
+  if (mainBtn) mainBtn.addEventListener('click', handleDirectCheckoutSubmission);
 
   const phoneInput = document.getElementById('chkPhone');
-  phoneInput.addEventListener('input', (e) => {
-    e.target.value = e.target.value.replace(/\D/g, '');
-    clearError('chkPhone');
-  });
+  if (phoneInput) {
+    phoneInput.addEventListener('input', (e) => {
+      e.target.value = e.target.value.replace(/\D/g, '');
+      clearError('chkPhone');
+    });
+  }
 
   ['chkFullName', 'chkAddress'].forEach(id => {
-    document.getElementById(id).addEventListener('input', () => clearError(id));
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', () => clearError(id));
   });
 });
 
 function clearError(fieldId) {
-  document.getElementById(fieldId).classList.remove('input-error');
+  const el = document.getElementById(fieldId);
+  if (el) el.classList.remove('input-error');
 }
 
 function initIntlPhoneInput() {
-  const phoneInput = document.querySelector("#chkPhone");
-  iti = window.intlTelInput(phoneInput, {
-    initialCountry: "auto",
-    separateDialCode: true,
-    autoPlaceholder: "off",
-    geoIpLookup: function(success) {
-      fetch('https://ipapi.co/json/')
-        .then(res => res.json())
-        .then(data => success(data.country_code))
-        .catch(() => success('bd'));
+  try {
+    const phoneInput = document.querySelector("#chkPhone");
+    if (phoneInput && typeof window.intlTelInput === 'function') {
+      iti = window.intlTelInput(phoneInput, {
+        initialCountry: "bd",
+        separateDialCode: true,
+        autoPlaceholder: "off",
+        geoIpLookup: function(success) {
+          fetch('https://ipapi.co/json/')
+            .then(res => res.json())
+            .then(data => success(data.country_code || 'bd'))
+            .catch(() => success('bd'));
+        }
+      });
     }
-  });
+  } catch (e) {
+    console.warn("Phone plugin fallback:", e);
+  }
 }
 
 function loadSavedAddressToForm() {
   try {
-    let saved = JSON.parse(localStorage.getItem('rorraxy_saved_addresses')) || [];
+    let saved = JSON.parse(safeGetStorage('rorraxy_saved_addresses')) || [];
     if (saved.length > 0) {
       let latest = saved[0];
       if (latest.phone) document.getElementById('chkPhone').value = latest.phone;
@@ -1099,22 +1147,25 @@ function detectUserLocationAndRealtimeCurrency() {
       const countryCode = data.country_code || 'BD';
       currentCurrencyCode = data.currency || 'BDT';
       currentCountryFlag = getFlagEmoji(countryCode);
-      fetch('https://open.er-api.com/v6/latest/USD')
-        .then(res => res.json())
-        .then(rateData => {
-          if (rateData && rateData.rates && rateData.rates[currentCurrencyCode]) {
-            currentExchangeRate = rateData.rates[currentCurrencyCode];
-          }
-          renderCartList();
-        })
-        .catch(() => renderCartList());
+      return fetch('https://open.er-api.com/v6/latest/USD');
+    })
+    .then(res => res.json())
+    .then(rateData => {
+      if (rateData && rateData.rates && rateData.rates[currentCurrencyCode]) {
+        currentExchangeRate = rateData.rates[currentCurrencyCode];
+      }
+      renderCartList();
     })
     .catch(() => renderCartList());
 }
 
 function getFlagEmoji(countryCode) {
-  const codePoints = countryCode.toUpperCase().split('').map(char => 127397 + char.charCodeAt());
-  return String.fromCodePoint(...codePoints);
+  try {
+    const codePoints = countryCode.toUpperCase().split('').map(char => 127397 + char.charCodeAt());
+    return String.fromCodePoint(...codePoints);
+  } catch (e) {
+    return "🇧🇩";
+  }
 }
 
 function generateUniqueId(prefix) {
@@ -1174,11 +1225,11 @@ function isStrictWholesaleItem(item) {
 
 function getCleanWholesaleCart() {
   try {
-    const raw = JSON.parse(localStorage.getItem(WHOLESALE_CART_KEY)) || [];
+    const raw = JSON.parse(safeGetStorage(WHOLESALE_CART_KEY)) || [];
     if (!Array.isArray(raw)) return [];
     const filtered = raw.filter(isStrictWholesaleItem);
     if (filtered.length !== raw.length) {
-      localStorage.setItem(WHOLESALE_CART_KEY, JSON.stringify(filtered));
+      safeSetStorage(WHOLESALE_CART_KEY, JSON.stringify(filtered));
     }
     return filtered;
   } catch (e) {
@@ -1190,12 +1241,12 @@ function syncIsolatedWholesalePayload() {
   let cart = getCleanWholesaleCart();
   let directBulk = null;
   try {
-    directBulk = JSON.parse(localStorage.getItem(WHOLESALE_DIRECT_KEY) || 'null');
+    directBulk = JSON.parse(safeGetStorage(WHOLESALE_DIRECT_KEY) || 'null');
     if (!directBulk) {
-      const legacy = JSON.parse(localStorage.getItem('rorraxy_current_checkout') || 'null');
+      const legacy = JSON.parse(safeGetStorage('rorraxy_current_checkout') || 'null');
       if (legacy && (legacy.mode === 'wholesale' || legacy.is_wholesale === true)) {
         directBulk = legacy;
-        localStorage.removeItem('rorraxy_current_checkout');
+        safeRemoveStorage('rorraxy_current_checkout');
       }
     }
   } catch (e) {}
@@ -1235,8 +1286,8 @@ function syncIsolatedWholesalePayload() {
         }
       });
 
-      localStorage.setItem(WHOLESALE_CART_KEY, JSON.stringify(cart));
-      localStorage.removeItem(WHOLESALE_DIRECT_KEY);
+      safeSetStorage(WHOLESALE_CART_KEY, JSON.stringify(cart));
+      safeRemoveStorage(WHOLESALE_DIRECT_KEY);
     }
   }
 }
@@ -1398,7 +1449,7 @@ function renderCartList() {
     return item;
   });
 
-  localStorage.setItem(WHOLESALE_CART_KEY, JSON.stringify(updatedCart));
+  safeSetStorage(WHOLESALE_CART_KEY, JSON.stringify(updatedCart));
   container.innerHTML = html;
 
   let convertedVal = totalAmt * currentExchangeRate;
@@ -1444,7 +1495,7 @@ function setDirectQty(index, rawVal) {
     showToast(`Minimum order quantity (MOQ) is ${moq} units.`, true);
   }
   cart[idx].qty = parsed;
-  localStorage.setItem(WHOLESALE_CART_KEY, JSON.stringify(cart));
+  safeSetStorage(WHOLESALE_CART_KEY, JSON.stringify(cart));
   renderCartList();
 }
 
@@ -1459,7 +1510,7 @@ function changeQty(index, val) {
     return;
   }
   cart[idx].qty = nextQty;
-  localStorage.setItem(WHOLESALE_CART_KEY, JSON.stringify(cart));
+  safeSetStorage(WHOLESALE_CART_KEY, JSON.stringify(cart));
   renderCartList();
 }
 
@@ -1468,7 +1519,7 @@ function removeCartItem(index) {
   let cart = getCleanWholesaleCart();
   if (isNaN(idx) || !cart[idx]) return;
   cart.splice(idx, 1);
-  localStorage.setItem(WHOLESALE_CART_KEY, JSON.stringify(cart));
+  safeSetStorage(WHOLESALE_CART_KEY, JSON.stringify(cart));
   renderCartList();
 }
 
@@ -1497,7 +1548,8 @@ async function handleDirectCheckoutSubmission() {
   const address = addressEl.value.trim();
   let hasError = false;
 
-  if (!phone || (iti && !iti.isValidNumber())) {
+  const isPhoneValid = phone.length >= 6 && (!iti || typeof iti.isValidNumber !== 'function' || iti.isValidNumber());
+  if (!isPhoneValid) {
     phoneEl.classList.add('input-error');
     hasError = true;
     showToast("Please enter a valid complete WhatsApp mobile number!", true);
@@ -1514,7 +1566,7 @@ async function handleDirectCheckoutSubmission() {
   }
 
   if (hasError) {
-    if (!phone || (iti && !iti.isValidNumber())) phoneEl.focus();
+    if (!isPhoneValid) phoneEl.focus();
     else if (!name) nameEl.focus();
     else if (!address) addressEl.focus();
     return;
@@ -1524,26 +1576,32 @@ async function handleDirectCheckoutSubmission() {
   const mainBtn = document.getElementById('mainCheckoutBtn');
   mainBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>SUBMITTING...</span>';
 
-  let fullPhoneNumber = iti ? iti.getNumber() : phone;
+  let fullPhoneNumber = (iti && typeof iti.getNumber === 'function' && iti.getNumber())
+    ? iti.getNumber()
+    : phone;
+  let customerId = 'CUST-' + fullPhoneNumber.replace(/\D/g, '').slice(-8);
+
   let customerObj = {
+    customerId: customerId,
     fullName: name,
     phone: fullPhoneNumber,
     address: address
   };
 
   if (document.getElementById('saveAddressCheckbox').checked) {
-    let saved = JSON.parse(localStorage.getItem('rorraxy_saved_addresses')) || [];
+    let saved = JSON.parse(safeGetStorage('rorraxy_saved_addresses')) || [];
     let existIndex = saved.findIndex(a => a.phone === fullPhoneNumber);
     if (existIndex >= 0) {
       saved[existIndex] = customerObj;
     } else {
       saved.unshift(customerObj);
     }
-    localStorage.setItem('rorraxy_saved_addresses', JSON.stringify(saved));
+    safeSetStorage('rorraxy_saved_addresses', JSON.stringify(saved));
   }
 
-  localStorage.setItem('rorraxy_customer_phone', fullPhoneNumber);
-  localStorage.setItem('rorraxy_customer_token', 'verified_token_' + Date.now());
+  safeSetStorage('rorraxy_customer_phone', fullPhoneNumber);
+  safeSetStorage('rorraxy_customer_id', customerId);
+  safeSetStorage('rorraxy_customer_token', 'verified_token_' + Date.now());
 
   let totalAmountVal = 0, totalSavingsVal = 0, totalQtyVal = 0;
   let masterOrderId = 'RRX-WHL-' + Math.floor(100000 + Math.random() * 900000);
@@ -1555,7 +1613,7 @@ async function handleDirectCheckoutSubmission() {
     const tierInfo = getTierPrice(it, it.qty);
     const priceNum = tierInfo.price;
     const qtyNum = parseInt(it.qty, 10) || moq;
-    const lineTotal = priceNum * qtyNum;
+    const lineTotal = Number((priceNum * qtyNum).toFixed(2));
     totalAmountVal += lineTotal;
     totalSavingsVal += tierInfo.savings * qtyNum;
     totalQtyVal += qtyNum;
@@ -1563,11 +1621,12 @@ async function handleDirectCheckoutSubmission() {
     const customNote = (it.note || it.custom_note || it.customNote || it.size || '').toString().trim();
     const skuValue = String(it.sku || it.product_code || it.productCode || '').trim().toUpperCase();
     const affRef = (it.affiliateRef || it.affiliateId || activeAffRef || 'rorraxy-store').toString().trim();
-    const hasItemAff = Boolean(affRef && affRef !== 'rorraxy-store');
+    const hasItemAff = Boolean(affRef && affRef !== 'rorraxy-store' && affRef !== 'null');
     const commRate = hasItemAff ? WHOLESALE_AFFILIATE_RATE : 0;
+    const platRate = hasItemAff ? (WHOLESALE_TOTAL_FEE_RATE - WHOLESALE_AFFILIATE_RATE) : WHOLESALE_TOTAL_FEE_RATE;
 
     return {
-      product_id: String(it.productId || it.product_id || ''),
+      product_id: String(it.productId || it.product_id || it.id || ''),
       sku: skuValue,
       title: it.title || it.product_title || '',
       qty: qtyNum,
@@ -1576,30 +1635,32 @@ async function handleDirectCheckoutSubmission() {
       price_display: `$${priceNum.toFixed(2)}`,
       line_total: lineTotal,
       tier_applied: tierInfo.tier,
-      bulk_savings: tierInfo.savings * qtyNum,
+      bulk_savings: Number((tierInfo.savings * qtyNum).toFixed(2)),
       image: resolveProductImage(it),
       size: (it.size || '').toString().trim() || 'BULK',
       custom_note: customNote,
       custom_note_uppercase: customNote ? customNote.toUpperCase() : '',
-      seller_id: it.seller_id || 'rorraxy-store',
+      seller_id: it.seller_id || it.sellerId || 'RRX-WHOLESALE-SELLER',
       affiliate_ref: hasItemAff ? affRef : 'rorraxy-store',
       commission_rate: commRate,
-      platform_commission_rate: WHOLESALE_PLATFORM_RATE,
-      total_commission_rate: hasItemAff ? WHOLESALE_TOTAL_FEE_RATE : WHOLESALE_PLATFORM_RATE,
+      platform_commission_rate: platRate,
+      total_commission_rate: WHOLESALE_TOTAL_FEE_RATE,
       platform: 'wholesale',
       order_id: it.orderId || singleOrderId,
       tracking_id: it.trackingId || ''
     };
   });
 
-  const firstAffItem = structuredItems.find(i => i.affiliate_ref && i.affiliate_ref !== 'rorraxy-store') || structuredItems[0];
+  const firstAffItem = structuredItems.find(i => i.affiliate_ref && i.affiliate_ref !== 'rorraxy-store');
   const topLevelAffRef = firstAffItem ? firstAffItem.affiliate_ref : 'rorraxy-store';
-  const hasValidAffiliate = Boolean(topLevelAffRef && topLevelAffRef !== 'rorraxy-store');
+  const hasValidAffiliate = Boolean(firstAffItem);
   const topLevelRate = hasValidAffiliate ? WHOLESALE_AFFILIATE_RATE : 0;
+  const topLevelPlatformRate = hasValidAffiliate ? (WHOLESALE_TOTAL_FEE_RATE - WHOLESALE_AFFILIATE_RATE) : WHOLESALE_TOTAL_FEE_RATE;
 
   let cloudflareDbPayload = {
     master_order_id: masterOrderId,
     order_id: singleOrderId,
+    customer_id: customerId,
     buyer_company_name: customerObj.fullName,
     customer_name: customerObj.fullName,
     customer_phone: customerObj.phone,
@@ -1608,8 +1669,8 @@ async function handleDirectCheckoutSubmission() {
     payment_method: "WhatsApp Representative Settlement",
     payment_status: "Pending Representative Contact",
     transaction_id: "WHL-" + Math.floor(10000000 + Math.random() * 90000000),
-    total_amount: totalAmountVal,
-    total_savings: totalSavingsVal,
+    total_amount: Number(totalAmountVal.toFixed(2)),
+    total_savings: Number(totalSavingsVal.toFixed(2)),
     currency: "USD",
     order_status: "Pending",
     order_mode: ORDER_MODE,
@@ -1620,15 +1681,16 @@ async function handleDirectCheckoutSubmission() {
     has_custom_notes: structuredItems.some(i => i.custom_note.length > 0),
     has_skus: structuredItems.some(i => i.sku.length > 0),
     is_wholesale: true,
-    affiliate_ref: hasValidAffiliate ? topLevelAffRef : 'rorraxy-store',
+    affiliate_ref: topLevelAffRef,
     commission_rate: topLevelRate,
-    platform_commission_rate: WHOLESALE_PLATFORM_RATE,
-    total_commission_rate: hasValidAffiliate ? WHOLESALE_TOTAL_FEE_RATE : WHOLESALE_PLATFORM_RATE,
+    platform_commission_rate: topLevelPlatformRate,
+    total_commission_rate: WHOLESALE_TOTAL_FEE_RATE,
     platform: 'wholesale',
     has_affiliate: hasValidAffiliate
   };
 
   let customerAuthSyncPayload = {
+    customer_id: customerId,
     phone: customerObj.phone,
     customer_name: customerObj.fullName,
     shipping_address: customerObj.address,
@@ -1666,9 +1728,9 @@ async function handleDirectCheckoutSubmission() {
     return;
   }
 
-  localStorage.setItem('rorraxy_last_order', JSON.stringify(cloudflareDbPayload));
-  localStorage.removeItem(WHOLESALE_DIRECT_KEY);
-  localStorage.removeItem(WHOLESALE_CART_KEY);
+  safeSetStorage('rorraxy_last_order', JSON.stringify(cloudflareDbPayload));
+  safeRemoveStorage(WHOLESALE_DIRECT_KEY);
+  safeRemoveStorage(WHOLESALE_CART_KEY);
 
   document.getElementById('popupMasterOrderId').innerText = `ORDER REF: ${masterOrderId}`;
   document.getElementById('popupCustomerPhoneDisplay').innerHTML = `<i class="fa-brands fa-whatsapp"></i> <span>WhatsApp: ${escapeHtml(fullPhoneNumber)}</span>`;
@@ -1684,6 +1746,7 @@ function redirectToAccountPage() {
 
 function showToast(msg, isErr = false) {
   let toast = document.getElementById('toastBox');
+  if (!toast) return;
   toast.innerText = msg;
   toast.style.color = isErr ? '#ff6b81' : '#ffffff';
   toast.style.display = 'block';
