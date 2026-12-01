@@ -5,7 +5,6 @@ const corsHeaders = {
   "Content-Type": "application/json"
 };
 
-// ১. ফর্ম সাবমিশন সেভ করার API (POST /api/business)
 export async function onRequestPost(context) {
   try {
     const { request, env } = context;
@@ -32,7 +31,6 @@ export async function onRequestPost(context) {
       affiliateRef
     } = data;
 
-    // প্রয়োজনীয় ফিল্ড চেক
     if (!fullName || !email || !whatsapp || budget === undefined || budget === "" || !projectDetails) {
       return new Response(
         JSON.stringify({ success: false, error: "Missing required fields." }),
@@ -40,7 +38,6 @@ export async function onRequestPost(context) {
       );
     }
 
-    // ক্লায়েন্টের আসল IP সংগ্রহ (ফ্রন্টএন্ড থেকে না এলে Cloudflare হেডার থেকে নেবে)
     const clientIp =
       (ipAddress && String(ipAddress).trim()) ||
       request.headers.get("CF-Connecting-IP") ||
@@ -96,7 +93,6 @@ export async function onRequestPost(context) {
   }
 }
 
-// ২. অ্যাডমিন প্যানেলে ডেটা টেনে আনার API (GET /api/business)
 export async function onRequestGet(context) {
   try {
     const { request, env } = context;
@@ -139,7 +135,6 @@ export async function onRequestGet(context) {
   }
 }
 
-// ৩. অ্যাডমিন প্যানেল থেকে স্ট্যাটাস আপডেট করার API (PUT /api/business)
 export async function onRequestPut(context) {
   try {
     const { request, env } = context;
