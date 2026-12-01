@@ -428,14 +428,14 @@ button, input, textarea { font-family: var(--font-main); border: none; outline: 
 
 #productDetailsPopupOverlay {
   display: none; position: fixed; top: 0; left: 0; right: 0; bottom: var(--nav-h);
-  background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(8px); z-index: 6450;
+  background: rgba(0, 0, 0, 0.82); backdrop-filter: blur(10px); z-index: 6450;
   align-items: center; justify-content: center; padding: 14px;
 }
 .soft-details-popup-card {
   width: 100%; max-width: 420px; max-height: calc(100dvh - 88px);
-  background: rgba(14, 14, 22, 0.98); border-radius: 20px;
+  background: rgba(12, 12, 20, 0.98); border-radius: 22px;
   padding: 18px 16px 20px 16px; display: flex; flex-direction: column; gap: 12px;
-  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.9);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.92);
   animation: softDetailsFade 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   overflow: hidden;
 }
@@ -539,9 +539,10 @@ button, input, textarea { font-family: var(--font-main); border: none; outline: 
 }
 @media (min-width: 480px) { .seller-compact-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .seller-mini-thumb {
-  position: relative; aspect-ratio: 1 / 1; border-radius: 8px; overflow: hidden;
-  background: var(--surface); cursor: pointer;
+  position: relative; aspect-ratio: 1 / 1; border-radius: 10px; overflow: hidden;
+  background: var(--surface); cursor: pointer; transition: transform 0.14s ease;
 }
+.seller-mini-thumb:active { transform: scale(0.96); }
 .seller-mini-thumb img, .seller-mini-thumb video { width: 100%; height: 100%; object-fit: cover; display: block; }
 .seller-mini-play-badge {
   position: absolute; bottom: 4px; right: 4px; width: 18px; height: 18px; border-radius: 50%;
@@ -728,11 +729,11 @@ const $ = id => document.getElementById(id);
 
 function showSoftToast(msg) {
   const el = $('softToast');
-  if (!el) return;
+  if (!el || !msg) return;
   el.textContent = msg;
   el.classList.add('show');
   clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  window._toastTimer = setTimeout(() => el.classList.remove('show'), 1700);
 }
 
 function hideLoader() {
@@ -888,10 +889,25 @@ async function fetchSellerInfo(sellerId) {
   const sid = String(sellerId || 'rorraxy-store').trim();
   if (sellerProfileCache[sid]) return sellerProfileCache[sid];
   try {
+    const cacheMap = JSON.parse(localStorage.getItem('rorraxy_seller_cache_v1') || '{}');
+    if (cacheMap[sid] && (Date.now() - (cacheMap[sid]._ts || 0) < 1800000)) {
+      sellerProfileCache[sid] = cacheMap[sid].data;
+      return sellerProfileCache[sid];
+    }
+  } catch (e) {}
+  try {
     const res = await fetch(`/api/seller?seller_id=${encodeURIComponent(sid)}`);
     const json = await res.json();
     const row = Array.isArray(json.data) ? json.data[0] : json.data;
-    if (row) { sellerProfileCache[sid] = row; return row; }
+    if (row) {
+      sellerProfileCache[sid] = row;
+      try {
+        const cacheMap = JSON.parse(localStorage.getItem('rorraxy_seller_cache_v1') || '{}');
+        cacheMap[sid] = { data: row, _ts: Date.now() };
+        localStorage.setItem('rorraxy_seller_cache_v1', JSON.stringify(cacheMap));
+      } catch (e) {}
+      return row;
+    }
   } catch (e) {}
   return { seller_id: sid, brand_name: sid.replace(/[-_]+/g, ' ').replace(/\d+/g, '').trim().toUpperCase() || 'RORRAXY STUDIO', business_desc: 'Hand-picked, high-quality, and luxury products.' };
 }
@@ -1883,16 +1899,27 @@ function initPullToRefreshReels() {
 }
 
 async function loadRetailProducts(isManualRefresh = false, isSilentBackground = false) {
+  const CACHE_TTL_MS = 300000; // 5 minutes cache window to avoid frequent network hits
+  let hasFreshCache = false;
+
   if (!isManualRefresh && !isSilentBackground) {
     try {
-      const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
-      if (Array.isArray(cached) && cached.length) globalMasterProductsList = cached;
+      const rawCache = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+      const items = Array.isArray(rawCache) ? rawCache : (Array.isArray(rawCache?.items) ? rawCache.items : []);
+      const savedAt = Number(rawCache?.ts || 0);
+      if (items.length) {
+        globalMasterProductsList = items;
+        hasFreshCache = savedAt > 0 && (Date.now() - savedAt) < CACHE_TTL_MS;
+      }
     } catch (e) {}
     activeProductList = shuffleArray(getVideoOnlyList(globalMasterProductsList));
     openReelsModal(0);
+    if (hasFreshCache) return;
   }
+
   try {
-    const res = await fetch('/api/products?mode=retail&t=' + Date.now(), { cache: 'no-store' });
+    const endpoint = isManualRefresh ? `/api/products?mode=retail&t=${Date.now()}` : '/api/products?mode=retail';
+    const res = await fetch(endpoint, { cache: isManualRefresh ? 'no-store' : 'default' });
     const json = await res.json();
     const list = (json && json.success && Array.isArray(json.data)) ? json.data : (Array.isArray(json) ? json : []);
     if (list.length) {
@@ -1900,13 +1927,12 @@ async function loadRetailProducts(isManualRefresh = false, isSilentBackground = 
       const prevFirstId = String(globalMasterProductsList[0]?.id || '');
       const newFirstId = String(list[0]?.id || '');
       globalMasterProductsList = list;
-      localStorage.setItem(CACHE_KEY, JSON.stringify(list));
+      localStorage.setItem(CACHE_KEY, JSON.stringify({ items: list, ts: Date.now() }));
 
       if (isSilentBackground) {
         if (list.length > prevCount || newFirstId !== prevFirstId) {
           const newVids = getVideoOnlyList(list.slice(0, Math.max(1, list.length - prevCount)));
           activeProductList.splice(currentReelIndex + 1, 0, ...newVids);
-          showSoftToast('New seller product added!');
         }
         return;
       }
@@ -1931,7 +1957,7 @@ window.addEventListener('DOMContentLoaded', () => {
 
   setInterval(() => {
     if (!document.hidden) loadRetailProducts(false, true);
-  }, 20000);
+  }, 120000);
 
   window.addEventListener('scroll', () => {
     if (gridRenderingActive && ($('appContainer')?.classList.contains('active-grid'))) {
@@ -1940,7 +1966,11 @@ window.addEventListener('DOMContentLoaded', () => {
   }, { passive: true });
 
   const sInput = $('floatingSearchInput'), sBtn = $('floatingSearchBtn');
-  const runSearch = (e) => executeSmartSearch(sInput?.value || '', e);
+  const runSearch = (e) => {
+    const q = (sInput?.value || '').trim();
+    if (!q) { handleHomeToggle(); return; }
+    executeSmartSearch(q, e);
+  };
   sBtn?.addEventListener('click', runSearch);
   sInput?.addEventListener('keypress', e => { if (e.key === 'Enter') runSearch(e); });
 });
