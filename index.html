@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="/manifest.json">
-<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://pub-508ef1e45bab487aadde85a1dba202c4.r2.dev/rorraxyfree/rorraxy.png">
+<link rel="apple-touch-icon" href="https://pub-508ef1e45bab487aadde85a1dba202c4.r2.dev/rorraxyfree/rorraxy.png">
 <title>rorraxy - Retail Reels</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -37,29 +37,17 @@ html, body {
 html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; }
 button, input, textarea, select { font-family: var(--font-main); border: none; outline: none; }
 
-/* Top Scrolling Marquee & Mode Switcher Header */
+/* Top Scrolling Marquee & Custom Golden Mode Dropdown Header */
 header.app-header {
   position: fixed; top: 0; left: 0; width: 100%; height: var(--header-h); z-index: 6000;
-  background: rgba(5, 5, 8, 0.94); backdrop-filter: blur(16px);
+  background: #000000;
   display: flex; align-items: center; justify-content: space-between; padding-left: 10px;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.85);
 }
-.trending-marquee-bar {
-  overflow: hidden; white-space: nowrap; font-size: 0.7rem; font-weight: 800;
-  flex: 1; display: flex; align-items: center; height: 100%;
-}
-.marquee-container {
-  display: flex; width: max-content; animation: smoothMarquee 20s linear infinite; will-change: transform;
-}
-.marquee-group {
-  display: flex; align-items: center; gap: 22px; padding-right: 22px; flex-shrink: 0;
-}
-.marquee-group span {
-  display: inline-flex; align-items: center; gap: 6px; letter-spacing: 0.65px;
-}
-.marquee-dot {
-  color: var(--pink); font-size: 0.72rem; font-weight: 900;
-}
+.trending-marquee-bar { overflow: hidden; white-space: nowrap; font-size: 0.7rem; font-weight: 800; flex: 1; display: flex; align-items: center; height: 100%; }
+.marquee-container { display: flex; width: max-content; animation: smoothMarquee 20s linear infinite; will-change: transform; }
+.marquee-group { display: flex; align-items: center; gap: 22px; padding-right: 22px; flex-shrink: 0; }
+.marquee-group span { display: inline-flex; align-items: center; gap: 6px; letter-spacing: 0.65px; }
+.marquee-dot { color: var(--pink); font-size: 0.72rem; font-weight: 900; }
 @keyframes smoothMarquee { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(-50%, 0, 0); } }
 @keyframes textShimmer { 0% { background-position: -200% center; } 100% { background-position: 200% center; } }
 .txt-gold {
@@ -67,52 +55,70 @@ header.app-header {
   -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
   animation: textShimmer 3.4s linear infinite;
 }
-.marquee-highlight {
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.75px;
-}
-.marquee-highlight i {
-  color: var(--pink);
-  background: none;
-  -webkit-background-clip: initial; background-clip: initial; -webkit-text-fill-color: initial;
-}
+.marquee-highlight { font-weight: 800; text-transform: uppercase; letter-spacing: 0.75px; }
+.marquee-highlight i { color: var(--pink); background: none; -webkit-background-clip: initial; background-clip: initial; -webkit-text-fill-color: initial; }
+
+/* Custom Golden Dropdown Mode Switcher */
 .mode-selector-wrapper {
   position: relative; display: flex; align-items: center; height: 100%;
-  background: rgba(14, 14, 22, 0.96); padding: 0 14px 0 12px;
-  box-shadow: -6px 0 18px rgba(0, 0, 0, 0.7); flex-shrink: 0;
+  background: #0a0a10; padding: 0 12px; flex-shrink: 0; z-index: 6100;
 }
-.mode-selector-corner {
-  background: transparent; font-size: 0.7rem; font-weight: 800; padding-right: 16px;
-  cursor: pointer; text-transform: uppercase; letter-spacing: 0.7px; height: 100%; appearance: none;
-  background-image: var(--gold); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+.mode-dropdown-trigger {
+  background: transparent; display: inline-flex; align-items: center; gap: 7px;
+  height: 100%; cursor: pointer; font-size: 0.7rem; font-weight: 800;
+  text-transform: uppercase; letter-spacing: 0.7px;
 }
-.mode-selector-wrapper::after {
-  content: "\f0d7"; font-family: "Font Awesome 6 Free"; font-weight: 900;
-  position: absolute; right: 10px; pointer-events: none; font-size: 0.68rem; color: var(--gold-light);
+.mode-dropdown-trigger .mode-label-gold {
+  background: var(--gold); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
 }
-.mode-selector-corner option { background: #0a0a0f; color: #fff; -webkit-text-fill-color: #fff; font-weight: 700; }
+.mode-dropdown-trigger i { font-size: 0.68rem; color: var(--gold-light); transition: transform 0.2s ease; }
+.mode-selector-wrapper.open .mode-dropdown-trigger i { transform: rotate(180deg); }
+.mode-dropdown-menu {
+  position: absolute; top: calc(100% + 4px); right: 8px; min-width: 158px;
+  background: rgba(12, 12, 18, 0.98); backdrop-filter: blur(14px);
+  border-radius: 12px; padding: 5px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.92), inset 0 0 0 1px rgba(212, 175, 55, 0.24);
+  display: none; flex-direction: column; gap: 3px; z-index: 6200;
+  transform-origin: top right; animation: dropFadeIn 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.mode-selector-wrapper.open .mode-dropdown-menu { display: flex; }
+@keyframes dropFadeIn {
+  from { opacity: 0; transform: translateY(-6px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.mode-dropdown-option {
+  width: 100%; background: transparent; padding: 9px 12px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  cursor: pointer; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.6px;
+  text-transform: uppercase; text-align: left; transition: background 0.15s ease;
+}
+.mode-dropdown-option:hover, .mode-dropdown-option:active { background: rgba(212, 175, 55, 0.14); }
+.mode-dropdown-option span {
+  background: var(--gold); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+.mode-dropdown-option.active { background: rgba(212, 175, 55, 0.12); }
+.mode-dropdown-option.active i { font-size: 0.65rem; color: var(--pink); }
 
 /* Toast & Initial Loader */
 .soft-toast {
   position: fixed; top: calc(var(--header-h) + 12px); left: 50%; transform: translate3d(-50%, -120px, 0); z-index: 99999;
-  background: rgba(14, 14, 22, 0.92); backdrop-filter: blur(8px); color: #fcf6ba;
+  background: rgba(14, 14, 22, 0.94); backdrop-filter: blur(8px); color: #fcf6ba;
   padding: 8px 18px; border-radius: 999px; font-size: 0.76rem; font-weight: 700;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75); transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   pointer-events: none; white-space: nowrap; opacity: 0; visibility: hidden;
 }
 .soft-toast.show { transform: translate3d(-50%, 0, 0); opacity: 1; visibility: visible; }
-
 #rorraxyLoaderOverlay {
   position: fixed; inset: 0; background: #000000; z-index: 9999; display: flex; flex-direction: column;
-  align-items: center; justify-content: center; gap: 12px; transition: opacity 0.18s ease; pointer-events: none;
+  align-items: center; justify-content: center; gap: 10px; transition: opacity 0.18s ease; pointer-events: none;
 }
 .loader-brand-name {
-  font-size: 1.25rem; font-weight: 800; letter-spacing: 3px;
+  font-size: 1.3rem; font-weight: 800; letter-spacing: 3px;
   background: var(--gold); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
 }
+.loader-sub-tag { font-size: 0.65rem; font-weight: 800; letter-spacing: 2px; color: var(--gold-solid); }
 
-/* Circular Luxury Video Buffering Spinner */
+/* Circular Luxury Video Buffering Spinner & Play/Pause Feedback */
 .reel-circular-loader {
   position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
   width: 46px; height: 46px; border-radius: 50%;
@@ -124,7 +130,6 @@ header.app-header {
 .reel-media-box.is-buffering .reel-circular-loader { opacity: 1; }
 @keyframes luxurySpin { to { transform: translate(-50%, -50%) rotate(360deg); } }
 
-/* Center Play / Pause Icon Feedback (Pure Icon Only, No Text) */
 .reel-center-play-state {
   position: absolute; top: 50%; left: 50%;
   transform: translate(-50%, -50%) scale(0.75);
@@ -139,12 +144,8 @@ header.app-header {
   font-size: 1.35rem;
   background: var(--gold); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
 }
-.reel-media-box.is-paused .reel-center-play-state {
-  opacity: 1; transform: translate(-50%, -50%) scale(1);
-}
-.reel-media-box.pulse-play .reel-center-play-state {
-  animation: playPulseFlash 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
+.reel-media-box.is-paused .reel-center-play-state { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.reel-media-box.pulse-play .reel-center-play-state { animation: playPulseFlash 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 @keyframes playPulseFlash {
   0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.85); }
   50% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
@@ -154,36 +155,36 @@ header.app-header {
 /* Floating Search & Desktop Arrows */
 .top-floating-search-bar {
   position: fixed; top: calc(var(--header-h) + 10px); left: 50%; transform: translate3d(-50%, 0, 0); width: 92%; max-width: 420px;
-  z-index: 5500; display: flex; align-items: center; background: rgba(14, 14, 22, 0.92);
+  z-index: 5500; display: flex; align-items: center; background: rgba(14, 14, 22, 0.94);
   backdrop-filter: blur(8px); border-radius: 999px; padding: 5px 6px 5px 16px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75); transition: transform 0.2s ease, opacity 0.18s ease;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.8); transition: transform 0.2s ease, opacity 0.18s ease;
 }
 .top-floating-search-bar.search-hidden { transform: translate3d(-50%, -115px, 0); opacity: 0; pointer-events: none; }
 .floating-search-input { flex: 1; background: transparent; color: #ffffff; font-size: 0.85rem; }
 .floating-search-input::placeholder { color: #71717a; }
 .floating-search-btn-circle {
-  position: relative; overflow: hidden;
-  width: 34px; height: 34px; border-radius: 50%; background: var(--gold); color: #000000;
-  font-size: 0.86rem; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  position: relative; overflow: hidden; width: 34px; height: 34px; border-radius: 50%;
+  background: var(--gold); color: #000000; font-size: 0.86rem; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
 }
-
 .desktop-reel-nav {
-  position: fixed; right: 72px; top: 50%; transform: translateY(-50%); z-index: 4600;
+  position: fixed; right: 74px; top: 50%; transform: translateY(-50%); z-index: 4600;
   display: flex; flex-direction: column; gap: 14px;
 }
 @media (max-width: 768px) { .desktop-reel-nav { display: none !important; } }
 .desktop-nav-circle {
-  width: 42px; height: 42px; border-radius: 50%; background: rgba(16, 16, 24, 0.88);
+  width: 42px; height: 42px; border-radius: 50%; background: rgba(16, 16, 24, 0.9);
   color: #fcf6ba; font-size: 0.95rem; cursor: pointer; display: flex; align-items: center;
-  justify-content: center; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65); transition: transform 0.15s ease;
+  justify-content: center; transition: transform 0.15s ease;
 }
 .desktop-nav-circle:hover { transform: scale(1.06); }
 
 /* Right Vertical Social Actions */
 .right-vertical-actions {
-  position: fixed; right: 10px; bottom: 76px; z-index: 4500; display: flex; flex-direction: column;
-  align-items: center; gap: 15px; width: 48px; transition: opacity 0.15s ease;
+  position: fixed; right: 10px; bottom: 70px; z-index: 4500; display: flex; flex-direction: column;
+  align-items: center; gap: 13px; width: 46px; transition: opacity 0.15s ease;
 }
+@media (min-width: 768px) { .right-vertical-actions { right: 18px; bottom: 74px; gap: 15px; } }
 .right-vertical-actions.clean-hidden { opacity: 0; pointer-events: none; visibility: hidden; }
 .side-action-item {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -219,7 +220,7 @@ header.app-header {
 /* Bottom Navigation Bar */
 .bottom-nav-bar {
   position: fixed; bottom: 0; left: 0; width: 100%; height: var(--nav-h);
-  background: rgba(5, 5, 8, 0.96); display: flex; justify-content: space-around;
+  background: #000000; display: flex; justify-content: space-around;
   align-items: center; z-index: 8500; padding: 0 6px;
 }
 @media (min-width: 768px) {
@@ -237,18 +238,17 @@ header.app-header {
 }
 .bottom-nav-item.nav-active i, .bottom-nav-item.nav-active span { background: none; -webkit-text-fill-color: initial; color: var(--pink); }
 
-/* Full-Screen 9:16 Video Reels Feed (Positioned below Top Header) */
+/* Full-Screen 9:16 Video Reels Feed */
 .reel-modal-overlay {
   display: flex; position: fixed; top: var(--header-h); left: 0; right: 0; bottom: var(--nav-h);
-  background: #000000; z-index: 4000; align-items: center; justify-content: center;
+  background: #000000; z-index: 4000; align-items: center; justify-content: center; overflow: hidden;
 }
 .reel-modal-overlay.hidden-reels { display: none !important; }
 .reel-modal-wrapper {
-  position: relative; width: 100%; max-width: 440px; height: 100%;
-  overflow-y: scroll; scroll-snap-type: y mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  position: relative; width: 100%; max-width: 440px; height: 100%; background: #000000;
+  overflow-y: scroll; overflow-x: hidden; scroll-snap-type: y mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none;
 }
 .reel-modal-wrapper::-webkit-scrollbar { display: none; }
-
 .pull-refresh-pill {
   position: fixed; top: calc(var(--header-h) + 10px); left: 50%; transform: translate3d(-50%, -95px, 0); z-index: 4800;
   background: rgba(14, 14, 22, 0.92); color: #fcf6ba; font-size: 0.72rem; font-weight: 700;
@@ -256,35 +256,39 @@ header.app-header {
   pointer-events: none; transition: transform 0.22s ease, opacity 0.22s ease; opacity: 0;
 }
 .pull-refresh-pill.active { transform: translate3d(-50%, 0, 0); opacity: 1; }
-
 .reel-card {
   width: 100%; height: 100%; scroll-snap-align: start; scroll-snap-stop: always;
-  display: flex; align-items: center; justify-content: center; padding: 2px 6px 2px 6px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; padding: 4px 8px; flex-shrink: 0;
+  background: #000000; overflow: hidden;
 }
 .reel-media-box {
-  position: relative; height: 100%; max-height: calc(100dvh - var(--header-h) - var(--nav-h) - 4px);
+  position: relative; height: 100%; max-height: calc(100dvh - var(--header-h) - var(--nav-h) - 8px);
   width: auto; max-width: 100%; aspect-ratio: 9 / 16; border-radius: 16px; overflow: hidden;
   background: #000000; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  border: none; outline: none; box-shadow: none; transform: translateZ(0);
 }
-@media (max-width: 480px) { .reel-media-box { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 14px; } }
-.reel-media-box video { width: 100%; height: 100%; object-fit: cover; display: block; background: #000000; }
+@media (max-width: 520px) {
+  .reel-card { padding: 4px 6px; }
+  .reel-media-box { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 14px; }
+}
+.reel-media-box video {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  background: #000000; border: none; outline: none;
+}
 
-/* Bottom Dock & Shimmer */
+/* Bottom Dock, Retail Price & Shimmer */
 .reel-bottom-dock {
-  position: absolute; bottom: 10px; left: 10px; right: 54px; z-index: 60;
+  position: absolute; bottom: 10px; left: 10px; right: 56px; z-index: 60;
   display: flex; flex-direction: column; align-items: center; gap: 5px; pointer-events: none;
 }
-@media (min-width: 768px) {
-  .reel-bottom-dock { left: 14px; right: 14px; bottom: 10px; }
-}
+@media (min-width: 768px) { .reel-bottom-dock { left: 12px; right: 12px; bottom: 10px; } }
 .reel-middle-controls-row {
-  width: 100%; display: flex; align-items: center; justify-content: center;
-  gap: 10px; pointer-events: none;
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; pointer-events: none;
 }
 .reel-bottom-price-overlay {
   pointer-events: auto; position: relative; overflow: hidden; padding: 6px 12px; border-radius: 12px;
-  background: rgba(0, 0, 0, 0.52); backdrop-filter: blur(6px);
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: rgba(8, 8, 14, 0.72); backdrop-filter: blur(8px);
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: 1; min-width: 0;
   cursor: pointer; transition: transform 0.14s ease;
 }
 .reel-bottom-price-overlay:active { transform: scale(0.96); }
@@ -297,13 +301,13 @@ header.app-header {
 }
 @keyframes softShimmerSweep { 0% { left: -130%; } 48%, 100% { left: 155%; } }
 
-.price-stack-left { display: flex; flex-direction: column; gap: 1px; line-height: 1.15; }
+.price-stack-left { display: flex; flex-direction: column; gap: 1px; line-height: 1.15; min-width: 0; }
 .price-usd-big {
   font-size: 0.96rem; font-weight: 800; background: var(--gold); -webkit-background-clip: text;
   -webkit-text-fill-color: transparent; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.9)); white-space: nowrap;
 }
 .price-local-sub { font-size: 0.65rem; font-weight: 700; color: #f4f4f6; text-shadow: 0 1px 2px rgba(0,0,0,0.9); white-space: nowrap; }
-.price-stack-right { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; line-height: 1.1; }
+.price-stack-right { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; line-height: 1.1; flex-shrink: 0; }
 .price-disc-tag {
   background: var(--pink); color: #ffffff; font-size: 0.58rem; font-weight: 800;
   padding: 2px 6px; border-radius: 6px; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap;
@@ -314,33 +318,26 @@ header.app-header {
 /* SIMILAR Action */
 .reel-similar-popup {
   pointer-events: auto; position: relative; overflow: hidden;
-  background: rgba(0, 0, 0, 0.52); backdrop-filter: blur(6px);
-  padding: 6px 11px; border-radius: 12px; cursor: pointer;
+  background: rgba(0, 0, 0, 0.56); backdrop-filter: blur(6px);
+  padding: 6px 10px; border-radius: 12px; cursor: pointer; flex-shrink: 0;
   display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 2px; line-height: 1.1; user-select: none; transition: transform 0.14s ease;
 }
 .reel-similar-popup:active { transform: scale(0.95); }
-.ai-golden-icon { display: inline-flex; align-items: center; justify-content: center; font-size: 1.24rem; line-height: 1; }
+.ai-golden-icon { display: inline-flex; align-items: center; justify-content: center; font-size: 1.16rem; line-height: 1; }
 .ai-golden-icon i {
   background: var(--gold) !important; -webkit-background-clip: text !important; background-clip: text !important;
-  -webkit-text-fill-color: transparent !important; color: transparent !important;
-  filter: drop-shadow(0 1px 4px rgba(0,0,0,0.9)) drop-shadow(0 0 8px rgba(252,246,186,0.55));
+  -webkit-text-fill-color: transparent !important; filter: drop-shadow(0 1px 4px rgba(0,0,0,0.9));
 }
-.reel-similar-label {
-  font-size: 0.62rem; font-weight: 800; letter-spacing: 0.5px; color: var(--pink);
-  text-shadow: 0 1px 3px rgba(0,0,0,0.95); white-space: nowrap;
-}
+.reel-similar-label { font-size: 0.58rem; font-weight: 800; letter-spacing: 0.5px; color: var(--pink); text-shadow: 0 1px 3px rgba(0,0,0,0.95); }
 
 /* Seller Bottom Row */
 .reel-seller-subscribe-bar {
   pointer-events: auto; align-self: flex-start; display: inline-flex; align-items: center; justify-content: flex-start;
   flex-wrap: nowrap; gap: 8px; padding: 0 4px 0 2px; background: transparent !important;
-  cursor: pointer; max-width: 100%; width: 100%; min-width: 0; transition: transform 0.15s ease;
+  cursor: pointer; max-width: 100%; width: 100%; min-width: 0;
 }
-.reel-seller-avatar-with-plus {
-  position: relative; width: 32px; height: 32px; flex-shrink: 0;
-  display: flex; align-items: center; justify-content: center;
-}
+.reel-seller-avatar-with-plus { position: relative; width: 32px; height: 32px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
 .reel-seller-mini-avatar {
   width: 32px; height: 32px; border-radius: 50%; background: var(--gold); color: #000000;
   font-size: 0.85rem; font-weight: 800; display: flex; align-items: center; justify-content: center;
@@ -350,88 +347,54 @@ header.app-header {
 .reel-seller-mini-name {
   font-size: 0.76rem; font-weight: 800; letter-spacing: 0.5px; color: #ffffff;
   text-transform: uppercase; text-shadow: 0 1px 3px rgba(0,0,0,0.95);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  min-width: 0; flex: 0 1 auto;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto;
 }
 .reel-bottom-sub-btn {
-  position: relative; overflow: hidden;
-  flex-shrink: 0; background: var(--pink); color: #ffffff; border-radius: 999px;
+  position: relative; overflow: hidden; flex-shrink: 0; background: var(--pink); color: #ffffff; border-radius: 999px;
   padding: 4px 11px; font-size: 0.58rem; font-weight: 800; letter-spacing: 0.45px;
   text-transform: uppercase; cursor: pointer; display: inline-flex; align-items: center;
-  justify-content: center; box-shadow: 0 3px 10px rgba(0,0,0,0.75);
-  transition: opacity 0.22s ease, transform 0.22s ease; white-space: nowrap;
+  justify-content: center; box-shadow: 0 3px 10px rgba(0,0,0,0.75); white-space: nowrap;
 }
-.reel-bottom-sub-btn:active { transform: scale(0.92); }
-.reel-seller-subscribe-bar.is-subscribed .reel-bottom-sub-btn {
-  display: none !important;
-}
+.reel-seller-subscribe-bar.is-subscribed .reel-bottom-sub-btn { display: none !important; }
 
-/* Stealth Progress Bar: Hidden at rest, sleek & subtle on interaction or pause */
+/* Stealth Progress Bar */
 .reel-progress-scrubber-zone {
   position: absolute; bottom: 0; left: 0; right: 0; height: 22px; z-index: 80;
-  display: flex; align-items: flex-end; cursor: pointer; touch-action: none;
-  padding: 0 2px;
+  display: flex; align-items: flex-end; cursor: pointer; touch-action: none; padding: 0 2px;
 }
 .reel-progress-track {
-  position: relative; width: 100%; height: 2px;
-  background: transparent;
-  border-radius: 999px;
-  opacity: 0;
-  transition: height 0.16s cubic-bezier(0.16, 1, 0.3, 1), background 0.16s ease, opacity 0.2s ease;
+  position: relative; width: 100%; height: 2px; background: transparent; border-radius: 999px;
+  opacity: 0; transition: height 0.16s cubic-bezier(0.16, 1, 0.3, 1), background 0.16s ease, opacity 0.2s ease;
 }
 .reel-progress-scrubber-zone:hover .reel-progress-track,
 .reel-progress-scrubber-zone.is-scrubbing .reel-progress-track,
-.reel-media-box.is-paused .reel-progress-track {
-  opacity: 1;
-  background: rgba(255, 255, 255, 0.18);
-}
+.reel-media-box.is-paused .reel-progress-track { opacity: 1; background: rgba(255, 255, 255, 0.18); }
 .reel-progress-scrubber-zone:hover .reel-progress-track,
-.reel-progress-scrubber-zone.is-scrubbing .reel-progress-track {
-  height: 3.5px;
-  background: rgba(255, 255, 255, 0.28);
-}
+.reel-progress-scrubber-zone.is-scrubbing .reel-progress-track { height: 3.5px; background: rgba(255, 255, 255, 0.28); }
 .reel-progress-fill {
   position: absolute; top: 0; left: 0; height: 100%; width: 0%;
   background: linear-gradient(90deg, #d4af37 0%, #fcf6ba 55%, #ff2a85 100%);
-  border-radius: 999px;
-  box-shadow: 0 0 6px rgba(255, 42, 133, 0.45);
-  pointer-events: none;
-  will-change: width;
+  border-radius: 999px; box-shadow: 0 0 6px rgba(255, 42, 133, 0.45); pointer-events: none; will-change: width;
 }
 .reel-progress-thumb {
-  position: absolute; top: 50%; left: 0%;
-  transform: translate(-50%, -50%) scale(0.7);
-  width: 11px; height: 11px; border-radius: 50%;
-  background: #fcf6ba;
+  position: absolute; top: 50%; left: 0%; transform: translate(-50%, -50%) scale(0.7);
+  width: 11px; height: 11px; border-radius: 50%; background: #fcf6ba;
   box-shadow: 0 0 10px rgba(255, 42, 133, 0.95), 0 0 0 2px #ff2a85;
-  opacity: 0; pointer-events: none;
-  transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.18s ease;
+  opacity: 0; pointer-events: none; transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.18s ease;
 }
 .reel-progress-scrubber-zone:hover .reel-progress-thumb,
 .reel-progress-scrubber-zone.is-scrubbing .reel-progress-thumb,
-.reel-media-box.is-paused .reel-progress-thumb {
-  opacity: 1;
-  transform: translate(-50%, -50%) scale(1);
-}
-/* Clean Single Time Indicator (No hand icon, no slash/total duration) */
+.reel-media-box.is-paused .reel-progress-thumb { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 .reel-scrub-time-pill {
-  position: absolute; bottom: 16px; left: 50%;
-  transform: translate(-50%, 6px) scale(0.85);
+  position: absolute; bottom: 16px; left: 50%; transform: translate(-50%, 6px) scale(0.85);
   display: inline-flex; align-items: center; justify-content: center;
   background: rgba(8, 8, 14, 0.78); backdrop-filter: blur(6px);
-  padding: 2px 9px; border-radius: 999px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.75);
+  padding: 2px 9px; border-radius: 999px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.75);
   opacity: 0; pointer-events: none; white-space: nowrap;
   transition: opacity 0.14s ease, transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.reel-scrub-time-text {
-  font-size: 0.66rem; font-weight: 800; letter-spacing: 0.4px;
-  color: #fcf6ba;
-}
-.reel-progress-scrubber-zone.is-scrubbing .reel-scrub-time-pill {
-  opacity: 1;
-  transform: translate(-50%, 0) scale(1);
-}
+.reel-scrub-time-text { font-size: 0.66rem; font-weight: 800; letter-spacing: 0.4px; color: #fcf6ba; }
+.reel-progress-scrubber-zone.is-scrubbing .reel-scrub-time-pill { opacity: 1; transform: translate(-50%, 0) scale(1); }
 
 /* Grid & Galleries */
 .pinterest-feed-container {
@@ -443,10 +406,7 @@ header.app-header {
 @media (min-width: 960px) { .pinterest-feed-container { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; } }
 @media (min-width: 1200px) { .pinterest-feed-container { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 
-.product-card {
-  background: var(--card-retail); border-radius: 14px; overflow: hidden;
-  display: flex; flex-direction: column; cursor: pointer; transition: transform 0.15s ease;
-}
+.product-card { background: var(--card-retail); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; cursor: pointer; transition: transform 0.15s ease; }
 .product-card:active { transform: scale(0.97); }
 .product-media-box { position: relative; width: 100%; aspect-ratio: 1 / 1; overflow: hidden; background: var(--surface); }
 .product-media-box img, .product-media-box video { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -460,49 +420,17 @@ header.app-header {
 .gallery-floating-back-bar.visible { display: flex; }
 
 /* Search Results Sellers & Products Layout */
-.search-section-header {
-  grid-column: 1 / -1;
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  padding: 4px 2px 2px 2px;
-}
-.search-section-title {
-  font-size: 0.8rem; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase;
-  background: var(--gold); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-}
-.search-profiles-strip {
-  grid-column: 1 / -1;
-  display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 10px 2px;
-  scrollbar-width: none;
-}
+.search-section-header { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 2px 2px 2px; }
+.search-section-title { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; background: var(--gold); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.search-profiles-strip { grid-column: 1 / -1; display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 10px 2px; scrollbar-width: none; }
 .search-profiles-strip::-webkit-scrollbar { display: none; }
-.search-profile-card {
-  flex: 0 0 132px; background: var(--card-retail); border-radius: 14px;
-  padding: 12px 8px; display: flex; flex-direction: column; align-items: center;
-  text-align: center; gap: 6px; cursor: pointer; transition: transform 0.14s ease;
-}
-.search-profile-card:active { transform: scale(0.96); }
-.search-profile-avatar {
-  width: 46px; height: 46px; border-radius: 50%; padding: 2px; background: var(--gold);
-  display: flex; align-items: center; justify-content: center;
-}
-.search-profile-avatar-inner {
-  width: 100%; height: 100%; border-radius: 50%; background: #0b0b12;
-  display: flex; align-items: center; justify-content: center; overflow: hidden;
-  font-size: 1.05rem; font-weight: 800; color: #fcf6ba;
-}
+.search-profile-card { flex: 0 0 132px; background: var(--card-retail); border-radius: 14px; padding: 12px 8px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; cursor: pointer; }
+.search-profile-avatar { width: 46px; height: 46px; border-radius: 50%; padding: 2px; background: var(--gold); display: flex; align-items: center; justify-content: center; }
+.search-profile-avatar-inner { width: 100%; height: 100%; border-radius: 50%; background: #0b0b12; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 1.05rem; font-weight: 800; color: #fcf6ba; }
 .search-profile-avatar-inner img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.search-profile-name {
-  font-size: 0.68rem; font-weight: 800; color: #ffffff; text-transform: uppercase;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 114px;
-}
-.search-profile-tag {
-  font-size: 0.56rem; font-weight: 700; color: var(--pink); letter-spacing: 0.3px;
-}
-.search-card-video-badge {
-  position: absolute; top: 7px; right: 7px; width: 22px; height: 22px; border-radius: 50%;
-  background: rgba(0,0,0,0.75); color: #fcf6ba; font-size: 0.56rem;
-  display: flex; align-items: center; justify-content: center; pointer-events: none;
-}
+.search-profile-name { font-size: 0.68rem; font-weight: 800; color: #ffffff; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 114px; }
+.search-profile-tag { font-size: 0.56rem; font-weight: 700; color: var(--pink); letter-spacing: 0.3px; }
+.search-card-video-badge { position: absolute; top: 7px; right: 7px; width: 22px; height: 22px; border-radius: 50%; background: rgba(0,0,0,0.75); color: #fcf6ba; font-size: 0.56rem; display: flex; align-items: center; justify-content: center; pointer-events: none; }
 
 /* Overlays & Modals */
 .overlay-sheet {
@@ -511,59 +439,40 @@ header.app-header {
   overflow-y: auto; align-items: center; justify-content: center; padding: 12px;
 }
 .buy-preview-modal {
-  width: 100%; max-width: 440px; max-height: calc(100dvh - var(--header-h) - var(--nav-h) - 20px); background: rgba(13, 13, 21, 0.97);
-  border-radius: 20px; padding: 16px 14px; margin: auto; display: flex; flex-direction: column;
-  gap: 10px; overflow-y: auto;
+  width: 100%; max-width: 440px; max-height: calc(100dvh - var(--header-h) - var(--nav-h) - 20px);
+  background: rgba(13, 13, 21, 0.97); border-radius: 20px; padding: 16px 14px; margin: auto;
+  display: flex; flex-direction: column; gap: 10px; overflow-y: auto;
 }
 .variant-selection-bar { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; border-radius: 12px; background: var(--surface); }
-.num-badge {
-  background: var(--gold); color: #000000; font-size: 0.7rem; font-weight: 800; min-width: 20px;
-  height: 20px; padding: 0 6px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
-}
+.num-badge { background: var(--gold); color: #000000; font-size: 0.7rem; font-weight: 800; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; }
 .variant-mini-btn { background: rgba(255,255,255,0.08); color: #e4e4ec; font-size: 0.64rem; font-weight: 700; padding: 5px 10px; border-radius: 999px; cursor: pointer; }
-.preview-horizontal-scroll { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-height: 195px; overflow-y: auto; }
+.preview-horizontal-scroll { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-height: 185px; overflow-y: auto; }
 @media (min-width: 420px) { .preview-horizontal-scroll { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.preview-img-item { position: relative; aspect-ratio: 1 / 1; border-radius: 12px; overflow: hidden; background: var(--surface); cursor: pointer; transition: transform 0.14s ease; }
+.preview-img-item { position: relative; aspect-ratio: 1 / 1; border-radius: 12px; overflow: hidden; background: var(--surface); cursor: pointer; }
 .preview-img-item img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0.72; }
 .preview-img-item.selected { background: var(--gold); padding: 2px; }
 .preview-img-item.selected img { opacity: 1; border-radius: 10px; }
-.variant-check-badge {
-  position: absolute; bottom: 5px; right: 5px; width: 18px; height: 18px; border-radius: 50%;
-  background: rgba(0,0,0,0.75); color: #d4d4d8; font-size: 0.55rem; display: flex; align-items: center; justify-content: center;
-}
+.variant-check-badge { position: absolute; bottom: 5px; right: 5px; width: 18px; height: 18px; border-radius: 50%; background: rgba(0,0,0,0.75); color: #d4d4d8; font-size: 0.55rem; display: flex; align-items: center; justify-content: center; }
 .preview-img-item.selected .variant-check-badge { background: var(--bd-green); color: #ffffff; }
-.soft-textarea { width: 100%; background: var(--surface); border-radius: 14px; padding: 11px 13px; color: #ffffff; font-size: 0.82rem; line-height: 1.45; resize: vertical; min-height: 84px; }
+.soft-textarea { width: 100%; background: var(--surface); border-radius: 14px; padding: 10px 13px; color: #ffffff; font-size: 0.82rem; line-height: 1.45; resize: vertical; min-height: 76px; }
 .confirm-order-shimmer-btn { position: relative; overflow: hidden; background: var(--gold); color: #000000; padding: 11px 16px; border-radius: 12px; font-weight: 800; font-size: 0.82rem; cursor: pointer; }
-.shimmer-back-home-btn {
-  position: relative; overflow: hidden; background: rgba(255,255,255,0.08); color: #fcf6ba;
-  padding: 6px 14px; border-radius: 999px; font-size: 0.7rem; font-weight: 800; cursor: pointer;
-  display: inline-flex; align-items: center; gap: 6px;
-}
+.shimmer-back-home-btn { position: relative; overflow: hidden; background: rgba(255,255,255,0.08); color: #fcf6ba; padding: 6px 14px; border-radius: 999px; font-size: 0.7rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
 
-/* Product Details Shimmer Button & Clean Soft Popup */
+/* Product Details Shimmer Button & Popup */
 .product-details-toggle-btn {
-  position: relative; overflow: hidden;
-  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  background: rgba(212, 175, 55, 0.14);
-  padding: 6px 12px; border-radius: 999px; font-size: 0.66rem; font-weight: 800;
-  letter-spacing: 0.4px; cursor: pointer; transition: transform 0.15s ease, background 0.16s ease;
+  position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  background: rgba(212, 175, 55, 0.14); padding: 6px 12px; border-radius: 999px; font-size: 0.66rem; font-weight: 800;
+  letter-spacing: 0.4px; cursor: pointer;
 }
 .product-details-toggle-btn::after {
   content: ''; position: absolute; top: 0; left: -130%; width: 65%; height: 100%;
   background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.12) 38%, rgba(252,246,186,0.45) 50%, rgba(212,175,55,0.18) 62%, transparent 100%);
   transform: skewX(-16deg); animation: softShimmerSweep 2.8s infinite ease-in-out; pointer-events: none;
 }
-.product-details-toggle-btn span {
+.product-details-toggle-btn span, .product-details-toggle-btn i {
   background: linear-gradient(135deg, #d4af37 0%, #fff4b8 45%, #f5c84c 75%, #c59226 100%);
   -webkit-background-clip: text; -webkit-text-fill-color: transparent;
 }
-.product-details-toggle-btn i {
-  font-size: 0.66rem;
-  background: linear-gradient(135deg, #d4af37 0%, #fff4b8 50%, #f5c84c 100%);
-  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-}
-.product-details-toggle-btn:active { transform: scale(0.95); }
-
 #productDetailsPopupOverlay {
   display: none; position: fixed; top: var(--header-h); left: 0; right: 0; bottom: var(--nav-h);
   background: rgba(0, 0, 0, 0.82); backdrop-filter: blur(10px); z-index: 6450;
@@ -571,49 +480,28 @@ header.app-header {
 }
 .soft-details-popup-card {
   width: 100%; max-width: 420px; max-height: calc(100dvh - 130px);
-  background: rgba(12, 12, 20, 0.98); border-radius: 22px;
-  padding: 18px 16px 20px 16px; display: flex; flex-direction: column; gap: 12px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.92);
-  animation: softDetailsFade 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  overflow: hidden;
+  background: rgba(12, 12, 20, 0.98); border-radius: 22px; padding: 18px 16px 20px;
+  display: flex; flex-direction: column; gap: 12px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.92); overflow: hidden;
 }
-@keyframes softDetailsFade {
-  from { opacity: 0; transform: translateY(10px) scale(0.97); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-.soft-details-scroll-body {
-  display: flex; flex-direction: column; gap: 10px;
-  overflow-y: auto; overscroll-behavior: contain; padding-right: 4px;
-}
-.soft-details-scroll-body::-webkit-scrollbar { width: 4px; }
-.soft-details-scroll-body::-webkit-scrollbar-thumb { background: rgba(252, 246, 186, 0.22); border-radius: 999px; }
-.product-details-gold-title {
-  font-size: 1.02rem; font-weight: 800; line-height: 1.45; word-break: break-word;
-  background: linear-gradient(135deg, #d4af37 0%, #fff7c2 40%, #f7cb4d 72%, #c99322 100%);
-  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-}
-.product-details-white-desc {
-  font-size: 0.82rem; font-weight: 400; line-height: 1.65; color: #ffffff;
-  white-space: pre-line; word-break: break-word;
-}
+.soft-details-scroll-body { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; padding-right: 4px; }
+.product-details-gold-title { font-size: 1.02rem; font-weight: 800; line-height: 1.45; background: var(--gold); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.product-details-white-desc { font-size: 0.82rem; line-height: 1.65; color: #ffffff; white-space: pre-line; }
 
 /* Categories Overlay */
 #categoryTransparentOverlay {
   display: none; position: fixed; top: var(--header-h); left: 0; right: 0; bottom: var(--nav-h);
   background: rgba(0,0,0,0.88); backdrop-filter: blur(10px); z-index: 6500;
-  overflow-y: auto; padding: 14px 12px 24px 12px; align-items: center; justify-content: center;
+  overflow-y: auto; padding: 14px 12px 24px; align-items: center; justify-content: center;
 }
-@media (min-width: 768px) { #categoryTransparentOverlay { padding: 24px 20px; } }
 .cat-inner-wrap { max-width: 780px; width: 100%; margin: auto; display: flex; flex-direction: column; justify-content: center; }
 .direct-cat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 @media (min-width: 640px) { .direct-cat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; } }
 .direct-cat-card {
   position: relative; overflow: hidden; background: var(--surface); border-radius: 14px;
   padding: 13px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 6px; cursor: pointer; transition: transform 0.14s ease, background 0.16s ease; min-width: 0;
+  gap: 6px; cursor: pointer; min-width: 0;
 }
 .direct-cat-card:hover { background: #1c1c2c; }
-.direct-cat-card:active { transform: scale(0.96); }
 .direct-cat-card i { font-size: 1.15rem; background: var(--gold); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
 .direct-cat-card span {
   font-size: 0.66rem; font-weight: 800; letter-spacing: 0.15px; text-align: center;
@@ -621,86 +509,45 @@ header.app-header {
   background: var(--gold); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
 }
 
-/* Saved Modal */
-.similar-modal-content {
-  width: 98%; max-width: 1060px; height: 100%; max-height: calc(100dvh - 115px); background: #08080e;
-  border-radius: 18px; padding: 14px; margin: auto; display: flex; flex-direction: column; gap: 12px; overflow: hidden;
-}
+/* Saved Modal, Inbox & Cart Drawers */
+.similar-modal-content { width: 98%; max-width: 1060px; height: 100%; max-height: calc(100dvh - 115px); background: #08080e; border-radius: 18px; padding: 14px; margin: auto; display: flex; flex-direction: column; gap: 12px; overflow: hidden; }
 .similar-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; overflow-y: auto; flex: 1; }
-@media (min-width: 640px) { .similar-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; } }
-@media (min-width: 920px) { .similar-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; } }
-
-/* Inbox & Cart Drawers */
+@media (min-width: 640px) { .similar-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 920px) { .similar-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .inbox-hub-overlay { display: none; position: fixed; top: var(--header-h); left: 0; right: 0; bottom: var(--nav-h); background: #040406; z-index: 6600; flex-direction: column; }
 .inbox-iframe-panel { width: 100%; height: 100%; background: #000000; }
 
 /* Seller Profile Modal */
 .profile-avatar-ring { width: 68px; height: 68px; border-radius: 50%; padding: 2.5px; background: var(--gold); display: flex; align-items: center; justify-content: center; }
-.profile-avatar-inner {
-  width: 100%; height: 100%; border-radius: 50%; background: #0b0b12; display: flex;
-  align-items: center; justify-content: center; overflow: hidden; font-size: 1.6rem; font-weight: 800; color: #fcf6ba;
-}
+.profile-avatar-inner { width: 100%; height: 100%; border-radius: 50%; background: #0b0b12; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 1.6rem; font-weight: 800; color: #fcf6ba; }
 .profile-avatar-inner img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .profile-brand-row { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
-.profile-brand-title {
-  font-size: 1.02rem; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase;
-  background: var(--gold); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-}
-.seller-home-shimmer-btn {
-  position: relative; overflow: hidden; width: 28px; height: 28px; border-radius: 50%;
-  background: var(--gold); color: #000000; display: inline-flex; align-items: center;
-  justify-content: center; font-size: 0.74rem; cursor: pointer; transition: transform 0.15s ease;
-}
-.seller-home-shimmer-btn:hover { transform: scale(1.07); }
-.sub-btn {
-  position: relative; overflow: hidden;
-  background: var(--pink); color: #ffffff; border-radius: 999px; padding: 6px 16px;
-  font-size: 0.7rem; font-weight: 800; letter-spacing: 0.4px; cursor: pointer;
-  display: inline-flex; align-items: center; gap: 6px;
-}
+.profile-brand-title { font-size: 1.02rem; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase; background: var(--gold); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.seller-home-shimmer-btn { position: relative; overflow: hidden; width: 28px; height: 28px; border-radius: 50%; background: var(--gold); color: #000000; display: inline-flex; align-items: center; justify-content: center; font-size: 0.74rem; cursor: pointer; }
+.sub-btn { position: relative; overflow: hidden; background: var(--pink); color: #ffffff; border-radius: 999px; padding: 6px 16px; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.4px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
 .seller-text-tabs-row { display: flex; align-items: center; justify-content: center; gap: 22px; padding: 4px; }
-.seller-text-tab {
-  background: transparent; padding: 4px 6px; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.6px;
-  cursor: pointer; background-image: var(--gold); -webkit-background-clip: text; -webkit-text-fill-color: transparent; transition: transform 0.14s ease;
-}
+.seller-text-tab { background: transparent; padding: 4px 6px; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.6px; cursor: pointer; background-image: var(--gold); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
 .seller-text-tab.active { background-image: none; -webkit-text-fill-color: initial; color: var(--pink); transform: scale(1.05); }
-.cat-filter-chip {
-  background: transparent; padding: 3px 8px; font-size: 0.68rem; font-weight: 800; cursor: pointer;
-  background-image: var(--gold); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-}
+.cat-filter-chip { background: transparent; padding: 3px 8px; font-size: 0.68rem; font-weight: 800; cursor: pointer; background-image: var(--gold); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
 .cat-filter-chip.active { background-image: none; -webkit-text-fill-color: initial; color: var(--pink); }
-
-/* Compact Seller Media Grids */
-.seller-compact-grid {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
-  max-height: 290px; overflow-y: auto; padding-right: 2px;
-}
+.seller-compact-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; max-height: 280px; overflow-y: auto; padding-right: 2px; }
 @media (min-width: 480px) { .seller-compact-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.seller-mini-thumb {
-  position: relative; aspect-ratio: 1 / 1; border-radius: 10px; overflow: hidden;
-  background: var(--surface); cursor: pointer; transition: transform 0.14s ease;
-}
-.seller-mini-thumb:active { transform: scale(0.96); }
-.seller-mini-thumb img, .seller-mini-thumb video { width: 100%; height: 100%; object-fit: cover; display: block; }
-.seller-mini-play-badge {
-  position: absolute; bottom: 4px; right: 4px; width: 18px; height: 18px; border-radius: 50%;
-  background: rgba(0, 0, 0, 0.72); color: #fcf6ba; font-size: 0.52rem;
-  display: flex; align-items: center; justify-content: center; pointer-events: none;
-}
+.seller-mini-thumb { position: relative; aspect-ratio: 1 / 1; border-radius: 10px; overflow: hidden; background: var(--surface); cursor: pointer; }
+.seller-mini-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.seller-mini-play-badge { position: absolute; bottom: 4px; right: 4px; width: 18px; height: 18px; border-radius: 50%; background: rgba(0, 0, 0, 0.72); color: #fcf6ba; font-size: 0.52rem; display: flex; align-items: center; justify-content: center; }
 
 /* Particle Effects */
 .luxury-particle { position: fixed; z-index: 99999; pointer-events: none; font-size: 0.92rem; will-change: transform, opacity; }
 .flying-gold-coin {
   position: fixed; top: 0; left: 0; z-index: 99999; width: 32px; height: 32px; border-radius: 50%; background: var(--gold);
   color: #000000; display: flex; align-items: center; justify-content: center; font-size: 0.95rem;
-  box-shadow: 0 0 16px rgba(252, 246, 186, 0.85), 0 4px 12px rgba(0, 0, 0, 0.65);
-  pointer-events: none; will-change: transform, opacity;
+  box-shadow: 0 0 16px rgba(252, 246, 186, 0.85), 0 4px 12px rgba(0, 0, 0, 0.65); pointer-events: none;
 }
 </style>
 </head>
 <body>
 
-<!-- Top Scrolling Header & Mode Switcher -->
+<!-- Top Scrolling Marquee & Custom Golden Mode Dropdown Header -->
 <header class="app-header" id="mainHeader">
   <div class="trending-marquee-bar">
     <div class="marquee-container" id="marqueeContainer1">
@@ -716,10 +563,6 @@ header.app-header {
         <span class="txt-gold"><i class="fa-solid fa-gem"></i> Resin &amp; Leather</span>
         <span class="marquee-dot">•</span>
         <span class="txt-gold"><i class="fa-solid fa-leaf"></i> Eco-Friendly Materials</span>
-        <span class="marquee-dot">•</span>
-        <span class="txt-gold marquee-highlight"><i class="fa-solid fa-hands-holding-circle"></i> HANDCRAFTED</span>
-        <span class="marquee-dot">•</span>
-        <span class="txt-gold marquee-highlight"><i class="fa-solid fa-wand-magic-sparkles"></i> CUSTOMIZED PRODUCTS</span>
       </div>
       <div class="marquee-group">
         <span class="txt-gold marquee-highlight"><i class="fa-solid fa-hands-holding-circle"></i> HANDCRAFTED</span>
@@ -733,23 +576,31 @@ header.app-header {
         <span class="txt-gold"><i class="fa-solid fa-gem"></i> Resin &amp; Leather</span>
         <span class="marquee-dot">•</span>
         <span class="txt-gold"><i class="fa-solid fa-leaf"></i> Eco-Friendly Materials</span>
-        <span class="marquee-dot">•</span>
-        <span class="txt-gold marquee-highlight"><i class="fa-solid fa-hands-holding-circle"></i> HANDCRAFTED</span>
-        <span class="marquee-dot">•</span>
-        <span class="txt-gold marquee-highlight"><i class="fa-solid fa-wand-magic-sparkles"></i> CUSTOMIZED PRODUCTS</span>
       </div>
     </div>
   </div>
-  <div class="mode-selector-wrapper">
-    <select class="mode-selector-corner" id="userModeSelector" onchange="location.href=this.value==='wholesale'?'/wholesale/':'/'">
-      <option value="retail" selected>RETAIL STORE</option>
-      <option value="wholesale">WHOLESALE</option>
-    </select>
+  <div class="mode-selector-wrapper" id="modeDropdownWrapper">
+    <button type="button" class="mode-dropdown-trigger" id="modeDropdownTrigger" aria-haspopup="listbox" aria-expanded="false" onclick="toggleModeDropdown(event)">
+      <span class="mode-label-gold" id="activeModeLabel">RETAIL STORE</span>
+      <i class="fa-solid fa-caret-down"></i>
+    </button>
+    <div class="mode-dropdown-menu" id="modeDropdownMenu" role="listbox">
+      <button type="button" class="mode-dropdown-option active" id="modeOptRetail" role="option" aria-selected="true" onclick="selectStoreMode('retail', event)">
+        <span>RETAIL STORE</span>
+        <i class="fa-solid fa-check"></i>
+      </button>
+      <button type="button" class="mode-dropdown-option" id="modeOptWholesale" role="option" aria-selected="false" onclick="selectStoreMode('wholesale', event)">
+        <span>WHOLESALE</span>
+      </button>
+    </div>
   </div>
 </header>
 
 <div id="softToast" class="soft-toast"></div>
-<div id="rorraxyLoaderOverlay"><div class="loader-brand-name">rorraxy</div></div>
+<div id="rorraxyLoaderOverlay">
+  <div class="loader-brand-name">rorraxy</div>
+  <div class="loader-sub-tag">RETAIL STORE</div>
+</div>
 
 <div id="pullRefreshPill" class="pull-refresh-pill">
   <i class="fa-solid fa-rotate"></i>
@@ -843,19 +694,14 @@ header.app-header {
 </div>
 
 <script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => {});
-  });
-}
-
 const FALLBACK_LOGO = 'https://pub-508ef1e45bab487aadde85a1dba202c4.r2.dev/rorraxyfree/rorraxy.png';
 const DEMO_VIDEO = 'https://pub-508ef1e45bab487aadde85a1dba202c4.r2.dev/rorraxyfree/sample.mp4';
 const USD_TO_BDT_RATE = 120;
 const CACHE_KEY = 'rorraxy_retail_feed_cache';
+const RETAIL_CART_KEY = 'rorraxy_cart';
+const RETAIL_SAVED_KEY = 'rorraxy_saved_items';
 const REELS_BATCH_SIZE = 18;
 const GRID_CHUNK_SIZE = 18;
-const SIMILAR_CHUNK_SIZE = 18;
 
 const COUNTRY_CONFIG = {
   bd: { flag: '🇧🇩', symbol: '৳', rate: 120, shipColor: '#10b981' },
@@ -880,7 +726,6 @@ const COUNTRY_CONFIG = {
   my: { flag: '🇲🇾', symbol: 'RM', rate: 4.45, shipColor: '#facc15' }
 };
 
-/* Updated 12 Categories: Sports & Shoes included */
 const RETAIL_CATEGORIES = [
   { id: 'cat-1', title: 'WATCHES', key: 'watches', icon: 'fa-solid fa-clock' },
   { id: 'cat-2', title: 'JEWELRY', key: 'jewelry', icon: 'fa-solid fa-gem' },
@@ -913,16 +758,91 @@ let isAudioUnlocked = false;
 
 const $ = id => document.getElementById(id);
 
+function safeJsonParse(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (e) {
+    return fallback;
+  }
+}
+
+function safeStorageSet(key, val) {
+  try {
+    localStorage.setItem(key, typeof val === 'string' ? val : JSON.stringify(val));
+  } catch (e) {}
+}
+
+function escapeJsStr(str) {
+  return String(str ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+}
+
+function toggleModeDropdown(e) {
+  if (e) {
+    e.preventDefault();
+    e.stopPropagation();
+  }
+  const wrap = $('modeDropdownWrapper');
+  const trigger = $('modeDropdownTrigger');
+  if (!wrap) return;
+  const isOpen = wrap.classList.toggle('open');
+  if (trigger) trigger.setAttribute('aria-expanded', String(isOpen));
+}
+
+function selectStoreMode(mode, e) {
+  if (e) {
+    e.preventDefault();
+    e.stopPropagation();
+  }
+  const wrap = $('modeDropdownWrapper');
+  const trigger = $('modeDropdownTrigger');
+  const label = $('activeModeLabel');
+  const optRetail = $('modeOptRetail');
+  const optWholesale = $('modeOptWholesale');
+
+  if (wrap) wrap.classList.remove('open');
+  if (trigger) trigger.setAttribute('aria-expanded', 'false');
+
+  if (mode === 'wholesale') {
+    if (label) label.textContent = 'WHOLESALE';
+    if (optRetail) { optRetail.classList.remove('active'); optRetail.innerHTML = '<span>RETAIL STORE</span>'; }
+    if (optWholesale) { optWholesale.classList.add('active'); optWholesale.innerHTML = '<span>WHOLESALE</span><i class="fa-solid fa-check"></i>'; }
+    if (window.location.protocol.startsWith('http') && !window.location.hostname.includes('usercontent') && !window.location.hostname.includes('webcontainer')) {
+      window.location.href = '/wholesale/';
+    }
+  } else {
+    if (label) label.textContent = 'RETAIL STORE';
+    if (optWholesale) { optWholesale.classList.remove('active'); optWholesale.innerHTML = '<span>WHOLESALE</span>'; }
+    if (optRetail) { optRetail.classList.add('active'); optRetail.innerHTML = '<span>RETAIL STORE</span><i class="fa-solid fa-check"></i>'; }
+    if (window.location.pathname.includes('/wholesale')) {
+      window.location.href = '/';
+    }
+  }
+}
+
+document.addEventListener('click', (e) => {
+  const wrap = $('modeDropdownWrapper');
+  if (wrap && !wrap.contains(e.target)) {
+    wrap.classList.remove('open');
+    const trigger = $('modeDropdownTrigger');
+    if (trigger) trigger.setAttribute('aria-expanded', 'false');
+  }
+});
+
 function showSoftToast(msg) {
-  // Top notification toast disabled on load/interactions per preference
-  void msg;
+  const el = $('softToast');
+  if (!el || !msg) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
 }
 
 function hideLoader() {
   const l = $('rorraxyLoaderOverlay');
   if (l && l.style.display !== 'none') {
     l.style.opacity = '0';
-    setTimeout(() => { l.style.display = 'none'; }, 140);
+    setTimeout(() => { if (l) l.style.display = 'none'; }, 140);
   }
 }
 
@@ -965,7 +885,7 @@ function extractImages(p) {
       const parsed = typeof p.images_json === 'string' ? JSON.parse(p.images_json) : p.images_json;
       if (Array.isArray(parsed) && parsed.length) return parsed;
     }
-    if (p.image_url) return [p.image_url];
+    if (p.image_url) return Array.isArray(p.image_url) ? p.image_url : [p.image_url];
   } catch (e) {}
   return [FALLBACK_LOGO];
 }
@@ -1017,8 +937,7 @@ function getCleanSellerName(info, prod) {
 }
 
 function getSellerInitial(nameOrId, fallback = 'R') {
-  const clean = String(nameOrId || '').trim();
-  const match = clean.match(/[A-Za-z]/);
+  const match = String(nameOrId || '').trim().match(/[A-Za-z]/);
   return match ? match[0].toUpperCase() : fallback.toUpperCase();
 }
 
@@ -1034,8 +953,7 @@ function formatVideoTime(sec) {
   return `${m}:${s < 10 ? '0' : ''}${s}`;
 }
 
-/* Toggle Play / Pause when tapping center of video (Pure Icon Only) */
-function toggleReelPlayPause(box, e) {
+function toggleReelPlayPause(box) {
   if (!box) return;
   const vid = box.querySelector('video');
   const icon = box.querySelector('.reel-center-play-state i');
@@ -1058,7 +976,6 @@ function toggleReelPlayPause(box, e) {
   }
 }
 
-/* Setup Interactive Progress Bar & Clean Single-Time Scrubber */
 function setupReelProgressScrubber(box, vid) {
   const zone = box.querySelector('.reel-progress-scrubber-zone');
   const fill = box.querySelector('.reel-progress-fill');
@@ -1074,20 +991,15 @@ function setupReelProgressScrubber(box, vid) {
     const clamped = Math.max(0, Math.min(100, pct));
     fill.style.width = `${clamped}%`;
     if (thumb) thumb.style.left = `${clamped}%`;
-    if (timePill) {
-      const pillClamped = Math.max(10, Math.min(90, clamped));
-      timePill.style.left = `${pillClamped}%`;
-    }
+    if (timePill) timePill.style.left = `${Math.max(10, Math.min(90, clamped))}%`;
     if (timeText && isFinite(vid.duration) && vid.duration > 0) {
-      const targetSec = (clamped / 100) * vid.duration;
-      timeText.textContent = formatVideoTime(targetSec);
+      timeText.textContent = formatVideoTime((clamped / 100) * vid.duration);
     }
   };
 
   vid.addEventListener('timeupdate', () => {
     if (isScrubbing || !isFinite(vid.duration) || vid.duration <= 0) return;
-    const pct = (vid.currentTime / vid.duration) * 100;
-    updateProgressVisuals(pct);
+    updateProgressVisuals((vid.currentTime / vid.duration) * 100);
   });
 
   const seekToClientX = (clientX) => {
@@ -1095,12 +1007,10 @@ function setupReelProgressScrubber(box, vid) {
     if (!rect.width) return;
     const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
     updateProgressVisuals(ratio * 100);
-    if (isFinite(vid.duration) && vid.duration > 0) {
-      vid.currentTime = ratio * vid.duration;
-    }
+    if (isFinite(vid.duration) && vid.duration > 0) vid.currentTime = ratio * vid.duration;
   };
 
-  const onPointerDown = (e) => {
+  zone.addEventListener('pointerdown', (e) => {
     e.stopPropagation();
     isScrubbing = true;
     zone.classList.add('is-scrubbing');
@@ -1110,15 +1020,15 @@ function setupReelProgressScrubber(box, vid) {
       try { zone.setPointerCapture(e.pointerId); } catch (_) {}
     }
     seekToClientX(e.clientX);
-  };
+  });
 
-  const onPointerMove = (e) => {
+  zone.addEventListener('pointermove', (e) => {
     if (!isScrubbing) return;
     e.stopPropagation();
     seekToClientX(e.clientX);
-  };
+  });
 
-  const onPointerUp = (e) => {
+  const endScrub = (e) => {
     if (!isScrubbing) return;
     e.stopPropagation();
     seekToClientX(e.clientX);
@@ -1129,10 +1039,8 @@ function setupReelProgressScrubber(box, vid) {
     }
   };
 
-  zone.addEventListener('pointerdown', onPointerDown);
-  zone.addEventListener('pointermove', onPointerMove);
-  zone.addEventListener('pointerup', onPointerUp);
-  zone.addEventListener('pointercancel', onPointerUp);
+  zone.addEventListener('pointerup', endScrub);
+  zone.addEventListener('pointercancel', endScrub);
   zone.addEventListener('click', (e) => e.stopPropagation());
 }
 
@@ -1179,25 +1087,21 @@ function triggerClickParticles(e, mode = 'subscribe') {
 async function fetchSellerInfo(sellerId) {
   const sid = String(sellerId || 'rorraxy-store').trim();
   if (sellerProfileCache[sid]) return sellerProfileCache[sid];
-  try {
-    const cacheMap = JSON.parse(localStorage.getItem('rorraxy_seller_cache_v1') || '{}');
-    if (cacheMap[sid] && (Date.now() - (cacheMap[sid]._ts || 0) < 1800000)) {
-      sellerProfileCache[sid] = cacheMap[sid].data;
-      return sellerProfileCache[sid];
-    }
-  } catch (e) {}
+  const cacheMap = safeJsonParse('rorraxy_seller_cache_v1', {});
+  if (cacheMap[sid] && (Date.now() - (cacheMap[sid]._ts || 0) < 1800000)) {
+    return sellerProfileCache[sid] = cacheMap[sid].data;
+  }
   try {
     const res = await fetch(`/api/seller?seller_id=${encodeURIComponent(sid)}`);
-    const json = await res.json();
-    const row = Array.isArray(json.data) ? json.data[0] : json.data;
-    if (row) {
-      sellerProfileCache[sid] = row;
-      try {
-        const cacheMap = JSON.parse(localStorage.getItem('rorraxy_seller_cache_v1') || '{}');
+    if (res.ok) {
+      const json = await res.json();
+      const row = Array.isArray(json.data) ? json.data[0] : json.data;
+      if (row) {
+        sellerProfileCache[sid] = row;
         cacheMap[sid] = { data: row, _ts: Date.now() };
-        localStorage.setItem('rorraxy_seller_cache_v1', JSON.stringify(cacheMap));
-      } catch (e) {}
-      return row;
+        safeStorageSet('rorraxy_seller_cache_v1', cacheMap);
+        return row;
+      }
     }
   } catch (e) {}
   return { seller_id: sid, brand_name: sid.replace(/[-_]+/g, ' ').replace(/\d+/g, '').trim().toUpperCase() || 'RORRAXY STUDIO', business_desc: 'Hand-picked, high-quality, and luxury products.' };
@@ -1210,8 +1114,8 @@ async function syncRightSellerAvatar(prod) {
   const name = getCleanSellerName(info, prod);
   const letter = getSellerInitial(name, 'R');
   const logo = getValidLogoUrl(info, prod);
-  const subs = JSON.parse(localStorage.getItem('rorraxy_subs') || '[]');
-  const isSub = subs.includes(sid);
+  const subs = safeJsonParse('rorraxy_subs', []);
+  const isSub = Array.isArray(subs) && subs.includes(sid);
 
   document.querySelectorAll('.reel-card').forEach(card => {
     const cProd = activeProductList[Number(card.dataset.index)];
@@ -1237,7 +1141,7 @@ function appendReelsBatch(count) {
 
   const end = Math.min(renderedReelsCount + count, activeProductList.length);
   const frag = document.createDocumentFragment();
-  const subs = JSON.parse(localStorage.getItem('rorraxy_subs') || '[]');
+  const subs = safeJsonParse('rorraxy_subs', []);
 
   for (let idx = renderedReelsCount; idx < end; idx++) {
     const p = activeProductList[idx];
@@ -1248,17 +1152,17 @@ function appendReelsBatch(count) {
     const sName = getCleanSellerName(cachedInfo, p);
     const sLetter = getSellerInitial(sName, 'R');
     const sLogo = getValidLogoUrl(cachedInfo, p);
-    const isSub = subs.includes(sid);
+    const isSub = Array.isArray(subs) && subs.includes(sid);
 
     const card = document.createElement('div');
     card.className = 'reel-card';
     card.dataset.index = idx;
 
     card.innerHTML = `
-      <div class="reel-media-box is-buffering" onclick="toggleReelPlayPause(this, event)">
+      <div class="reel-media-box" onclick="toggleReelPlayPause(this)">
         <div class="reel-circular-loader"></div>
         <div class="reel-center-play-state"><i class="fa-solid fa-pause"></i></div>
-        <video src="${vidUrl}" poster="${imgs[0]}" ${idx <= 1 ? 'autoplay preload="auto"' : 'preload="none"'} ${isAudioUnlocked ? '' : 'muted'} loop playsinline></video>
+        <video src="${vidUrl}" poster="${imgs[0]}" ${idx === 0 ? 'autoplay preload="auto"' : 'preload="metadata"'} ${isAudioUnlocked ? '' : 'muted'} loop playsinline></video>
         <div class="reel-bottom-dock">
           <div class="reel-middle-controls-row">
             <div class="reel-bottom-price-overlay" onclick="event.stopPropagation();openBuyPreviewByIndex(${idx}, event)">
@@ -1294,13 +1198,13 @@ function appendReelsBatch(count) {
     const box = card.querySelector('.reel-media-box');
     const vid = card.querySelector('video');
     if (vid && box) {
-      vid.addEventListener('waiting', () => box.classList.add('is-buffering'));
-      vid.addEventListener('loadstart', () => box.classList.add('is-buffering'));
-      vid.addEventListener('playing', () => {
-        box.classList.remove('is-buffering');
-        box.classList.remove('is-paused');
-      });
+      vid.addEventListener('waiting', () => { if (Number(card.dataset.index) === currentReelIndex) box.classList.add('is-buffering'); });
+      vid.addEventListener('playing', () => { box.classList.remove('is-buffering', 'is-paused'); });
       vid.addEventListener('canplay', () => box.classList.remove('is-buffering'));
+      vid.addEventListener('error', () => {
+        box.classList.remove('is-buffering');
+        if (vid.src !== DEMO_VIDEO) { vid.src = DEMO_VIDEO; vid.load(); }
+      }, { once: true });
       setupReelProgressScrubber(box, vid);
     }
 
@@ -1355,26 +1259,25 @@ function activateReelAtIndex(idx) {
       if (cardIdx === idx) {
         v.preload = 'auto';
         v.muted = !isAudioUnlocked;
-        if (v.readyState < 3 && box) box.classList.add('is-buffering');
-        v.play().then(() => {
-          box?.classList.remove('is-buffering');
-          box?.classList.remove('is-paused');
-          if (!isAudioUnlocked) {
-            v.muted = false;
-            if (!v.paused) isAudioUnlocked = true;
-            else { v.muted = true; v.play().catch(() => {}); }
-          }
-        }).catch(() => {
-          v.muted = true;
-          v.play().then(() => {
+        const playPromise = v.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+          playPromise.then(() => {
+            box?.classList.remove('is-buffering', 'is-paused');
+            if (!isAudioUnlocked) {
+              v.muted = false;
+              if (!v.paused) isAudioUnlocked = true;
+              else { v.muted = true; v.play().catch(() => {}); }
+            }
+          }).catch(() => {
+            v.muted = true;
             box?.classList.remove('is-buffering');
-            box?.classList.remove('is-paused');
-          }).catch(() => {});
-        });
+            v.play().then(() => box?.classList.remove('is-paused')).catch(() => {});
+          });
+        }
       } else {
         v.muted = true;
-        if (!v.paused) v.pause();
-        box?.classList.remove('is-paused');
+        box?.classList.remove('is-buffering', 'is-paused');
+        if (!v.paused) { try { v.pause(); } catch (_) {} }
         if (cardIdx === idx + 1 || cardIdx === idx + 2) v.preload = 'auto';
         else if (Math.abs(cardIdx - idx) <= 4) v.preload = 'metadata';
         else v.preload = 'none';
@@ -1400,18 +1303,16 @@ function unlockReelAudioOnFirstGesture() {
     ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(evt =>
       window.removeEventListener(evt, unlockReelAudioOnFirstGesture, true)
     );
-  }).catch(() => {
-    activeVid.muted = true;
-  });
+  }).catch(() => { activeVid.muted = true; });
 }
 
 function recordProductView(prod) {
   if (!prod) return;
   const pid = String(prod.id || prod.product_id || '101');
   const sid = String(prod.seller_id || 'rorraxy-store');
-  const views = JSON.parse(localStorage.getItem('rorraxy_product_views') || '{}');
+  const views = safeJsonParse('rorraxy_product_views', {});
   views[pid] = (parseInt(views[pid], 10) || 0) + 1;
-  localStorage.setItem('rorraxy_product_views', JSON.stringify(views));
+  safeStorageSet('rorraxy_product_views', views);
   fetch('/api/products', {
     method: 'PUT', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ id: pid, seller_id: sid, increment_view: true })
@@ -1433,10 +1334,10 @@ function subscribeFromBottomBar(e, idx) {
   if (!prod) return;
   const sid = prod.seller_id || 'rorraxy-store';
   const subKey = localStorage.getItem('rorraxy_user_email') || localStorage.getItem('rorraxy_verified_phone') || 'guest_user';
-  let subs = JSON.parse(localStorage.getItem('rorraxy_subs') || '[]');
+  const subs = safeJsonParse('rorraxy_subs', []);
   if (!subs.includes(sid)) {
     subs.push(sid);
-    localStorage.setItem('rorraxy_subs', JSON.stringify(subs));
+    safeStorageSet('rorraxy_subs', subs);
     triggerClickParticles(e, 'subscribe');
     showSoftToast('Subscribed!');
     syncSubscriptionUiForSeller(sid, true);
@@ -1455,15 +1356,16 @@ async function openSellerProfileById(sid, fallbackProd = null) {
   const name = getCleanSellerName(info, refProd);
   const letter = getSellerInitial(name, 'R');
   const logo = getValidLogoUrl(info, refProd);
-  const subs = JSON.parse(localStorage.getItem('rorraxy_subs') || '[]');
-  const isSub = subs.includes(cleanSid);
+  const subs = safeJsonParse('rorraxy_subs', []);
+  const isSub = Array.isArray(subs) && subs.includes(cleanSid);
+  const safeSid = escapeJsStr(cleanSid);
 
   const avatarHtml = logo
     ? `<div class="profile-avatar-ring"><div class="profile-avatar-inner"><img src="${logo}" onerror="this.parentElement.innerHTML='<span>${letter}</span>'" alt="${name}"></div></div>`
     : `<div class="profile-avatar-ring"><div class="profile-avatar-inner"><span>${letter}</span></div></div>`;
 
   const subscribeActionHtml = !isSub
-    ? `<button type="button" class="sub-btn" onclick="subscribeFromProfile(event,'${cleanSid.replace(/'/g, "\\'")}')"><i class="fa-solid fa-plus"></i> SUBSCRIBE</button>`
+    ? `<button type="button" class="sub-btn" onclick="subscribeFromProfile(event,'${safeSid}')"><i class="fa-solid fa-plus"></i> SUBSCRIBE</button>`
     : '';
 
   $('sellerProfileModalContent').innerHTML = `
@@ -1471,22 +1373,19 @@ async function openSellerProfileById(sid, fallbackProd = null) {
       ${avatarHtml}
       <div class="profile-brand-row">
         <span class="profile-brand-title">${name}</span>
-        <button type="button" class="seller-home-shimmer-btn" onclick="openSellerPanelDirect('${cleanSid.replace(/'/g, "\\'")}')" title="Seller Portal">
+        <button type="button" class="seller-home-shimmer-btn" onclick="openSellerPanelDirect('${safeSid}')" title="Seller Portal">
           <i class="fa-solid fa-house"></i>
         </button>
       </div>
       <p style="font-size:0.74rem;color:var(--text-gray);line-height:1.4;max-width:340px;">${info.business_desc || 'Hand-picked, high-quality, and luxury products.'}</p>
       ${subscribeActionHtml}
     </div>
-
     <div id="sellerViewTabs" class="seller-text-tabs-row">
-      <button type="button" class="seller-text-tab active" data-tab="video" onclick="switchSellerTab(this,'${cleanSid.replace(/'/g, "\\'")}','video')">VIDEO</button>
-      <button type="button" class="seller-text-tab" data-tab="image" onclick="switchSellerTab(this,'${cleanSid.replace(/'/g, "\\'")}','image')">IMAGE</button>
-      <button type="button" class="seller-text-tab" data-tab="playlist" onclick="switchSellerTab(this,'${cleanSid.replace(/'/g, "\\'")}','playlist')">PLAYLIST</button>
+      <button type="button" class="seller-text-tab active" data-tab="video" onclick="switchSellerTab(this,'${safeSid}','video')">VIDEO</button>
+      <button type="button" class="seller-text-tab" data-tab="image" onclick="switchSellerTab(this,'${safeSid}','image')">IMAGE</button>
+      <button type="button" class="seller-text-tab" data-tab="playlist" onclick="switchSellerTab(this,'${safeSid}','playlist')">PLAYLIST</button>
     </div>
-
     <div id="sellerMediaGrid">${buildSellerTabContent(sellerItems, 'video', '', cleanSid)}</div>
-
     <div style="text-align:center;margin-top:2px;">
       <button type="button" class="shimmer-back-home-btn" onclick="closeSellerProfileModal()"><i class="fa-solid fa-arrow-left"></i> BACK</button>
     </div>
@@ -1497,17 +1396,16 @@ async function openSellerProfileById(sid, fallbackProd = null) {
 async function openCurrentSellerProfile(e) {
   if (e) e.stopPropagation();
   const prod = activeProductList[currentReelIndex] || globalMasterProductsList[0];
-  if (!prod) return;
-  await openSellerProfileById(prod.seller_id || 'rorraxy-store', prod);
+  if (prod) await openSellerProfileById(prod.seller_id || 'rorraxy-store', prod);
 }
 
 function subscribeFromProfile(e, sid) {
   if (e) e.stopPropagation();
   const subKey = localStorage.getItem('rorraxy_user_email') || localStorage.getItem('rorraxy_verified_phone') || 'guest_user';
-  let subs = JSON.parse(localStorage.getItem('rorraxy_subs') || '[]');
+  const subs = safeJsonParse('rorraxy_subs', []);
   if (!subs.includes(sid)) {
     subs.push(sid);
-    localStorage.setItem('rorraxy_subs', JSON.stringify(subs));
+    safeStorageSet('rorraxy_subs', subs);
     triggerClickParticles(e, 'subscribe');
     showSoftToast('Subscribed!');
     syncSubscriptionUiForSeller(sid, true);
@@ -1521,14 +1419,13 @@ function subscribeFromProfile(e, sid) {
 
 function buildSellerTabContent(items, tab, selectedCat, sid = '') {
   const cappedItems = (items || []).slice(0, 60);
-
   if (tab === 'video') {
     const vids = cappedItems.filter(p => p.video_url || p.youtube_video);
     if (!vids.length) return `<div style="text-align:center;color:var(--text-gray);font-size:0.74rem;padding:16px;">NO VIDEOS AVAILABLE</div>`;
     return `<div class="seller-compact-grid">
       ${vids.map(v => {
         const poster = extractImages(v)[0];
-        const pid = String(v.id || v.product_id || '101').replace(/'/g, "\\'");
+        const pid = escapeJsStr(v.id || v.product_id || '101');
         return `<div class="seller-mini-thumb" onclick="closeSellerProfileModal();openProductInReels('${pid}')">
           <img src="${poster}" onerror="this.onerror=null;this.src='${FALLBACK_LOGO}'" loading="lazy" alt="Video">
           <span class="seller-mini-play-badge"><i class="fa-solid fa-play"></i></span>
@@ -1536,44 +1433,26 @@ function buildSellerTabContent(items, tab, selectedCat, sid = '') {
       }).join('')}
     </div>`;
   }
-
   if (tab === 'image') {
     const allImgs = [];
-    cappedItems.forEach(p => {
-      extractImages(p).forEach(url => {
-        if (allImgs.length < 60) allImgs.push({ url, pid: p.id || p.product_id });
-      });
-    });
+    cappedItems.forEach(p => extractImages(p).forEach(url => { if (allImgs.length < 60) allImgs.push({ url, pid: p.id || p.product_id }); }));
     if (!allImgs.length) return `<div style="text-align:center;color:var(--text-gray);font-size:0.74rem;padding:16px;">NO IMAGES AVAILABLE</div>`;
     return `<div class="seller-compact-grid">
-      ${allImgs.map(im => `
-        <div class="seller-mini-thumb" onclick="closeSellerProfileModal();openProductInReels('${String(im.pid).replace(/'/g, "\\'")}')">
-          <img src="${im.url}" onerror="this.onerror=null;this.src='${FALLBACK_LOGO}'" loading="lazy" alt="Image">
-        </div>
-      `).join('')}
+      ${allImgs.map(im => `<div class="seller-mini-thumb" onclick="closeSellerProfileModal();openProductInReels('${escapeJsStr(im.pid)}')"><img src="${im.url}" onerror="this.onerror=null;this.src='${FALLBACK_LOGO}'" loading="lazy" alt="Image"></div>`).join('')}
     </div>`;
   }
-
   const cats = [...new Set(cappedItems.map(p => (p.category || 'general').trim()).filter(Boolean))];
   const activeCat = selectedCat || cats[0] || '';
   const filtered = activeCat ? cappedItems.filter(p => (p.category || 'general').trim().toLowerCase() === activeCat.toLowerCase()) : cappedItems;
-  const safeSid = String(sid || cappedItems[0]?.seller_id || 'rorraxy-store').replace(/'/g, "\\'");
-  const chipsHtml = cats.map(c => `<button type="button" class="cat-filter-chip ${c.toLowerCase() === activeCat.toLowerCase() ? 'active' : ''}" onclick="selectSellerPlaylistCat('${c.replace(/'/g, "\\'")}','${safeSid}')">${c.toUpperCase()}</button>`).join('');
-  const cardsHtml = filtered.map(sp => {
-    const imgs = extractImages(sp);
-    return `<div class="seller-mini-thumb" onclick="closeSellerProfileModal();openProductInReels('${String(sp.id || sp.product_id).replace(/'/g, "\\'")}')">
-      <img src="${imgs[0]}" onerror="this.onerror=null;this.src='${FALLBACK_LOGO}'" loading="lazy" alt="Playlist">
-    </div>`;
-  }).join('');
-  return `
-    <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:8px;">${chipsHtml || '<span style="font-size:0.7rem;color:var(--text-gray);">NO CATEGORIES</span>'}</div>
-    <div class="seller-compact-grid">${cardsHtml || ''}</div>
-  `;
+  const safeSid = escapeJsStr(sid || cappedItems[0]?.seller_id || 'rorraxy-store');
+  const chipsHtml = cats.map(c => `<button type="button" class="cat-filter-chip ${c.toLowerCase() === activeCat.toLowerCase() ? 'active' : ''}" onclick="selectSellerPlaylistCat('${escapeJsStr(c)}','${safeSid}')">${c.toUpperCase()}</button>`).join('');
+  const cardsHtml = filtered.map(sp => `<div class="seller-mini-thumb" onclick="closeSellerProfileModal();openProductInReels('${escapeJsStr(sp.id || sp.product_id)}')"><img src="${extractImages(sp)[0]}" onerror="this.onerror=null;this.src='${FALLBACK_LOGO}'" loading="lazy" alt="Playlist"></div>`).join('');
+  return `<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:8px;">${chipsHtml || '<span style="font-size:0.7rem;color:var(--text-gray);">NO CATEGORIES</span>'}</div><div class="seller-compact-grid">${cardsHtml}</div>`;
 }
 
 function switchSellerTab(btn, sid, tab) {
   document.querySelectorAll('#sellerViewTabs .seller-text-tab').forEach(b => b.classList.remove('active'));
-  if (btn) btn.classList.add('active');
+  btn?.classList.add('active');
   const items = globalMasterProductsList.filter(p => (p.seller_id || 'rorraxy-store') === sid).slice(0, 60);
   if ($('sellerMediaGrid')) $('sellerMediaGrid').innerHTML = buildSellerTabContent(items, tab, '', sid);
 }
@@ -1586,7 +1465,7 @@ function selectSellerPlaylistCat(cat, sidParam = '') {
 }
 
 function openSellerPanelDirect(sid) {
-  localStorage.setItem('rorraxy_seller_verified_session', JSON.stringify({ seller_id: sid, verified: true, ts: Date.now() }));
+  safeStorageSet('rorraxy_seller_verified_session', { seller_id: sid, verified: true, ts: Date.now() });
   showSoftToast('Opening Seller Portal...');
   window.open(`https://seller.rorraxy.com/?seller_id=${encodeURIComponent(sid)}&verified=1`, '_blank', 'noopener');
   closeSellerProfileModal();
@@ -1595,7 +1474,7 @@ function openSellerPanelDirect(sid) {
 function closeSellerProfileModal() { $('sellerProfileOverlay').style.display = 'none'; }
 
 function openSavedGalleryModal() {
-  const saved = JSON.parse(localStorage.getItem('rorraxy_saved_items') || '[]');
+  const saved = safeJsonParse(RETAIL_SAVED_KEY, []);
   const grid = $('savedGrid');
   if (!grid) return;
   if ($('savedSubText')) $('savedSubText').textContent = `${saved.length} SAVED ITEM${saved.length === 1 ? '' : 'S'}`;
@@ -1604,7 +1483,7 @@ function openSavedGalleryModal() {
   } else {
     grid.innerHTML = saved.map(item => {
       const imgs = extractImages(item);
-      const pid = String(item.id || item.product_id || '101').replace(/'/g, "\\'");
+      const pid = escapeJsStr(item.id || item.product_id || '101');
       return `
         <div class="product-card" style="position:relative;">
           <button type="button" onclick="event.stopPropagation();removeSavedItem('${pid}')" style="position:absolute;top:6px;right:6px;z-index:5;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,0.75);color:#ff2a85;font-size:0.85rem;font-weight:800;cursor:pointer;">×</button>
@@ -1618,9 +1497,9 @@ function openSavedGalleryModal() {
 }
 
 function removeSavedItem(pid) {
-  let saved = JSON.parse(localStorage.getItem('rorraxy_saved_items') || '[]');
+  let saved = safeJsonParse(RETAIL_SAVED_KEY, []);
   saved = saved.filter(x => String(x.id || x.product_id) !== String(pid));
-  localStorage.setItem('rorraxy_saved_items', JSON.stringify(saved));
+  safeStorageSet(RETAIL_SAVED_KEY, saved);
   updateSideActionsState();
   openSavedGalleryModal();
   showSoftToast('Removed from saved');
@@ -1697,7 +1576,6 @@ function appendGridChunk() {
   gridRenderedCount = end;
 }
 
-/* Smart Search Logic: Matches Products, Categories, Materials, SKUs & Seller Business Names + Related Profiles */
 function buildSearchableProductBlob(p) {
   const info = sellerProfileCache[String(p.seller_id || '').trim()] || {};
   return [
@@ -1714,15 +1592,13 @@ async function executeSmartSearch(rawQuery, e) {
   if (!q) { handleHomeToggle(); return; }
 
   const tokens = q.split(/\s+/).filter(Boolean);
-  const subs = JSON.parse(localStorage.getItem('rorraxy_subs') || '[]');
-
+  const subs = safeJsonParse('rorraxy_subs', []);
   const uniqueSids = [...new Set(globalMasterProductsList.map(p => String(p.seller_id || 'rorraxy-store').trim()).filter(Boolean))];
   await Promise.all(uniqueSids.slice(0, 25).map(sid => fetchSellerInfo(sid)));
 
   const scoredProducts = globalMasterProductsList.map(p => {
     const blob = buildSearchableProductBlob(p);
-    let score = 0;
-    if (blob.includes(q)) score += 12;
+    let score = blob.includes(q) ? 12 : 0;
     tokens.forEach(tok => {
       if (blob.includes(tok)) score += 4;
       if (String(p.category || '').toLowerCase().includes(tok)) score += 3;
@@ -1733,39 +1609,19 @@ async function executeSmartSearch(rawQuery, e) {
   }).filter(x => x.score > 0).sort((a, b) => b.score - a.score);
 
   const matchedProducts = scoredProducts.map(x => x.item);
-
   const sellerScores = {};
   uniqueSids.forEach(sid => {
     const info = sellerProfileCache[sid] || {};
     const repProd = globalMasterProductsList.find(p => String(p.seller_id || 'rorraxy-store').trim() === sid);
-    const sName = getCleanSellerName(info, repProd).toLowerCase();
-    const sDesc = String(info.business_desc || '').toLowerCase();
-    const sBlob = `${sName} ${sid.toLowerCase()} ${sDesc}`;
-    let sScore = 0;
-    if (sBlob.includes(q)) sScore += 15;
+    const sBlob = `${getCleanSellerName(info, repProd).toLowerCase()} ${sid.toLowerCase()} ${String(info.business_desc || '').toLowerCase()}`;
+    let sScore = sBlob.includes(q) ? 15 : 0;
     tokens.forEach(tok => { if (sBlob.includes(tok)) sScore += 6; });
     if (subs.includes(sid) && sScore > 0) sScore += 4;
     if (sScore > 0) sellerScores[sid] = sScore;
   });
+  matchedProducts.forEach(p => { const sid = String(p.seller_id || 'rorraxy-store').trim(); sellerScores[sid] = (sellerScores[sid] || 0) + 3; });
 
-  const matchedCats = new Set(matchedProducts.map(p => String(p.category || '').toLowerCase().trim()).filter(Boolean));
-  matchedProducts.forEach(p => {
-    const sid = String(p.seller_id || 'rorraxy-store').trim();
-    sellerScores[sid] = (sellerScores[sid] || 0) + 3;
-  });
-  globalMasterProductsList.forEach(p => {
-    const cat = String(p.category || '').toLowerCase().trim();
-    if (cat && matchedCats.has(cat)) {
-      const sid = String(p.seller_id || 'rorraxy-store').trim();
-      sellerScores[sid] = (sellerScores[sid] || 0) + 1;
-    }
-  });
-
-  const rankedSellers = Object.entries(sellerScores)
-    .sort((a, b) => b[1] - a[1])
-    .map(([sid]) => sid)
-    .slice(0, 15);
-
+  const rankedSellers = Object.entries(sellerScores).sort((a, b) => b[1] - a[1]).map(([sid]) => sid).slice(0, 15);
   prepareGalleryView();
   const container = $('appContainer');
   if (!container) return;
@@ -1791,11 +1647,7 @@ async function executeSmartSearch(rawQuery, e) {
       const pCard = document.createElement('div');
       pCard.className = 'search-profile-card';
       pCard.innerHTML = `
-        <div class="search-profile-avatar">
-          <div class="search-profile-avatar-inner">
-            ${logo ? `<img src="${logo}" onerror="this.parentElement.innerHTML='<span>${letter}</span>'" alt="${name}">` : `<span>${letter}</span>`}
-          </div>
-        </div>
+        <div class="search-profile-avatar"><div class="search-profile-avatar-inner">${logo ? `<img src="${logo}" onerror="this.parentElement.innerHTML='<span>${letter}</span>'">` : `<span>${letter}</span>`}</div></div>
         <div class="search-profile-name">${name}</div>
         <div class="search-profile-tag">${isSub ? 'SUBSCRIBED' : 'VIEW PROFILE'}</div>
       `;
@@ -1811,11 +1663,8 @@ async function executeSmartSearch(rawQuery, e) {
   prodHeader.innerHTML = `<span class="search-section-title">${matchedProducts.length ? `PRODUCTS & VIDEOS (${matchedProducts.length})` : 'EXPLORE PRODUCTS & VIDEOS'}</span>`;
   container.appendChild(prodHeader);
 
-  gridSourceList = finalProducts;
-  gridRenderedCount = 0;
-  gridRenderingActive = true;
-  appendGridChunk();
-  updateBottomNavActiveState();
+  gridSourceList = finalProducts; gridRenderedCount = 0; gridRenderingActive = true;
+  appendGridChunk(); updateBottomNavActiveState();
 }
 
 function openProductInReels(pid) {
@@ -1841,7 +1690,7 @@ function openProductDetailsPopup(e) {
 
   $('productDetailsPopupContent').innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-shrink:0;">
-      <span style="font-size:0.72rem;font-weight:800;letter-spacing:0.6px;background:linear-gradient(135deg,#d4af37 0%,#fff6c2 50%,#f5c84c 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">PRODUCT DETAILS</span>
+      <span style="font-size:0.72rem;font-weight:800;letter-spacing:0.6px;background:var(--gold);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">PRODUCT DETAILS</span>
       <button type="button" onclick="closeProductDetailsPopup()" aria-label="Close Details" style="background:rgba(255,255,255,0.09);color:#ffffff;width:30px;height:30px;border-radius:50%;font-size:1.2rem;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;">×</button>
     </div>
     <div class="soft-details-scroll-body">
@@ -1852,9 +1701,7 @@ function openProductDetailsPopup(e) {
   $('productDetailsPopupOverlay').style.display = 'flex';
 }
 
-function closeProductDetailsPopup() {
-  if ($('productDetailsPopupOverlay')) $('productDetailsPopupOverlay').style.display = 'none';
-}
+function closeProductDetailsPopup() { if ($('productDetailsPopupOverlay')) $('productDetailsPopupOverlay').style.display = 'none'; }
 
 function openBuyPreviewModal(product) {
   if (!product) return;
@@ -1864,18 +1711,18 @@ function openBuyPreviewModal(product) {
   const sku = getSku(product);
 
   const imgsHtml = imgs.map((img, i) => {
-    const safe = String(img).replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    const safe = escapeJsStr(img);
     return `<div class="preview-img-item ${i === 0 ? 'selected' : ''}" data-url="${safe}" onclick="toggleVariant(this,'${safe}')"><img src="${img}" onerror="this.onerror=null;this.src='${FALLBACK_LOGO}'" loading="lazy"><div class="variant-check-badge"><i class="fa-solid fa-check"></i></div></div>`;
   }).join('');
 
   $('buyPreviewModalContent').innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;">
-      <span style="font-size:0.94rem;font-weight:800;background:linear-gradient(135deg,#d4af37 0%,#fff6c2 45%,#f5c84c 80%,#c59226 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">ORDER NOW</span>
+      <span style="font-size:0.94rem;font-weight:800;background:var(--gold);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">ORDER NOW</span>
       <button type="button" onclick="closeBuyPreview()" style="background:rgba(255,255,255,0.1);color:#fff;width:30px;height:30px;border-radius:50%;font-size:1.2rem;cursor:pointer;">×</button>
     </div>
     <div style="background:var(--surface);padding:10px 12px;border-radius:14px;display:flex;flex-direction:column;gap:7px;">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <span style="font-size:0.68rem;font-weight:800;background:linear-gradient(135deg,#d4af37 0%,#fff6c2 50%,#f5c84c 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">RETAIL PRICE</span>
+        <span style="font-size:0.68rem;font-weight:800;background:var(--gold);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">RETAIL PRICE</span>
         ${sku ? `<span style="font-size:0.68rem;font-weight:800;color:#ffffff;">SKU: ${sku}</span>` : ''}
       </div>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
@@ -1892,8 +1739,8 @@ function openBuyPreviewModal(product) {
     </div>
     <div class="preview-horizontal-scroll" id="variantGrid">${imgsHtml}</div>
     <div>
-      <label style="font-size:0.68rem;font-weight:800;background:linear-gradient(135deg,#d4af37 0%,#fff6c2 50%,#f5c84c 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;display:block;margin-bottom:5px;">CUSTOM SIZE / NOTE</label>
-      <textarea id="orderCustomNoteInput" class="soft-textarea" rows="4" placeholder="Write custom size, color, measurements or special note...">${persistentCustomNote}</textarea>
+      <label style="font-size:0.68rem;font-weight:800;background:var(--gold);-webkit-background-clip:text;-webkit-text-fill-color:transparent;display:block;margin-bottom:5px;">CUSTOM SIZE / NOTE</label>
+      <textarea id="orderCustomNoteInput" class="soft-textarea" rows="3" placeholder="Write custom size, color, measurements or special note...">${persistentCustomNote}</textarea>
     </div>
     <button type="button" class="confirm-order-shimmer-btn" style="width:100%;" onclick="selectToCart(event)">SELECT TO CART</button>
     <div style="text-align:center;"><button type="button" class="shimmer-back-home-btn" onclick="handleHomeToggle()"><i class="fa-solid fa-arrow-left"></i> HOME</button></div>
@@ -1938,7 +1785,7 @@ function selectToCart(e) {
   const note = ($('orderCustomNoteInput')?.value || '').trim();
   if (note) persistentCustomNote = note;
   const { unitUsd, unitBdt } = getRetailPriceStrings(prod);
-  let cart = JSON.parse(localStorage.getItem('rorraxy_cart') || '[]');
+  const cart = safeJsonParse(RETAIL_CART_KEY, []);
   const chosen = selectedVariantsList.length ? selectedVariantsList : [extractImages(prod)[0]];
   const ref = localStorage.getItem('rorraxy_active_affiliate_ref') || 'rorraxy-store';
 
@@ -1953,7 +1800,7 @@ function selectToCart(e) {
     });
   });
 
-  localStorage.setItem('rorraxy_cart', JSON.stringify(cart));
+  safeStorageSet(RETAIL_CART_KEY, cart);
   animateCoinToInbox(e);
   closeBuyPreview();
   showSoftToast('Added to Cart!');
@@ -1974,40 +1821,27 @@ function animateCoinToInbox(e) {
   coin.innerHTML = '<i class="fa-solid fa-coins"></i>';
   document.body.appendChild(coin);
 
-  const duration = 640;
-  const start = performance.now();
+  const duration = 640, start = performance.now();
   function frame(now) {
     const rawT = Math.min((now - start) / duration, 1);
-    const t = 1 - Math.pow(1 - rawT, 3);
-    const inv = 1 - t;
+    const t = 1 - Math.pow(1 - rawT, 3), inv = 1 - t;
     const x = inv * inv * sx + 2 * inv * t * ctrlX + t * t * tx;
     const y = inv * inv * sy + 2 * inv * t * ctrlY + t * t * ty;
-    const scale = 1.15 - 0.55 * t;
-    const rot = 720 * t;
-    const opacity = rawT > 0.85 ? Math.max(0, (1 - rawT) / 0.15) : 1;
+    coin.style.transform = `translate3d(${x - 16}px, ${y - 16}px, 0) scale(${1.15 - 0.55 * t}) rotate(${720 * t}deg)`;
+    coin.style.opacity = String(rawT > 0.85 ? Math.max(0, (1 - rawT) / 0.15) : 1);
 
-    coin.style.transform = `translate3d(${x - 16}px, ${y - 16}px, 0) scale(${scale}) rotate(${rot}deg)`;
-    coin.style.opacity = String(opacity);
-
-    if (rawT < 1) {
-      requestAnimationFrame(frame);
-    } else {
-      coin.remove();
-      syncCartBadges();
-      spawnLuxuryParticles(tx, ty, 'cart');
-      if (target) {
-        target.classList.remove('cart-landing-pulse');
-        void target.offsetWidth;
-        target.classList.add('cart-landing-pulse');
-      }
+    if (rawT < 1) requestAnimationFrame(frame);
+    else {
+      coin.remove(); syncCartBadges(); spawnLuxuryParticles(tx, ty, 'cart');
+      if (target) { target.classList.remove('cart-landing-pulse'); void target.offsetWidth; target.classList.add('cart-landing-pulse'); }
     }
   }
   requestAnimationFrame(frame);
 }
 
 function syncCartBadges() {
-  const cart = JSON.parse(localStorage.getItem('rorraxy_cart') || '[]');
-  const total = Array.isArray(cart) ? cart.reduce((s, i) => s + (parseInt(i.qty, 10) || 0), 0) : 0;
+  const cart = safeJsonParse(RETAIL_CART_KEY, []);
+  const total = Array.isArray(cart) ? cart.reduce((s, i) => s + (parseInt(i.qty || i.quantity, 10) || 0), 0) : 0;
   const b = $('sideCartCountBadge');
   if (b) {
     b.textContent = String(total); b.style.display = total > 0 ? 'flex' : 'none';
@@ -2025,7 +1859,7 @@ function buildCategoriesGrid() {
       <button type="button" onclick="handleHomeToggle()" style="background:rgba(255,255,255,0.08);color:#fff;width:30px;height:30px;border-radius:50%;font-size:1.2rem;cursor:pointer;">×</button>
     </div>
     <div class="direct-cat-grid">
-      ${RETAIL_CATEGORIES.slice(0, 12).map(c => `<div class="direct-cat-card" onclick="selectRetailCategory('${String(c.key).replace(/'/g, "\\'")}','${String(c.title).replace(/'/g, "\\'")}')"><i class="${c.icon}"></i><span>${c.title}</span></div>`).join('')}
+      ${RETAIL_CATEGORIES.map(c => `<div class="direct-cat-card" onclick="selectRetailCategory('${escapeJsStr(c.key)}','${escapeJsStr(c.title)}')"><i class="${c.icon}"></i><span>${c.title}</span></div>`).join('')}
     </div>
   `;
 }
@@ -2100,9 +1934,11 @@ function navigateReelStep(dir) {
   activateReelAtIndex(next);
 }
 
-/* WORLD Redirect updated to world.html */
 function toggleWorldPortal() {
-  window.location.href = '/world.html';
+  showSoftToast('Exploring rorraxy World...');
+  if (window.location.protocol.startsWith('http') && !window.location.hostname.includes('usercontent') && !window.location.hostname.includes('webcontainer')) {
+    window.location.href = '/world.html';
+  }
 }
 
 function updateBottomNavActiveState() {
@@ -2133,8 +1969,19 @@ function updateSideActionsState() {
   $('sideLoveActionBtn')?.classList.toggle('liked-active', liked);
   const count = (parseInt(p.like_count, 10) || 12400) + (liked ? 1 : 0);
   if ($('sideLoveCountText')) $('sideLoveCountText').textContent = count >= 1000 ? `${(count / 1000).toFixed(1)}K` : String(count);
-  const saved = JSON.parse(localStorage.getItem('rorraxy_saved_items') || '[]');
-  $('sideSaveActionBtn')?.classList.toggle('active', saved.some(x => String(x.id || x.product_id) === id));
+  const saved = safeJsonParse(RETAIL_SAVED_KEY, []);
+  $('sideSaveActionBtn')?.classList.toggle('active', Array.isArray(saved) && saved.some(x => String(x.id || x.product_id) === id));
+}
+
+function copyTextFallback(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); } catch (_) {}
+  ta.remove();
 }
 
 function handlePinterestInterception(e, kind) {
@@ -2144,15 +1991,17 @@ function handlePinterestInterception(e, kind) {
   const id = String(p.id || p.product_id || '101');
   if (kind === 'like') {
     const nextLiked = localStorage.getItem(`rorraxy_like_${id}`) !== 'true';
-    localStorage.setItem(`rorraxy_like_${id}`, String(nextLiked));
+    safeStorageSet(`rorraxy_like_${id}`, String(nextLiked));
     if (nextLiked) triggerClickParticles(e, 'like');
     updateSideActionsState();
   } else if (kind === 'save') {
-    let saved = JSON.parse(localStorage.getItem('rorraxy_saved_items') || '[]');
+    const saved = safeJsonParse(RETAIL_SAVED_KEY, []);
     if (!saved.some(x => String(x.id || x.product_id) === id)) {
-      saved.push(p); localStorage.setItem('rorraxy_saved_items', JSON.stringify(saved));
+      saved.push(p);
+      safeStorageSet(RETAIL_SAVED_KEY, saved);
       triggerClickParticles(e, 'save');
-      updateSideActionsState(); showSoftToast('Saved! Tap again to view');
+      updateSideActionsState();
+      showSoftToast('Saved! Tap again to view');
     } else {
       triggerClickParticles(e, 'save');
       openSavedGalleryModal();
@@ -2160,44 +2009,35 @@ function handlePinterestInterception(e, kind) {
   } else if (kind === 'share') {
     triggerClickParticles(e, 'share');
     const url = `${window.location.origin}/index.html?product=${encodeURIComponent(id)}`;
-    if (navigator.share) navigator.share({ title: 'rorraxy retail', url }).catch(() => {});
-    else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => showSoftToast('Link copied')).catch(() => {});
+    if (navigator.share) {
+      navigator.share({ title: 'rorraxy retail', url }).catch(() => {});
+    } else {
+      copyTextFallback(url);
+      showSoftToast('Link copied');
+    }
   }
 }
 
-/* Pull-Down at Top for New Varieties */
 function initPullToRefreshReels() {
-  const wrapper = $('reelModalWrapperBody');
-  const pill = $('pullRefreshPill');
-  const pillText = $('pullRefreshText');
+  const wrapper = $('reelModalWrapperBody'), pill = $('pullRefreshPill'), pillText = $('pullRefreshText');
   if (!wrapper || !pill) return;
   let startY = 0, pulling = false, ready = false;
 
   wrapper.addEventListener('touchstart', e => {
-    if (wrapper.scrollTop <= 2 && e.touches.length === 1) {
-      startY = e.touches[0].clientY;
-      pulling = true;
-      ready = false;
-    }
+    if (wrapper.scrollTop <= 2 && e.touches.length === 1) { startY = e.touches[0].clientY; pulling = true; ready = false; }
   }, { passive: true });
-
   wrapper.addEventListener('touchmove', e => {
     if (!pulling || wrapper.scrollTop > 2) return;
     const diff = e.touches[0].clientY - startY;
     if (diff > 28) {
-      pill.classList.add('active');
-      ready = diff > 85;
+      pill.classList.add('active'); ready = diff > 85;
       if (pillText) pillText.textContent = ready ? 'Release to load fresh reels' : 'Pull down for latest reels';
     }
   }, { passive: true });
-
   wrapper.addEventListener('touchend', async () => {
     if (!pulling) return;
-    pulling = false;
-    pill.classList.remove('active');
-    if (ready) {
-      await loadRetailProducts(true, false);
-    }
+    pulling = false; pill.classList.remove('active');
+    if (ready) { showSoftToast('Refreshing retail catalog...'); await loadRetailProducts(true, false); }
   });
 }
 
@@ -2206,15 +2046,13 @@ async function loadRetailProducts(isManualRefresh = false, isSilentBackground = 
   let hasFreshCache = false;
 
   if (!isManualRefresh && !isSilentBackground) {
-    try {
-      const rawCache = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
-      const items = Array.isArray(rawCache) ? rawCache : (Array.isArray(rawCache?.items) ? rawCache.items : []);
-      const savedAt = Number(rawCache?.ts || 0);
-      if (items.length) {
-        globalMasterProductsList = items;
-        hasFreshCache = savedAt > 0 && (Date.now() - savedAt) < CACHE_TTL_MS;
-      }
-    } catch (e) {}
+    const rawCache = safeJsonParse(CACHE_KEY, null);
+    const items = Array.isArray(rawCache) ? rawCache : (Array.isArray(rawCache?.items) ? rawCache.items : []);
+    const savedAt = Number(rawCache?.ts || 0);
+    if (items.length) {
+      globalMasterProductsList = items;
+      hasFreshCache = savedAt > 0 && (Date.now() - savedAt) < CACHE_TTL_MS;
+    }
     activeProductList = shuffleArray(getVideoOnlyList(globalMasterProductsList));
     openReelsModal(0);
     if (hasFreshCache) return;
@@ -2223,6 +2061,7 @@ async function loadRetailProducts(isManualRefresh = false, isSilentBackground = 
   try {
     const endpoint = isManualRefresh ? `/api/products?mode=retail&t=${Date.now()}` : '/api/products?mode=retail';
     const res = await fetch(endpoint, { cache: isManualRefresh ? 'no-store' : 'default' });
+    if (!res.ok) return;
     const json = await res.json();
     const list = (json && json.success && Array.isArray(json.data)) ? json.data : (Array.isArray(json) ? json : []);
     if (list.length) {
@@ -2230,7 +2069,7 @@ async function loadRetailProducts(isManualRefresh = false, isSilentBackground = 
       const prevFirstId = String(globalMasterProductsList[0]?.id || '');
       const newFirstId = String(list[0]?.id || '');
       globalMasterProductsList = list;
-      localStorage.setItem(CACHE_KEY, JSON.stringify({ items: list, ts: Date.now() }));
+      safeStorageSet(CACHE_KEY, { items: list, ts: Date.now() });
 
       if (isSilentBackground) {
         if (list.length > prevCount || newFirstId !== prevFirstId) {
@@ -2242,25 +2081,25 @@ async function loadRetailProducts(isManualRefresh = false, isSilentBackground = 
 
       activeProductList = isManualRefresh ? getVideoOnlyList(list) : shuffleArray(getVideoOnlyList(list));
       openReelsModal(0);
+      if (isManualRefresh) showSoftToast('Fresh retail reels loaded!');
     }
   } catch (e) {}
 }
 
 window.addEventListener('DOMContentLoaded', () => {
-  if ($('userModeSelector')) $('userModeSelector').value = 'retail';
   const params = new URLSearchParams(window.location.search);
   const ref = params.get('ref') || params.get('affiliate');
-  if (ref) localStorage.setItem('rorraxy_active_affiliate_ref', ref);
+  if (ref) safeStorageSet('rorraxy_active_affiliate_ref', ref);
 
   ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(evt =>
     window.addEventListener(evt, unlockReelAudioOnFirstGesture, { capture: true, passive: true })
   );
 
-  syncCartBadges(); initPullToRefreshReels(); loadRetailProducts(false, false);
+  syncCartBadges();
+  initPullToRefreshReels();
+  loadRetailProducts(false, false);
 
-  setInterval(() => {
-    if (!document.hidden) loadRetailProducts(false, true);
-  }, 120000);
+  setInterval(() => { if (!document.hidden) loadRetailProducts(false, true); }, 120000);
 
   window.addEventListener('scroll', () => {
     if (gridRenderingActive && ($('appContainer')?.classList.contains('active-grid'))) {
@@ -2278,8 +2117,7 @@ window.addEventListener('DOMContentLoaded', () => {
   sInput?.addEventListener('keypress', e => { if (e.key === 'Enter') runSearch(e); });
 });
 
-window.addEventListener('storage', e => { if (e.key === 'rorraxy_cart') syncCartBadges(); });
+window.addEventListener('storage', e => { if (e.key === RETAIL_CART_KEY) syncCartBadges(); });
 </script>
-<script src="/popup.js" defer></script>
 </body>
 </html>
