@@ -358,14 +358,14 @@ export async function onRequest(context) {
 
     if (request.method === "PUT") {
       const body = await request.json();
-      const rawId = String(body.parent_product_id || body.id || url.searchParams.get("id") || body.product_code || body.sku || "").replace(/_v\d+$/, "");
+      const rawId = String(body.parent_product_id || body.id || url.searchParams.get("id") || body.product_code || body.sku || "").replace(/_v\d+$/, "").trim();
       if (!rawId) return json({ success: false, error: "Product ID / SKU is required." }, 400);
 
       const target = await db
-        .prepare("SELECT * FROM products WHERE id = ? OR product_code = ? OR UPPER(TRIM(sku)) = UPPER(TRIM(?)) LIMIT 1")
+        .prepare("SELECT * FROM products WHERE CAST(id AS TEXT) = ? OR product_code = ? OR UPPER(TRIM(sku)) = UPPER(TRIM(?)) LIMIT 1")
         .bind(rawId, rawId, rawId)
         .first();
-      if (!target) return json({ success: false, error: "Product not found." }, 404);
+      if (!target) return json({ success: false, error: `Product not found for ID: ${rawId}` }, 404);
 
       if (body.increment_view) {
         await db.prepare("UPDATE products SET view_count = COALESCE(view_count, 0) + 1 WHERE id = ?").bind(target.id).run();
@@ -381,13 +381,13 @@ export async function onRequest(context) {
         if (dup) return json({ success: false, error: "SKU already exists." }, 409);
       }
 
-      // Auto-calculate BDT values if USD prices were updated
+      // Direct numeric conversion for Retail & Wholesale prices
       if (body.retail_min_price !== undefined) {
         const rVal = Number(parseFloat(body.retail_min_price) || 0);
         body.retail_min_price = rVal;
-        body.retail_max_price = body.retail_max_price !== undefined ? Number(parseFloat(body.retail_max_price) || rVal) : rVal;
+        body.retail_max_price = rVal;
         body.retail_min_price_bdt = Math.round(rVal * BDT_RATE);
-        body.retail_max_price_bdt = Math.round(body.retail_max_price * BDT_RATE);
+        body.retail_max_price_bdt = Math.round(rVal * BDT_RATE);
       }
       if (body.wholesale_min_price !== undefined) {
         const w1Val = Number(parseFloat(body.wholesale_min_price) || 0);
