@@ -99,9 +99,9 @@ header.app-header {
   background: rgba(14, 14, 22, 0.92); backdrop-filter: blur(8px); color: #fcf6ba;
   padding: 8px 18px; border-radius: 999px; font-size: 0.76rem; font-weight: 700;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75); transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  pointer-events: none; white-space: nowrap;
+  pointer-events: none; white-space: nowrap; opacity: 0; visibility: hidden;
 }
-.soft-toast.show { transform: translate3d(-50%, 0, 0); }
+.soft-toast.show { transform: translate3d(-50%, 0, 0); opacity: 1; visibility: visible; }
 
 #rorraxyLoaderOverlay {
   position: fixed; inset: 0; background: #000000; z-index: 9999; display: flex; flex-direction: column;
@@ -123,6 +123,33 @@ header.app-header {
 }
 .reel-media-box.is-buffering .reel-circular-loader { opacity: 1; }
 @keyframes luxurySpin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+
+/* Center Play / Pause Feedback Indicator */
+.reel-center-play-state {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%) scale(0.75);
+  width: 58px; height: 58px; border-radius: 50%;
+  background: rgba(8, 8, 14, 0.72); backdrop-filter: blur(8px);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 40; pointer-events: none;
+  opacity: 0; transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(252, 246, 186, 0.22);
+}
+.reel-center-play-state i {
+  font-size: 1.35rem;
+  background: var(--gold); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.reel-media-box.is-paused .reel-center-play-state {
+  opacity: 1; transform: translate(-50%, -50%) scale(1);
+}
+.reel-media-box.pulse-play .reel-center-play-state {
+  animation: playPulseFlash 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes playPulseFlash {
+  0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.85); }
+  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.22); }
+}
 
 /* Floating Search & Desktop Arrows */
 .top-floating-search-bar {
@@ -154,7 +181,7 @@ header.app-header {
 
 /* Right Vertical Social Actions */
 .right-vertical-actions {
-  position: fixed; right: 10px; bottom: 72px; z-index: 4500; display: flex; flex-direction: column;
+  position: fixed; right: 10px; bottom: 76px; z-index: 4500; display: flex; flex-direction: column;
   align-items: center; gap: 15px; width: 48px; transition: opacity 0.15s ease;
 }
 .right-vertical-actions.clean-hidden { opacity: 0; pointer-events: none; visibility: hidden; }
@@ -244,11 +271,11 @@ header.app-header {
 
 /* Bottom Dock & Shimmer */
 .reel-bottom-dock {
-  position: absolute; bottom: 2px; left: 10px; right: 54px; z-index: 60;
-  display: flex; flex-direction: column; align-items: center; gap: 3px; pointer-events: none;
+  position: absolute; bottom: 10px; left: 10px; right: 54px; z-index: 60;
+  display: flex; flex-direction: column; align-items: center; gap: 5px; pointer-events: none;
 }
 @media (min-width: 768px) {
-  .reel-bottom-dock { left: 14px; right: 14px; bottom: 4px; }
+  .reel-bottom-dock { left: 14px; right: 14px; bottom: 10px; }
 }
 .reel-middle-controls-row {
   width: 100%; display: flex; align-items: center; justify-content: center;
@@ -256,9 +283,11 @@ header.app-header {
 }
 .reel-bottom-price-overlay {
   pointer-events: auto; position: relative; overflow: hidden; padding: 6px 12px; border-radius: 12px;
-  background: rgba(0, 0, 0, 0.46); backdrop-filter: blur(5px);
+  background: rgba(0, 0, 0, 0.52); backdrop-filter: blur(6px);
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  cursor: pointer; transition: transform 0.14s ease;
 }
+.reel-bottom-price-overlay:active { transform: scale(0.96); }
 .reel-bottom-price-overlay::after, .reel-similar-popup::after, .reel-bottom-sub-btn::after, .sub-btn::after,
 .floating-search-btn-circle::after, .card-bottom-price-strip::after, .confirm-order-shimmer-btn::after,
 .shimmer-back-home-btn::after, .direct-cat-card::after, .seller-home-shimmer-btn::after {
@@ -285,7 +314,7 @@ header.app-header {
 /* SIMILAR Action */
 .reel-similar-popup {
   pointer-events: auto; position: relative; overflow: hidden;
-  background: rgba(0, 0, 0, 0.46); backdrop-filter: blur(5px);
+  background: rgba(0, 0, 0, 0.52); backdrop-filter: blur(6px);
   padding: 6px 11px; border-radius: 12px; cursor: pointer;
   display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 2px; line-height: 1.1; user-select: none; transition: transform 0.14s ease;
@@ -335,6 +364,83 @@ header.app-header {
 .reel-bottom-sub-btn:active { transform: scale(0.92); }
 .reel-seller-subscribe-bar.is-subscribed .reel-bottom-sub-btn {
   display: none !important;
+}
+
+/* Stealth Progress Bar: Hidden at rest, sleek & subtle on interaction or pause */
+.reel-progress-scrubber-zone {
+  position: absolute; bottom: 0; left: 0; right: 0; height: 22px; z-index: 80;
+  display: flex; align-items: flex-end; cursor: pointer; touch-action: none;
+  padding: 0 2px;
+}
+.reel-progress-track {
+  position: relative; width: 100%; height: 2px;
+  background: transparent;
+  border-radius: 999px;
+  opacity: 0;
+  transition: height 0.16s cubic-bezier(0.16, 1, 0.3, 1), background 0.16s ease, opacity 0.2s ease;
+}
+.reel-progress-scrubber-zone:hover .reel-progress-track,
+.reel-progress-scrubber-zone.is-scrubbing .reel-progress-track,
+.reel-media-box.is-paused .reel-progress-track {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.18);
+}
+.reel-progress-scrubber-zone:hover .reel-progress-track,
+.reel-progress-scrubber-zone.is-scrubbing .reel-progress-track {
+  height: 3.5px;
+  background: rgba(255, 255, 255, 0.28);
+}
+.reel-progress-fill {
+  position: absolute; top: 0; left: 0; height: 100%; width: 0%;
+  background: linear-gradient(90deg, #d4af37 0%, #fcf6ba 55%, #ff2a85 100%);
+  border-radius: 999px;
+  box-shadow: 0 0 6px rgba(255, 42, 133, 0.45);
+  pointer-events: none;
+  will-change: width;
+}
+/* Circular Thumb: Preserved and shown cleanly on hover, scrub, or pause */
+.reel-progress-thumb {
+  position: absolute; top: 50%; left: 0%;
+  transform: translate(-50%, -50%) scale(0.7);
+  width: 11px; height: 11px; border-radius: 50%;
+  background: #fcf6ba;
+  box-shadow: 0 0 10px rgba(255, 42, 133, 0.95), 0 0 0 2px #ff2a85;
+  opacity: 0; pointer-events: none;
+  transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.18s ease;
+}
+.reel-progress-scrubber-zone:hover .reel-progress-thumb,
+.reel-progress-scrubber-zone.is-scrubbing .reel-progress-thumb,
+.reel-media-box.is-paused .reel-progress-thumb {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+.reel-scrub-hand-badge {
+  position: absolute; bottom: 16px; left: 50%;
+  transform: translate(-50%, 6px) scale(0.8);
+  display: inline-flex; align-items: center; gap: 5px;
+  background: transparent; backdrop-filter: none;
+  padding: 0; border-radius: 0;
+  box-shadow: none;
+  opacity: 0; pointer-events: none; white-space: nowrap;
+  transition: opacity 0.14s ease, transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reel-scrub-hand-badge i {
+  font-size: 0.72rem;
+  color: #fcf6ba;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.95));
+  animation: handNudge 0.8s ease-in-out infinite alternate;
+}
+@keyframes handNudge {
+  from { transform: translateX(-1.5px) rotate(-6deg); }
+  to { transform: translateX(1.5px) rotate(6deg); }
+}
+.reel-scrub-time-text {
+  font-size: 0.65rem; font-weight: 800; letter-spacing: 0.35px;
+  color: #ffffff; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95), 0 0 8px rgba(0, 0, 0, 0.8);
+}
+.reel-progress-scrubber-zone.is-scrubbing .reel-scrub-hand-badge {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
 }
 
 /* Grid & Galleries */
@@ -818,12 +924,8 @@ let isAudioUnlocked = false;
 const $ = id => document.getElementById(id);
 
 function showSoftToast(msg) {
-  const el = $('softToast');
-  if (!el || !msg) return;
-  el.textContent = msg;
-  el.classList.add('show');
-  clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(() => el.classList.remove('show'), 1700);
+  // Top notification toast disabled on load/interactions per preference
+  void msg;
 }
 
 function hideLoader() {
@@ -933,6 +1035,115 @@ function getSellerInitial(nameOrId, fallback = 'R') {
 function getValidLogoUrl(info, prod) {
   const url = (info && (info.logo_url || info.avatar_url)) || (prod && (prod.seller_logo || prod.logo_url)) || '';
   return /^https?:\/\//i.test(String(url).trim()) ? String(url).trim() : '';
+}
+
+function formatVideoTime(sec) {
+  if (!isFinite(sec) || sec < 0) return '0:00';
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${m}:${s < 10 ? '0' : ''}${s}`;
+}
+
+/* Toggle Play / Pause when tapping center of video */
+function toggleReelPlayPause(box, e) {
+  if (!box) return;
+  const vid = box.querySelector('video');
+  const icon = box.querySelector('.reel-center-play-state i');
+  if (!vid) return;
+
+  if (vid.paused) {
+    vid.play().then(() => {
+      box.classList.remove('is-paused');
+      if (icon) icon.className = 'fa-solid fa-play';
+      box.classList.remove('pulse-play');
+      void box.offsetWidth;
+      box.classList.add('pulse-play');
+      setTimeout(() => box.classList.remove('pulse-play'), 480);
+    }).catch(() => {});
+  } else {
+    vid.pause();
+    box.classList.add('is-paused');
+    box.classList.remove('pulse-play');
+    if (icon) icon.className = 'fa-solid fa-pause';
+  }
+}
+
+/* Setup Interactive YouTube-style Progress Bar & Hand Scrubber */
+function setupReelProgressScrubber(box, vid) {
+  const zone = box.querySelector('.reel-progress-scrubber-zone');
+  const fill = box.querySelector('.reel-progress-fill');
+  const thumb = box.querySelector('.reel-progress-thumb');
+  const handBadge = box.querySelector('.reel-scrub-hand-badge');
+  const timeText = box.querySelector('.reel-scrub-time-text');
+  if (!zone || !vid || !fill) return;
+
+  let isScrubbing = false;
+  let wasPlayingBeforeScrub = false;
+
+  const updateProgressVisuals = (pct) => {
+    const clamped = Math.max(0, Math.min(100, pct));
+    fill.style.width = `${clamped}%`;
+    if (thumb) thumb.style.left = `${clamped}%`;
+    if (handBadge) {
+      const badgeClamped = Math.max(12, Math.min(88, clamped));
+      handBadge.style.left = `${badgeClamped}%`;
+    }
+    if (timeText && isFinite(vid.duration) && vid.duration > 0) {
+      const targetSec = (clamped / 100) * vid.duration;
+      timeText.textContent = `${formatVideoTime(targetSec)} / ${formatVideoTime(vid.duration)}`;
+    }
+  };
+
+  vid.addEventListener('timeupdate', () => {
+    if (isScrubbing || !isFinite(vid.duration) || vid.duration <= 0) return;
+    const pct = (vid.currentTime / vid.duration) * 100;
+    updateProgressVisuals(pct);
+  });
+
+  const seekToClientX = (clientX) => {
+    const rect = zone.getBoundingClientRect();
+    if (!rect.width) return;
+    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    updateProgressVisuals(ratio * 100);
+    if (isFinite(vid.duration) && vid.duration > 0) {
+      vid.currentTime = ratio * vid.duration;
+    }
+  };
+
+  const onPointerDown = (e) => {
+    e.stopPropagation();
+    isScrubbing = true;
+    zone.classList.add('is-scrubbing');
+    wasPlayingBeforeScrub = !vid.paused;
+    if (wasPlayingBeforeScrub) vid.pause();
+    if (zone.setPointerCapture && e.pointerId !== undefined) {
+      try { zone.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+    seekToClientX(e.clientX);
+  };
+
+  const onPointerMove = (e) => {
+    if (!isScrubbing) return;
+    e.stopPropagation();
+    seekToClientX(e.clientX);
+  };
+
+  const onPointerUp = (e) => {
+    if (!isScrubbing) return;
+    e.stopPropagation();
+    seekToClientX(e.clientX);
+    isScrubbing = false;
+    zone.classList.remove('is-scrubbing');
+    if (wasPlayingBeforeScrub) {
+      vid.play().then(() => box.classList.remove('is-paused')).catch(() => {});
+    }
+  };
+
+  zone.addEventListener('pointerdown', onPointerDown);
+  zone.addEventListener('pointermove', onPointerMove);
+  zone.addEventListener('pointerup', onPointerUp);
+  zone.addEventListener('pointercancel', onPointerUp);
+  zone.addEventListener('click', (e) => e.stopPropagation());
 }
 
 function spawnLuxuryParticles(x, y, mode = 'subscribe') {
@@ -1054,8 +1265,9 @@ function appendReelsBatch(count) {
     card.dataset.index = idx;
 
     card.innerHTML = `
-      <div class="reel-media-box is-buffering" onclick="openBuyPreviewByIndex(${idx}, event)">
+      <div class="reel-media-box is-buffering" onclick="toggleReelPlayPause(this, event)">
         <div class="reel-circular-loader"></div>
+        <div class="reel-center-play-state"><i class="fa-solid fa-pause"></i></div>
         <video src="${vidUrl}" poster="${imgs[0]}" ${idx <= 1 ? 'autoplay preload="auto"' : 'preload="none"'} ${isAudioUnlocked ? '' : 'muted'} loop playsinline></video>
         <div class="reel-bottom-dock">
           <div class="reel-middle-controls-row">
@@ -1077,6 +1289,16 @@ function appendReelsBatch(count) {
             <button type="button" class="reel-bottom-sub-btn" onclick="event.stopPropagation();subscribeFromBottomBar(event, ${idx})">SUBSCRIBE</button>
           </div>
         </div>
+        <div class="reel-progress-scrubber-zone" aria-label="Seek Video">
+          <div class="reel-progress-track">
+            <div class="reel-progress-fill"></div>
+            <div class="reel-progress-thumb"></div>
+          </div>
+          <div class="reel-scrub-hand-badge">
+            <i class="fa-solid fa-hand-pointer"></i>
+            <span class="reel-scrub-time-text">0:00 / 0:00</span>
+          </div>
+        </div>
       </div>
     `;
 
@@ -1085,8 +1307,12 @@ function appendReelsBatch(count) {
     if (vid && box) {
       vid.addEventListener('waiting', () => box.classList.add('is-buffering'));
       vid.addEventListener('loadstart', () => box.classList.add('is-buffering'));
-      vid.addEventListener('playing', () => box.classList.remove('is-buffering'));
+      vid.addEventListener('playing', () => {
+        box.classList.remove('is-buffering');
+        box.classList.remove('is-paused');
+      });
       vid.addEventListener('canplay', () => box.classList.remove('is-buffering'));
+      setupReelProgressScrubber(box, vid);
     }
 
     frag.appendChild(card);
@@ -1143,6 +1369,7 @@ function activateReelAtIndex(idx) {
         if (v.readyState < 3 && box) box.classList.add('is-buffering');
         v.play().then(() => {
           box?.classList.remove('is-buffering');
+          box?.classList.remove('is-paused');
           if (!isAudioUnlocked) {
             v.muted = false;
             if (!v.paused) isAudioUnlocked = true;
@@ -1150,11 +1377,15 @@ function activateReelAtIndex(idx) {
           }
         }).catch(() => {
           v.muted = true;
-          v.play().then(() => box?.classList.remove('is-buffering')).catch(() => {});
+          v.play().then(() => {
+            box?.classList.remove('is-buffering');
+            box?.classList.remove('is-paused');
+          }).catch(() => {});
         });
       } else {
         v.muted = true;
         if (!v.paused) v.pause();
+        box?.classList.remove('is-paused');
         if (cardIdx === idx + 1 || cardIdx === idx + 2) v.preload = 'auto';
         else if (Math.abs(cardIdx - idx) <= 4) v.preload = 'metadata';
         else v.preload = 'none';
@@ -1496,11 +1727,9 @@ async function executeSmartSearch(rawQuery, e) {
   const tokens = q.split(/\s+/).filter(Boolean);
   const subs = JSON.parse(localStorage.getItem('rorraxy_subs') || '[]');
 
-  // Ensure seller metadata is loaded for accurate business name search
   const uniqueSids = [...new Set(globalMasterProductsList.map(p => String(p.seller_id || 'rorraxy-store').trim()).filter(Boolean))];
   await Promise.all(uniqueSids.slice(0, 25).map(sid => fetchSellerInfo(sid)));
 
-  // Score & rank matching products across title, category, material, description, SKU & seller business name
   const scoredProducts = globalMasterProductsList.map(p => {
     const blob = buildSearchableProductBlob(p);
     let score = 0;
@@ -1516,7 +1745,6 @@ async function executeSmartSearch(rawQuery, e) {
 
   const matchedProducts = scoredProducts.map(x => x.item);
 
-  // Build seller profiles list (direct business name matches + related sellers from matched categories/products)
   const sellerScores = {};
   uniqueSids.forEach(sid => {
     const info = sellerProfileCache[sid] || {};
@@ -1531,7 +1759,6 @@ async function executeSmartSearch(rawQuery, e) {
     if (sScore > 0) sellerScores[sid] = sScore;
   });
 
-  // Add related seller profiles associated with matched products/categories
   const matchedCats = new Set(matchedProducts.map(p => String(p.category || '').toLowerCase().trim()).filter(Boolean));
   matchedProducts.forEach(p => {
     const sid = String(p.seller_id || 'rorraxy-store').trim();
@@ -1556,7 +1783,6 @@ async function executeSmartSearch(rawQuery, e) {
   container.innerHTML = '';
   gridRenderingActive = false;
 
-  // Render Matched & Related Seller Profiles Strip
   if (rankedSellers.length) {
     const profileHeader = document.createElement('div');
     profileHeader.className = 'search-section-header';
@@ -1590,7 +1816,6 @@ async function executeSmartSearch(rawQuery, e) {
     container.appendChild(strip);
   }
 
-  // Render Products & Videos Section
   const finalProducts = matchedProducts.length ? matchedProducts : globalMasterProductsList;
   const prodHeader = document.createElement('div');
   prodHeader.className = 'search-section-header';
@@ -1982,14 +2207,13 @@ function initPullToRefreshReels() {
     pulling = false;
     pill.classList.remove('active');
     if (ready) {
-      showSoftToast('Loading fresh videos...');
       await loadRetailProducts(true, false);
     }
   });
 }
 
 async function loadRetailProducts(isManualRefresh = false, isSilentBackground = false) {
-  const CACHE_TTL_MS = 300000; // 5 minutes cache window to avoid frequent network hits
+  const CACHE_TTL_MS = 300000;
   let hasFreshCache = false;
 
   if (!isManualRefresh && !isSilentBackground) {
@@ -2029,7 +2253,6 @@ async function loadRetailProducts(isManualRefresh = false, isSilentBackground = 
 
       activeProductList = isManualRefresh ? getVideoOnlyList(list) : shuffleArray(getVideoOnlyList(list));
       openReelsModal(0);
-      if (isManualRefresh) showSoftToast('New varieties loaded!');
     }
   } catch (e) {}
 }
