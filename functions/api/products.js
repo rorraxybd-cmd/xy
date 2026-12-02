@@ -31,7 +31,8 @@ export async function onRequest(context) {
     "wholesale_tier2_qty INTEGER DEFAULT 300",
     "brand_name TEXT",
     "seller_logo TEXT",
-    "view_count INTEGER DEFAULT 0"
+    "view_count INTEGER DEFAULT 0",
+    "wholesale_free_shipping INTEGER DEFAULT 1"
   ]) {
     try {
       await db.prepare(`ALTER TABLE products ADD COLUMN ${col}`).run();
@@ -43,14 +44,17 @@ export async function onRequest(context) {
   const PLATFORM_FEE_RATE = 8;
   const AFFILIATE_FEE_RATE = 7;
   const TOTAL_COMMISSION_RATE = PLATFORM_FEE_RATE + AFFILIATE_FEE_RATE;
+  const WHOLESALE_FEE_RATE = 7;
 
   function formatRange(min, max, symbol, isBdt = false) {
     const minVal = isBdt ? Math.round(min) : Number(min.toFixed(2));
     const maxVal = isBdt ? Math.round(max) : Number(max.toFixed(2));
     const fmt = (n) => (isBdt ? n.toLocaleString("en-US") : n.toString());
     if (minVal <= 0 && maxVal <= 0) return `${symbol}0`;
-    if (maxVal <= minVal || maxVal === 0) return `${symbol}${fmt(minVal)}`;
-    return `${symbol}${fmt(minVal)} – ${symbol}${fmt(maxVal)}`;
+    if (maxVal === minVal || maxVal === 0) return `${symbol}${fmt(minVal)}`;
+    const low = Math.min(minVal, maxVal);
+    const high = Math.max(minVal, maxVal);
+    return `${symbol}${fmt(low)} – ${symbol}${fmt(high)}`;
   }
 
   function extractAllVideos(row) {
@@ -64,7 +68,12 @@ export async function onRequest(context) {
     if (row.videos_json) {
       try {
         const parsed = typeof row.videos_json === "string" ? JSON.parse(row.videos_json) : row.videos_json;
-        if (Array.isArray(parsed)) parsed.forEach(pushClean);
+        if (Array.isArray(parsed)) {
+          parsed.forEach((item) => {
+            if (typeof item === "string") pushClean(item);
+            else if (item && item.url) pushClean(item.url);
+          });
+        }
       } catch (_) {}
     }
     return list;
@@ -77,31 +86,36 @@ export async function onRequest(context) {
     const affRate = parseFloat(row.affiliate_commission_rate) || AFFILIATE_FEE_RATE;
     const totalRate = parseFloat(row.total_commission_rate) || (platRate + affRate);
     const netMultiplier = Math.max(0, (100 - totalRate) / 100);
+    const wholesaleNetMultiplier = Math.max(0, (100 - WHOLESALE_FEE_RATE) / 100);
     const affMultiplier = affRate / 100;
     const platMultiplier = platRate / 100;
 
-    const rMinUsd = parseFloat(row.retail_min_price) || 0;
-    const rMaxUsd = Math.max(parseFloat(row.retail_max_price) || 0, rMinUsd);
+    // Retail & Sample Price
+    const rMinUsd = Number(parseFloat(row.retail_min_price) || 0);
+    const rMaxUsd = Number(parseFloat(row.retail_max_price) || rMinUsd);
     const rMinBdt =
-      row.retail_min_price_bdt != null && row.retail_min_price_bdt !== ""
+      row.retail_min_price_bdt != null && row.retail_min_price_bdt !== "" && Number(row.retail_min_price_bdt) > 0
         ? Math.round(parseFloat(row.retail_min_price_bdt))
         : Math.round(rMinUsd * BDT_RATE);
     const rMaxBdt =
-      row.retail_max_price_bdt != null && row.retail_max_price_bdt !== ""
+      row.retail_max_price_bdt != null && row.retail_max_price_bdt !== "" && Number(row.retail_max_price_bdt) > 0
         ? Math.round(parseFloat(row.retail_max_price_bdt))
         : Math.round(rMaxUsd * BDT_RATE);
 
-    const wMinUsd = parseFloat(row.wholesale_min_price) || 0;
-    const wMaxUsd = Math.max(parseFloat(row.wholesale_max_price) || 0, wMinUsd);
+    // Wholesale Tier 1 (100+) & Tier 2 (300+) exact preservation
+    const wMinUsd = Number(parseFloat(row.wholesale_min_price) || 0);
+    const wMaxUsd = Number(parseFloat(row.wholesale_max_price) || 0);
     const wMinBdt =
-      row.wholesale_min_price_bdt != null && row.wholesale_min_price_bdt !== ""
+      row.wholesale_min_price_bdt != null && row.wholesale_min_price_bdt !== "" && Number(row.wholesale_min_price_bdt) > 0
         ? Math.round(parseFloat(row.wholesale_min_price_bdt))
         : Math.round(wMinUsd * BDT_RATE);
     const wMaxBdt =
-      row.wholesale_max_price_bdt != null && row.wholesale_max_price_bdt !== ""
+      row.wholesale_max_price_bdt != null && row.wholesale_max_price_bdt !== "" && Number(row.wholesale_max_price_bdt) > 0
         ? Math.round(parseFloat(row.wholesale_max_price_bdt))
         : Math.round(wMaxUsd * BDT_RATE);
 
+    const tier1Qty = parseInt(row.moq) || 100;
+    const tier2Qty = parseInt(row.wholesale_tier2_qty) || 300;
     const videosList = extractAllVideos(row);
 
     return {
@@ -111,6 +125,8 @@ export async function onRequest(context) {
       platform_commission_rate: platRate,
       affiliate_commission_rate: affRate,
       total_commission_rate: totalRate,
+
+      // Retail fields
       retail_min_price: rMinUsd,
       retail_max_price: rMaxUsd,
       retail_min_price_bdt: rMinBdt,
@@ -123,16 +139,22 @@ export async function onRequest(context) {
       affiliate_earn_retail_bdt: formatRange(rMinBdt * affMultiplier, rMaxBdt * affMultiplier, "৳", true),
       platform_earn_retail_usd: formatRange(rMinUsd * platMultiplier, rMaxUsd * platMultiplier, "$", false),
       platform_earn_retail_bdt: formatRange(rMinBdt * platMultiplier, rMaxBdt * platMultiplier, "৳", true),
+
+      // Wholesale fields + Sample Price with Free Shipping
+      moq: tier1Qty,
+      wholesale_tier2_qty: tier2Qty,
+      wholesale_sample_price: rMinUsd,
+      wholesale_sample_price_bdt: rMinBdt,
+      wholesale_sample_label: `$${rMinUsd.toFixed(2)} (FREE SHIPPING)`,
+      wholesale_free_shipping: true,
       wholesale_min_price: wMinUsd,
       wholesale_max_price: wMaxUsd,
       wholesale_min_price_bdt: wMinBdt,
       wholesale_max_price_bdt: wMaxBdt,
-      wholesale_range_usd: formatRange(wMinUsd, wMaxUsd, "$", false),
-      wholesale_range_bdt: formatRange(wMinBdt, wMaxBdt, "৳", true),
-      seller_net_wholesale_usd: formatRange(wMinUsd * netMultiplier, wMaxUsd * netMultiplier, "$", false),
-      seller_net_wholesale_bdt: formatRange(wMinBdt * netMultiplier, wMaxBdt * netMultiplier, "৳", true),
-      affiliate_earn_wholesale_usd: formatRange(wMinUsd * affMultiplier, wMaxUsd * affMultiplier, "$", false),
-      affiliate_earn_wholesale_bdt: formatRange(wMinBdt * affMultiplier, wMaxBdt * affMultiplier, "৳", true),
+      wholesale_range_usd: formatRange(wMinUsd, wMaxUsd || wMinUsd, "$", false),
+      wholesale_range_bdt: formatRange(wMinBdt, wMaxBdt || wMinBdt, "৳", true),
+      seller_net_wholesale_usd: formatRange(wMinUsd * wholesaleNetMultiplier, (wMaxUsd || wMinUsd) * wholesaleNetMultiplier, "$", false),
+      seller_net_wholesale_bdt: formatRange(wMinBdt * wholesaleNetMultiplier, (wMaxBdt || wMinBdt) * wholesaleNetMultiplier, "৳", true),
       bdt_rate: BDT_RATE,
     };
   }
@@ -186,8 +208,7 @@ export async function onRequest(context) {
       for (const row of results || []) {
         const enriched = enrichProductData(row);
         const vids = enriched.videos_list || [];
-        // Expand multiple uploaded videos into distinct playable entries if present
-        if (vids.length > 1 && !productCode && !sku) {
+        if (vids.length > 1 && !productCode && !sku && !sellerId) {
           vids.forEach((vUrl, vIdx) => {
             data.push({
               ...enriched,
@@ -240,15 +261,24 @@ export async function onRequest(context) {
         return json({ success: false, error: "SKU already exists. Use a unique SKU." }, 409);
       }
 
-      const rMin = parseFloat(body.retail_min_price) || 0;
-      const rMax = Math.max(parseFloat(body.retail_max_price) || 0, rMin);
-      const wMin = parseFloat(body.wholesale_min_price) || 0;
-      const wMax = Math.max(parseFloat(body.wholesale_max_price) || 0, wMin);
+      // Exact Retail & Wholesale Price Parsing
+      const rMin = Number(parseFloat(body.retail_min_price) || 0);
+      const rMax = Number(parseFloat(body.retail_max_price) || rMin);
+      const wMin = Number(parseFloat(body.wholesale_min_price) || 0);
+      const wMax = Number(parseFloat(body.wholesale_max_price) || 0);
 
-      const rMinBdt = body.retail_min_price_bdt != null ? parseFloat(body.retail_min_price_bdt) : Math.round(rMin * BDT_RATE);
-      const rMaxBdt = body.retail_max_price_bdt != null ? parseFloat(body.retail_max_price_bdt) : Math.round(rMax * BDT_RATE);
-      const wMinBdt = body.wholesale_min_price_bdt != null ? parseFloat(body.wholesale_min_price_bdt) : Math.round(wMin * BDT_RATE);
-      const wMaxBdt = body.wholesale_max_price_bdt != null ? parseFloat(body.wholesale_max_price_bdt) : Math.round(wMax * BDT_RATE);
+      const rMinBdt = body.retail_min_price_bdt != null && Number(body.retail_min_price_bdt) > 0
+        ? Math.round(parseFloat(body.retail_min_price_bdt))
+        : Math.round(rMin * BDT_RATE);
+      const rMaxBdt = body.retail_max_price_bdt != null && Number(body.retail_max_price_bdt) > 0
+        ? Math.round(parseFloat(body.retail_max_price_bdt))
+        : Math.round(rMax * BDT_RATE);
+      const wMinBdt = body.wholesale_min_price_bdt != null && Number(body.wholesale_min_price_bdt) > 0
+        ? Math.round(parseFloat(body.wholesale_min_price_bdt))
+        : Math.round(wMin * BDT_RATE);
+      const wMaxBdt = body.wholesale_max_price_bdt != null && Number(body.wholesale_max_price_bdt) > 0
+        ? Math.round(parseFloat(body.wholesale_max_price_bdt))
+        : Math.round(wMax * BDT_RATE);
 
       const videosArr = Array.isArray(body.videos_json)
         ? body.videos_json
@@ -257,7 +287,8 @@ export async function onRequest(context) {
         : body.video_url
         ? [body.video_url]
         : [];
-      const primaryVideo = body.video_url || videosArr[0] || null;
+      const firstVideoUrl = typeof videosArr[0] === "string" ? videosArr[0] : videosArr[0]?.url;
+      const primaryVideo = body.video_url || firstVideoUrl || null;
 
       const insertQuery = `
         INSERT INTO products (
@@ -281,7 +312,7 @@ export async function onRequest(context) {
           body.product_code || cleanSku,
           cleanSku,
           body.title.trim().slice(0, 250),
-          body.upload_mode || "both",
+          (body.upload_mode || "both").toLowerCase().trim(),
           body.category || null,
           rMin,
           rMax,
@@ -318,9 +349,9 @@ export async function onRequest(context) {
         message: "Product uploaded successfully!",
         id: result.meta?.last_row_id ?? null,
         sku: cleanSku,
-        platform_commission_rate: PLATFORM_FEE_RATE,
-        affiliate_commission_rate: AFFILIATE_FEE_RATE,
-        total_commission_rate: TOTAL_COMMISSION_RATE,
+        retail_min_price: rMin,
+        wholesale_min_price: wMin,
+        wholesale_max_price: wMax,
         bdt_rate: BDT_RATE,
       });
     }
@@ -331,7 +362,7 @@ export async function onRequest(context) {
       if (!rawId) return json({ success: false, error: "Product ID / SKU is required." }, 400);
 
       const target = await db
-        .prepare("SELECT id, sku FROM products WHERE id = ? OR product_code = ? OR UPPER(TRIM(sku)) = UPPER(TRIM(?)) LIMIT 1")
+        .prepare("SELECT * FROM products WHERE id = ? OR product_code = ? OR UPPER(TRIM(sku)) = UPPER(TRIM(?)) LIMIT 1")
         .bind(rawId, rawId, rawId)
         .first();
       if (!target) return json({ success: false, error: "Product not found." }, 404);
@@ -350,6 +381,25 @@ export async function onRequest(context) {
         if (dup) return json({ success: false, error: "SKU already exists." }, 409);
       }
 
+      // Auto-calculate BDT values if USD prices were updated
+      if (body.retail_min_price !== undefined) {
+        const rVal = Number(parseFloat(body.retail_min_price) || 0);
+        body.retail_min_price = rVal;
+        body.retail_max_price = body.retail_max_price !== undefined ? Number(parseFloat(body.retail_max_price) || rVal) : rVal;
+        body.retail_min_price_bdt = Math.round(rVal * BDT_RATE);
+        body.retail_max_price_bdt = Math.round(body.retail_max_price * BDT_RATE);
+      }
+      if (body.wholesale_min_price !== undefined) {
+        const w1Val = Number(parseFloat(body.wholesale_min_price) || 0);
+        body.wholesale_min_price = w1Val;
+        body.wholesale_min_price_bdt = Math.round(w1Val * BDT_RATE);
+      }
+      if (body.wholesale_max_price !== undefined) {
+        const w2Val = Number(parseFloat(body.wholesale_max_price) || 0);
+        body.wholesale_max_price = w2Val;
+        body.wholesale_max_price_bdt = Math.round(w2Val * BDT_RATE);
+      }
+
       const allowedFields = [
         "sku", "title", "upload_mode", "category", "seller_email", "brand_name", "seller_logo",
         "retail_min_price", "retail_max_price", "retail_min_price_bdt", "retail_max_price_bdt",
@@ -366,11 +416,13 @@ export async function onRequest(context) {
         if (body[field] === undefined) continue;
         let val = body[field];
         if (field === "sku" && val !== null) val = String(val).trim().toUpperCase();
+        if (field === "upload_mode" && val !== null) val = String(val).trim().toLowerCase();
         if (field === "title" && val !== null) val = String(val).trim().slice(0, 250);
         if ((field === "images_json" || field === "videos_json" || field === "variants_sku_json") && val !== null && typeof val !== "string") {
           val = JSON.stringify(val);
         }
         if (field === "allow_custom_note" || field === "chat_with_seller") val = val ? 1 : 0;
+        if (field === "stock" || field === "moq" || field === "wholesale_tier2_qty") val = parseInt(val) || 0;
         setParts.push(`${field} = ?`);
         values.push(val);
       }
@@ -383,10 +435,13 @@ export async function onRequest(context) {
         .bind(...values)
         .run();
 
+      const updatedRow = await db.prepare("SELECT * FROM products WHERE id = ?").bind(target.id).first();
+
       return json({
         success: true,
         message: "Product updated successfully!",
         changes: result.meta?.changes ?? 0,
+        data: enrichProductData(updatedRow),
       });
     }
 
