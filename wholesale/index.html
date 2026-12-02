@@ -739,7 +739,7 @@ header.app-header {
 const FALLBACK_LOGO = 'https://pub-508ef1e45bab487aadde85a1dba202c4.r2.dev/rorraxyfree/rorraxy.png';
 const DEMO_VIDEO = 'https://pub-508ef1e45bab487aadde85a1dba202c4.r2.dev/rorraxyfree/sample.mp4';
 const USD_TO_BDT_RATE = 120;
-const CACHE_KEY = 'rorraxy_wholesale_feed_cache_v2';
+const CACHE_KEY = 'rorraxy_wholesale_feed_cache_v3';
 const WHOLESALE_CART_KEY = 'rorraxy_wholesale_cart';
 const WHOLESALE_SAVED_KEY = 'rorraxy_wholesale_saved_items';
 const WHOLESALE_AFFILIATE_RATE = '2';
@@ -771,11 +771,12 @@ let renderedReelsCount = 0;
 let currentReelIndex = 0;
 let selectedVariantsList = [];
 let currentModalProduct = null;
-let selectedOrderTierMode = 'sample'; // 'sample' or 'bulk'
+let selectedOrderTierMode = 'sample';
 let persistentCustomNote = '';
 let gridSourceList = [], gridRenderedCount = 0, gridRenderingActive = false;
 let sellerProfileCache = {};
 let isAudioUnlocked = false;
+let isSyncingProducts = false;
 
 const $ = id => document.getElementById(id);
 
@@ -1137,7 +1138,7 @@ async function fetchSellerInfo(sellerId) {
     return sellerProfileCache[sid] = cacheMap[sid].data;
   }
   try {
-    const res = await fetch(`/api/seller?seller_id=${encodeURIComponent(sid)}`);
+    const res = await fetch(`/api/seller?seller_id=${encodeURIComponent(sid)}&t=${Date.now()}`, { cache: 'no-store' });
     if (res.ok) {
       const json = await res.json();
       const row = Array.isArray(json.data) ? json.data[0] : json.data;
@@ -2136,54 +2137,140 @@ function initPullToRefreshReels() {
   });
 }
 
+function normalizeProductId(p) {
+  return String((p && (p.id || p.product_id || p.sku || p.product_code)) || '').trim();
+}
+
+function buildPriceSignature(list) {
+  return JSON.stringify((list || []).map(p => [
+    normalizeProductId(p),
+    p.title,
+    p.price,
+    p.retail_min_price,
+    p.retail_max_price,
+    p.wholesale_min_price,
+    p.wholesale_max_price,
+    p.wholesale_sample_price,
+    p.moq,
+    p.MOQ,
+    p.wholesale_tier2_qty,
+    p.video_url,
+    p.image_url
+  ]));
+}
+
+function refreshRenderedPricesAndModal() {
+  const latestMap = new Map(globalMasterProductsList.map(p => [normalizeProductId(p), p]));
+  activeProductList = activeProductList.map(item => {
+    const baseId = normalizeProductId(item).replace(/_v\d+$/, '');
+    const fresh = latestMap.get(baseId);
+    return fresh ? { ...fresh, id: item.id || fresh.id, video_url: item.video_url || fresh.video_url } : item;
+  });
+
+  document.querySelectorAll('.reel-card').forEach(card => {
+    const idx = Number(card.dataset.index);
+    const updatedProd = activeProductList[idx];
+    const priceBox = card.querySelector('.reel-bottom-price-overlay');
+    if (updatedProd && priceBox) {
+      priceBox.innerHTML = wholesaleTiersHtml(updatedProd);
+    }
+  });
+
+  if (currentModalProduct && $('buyPreviewOverlay')?.style.display === 'flex') {
+    const freshModalProd = latestMap.get(normalizeProductId(currentModalProduct));
+    if (freshModalProd) {
+      currentModalProduct = freshModalProd;
+      openBuyPreviewModal(freshModalProd);
+    }
+  }
+}
+
 async function loadWholesaleProducts(isManualRefresh = false, isSilentBackground = false) {
-  const CACHE_TTL_MS = 300000;
-  let hasFreshCache = false;
+  if (isSyncingProducts) return;
+  isSyncingProducts = true;
+
+  let renderedFromCache = false;
 
   if (!isManualRefresh && !isSilentBackground) {
     const rawCache = safeJsonParse(CACHE_KEY, null);
     const items = Array.isArray(rawCache) ? rawCache : (Array.isArray(rawCache?.items) ? rawCache.items : []);
-    const savedAt = Number(rawCache?.ts || 0);
     if (items.length) {
       globalMasterProductsList = items;
-      hasFreshCache = savedAt > 0 && (Date.now() - savedAt) < CACHE_TTL_MS;
+      activeProductList = shuffleArray(getVideoOnlyList(globalMasterProductsList));
+      openReelsModal(0);
+      renderedFromCache = true;
+    } else {
+      openReelsModal(0);
     }
-    activeProductList = shuffleArray(getVideoOnlyList(globalMasterProductsList));
-    openReelsModal(0);
-    if (hasFreshCache) return;
   }
 
   try {
-    const endpoint = isManualRefresh ? `/api/products?t=${Date.now()}` : '/api/products';
-    const res = await fetch(endpoint, { cache: isManualRefresh ? 'no-store' : 'default' });
-    if (!res.ok) return;
+    const endpoint = `/api/products?mode=wholesale&t=${Date.now()}&_r=${Math.random().toString(36).slice(2, 8)}`;
+    const res = await fetch(endpoint, {
+      cache: 'no-store',
+      headers: {
+        'Cache-Control': 'no-cache, no-store, must-revalidate',
+        'Pragma': 'no-cache'
+      }
+    });
+
+    if (!res.ok) {
+      isSyncingProducts = false;
+      return;
+    }
+
     const json = await res.json();
-    const rawList = (json && json.success && Array.isArray(json.data)) ? json.data : (Array.isArray(json) ? json : []);
+    const rawList = (json && json.success && Array.isArray(json.data))
+      ? json.data
+      : (Array.isArray(json?.products) ? json.products : (Array.isArray(json) ? json : []));
+
+    if (!Array.isArray(rawList) || !rawList.length) {
+      isSyncingProducts = false;
+      return;
+    }
+
     const wholesaleList = rawList.filter(p => {
       const mode = String(p.upload_mode || p.mode || '').toLowerCase().trim();
       return mode === 'wholesale' || mode === 'both' || mode === '' || mode === 'null' || mode === 'undefined' || p.is_cj || p.product_code;
     });
 
-    if (wholesaleList.length) {
-      const prevCount = globalMasterProductsList.length;
-      const prevFirstId = String(globalMasterProductsList[0]?.id || '');
-      const newFirstId = String(wholesaleList[0]?.id || '');
-      globalMasterProductsList = wholesaleList;
-      safeStorageSet(CACHE_KEY, { items: wholesaleList, ts: Date.now() });
+    const finalList = wholesaleList.length ? wholesaleList : rawList;
+    const prevIds = new Set(globalMasterProductsList.map(p => normalizeProductId(p)));
+    const newItems = finalList.filter(p => !prevIds.has(normalizeProductId(p)));
+    const prevSignature = buildPriceSignature(globalMasterProductsList);
+    const nextSignature = buildPriceSignature(finalList);
 
-      if (isSilentBackground) {
-        if (wholesaleList.length > prevCount || newFirstId !== prevFirstId) {
-          const newVids = getVideoOnlyList(wholesaleList.slice(0, Math.max(1, wholesaleList.length - prevCount)));
-          activeProductList.splice(currentReelIndex + 1, 0, ...newVids);
+    globalMasterProductsList = finalList;
+    safeStorageSet(CACHE_KEY, { items: finalList, ts: Date.now() });
+
+    if (isSilentBackground) {
+      if (newItems.length) {
+        const newVids = getVideoOnlyList(newItems);
+        const insertAt = Math.min(currentReelIndex + 1, activeProductList.length);
+        activeProductList.splice(insertAt, 0, ...newVids);
+        if (renderedReelsCount > insertAt) {
+          renderedReelsCount = insertAt;
+          appendReelsBatch(REELS_BATCH_SIZE);
         }
-        return;
+        showSoftToast(`${newItems.length} new wholesale product${newItems.length > 1 ? 's' : ''} added!`);
       }
-
-      activeProductList = isManualRefresh ? getVideoOnlyList(wholesaleList) : shuffleArray(getVideoOnlyList(wholesaleList));
-      openReelsModal(0);
-      if (isManualRefresh) showSoftToast('New wholesale lots loaded!');
+      if (prevSignature !== nextSignature) {
+        refreshRenderedPricesAndModal();
+      }
+      isSyncingProducts = false;
+      return;
     }
-  } catch (e) {}
+
+    if (!renderedFromCache || prevSignature !== nextSignature || isManualRefresh) {
+      activeProductList = isManualRefresh ? getVideoOnlyList(finalList) : shuffleArray(getVideoOnlyList(finalList));
+      openReelsModal(0);
+      if (isManualRefresh) showSoftToast('Latest wholesale products & prices synced!');
+    }
+  } catch (e) {
+    // Keep current feed active if offline or network momentarily fails
+  } finally {
+    isSyncingProducts = false;
+  }
 }
 
 window.addEventListener('DOMContentLoaded', () => {
@@ -2199,7 +2286,17 @@ window.addEventListener('DOMContentLoaded', () => {
   initPullToRefreshReels();
   loadWholesaleProducts(false, false);
 
-  setInterval(() => { if (!document.hidden) loadWholesaleProducts(false, true); }, 120000);
+  setInterval(() => {
+    if (!document.hidden) loadWholesaleProducts(false, true);
+  }, 15000);
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) loadWholesaleProducts(false, true);
+  });
+
+  window.addEventListener('focus', () => {
+    loadWholesaleProducts(false, true);
+  });
 
   window.addEventListener('scroll', () => {
     if (gridRenderingActive && ($('appContainer')?.classList.contains('active-grid'))) {
