@@ -549,6 +549,39 @@ header.app-header {
   background: rgba(255,255,255,0.1); color: #fff; width: 30px; height: 30px;
   border-radius: 50%; font-size: 1.2rem; cursor: pointer;
 }
+.retail-order-top-summary {
+  background: var(--surface); padding: 11px 12px; border-radius: 14px;
+  display: flex; flex-direction: column; gap: 9px;
+}
+.retail-order-meta-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.retail-qty-stepper-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+.retail-qty-label {
+  font-size: 0.68rem; font-weight: 800; letter-spacing: 0.4px; color: #ffffff;
+}
+.retail-qty-controls {
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.retail-qty-btn {
+  width: 28px; height: 28px; border-radius: 9px;
+  background: rgba(255, 255, 255, 0.08); color: #ffffff;
+  font-size: 0.82rem; font-weight: 800; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+.retail-qty-btn:hover { background: rgba(255, 42, 133, 0.24); color: var(--pink); }
+.retail-qty-btn:active { transform: scale(0.92); }
+.retail-qty-value {
+  min-width: 56px; text-align: center; font-size: 0.78rem; font-weight: 800;
+  background: var(--gold); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.retail-total-readout {
+  font-size: 0.74rem; font-weight: 800; color: #fcf6ba; white-space: nowrap;
+}
 .custom-note-guard-msg {
   font-size: 0.66rem; font-weight: 700; color: var(--pink); margin-top: 5px;
   min-height: 14px; line-height: 1.35;
@@ -565,6 +598,14 @@ header.app-header {
 .preview-img-item.selected .variant-check-badge { background: var(--bd-green); color: #ffffff; }
 .soft-textarea { width: 100%; background: var(--surface); border-radius: 14px; padding: 10px 13px; color: #ffffff; font-size: 0.82rem; line-height: 1.45; resize: vertical; min-height: 76px; }
 .confirm-order-shimmer-btn { position: relative; overflow: hidden; background: var(--gold); color: #000000; padding: 11px 16px; border-radius: 12px; font-weight: 800; font-size: 0.82rem; cursor: pointer; }
+.retail-order-summary-caption {
+  display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap;
+  font-size: 0.68rem; font-weight: 700; letter-spacing: 0.35px; color: #ffffff;
+  text-align: center; line-height: 1.3; margin-bottom: 2px;
+}
+.retail-order-summary-qty { color: #ffffff; font-weight: 800; }
+.retail-order-summary-sep { color: rgba(255, 255, 255, 0.45); font-weight: 700; }
+.retail-order-summary-total { color: #fcf6ba; font-weight: 800; }
 .customize-direct-btn {
   position: relative; overflow: hidden; align-self: center; width: auto; min-width: 176px;
   background: var(--pink); color: #ffffff;
@@ -850,6 +891,7 @@ let renderedReelsCount = 0;
 let currentReelIndex = 0;
 let selectedVariantsList = [];
 let currentModalProduct = null;
+let selectedRetailQty = 1;
 let persistentCustomNote = '';
 let gridSourceList = [], gridRenderedCount = 0, gridRenderingActive = false;
 let sellerProfileCache = {};
@@ -2344,9 +2386,11 @@ function handleCustomNoteLiveInput(el) {
 function openBuyPreviewModal(product) {
   if (!product) return;
   currentModalProduct = product;
+  selectedRetailQty = 1;
   const imgs = extractImages(product);
   selectedVariantsList = [imgs[0]];
   const sku = getSku(product);
+  const { usdText } = getRetailPriceStrings(product);
 
   const imgsHtml = imgs.map((img, i) => {
     const safe = escapeJsStr(img);
@@ -2360,17 +2404,28 @@ function openBuyPreviewModal(product) {
       </div>
       <button type="button" class="buy-order-close-btn" onclick="closeBuyPreview()">×</button>
     </div>
-    <div style="background:var(--surface);padding:10px 12px;border-radius:14px;display:flex;flex-direction:column;gap:7px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
+    <div class="retail-order-top-summary">
+      <div class="retail-order-meta-row">
         <span style="font-size:0.68rem;font-weight:800;background:var(--gold);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">RETAIL PRICE</span>
         ${sku ? `<span style="font-size:0.68rem;font-weight:800;color:#ffffff;">SKU: ${sku}</span>` : ''}
       </div>
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+      <div class="retail-order-meta-row">
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">${priceBadgeHtml(product, false)}</div>
         <button type="button" class="product-details-toggle-btn" onclick="openProductDetailsPopup(event)">
           <i class="fa-solid fa-sparkles"></i>
           <span>PRODUCT DETAILS</span>
         </button>
+      </div>
+      <div class="retail-qty-stepper-row">
+        <span class="retail-qty-label">QUANTITY</span>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="retail-total-readout" id="retailOrderTotalReadout">${usdText}</span>
+          <div class="retail-qty-controls">
+            <button type="button" class="retail-qty-btn" onclick="stepRetailQuantity(-1)" aria-label="Decrease Quantity"><i class="fa-solid fa-minus"></i></button>
+            <span class="retail-qty-value" id="retailQtyValue">1 PCS</span>
+            <button type="button" class="retail-qty-btn" onclick="stepRetailQuantity(1)" aria-label="Increase Quantity"><i class="fa-solid fa-plus"></i></button>
+          </div>
+        </div>
       </div>
     </div>
     <div class="variant-selection-bar">
@@ -2383,12 +2438,51 @@ function openBuyPreviewModal(product) {
       <textarea id="orderCustomNoteInput" class="soft-textarea" rows="3" oninput="handleCustomNoteLiveInput(this)" placeholder="Enter size number (e.g. 38, 42) or custom note only...">${persistentCustomNote}</textarea>
       <div id="customNoteGuardMsg" class="custom-note-guard-msg"></div>
     </div>
-    <button type="button" class="confirm-order-shimmer-btn" style="width:100%;" onclick="selectToCart(event)">SELECT TO CART</button>
+    <div style="display:flex;flex-direction:column;gap:4px;">
+      <div id="retailOrderSummaryCaption" class="retail-order-summary-caption">
+        <span class="retail-order-summary-qty">1 PCS</span>
+        <span class="retail-order-summary-sep">•</span>
+        <span class="retail-order-summary-total">${usdText}</span>
+      </div>
+      <button type="button" id="retailSelectToCartBtn" class="confirm-order-shimmer-btn" style="width:100%;" onclick="selectToCart(event)">SELECT TO CART</button>
+    </div>
     <button type="button" class="customize-direct-btn" onclick="openMoreCustomizeDirect(event)">More Customize Direct</button>
     <div style="text-align:center;"><button type="button" class="shimmer-back-home-btn" onclick="handleHomeToggle()"><i class="fa-solid fa-arrow-left"></i> HOME</button></div>
   `;
   $('buyPreviewOverlay').style.display = 'flex';
+  syncRetailOrderSummary();
   updateBottomNavActiveState();
+}
+
+function syncRetailOrderSummary() {
+  if (!currentModalProduct) return;
+  const { unitUsd } = getRetailPriceStrings(currentModalProduct);
+  const qty = Math.max(1, parseInt(selectedRetailQty, 10) || 1);
+  const totalUsd = unitUsd * qty;
+
+  const qtyEl = $('retailQtyValue');
+  if (qtyEl) qtyEl.textContent = `${qty} PCS`;
+
+  const totalEl = $('retailOrderTotalReadout');
+  if (totalEl) totalEl.textContent = fmtUSD(totalUsd);
+
+  const summaryEl = $('retailOrderSummaryCaption');
+  if (summaryEl) {
+    summaryEl.innerHTML = `
+      <span class="retail-order-summary-qty">${qty} PCS</span>
+      <span class="retail-order-summary-sep">•</span>
+      <span class="retail-order-summary-total">${fmtUSD(totalUsd)}</span>
+    `;
+  }
+
+  const btn = $('retailSelectToCartBtn');
+  if (btn) btn.textContent = 'SELECT TO CART';
+}
+
+function stepRetailQuantity(delta) {
+  const nextQty = Math.max(1, (parseInt(selectedRetailQty, 10) || 1) + (delta > 0 ? 1 : -1));
+  selectedRetailQty = nextQty;
+  syncRetailOrderSummary();
 }
 
 function toggleVariant(el, url) {
@@ -2436,18 +2530,19 @@ function selectToCart(e) {
   }
   if (note) persistentCustomNote = note;
   const { unitUsd, unitBdt } = getRetailPriceStrings(prod);
+  const addQty = Math.max(1, parseInt(selectedRetailQty, 10) || 1);
   const cart = safeJsonParse(RETAIL_CART_KEY, []);
   const chosen = selectedVariantsList.length ? selectedVariantsList : [extractImages(prod)[0]];
   const ref = localStorage.getItem('rorraxy_active_affiliate_ref') || 'rorraxy-store';
 
   chosen.forEach(imgUrl => {
     const found = cart.find(i => String(i.productId) === String(prod.id || prod.product_id) && i.img === imgUrl && (i.note || '') === note);
-    if (found) found.qty = (parseInt(found.qty, 10) || 1) + 1;
+    if (found) found.qty = (parseInt(found.qty, 10) || 0) + addQty;
     else cart.push({
       productId: String(prod.id || prod.product_id || '101'), sellerId: prod.seller_id || 'rorraxy-store', sku: getSku(prod),
       affiliateRef: ref, affiliateId: ref, commissionRate: 7, platform: 'retail', freeShipping: true,
       title: prod.title || 'Retail Item', price: `$${unitUsd.toFixed(2)}`, price_usd: unitUsd, price_bdt: unitBdt,
-      bdt_rate: USD_TO_BDT_RATE, qty: 1, img: imgUrl, note
+      bdt_rate: USD_TO_BDT_RATE, qty: addQty, img: imgUrl, note
     });
   });
 
@@ -2455,7 +2550,7 @@ function selectToCart(e) {
   playLuxuryCartChimeSound();
   animateCoinToInbox(e);
   closeBuyPreview();
-  showSoftToast('Added to Cart!');
+  showSoftToast(`Added ${addQty} PCS to Cart!`);
 }
 
 function animateCoinToInbox(e) {
