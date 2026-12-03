@@ -48,17 +48,13 @@ header.app-header {
   pointer-events: none;
 }
 
-/* Soft Borderless B2B / B2C Mode Switcher */
 .mode-selector-wrapper {
   position: relative; display: inline-flex; align-items: center;
   z-index: 6100; pointer-events: auto;
 }
 .mode-dropdown-trigger {
-  background: transparent;
-  border: none;
-  padding: 6px 8px;
-  display: inline-flex; align-items: center; gap: 5px;
-  cursor: pointer;
+  background: transparent; border: none; padding: 6px 8px;
+  display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
   filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.98));
   transition: transform 0.15s ease, opacity 0.2s ease;
 }
@@ -76,11 +72,8 @@ header.app-header {
 
 .mode-dropdown-menu {
   position: absolute; top: calc(100% + 2px); right: 0; min-width: 96px;
-  background: rgba(10, 10, 16, 0.82);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: none;
-  border-radius: 10px; padding: 4px;
+  background: rgba(10, 10, 16, 0.82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border: none; border-radius: 10px; padding: 4px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.88);
   display: none; flex-direction: column; gap: 2px; z-index: 6200;
   transform-origin: top right; animation: dropFadeIn 0.16s cubic-bezier(0.16, 1, 0.3, 1);
@@ -93,26 +86,16 @@ header.app-header {
 .mode-dropdown-option {
   width: 100%; background: transparent; border: none; padding: 6px 10px; border-radius: 7px;
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  cursor: pointer; text-align: left;
-  transition: background 0.15s ease;
+  cursor: pointer; text-align: left; transition: background 0.15s ease;
 }
 .mode-dropdown-option span {
   font-size: 0.68rem; font-weight: 800; letter-spacing: 0.7px;
-  text-transform: uppercase; line-height: 1.2;
-  color: #e4e4e7;
+  text-transform: uppercase; line-height: 1.2; color: #e4e4e7;
 }
-.mode-dropdown-option:hover, .mode-dropdown-option:active {
-  background: rgba(255, 255, 255, 0.07);
-}
-.mode-dropdown-option.active {
-  background: rgba(212, 175, 55, 0.14);
-}
-.mode-dropdown-option.active span {
-  color: #fcf6ba;
-}
-.mode-dropdown-option.active i {
-  font-size: 0.6rem; color: var(--pink);
-}
+.mode-dropdown-option:hover, .mode-dropdown-option:active { background: rgba(255, 255, 255, 0.07); }
+.mode-dropdown-option.active { background: rgba(212, 175, 55, 0.14); }
+.mode-dropdown-option.active span { color: #fcf6ba; }
+.mode-dropdown-option.active i { font-size: 0.6rem; color: var(--pink); }
 
 /* Toast & Initial Loader */
 .soft-toast {
@@ -128,10 +111,23 @@ header.app-header {
   align-items: center; justify-content: center; gap: 10px; transition: opacity 0.18s ease; pointer-events: none;
 }
 .loader-brand-name {
-  font-size: 1.3rem; font-weight: 800; letter-spacing: 3px;
+  font-size: 1.45rem; font-weight: 800; letter-spacing: 3.5px;
   background: var(--gold); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  animation: brandFloatGlow 1.6s ease-in-out infinite;
 }
-.loader-sub-tag { font-size: 0.65rem; font-weight: 800; letter-spacing: 2px; color: var(--gold-solid); }
+.loader-sub-tag {
+  font-size: 0.66rem; font-weight: 800; letter-spacing: 2.6px;
+  color: var(--gold-solid); opacity: 0.92;
+  animation: subTagFadePulse 1.6s ease-in-out infinite;
+}
+@keyframes brandFloatGlow {
+  0%, 100% { transform: translateY(0) scale(0.98); filter: drop-shadow(0 0 6px rgba(212, 175, 55, 0.28)); }
+  50% { transform: translateY(-3px) scale(1.03); filter: drop-shadow(0 0 14px rgba(252, 246, 186, 0.55)); }
+}
+@keyframes subTagFadePulse {
+  0%, 100% { opacity: 0.65; letter-spacing: 2.4px; }
+  50% { opacity: 1; letter-spacing: 3px; }
+}
 
 /* Circular Luxury Video Buffering Spinner & Play/Pause Feedback */
 .reel-circular-loader {
@@ -165,6 +161,51 @@ header.app-header {
   0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.85); }
   50% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
   100% { opacity: 0; transform: translate(-50%, -50%) scale(1.22); }
+}
+
+/* Smooth 9:16 Automatic Image Slideshow Layer */
+.reel-slideshow-stage {
+  position: relative; width: 100%; height: 100%; overflow: hidden; background: #000000;
+}
+.reel-slide-frame {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;
+  opacity: 0; transform: scale(1.035);
+  transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 4.4s ease-out;
+  will-change: opacity, transform; pointer-events: none;
+}
+.reel-slide-frame.active {
+  opacity: 1; transform: scale(1); z-index: 2;
+}
+
+/* Sound Volume & Mute HUD (Reveals on Press/Tap) */
+.reel-sound-hud {
+  position: absolute; top: calc(var(--header-h) + 12px); left: 14px; z-index: 90;
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 12px; border-radius: 999px;
+  background: rgba(10, 10, 16, 0.82); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.82), inset 0 0 0 1px rgba(252, 246, 186, 0.16);
+  opacity: 0; transform: translateY(-6px) scale(0.96); pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reel-sound-hud.visible {
+  opacity: 1; transform: translateY(0) scale(1); pointer-events: auto;
+}
+.reel-sound-mute-btn {
+  background: transparent; color: #fcf6ba; font-size: 0.82rem; cursor: pointer;
+  width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center;
+}
+.reel-sound-mute-btn.is-muted { color: var(--pink); }
+.reel-sound-slider {
+  -webkit-appearance: none; appearance: none; width: 78px; height: 3px;
+  border-radius: 999px; background: rgba(255, 255, 255, 0.24); cursor: pointer;
+}
+.reel-sound-slider::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 11px; height: 11px;
+  border-radius: 50%; background: #fcf6ba; box-shadow: 0 0 6px rgba(255, 42, 133, 0.85); cursor: pointer;
+}
+.reel-sound-slider::-moz-range-thumb {
+  width: 11px; height: 11px; border: none;
+  border-radius: 50%; background: #fcf6ba; box-shadow: 0 0 6px rgba(255, 42, 133, 0.85); cursor: pointer;
 }
 
 /* Floating Search & Desktop Arrows */
@@ -253,7 +294,7 @@ header.app-header {
 }
 .bottom-nav-item.nav-active i, .bottom-nav-item.nav-active span { background: none; -webkit-text-fill-color: initial; color: var(--pink); }
 
-/* Full-Screen 9:16 Video Reels Feed (Matches Retail Clean Full-Bleed Layout) */
+/* Full-Screen 9:16 Video & Slideshow Reels Feed */
 .reel-modal-overlay {
   display: flex; position: fixed; top: 0; left: 0; right: 0; bottom: var(--nav-h);
   background: #000000; z-index: 4000; align-items: center; justify-content: center; overflow: hidden;
@@ -291,20 +332,23 @@ header.app-header {
   background: #000000; border: none; outline: none;
 }
 
-/* Bottom Dock - Pure Transparent Text Over Video (No Background Shapes) */
+/* Bottom Dock Over Media */
 .reel-bottom-dock {
-  position: absolute; bottom: 14px; left: 12px; right: 58px; z-index: 60;
+  position: absolute; bottom: 16px; left: 12px; right: 58px; z-index: 60;
   display: flex; flex-direction: column; align-items: flex-start; gap: 9px; pointer-events: none;
 }
-@media (min-width: 768px) { .reel-bottom-dock { left: 16px; right: 64px; bottom: 16px; } }
+@media (min-width: 768px) { .reel-bottom-dock { left: 16px; right: 64px; bottom: 18px; } }
 .reel-middle-controls-row {
-  width: 100%; display: flex; align-items: center; justify-content: flex-start; gap: 14px; pointer-events: none;
+  width: 100%; display: flex; align-items: center; justify-content: flex-start; gap: 10px; pointer-events: none;
 }
 
-/* Transparent Wholesale Tiers Row (Matches Retail Clean Text Over Video) */
+/* Soft Black Shimmer Card for Wholesale Tiers Price Row */
 .reel-bottom-price-overlay {
-  pointer-events: auto; position: relative; overflow: visible; padding: 14px 0 2px 0;
-  background: transparent !important; backdrop-filter: none !important; box-shadow: none !important;
+  pointer-events: auto; position: relative; overflow: hidden;
+  padding: 14px 11px 6px 11px; border-radius: 12px;
+  background: rgba(8, 8, 14, 0.84) !important;
+  backdrop-filter: blur(8px) !important; -webkit-backdrop-filter: blur(8px) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.82) !important;
   display: inline-flex; align-items: center; justify-content: flex-start; gap: 8px;
   cursor: pointer; transition: transform 0.14s ease;
 }
@@ -312,84 +356,66 @@ header.app-header {
 
 .reel-bottom-sub-btn::after, .sub-btn::after,
 .floating-search-btn-circle::after, .card-bottom-price-strip::after, .confirm-order-shimmer-btn::after,
-.shimmer-back-home-btn::after, .direct-cat-card::after, .seller-home-shimmer-btn::after {
+.shimmer-back-home-btn::after, .direct-cat-card::after, .seller-home-shimmer-btn::after, .customize-direct-btn::after,
+.reel-bottom-price-overlay::after, .reel-similar-popup::after, .buy-order-header-shimmer::after {
   content: ''; position: absolute; top: 0; left: -130%; width: 65%; height: 100%;
-  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.08) 38%, rgba(252,246,186,0.3) 50%, rgba(212,175,55,0.14) 62%, transparent 100%);
-  transform: skewX(-16deg); animation: softShimmerSweep 3.4s infinite ease-in-out; pointer-events: none;
+  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.08) 38%, rgba(252,246,186,0.32) 50%, rgba(212,175,55,0.16) 62%, transparent 100%);
+  transform: skewX(-16deg); animation: softShimmerSweep 3.2s infinite ease-in-out; pointer-events: none;
 }
 @keyframes softShimmerSweep { 0% { left: -130%; } 48%, 100% { left: 155%; } }
 
 .wholesale-tiers-line {
   display: inline-flex; align-items: baseline; justify-content: flex-start;
-  gap: 6px; font-family: var(--font-price); white-space: nowrap; min-width: 0;
+  gap: 5px; font-family: var(--font-price); white-space: nowrap; min-width: 0;
 }
 .tier-item { position: relative; display: inline-flex; align-items: baseline; line-height: 1; min-width: 0; }
 .tier-sample-item { padding-top: 1px; }
 
-/* Cute Floating FREE SHIPPING Pill above Sample (1:) Price */
 .sample-free-ship-badge {
-  position: absolute;
-  top: -15px;
-  left: 0;
+  position: absolute; top: -14px; left: 0;
   background: linear-gradient(135deg, #059669 0%, #10b981 100%);
-  color: #ffffff;
-  font-family: var(--font-main);
-  font-size: 0.44rem;
-  font-weight: 800;
-  letter-spacing: 0.35px;
-  padding: 1.5px 5px;
-  border-radius: 999px;
-  display: inline-flex;
-  align-items: center;
-  gap: 2.5px;
-  line-height: 1.1;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
-  white-space: nowrap;
-  pointer-events: none;
-  z-index: 5;
+  color: #ffffff; font-family: var(--font-main); font-size: 0.43rem; font-weight: 800;
+  letter-spacing: 0.35px; padding: 1.5px 5px; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 2.5px; line-height: 1.1;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.75); white-space: nowrap; pointer-events: none; z-index: 5;
 }
-.sample-free-ship-badge i {
-  font-size: 0.42rem;
-  color: #fcf6ba;
-}
+.sample-free-ship-badge i { font-size: 0.42rem; color: #fcf6ba; }
 
-.tier-sep { color: rgba(252, 246, 186, 0.55); font-size: 0.85rem; font-weight: 700; flex-shrink: 0; text-shadow: 0 1px 3px rgba(0,0,0,0.95); }
-.tier-q { font-size: 0.82rem; font-weight: 700; color: #ffffff; margin-right: 2px; text-shadow: 0 1px 3px rgba(0,0,0,0.98); }
+.tier-sep { color: rgba(252, 246, 186, 0.55); font-size: 0.82rem; font-weight: 700; flex-shrink: 0; text-shadow: 0 1px 3px rgba(0,0,0,0.95); }
+.tier-q { font-size: 0.78rem; font-weight: 700; color: #ffffff; margin-right: 2px; text-shadow: 0 1px 3px rgba(0,0,0,0.98); }
 .tier-p {
-  font-size: 1.05rem; font-weight: 800; background: var(--gold);
+  font-size: 1rem; font-weight: 800; background: var(--gold);
   -webkit-background-clip: text; -webkit-text-fill-color: transparent;
   filter: drop-shadow(0 1px 3px rgba(0,0,0,0.95));
 }
 
 .card-bottom-price-strip {
-  position: relative; overflow: visible; min-height: 40px; padding: 10px 8px 5px 8px;
+  position: relative; overflow: visible; min-height: 40px; padding: 11px 8px 5px 8px;
   background: #090910; display: flex; align-items: center; justify-content: space-between;
+  border-radius: 0 0 14px 14px;
 }
 .card-bottom-price-strip .wholesale-tiers-line { width: 100%; justify-content: space-between; gap: 3px; }
-.card-bottom-price-strip .tier-q { font-size: 0.66rem; }
-.card-bottom-price-strip .tier-p { font-size: 0.82rem; }
-.card-bottom-price-strip .sample-free-ship-badge {
-  top: -13px;
-  left: 0;
-  font-size: 0.4rem;
-  padding: 1px 4px;
-}
+.card-bottom-price-strip .tier-q { font-size: 0.65rem; }
+.card-bottom-price-strip .tier-p { font-size: 0.8rem; }
+.card-bottom-price-strip .sample-free-ship-badge { top: -12px; left: 0; font-size: 0.39rem; padding: 1px 4px; }
 
-/* SIMILAR Action - Transparent & Centered alongside Price Row (Matches Retail) */
+/* SIMILAR Action - Separate Soft Black Shimmer Card */
 .reel-similar-popup {
-  pointer-events: auto; position: relative;
-  background: transparent !important; backdrop-filter: none !important; box-shadow: none !important;
-  padding: 2px 6px; margin: 0 auto; cursor: pointer; flex-shrink: 0;
+  pointer-events: auto; position: relative; overflow: hidden;
+  background: rgba(8, 8, 14, 0.84) !important;
+  backdrop-filter: blur(8px) !important; -webkit-backdrop-filter: blur(8px) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.82) !important;
+  padding: 6px 11px; border-radius: 12px; margin: 0 auto; cursor: pointer; flex-shrink: 0;
   display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 2px; line-height: 1.1; user-select: none; transition: transform 0.14s ease;
 }
 .reel-similar-popup:active { transform: scale(0.95); }
-.ai-golden-icon { display: inline-flex; align-items: center; justify-content: center; font-size: 1.24rem; line-height: 1; }
+.ai-golden-icon { display: inline-flex; align-items: center; justify-content: center; font-size: 1.16rem; line-height: 1; }
 .ai-golden-icon i {
   background: var(--gold) !important; -webkit-background-clip: text !important; background-clip: text !important;
   -webkit-text-fill-color: transparent !important; filter: drop-shadow(0 1px 4px rgba(0,0,0,0.98));
 }
-.reel-similar-label { font-size: 0.58rem; font-weight: 800; letter-spacing: 0.5px; color: var(--pink); text-shadow: 0 1px 4px rgba(0,0,0,0.98); }
+.reel-similar-label { font-size: 0.56rem; font-weight: 800; letter-spacing: 0.5px; color: var(--pink); text-shadow: 0 1px 4px rgba(0,0,0,0.98); }
 
 /* Seller Bottom Row */
 .reel-seller-subscribe-bar {
@@ -417,34 +443,42 @@ header.app-header {
 }
 .reel-seller-subscribe-bar.is-subscribed .reel-bottom-sub-btn { display: none !important; }
 
-/* Stealth Progress Bar */
+/* Ultra-Slim Edge-to-Edge Progress Bar + Live Seconds Display */
 .reel-progress-scrubber-zone {
   position: absolute; bottom: 0; left: 0; right: 0; height: 22px; z-index: 80;
-  display: flex; align-items: flex-end; cursor: pointer; touch-action: none; padding: 0 2px;
+  display: flex; align-items: flex-end; cursor: pointer; touch-action: none; padding: 0;
 }
 .reel-progress-track {
-  position: relative; width: 100%; height: 2px; background: transparent; border-radius: 999px;
-  opacity: 0; transition: height 0.16s cubic-bezier(0.16, 1, 0.3, 1), background 0.16s ease, opacity 0.2s ease;
+  position: relative; width: 100%; height: 1.5px; background: rgba(255, 255, 255, 0.22);
+  opacity: 1; transition: height 0.16s cubic-bezier(0.16, 1, 0.3, 1), background 0.16s ease;
 }
 .reel-progress-scrubber-zone:hover .reel-progress-track,
-.reel-progress-scrubber-zone.is-scrubbing .reel-progress-track,
-.reel-media-box.is-paused .reel-progress-track { opacity: 1; background: rgba(255, 255, 255, 0.18); }
-.reel-progress-scrubber-zone:hover .reel-progress-track,
-.reel-progress-scrubber-zone.is-scrubbing .reel-progress-track { height: 3.5px; background: rgba(255, 255, 255, 0.28); }
+.reel-progress-scrubber-zone.is-scrubbing .reel-progress-track {
+  height: 3px; background: rgba(255, 255, 255, 0.34);
+}
 .reel-progress-fill {
   position: absolute; top: 0; left: 0; height: 100%; width: 0%;
   background: linear-gradient(90deg, #d4af37 0%, #fcf6ba 55%, #ff2a85 100%);
-  border-radius: 999px; box-shadow: 0 0 6px rgba(255, 42, 133, 0.45); pointer-events: none; will-change: width;
+  box-shadow: 0 0 6px rgba(255, 42, 133, 0.45); pointer-events: none; will-change: width;
 }
 .reel-progress-thumb {
   position: absolute; top: 50%; left: 0%; transform: translate(-50%, -50%) scale(0.7);
-  width: 11px; height: 11px; border-radius: 50%; background: #fcf6ba;
-  box-shadow: 0 0 10px rgba(255, 42, 133, 0.95), 0 0 0 2px #ff2a85;
+  width: 9px; height: 9px; border-radius: 50%; background: #fcf6ba;
+  box-shadow: 0 0 8px rgba(255, 42, 133, 0.95), 0 0 0 1.5px #ff2a85;
   opacity: 0; pointer-events: none; transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.18s ease;
 }
 .reel-progress-scrubber-zone:hover .reel-progress-thumb,
 .reel-progress-scrubber-zone.is-scrubbing .reel-progress-thumb,
 .reel-media-box.is-paused .reel-progress-thumb { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+.reel-live-time-indicator {
+  position: absolute; bottom: 4px; right: 10px;
+  font-size: 0.5rem; font-weight: 700; letter-spacing: 0.3px;
+  color: #ffffff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.98);
+  pointer-events: none; white-space: nowrap; transition: opacity 0.15s ease;
+}
+.reel-progress-scrubber-zone.is-scrubbing .reel-live-time-indicator { opacity: 0; }
+
 .reel-scrub-time-pill {
   position: absolute; bottom: 16px; left: 50%; transform: translate(-50%, 6px) scale(0.85);
   display: inline-flex; align-items: center; justify-content: center;
@@ -453,7 +487,7 @@ header.app-header {
   opacity: 0; pointer-events: none; white-space: nowrap;
   transition: opacity 0.14s ease, transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.reel-scrub-time-text { font-size: 0.66rem; font-weight: 800; letter-spacing: 0.4px; color: #fcf6ba; }
+.reel-scrub-time-text { font-size: 0.62rem; font-weight: 800; letter-spacing: 0.4px; color: #ffffff; }
 .reel-progress-scrubber-zone.is-scrubbing .reel-scrub-time-pill { opacity: 1; transform: translate(-50%, 0) scale(1); }
 
 /* Grid & Galleries */
@@ -497,23 +531,76 @@ header.app-header {
   background: rgba(13, 13, 21, 0.97); border-radius: 20px; padding: 16px 14px; margin: auto;
   display: flex; flex-direction: column; gap: 10px; overflow-y: auto;
 }
-.order-mode-selector {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+.buy-order-header-row {
+  position: relative; display: flex; align-items: center; justify-content: center; min-height: 28px;
 }
+.buy-order-header-shimmer {
+  position: relative; overflow: hidden; padding: 2px 10px; border-radius: 999px;
+  background: transparent; display: inline-flex; align-items: center; justify-content: center;
+}
+.buy-order-header-title {
+  font-size: 0.9rem; font-weight: 800; letter-spacing: 0.7px; text-align: center;
+  background: var(--gold); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.buy-order-close-btn {
+  position: absolute; right: 0; top: 50%; transform: translateY(-50%);
+  background: rgba(255,255,255,0.1); color: #fff; width: 30px; height: 30px;
+  border-radius: 50%; font-size: 1.2rem; cursor: pointer;
+}
+.custom-note-guard-msg {
+  font-size: 0.66rem; font-weight: 700; color: var(--pink); margin-top: 5px;
+  min-height: 14px; line-height: 1.35;
+}
+.order-mode-selector { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .order-mode-pill {
-  background: var(--surface); border-radius: 12px; padding: 8px 10px; cursor: pointer;
-  display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center;
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06); transition: all 0.16s ease;
+  position: relative; background: var(--surface); border-radius: 12px; padding: 9px 8px; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-align: center;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
+  transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;
 }
+.order-mode-pill:active { transform: scale(0.96); }
 .order-mode-pill.active {
-  background: rgba(212, 175, 55, 0.14);
-  box-shadow: inset 0 0 0 1.5px var(--gold-solid);
+  background: linear-gradient(135deg, rgba(255, 42, 133, 0.28) 0%, rgba(214, 18, 104, 0.22) 100%);
+  box-shadow: inset 0 0 0 1.5px var(--pink), 0 6px 18px rgba(255, 42, 133, 0.28);
 }
-.order-mode-pill strong {
-  font-size: 0.7rem; font-weight: 800; color: #fcf6ba;
+.order-mode-pill .tier-pill-head {
+  font-size: 0.68rem; font-weight: 800; letter-spacing: 0.4px; color: #ffffff;
 }
-.order-mode-pill span {
-  font-size: 0.56rem; font-weight: 700; color: var(--free-ship-green);
+.order-mode-pill.active .tier-pill-head {
+  background: var(--gold); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.order-mode-pill .tier-pill-price {
+  font-size: 0.84rem; font-weight: 800;
+  background: var(--gold); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.order-mode-pill .tier-pill-ship {
+  font-size: 0.52rem; font-weight: 800; letter-spacing: 0.3px; color: var(--free-ship-green);
+}
+.order-mode-pill .tier-pill-sub {
+  font-size: 0.52rem; font-weight: 700; color: #ffffff; opacity: 0.88;
+}
+.order-qty-stepper-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 8px 12px; border-radius: 12px; background: var(--surface);
+}
+.order-qty-label {
+  font-size: 0.66rem; font-weight: 800; letter-spacing: 0.4px; color: #ffffff;
+}
+.order-qty-controls {
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.qty-step-btn {
+  width: 28px; height: 28px; border-radius: 9px;
+  background: rgba(255, 255, 255, 0.08); color: #ffffff;
+  font-size: 0.85rem; font-weight: 800; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+.qty-step-btn:hover { background: rgba(255, 42, 133, 0.22); color: var(--pink); }
+.qty-step-btn:active { transform: scale(0.92); }
+.qty-value-readout {
+  min-width: 58px; text-align: center; font-size: 0.78rem; font-weight: 800;
+  background: var(--gold); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
 }
 .variant-selection-bar { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; border-radius: 12px; background: var(--surface); }
 .num-badge { background: var(--gold); color: #000000; font-size: 0.7rem; font-weight: 800; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; }
@@ -528,6 +615,23 @@ header.app-header {
 .preview-img-item.selected .variant-check-badge { background: var(--bd-green); color: #ffffff; }
 .soft-textarea { width: 100%; background: var(--surface); border-radius: 14px; padding: 10px 13px; color: #ffffff; font-size: 0.82rem; line-height: 1.45; resize: vertical; min-height: 72px; }
 .confirm-order-shimmer-btn { position: relative; overflow: hidden; background: var(--gold); color: #000000; padding: 11px 16px; border-radius: 12px; font-weight: 800; font-size: 0.82rem; cursor: pointer; }
+.bulk-order-summary-caption {
+  display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap;
+  font-size: 0.68rem; font-weight: 700; letter-spacing: 0.35px; color: #ffffff;
+  text-align: center; line-height: 1.3; margin-bottom: 2px;
+}
+.bulk-order-summary-qty { color: #ffffff; font-weight: 800; }
+.bulk-order-summary-sep { color: rgba(255, 255, 255, 0.45); font-weight: 700; }
+.bulk-order-summary-total { color: #fcf6ba; font-weight: 800; }
+.bulk-order-summary-free { color: #34d399; font-weight: 800; }
+.customize-direct-btn {
+  position: relative; overflow: hidden; align-self: center; width: auto; min-width: 176px;
+  background: var(--pink); color: #ffffff;
+  padding: 7px 16px; border-radius: 999px; font-weight: 800; font-size: 0.68rem;
+  letter-spacing: 0.35px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 14px rgba(255, 42, 133, 0.35); transition: transform 0.14s ease;
+}
+.customize-direct-btn:active { transform: scale(0.96); }
 .shimmer-back-home-btn { position: relative; overflow: hidden; background: rgba(255,255,255,0.08); color: #fcf6ba; padding: 6px 14px; border-radius: 999px; font-size: 0.7rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
 
 /* Product Details Shimmer Button & Popup */
@@ -738,6 +842,7 @@ header.app-header {
 <script>
 const FALLBACK_LOGO = 'https://pub-508ef1e45bab487aadde85a1dba202c4.r2.dev/rorraxyfree/rorraxy.png';
 const DEMO_VIDEO = 'https://pub-508ef1e45bab487aadde85a1dba202c4.r2.dev/rorraxyfree/sample.mp4';
+const DIRECT_CUSTOMIZE_CHAT_URL = 'https://chat.rorraxy.com';
 const USD_TO_BDT_RATE = 120;
 const CACHE_KEY = 'rorraxy_wholesale_feed_cache_v3';
 const WHOLESALE_CART_KEY = 'rorraxy_wholesale_cart';
@@ -745,6 +850,17 @@ const WHOLESALE_SAVED_KEY = 'rorraxy_wholesale_saved_items';
 const WHOLESALE_AFFILIATE_RATE = '2';
 const REELS_BATCH_SIZE = 18;
 const GRID_CHUNK_SIZE = 18;
+const SLIDE_DURATION_MS = 4200;
+const LIKE_COOLDOWN_MS = 24 * 60 * 60 * 1000;
+const MANUAL_LIKE_MILESTONES = [
+  33, 38, 55, 100, 250, 300, 500, 700, 750, 950,
+  1300, 1500, 1900, 2600, 2700, 5000, 10000, 100000, 200000, 1000000
+];
+
+const BLOCKED_COUNTRY_CODES_PATTERN = /(\+\s*\d{1,4}|\b(?:00\s*)?(?:880|1|44|91|971|966|61|49|33|81|65|60|92|974|965|968|973|39|34|46|47|31|41|55|52|27|20|234|254)\s*[-.\s]?\d{5,12}\b)/i;
+const EMAIL_PATTERN = /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i;
+const LINK_OR_SOCIAL_PATTERN = /(https?:\/\/|www\.|t\.me\/|wa\.me\/|api\.whatsapp\.com|instagram\.com|facebook\.com|fb\.com|tiktok\.com|youtube\.com|youtu\.be|linkedin\.com|x\.com|twitter\.com|discord\.gg|snapchat\.com|pinterest\.com|@[a-z0-9_]{3,})/i;
+const PHONE_DIGITS_PATTERN = /(?:^|[^\d.])(?:\+?\d[\d\s().-]{6,16}\d)(?:$|[^\d.])/;
 
 const WHOLESALE_CATEGORIES = [
   { id: 'cat-1', title: 'WATCHES', key: 'watches', icon: 'fa-solid fa-clock' },
@@ -762,8 +878,8 @@ const WHOLESALE_CATEGORIES = [
 ];
 
 let globalMasterProductsList = [
-  { id: '201', seller_id: 'mahmud-factory', brand_name: 'Mahmud Factory', sku: 'WS-201', title: 'Wholesale Brass Watch Lot', category: 'watches', material: 'Solid Brass & Leather', moq: 100, wholesale_tier2_qty: 300, retail_min_price: 42.00, wholesale_min_price: 33.60, wholesale_max_price: 29.00, image_url: FALLBACK_LOGO, video_url: DEMO_VIDEO, description: 'Factory direct wholesale brass watches with custom OEM logo engraving.' },
-  { id: '202', seller_id: 'noor-atelier', brand_name: 'Noor Export House', sku: 'WS-202', title: 'Bulk Artisan Carved Lamps', category: 'lamps-lighting', material: 'Hand-carved Wood & Warm LED', moq: 100, wholesale_tier2_qty: 300, retail_min_price: 28.50, wholesale_min_price: 21.80, wholesale_max_price: 18.50, image_url: FALLBACK_LOGO, video_url: DEMO_VIDEO, description: 'Export quality handcrafted wooden lamps available in bulk cartons.' }
+  { id: '201', seller_id: 'mahmud-factory', brand_name: 'Mahmud Factory', sku: 'WS-201', title: 'Wholesale Brass Watch Lot', category: 'watches', material: 'Solid Brass & Leather', moq: 100, wholesale_tier2_qty: 300, retail_min_price: 42.00, wholesale_min_price: 33.60, wholesale_max_price: 29.00, image_url: FALLBACK_LOGO, video_url: DEMO_VIDEO, description: 'Factory direct wholesale brass watches with custom OEM logo engraving and bulk carton packaging.' },
+  { id: '202', seller_id: 'noor-atelier', brand_name: 'Noor Export House', sku: 'WS-202', title: 'Bulk Artisan Carved Lamps', category: 'lamps-lighting', material: 'Hand-carved Wood & Warm LED', moq: 100, wholesale_tier2_qty: 300, retail_min_price: 28.50, wholesale_min_price: 21.80, wholesale_max_price: 18.50, image_url: FALLBACK_LOGO, video_url: DEMO_VIDEO, description: 'Export quality handcrafted wooden lamps available in bulk wholesale lots with free sample shipping.' }
 ];
 
 let activeProductList = [];
@@ -772,11 +888,20 @@ let currentReelIndex = 0;
 let selectedVariantsList = [];
 let currentModalProduct = null;
 let selectedOrderTierMode = 'sample';
+let selectedOrderQty = 1;
 let persistentCustomNote = '';
 let gridSourceList = [], gridRenderedCount = 0, gridRenderingActive = false;
 let sellerProfileCache = {};
-let isAudioUnlocked = false;
 let isSyncingProducts = false;
+
+/* Global Audio, Natural Female Voice & Slideshow State */
+let isAudioUnlocked = false;
+let isGlobalMuted = false;
+let globalVolumeLevel = 0.55;
+let preferredFemaleVoice = null;
+let activeSlideController = null;
+let speechSessionToken = 0;
+let speechPauseTimer = null;
 
 const $ = id => document.getElementById(id);
 
@@ -829,16 +954,22 @@ function selectStoreMode(mode, e) {
     if (label) label.textContent = 'B2C';
     if (optWholesale) { optWholesale.classList.remove('active'); optWholesale.innerHTML = '<span>B2B</span>'; }
     if (optRetail) { optRetail.classList.add('active'); optRetail.innerHTML = '<span>B2C</span><i class="fa-solid fa-check"></i>'; }
-    if (window.location.protocol.startsWith('http') && !window.location.hostname.includes('usercontent') && !window.location.hostname.includes('webcontainer')) {
-      window.location.href = '/';
-    }
+    try {
+      const host = String(window.location.hostname || '');
+      if (window.location.protocol.startsWith('http') && !host.includes('usercontent') && !host.includes('webcontainer') && !host.includes('scf.usercontent')) {
+        window.location.href = '/';
+      }
+    } catch (_) {}
   } else {
     if (label) label.textContent = 'B2B';
     if (optRetail) { optRetail.classList.remove('active'); optRetail.innerHTML = '<span>B2C</span>'; }
     if (optWholesale) { optWholesale.classList.add('active'); optWholesale.innerHTML = '<span>B2B</span><i class="fa-solid fa-check"></i>'; }
-    if (window.location.protocol.startsWith('http') && !window.location.pathname.includes('/wholesale') && !window.location.hostname.includes('usercontent') && !window.location.hostname.includes('webcontainer')) {
-      window.location.href = '/wholesale/';
-    }
+    try {
+      const host = String(window.location.hostname || '');
+      if (window.location.protocol.startsWith('http') && !String(window.location.pathname || '').includes('/wholesale') && !host.includes('usercontent') && !host.includes('webcontainer') && !host.includes('scf.usercontent')) {
+        window.location.href = '/wholesale/';
+      }
+    } catch (_) {}
   }
 }
 
@@ -877,7 +1008,7 @@ function shuffleArray(arr) {
   return copy;
 }
 
-function getVideoOnlyList(list) {
+function getWholesaleMediaFeedList(list) {
   const expanded = [];
   (list || []).forEach(p => {
     const urls = [];
@@ -896,6 +1027,8 @@ function getVideoOnlyList(list) {
     }
     if (urls.length) {
       urls.forEach((u, i) => expanded.push(i === 0 ? { ...p, video_url: u } : { ...p, id: `${p.id}_v${i + 1}`, video_url: u }));
+    } else {
+      expanded.push({ ...p, video_url: '' });
     }
   });
   return expanded.length ? expanded : list;
@@ -999,69 +1132,470 @@ function formatVideoTime(sec) {
   return `${m}:${s < 10 ? '0' : ''}${s}`;
 }
 
+/* Natural English Description Formatter & Neural/Natural Female Voice Engine */
+function buildNaturalEnglishSpeechText(prod) {
+  if (!prod) return '';
+  const title = String(prod.title || '').replace(/\s+/g, ' ').trim();
+  const rawDesc = String(prod.description || prod.details || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  const material = String(prod.material || prod.materials || '').replace(/\s+/g, ' ').trim();
+  const { samplePrice, tier1Qty, tier100Price, tier2Qty, tier300Price } = getWholesalePricing(prod);
+
+  let combined = '';
+  if (title && rawDesc) {
+    combined = rawDesc.toLowerCase().startsWith(title.toLowerCase()) ? rawDesc : `${title}; ${rawDesc}`;
+  } else {
+    combined = rawDesc || title;
+  }
+  if (material && !combined.toLowerCase().includes(material.toLowerCase())) {
+    combined = `${combined}; crafted with ${material}`;
+  }
+  combined = `${combined}; sample at ${samplePrice.toFixed(2)} dollars with free shipping, ${tier1Qty} pieces at ${tier100Price.toFixed(2)} dollars, and ${tier2Qty} pieces at ${tier300Price.toFixed(2)} dollars`;
+
+  combined = combined
+    .replace(/\s*([,;:])\s*/g, '$1 ')
+    .replace(/\s*([.!?])\s*/g, '$1 ')
+    .replace(/\s*-\s*/g, ', ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (combined && !/[.!?]$/.test(combined)) combined += '.';
+  return combined;
+}
+
+function resolveBestNaturalFemaleVoice() {
+  if (!('speechSynthesis' in window)) return null;
+  const voices = window.speechSynthesis.getVoices() || [];
+  if (!voices.length) return null;
+
+  const enVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+  const pool = enVoices.length ? enVoices : voices;
+
+  const bannedRobotHints = ['espeak', 'festival', 'flite', 'mbrola', 'desktop', 'david', 'mark', 'george', 'daniel', 'fred', 'albert', 'bahh', 'bells', 'boing', 'bubbles', 'cellos', 'deranged', 'hysterical', 'trinoids', 'whisper', 'zarvox'];
+  const naturalNeuralHints = [
+    'aria online (natural)', 'jenny online (natural)', 'ava online (natural)',
+    'emma online (natural)', 'sonia online (natural)', 'libby online (natural)',
+    'natural', 'neural', 'aria', 'jenny', 'ava', 'emma', 'sonia', 'libby',
+    'google uk english female', 'google us english', 'samantha', 'victoria',
+    'karen', 'moira', 'tessa', 'fiona', 'serena', 'zira', 'hazel', 'susan', 'female'
+  ];
+
+  let bestVoice = null;
+  let bestScore = -999;
+
+  pool.forEach(v => {
+    const n = (v.name || '').toLowerCase();
+    const l = (v.lang || '').toLowerCase();
+    let score = 0;
+
+    if (bannedRobotHints.some(b => n.includes(b))) score -= 80;
+    naturalNeuralHints.forEach((hint, idx) => {
+      if (n.includes(hint)) score += (120 - idx * 3);
+    });
+    if (!v.localService) score += 18;
+    if (l === 'en-us' || l === 'en-gb') score += 10;
+
+    if (score > bestScore) {
+      bestScore = score;
+      bestVoice = v;
+    }
+  });
+
+  preferredFemaleVoice = bestVoice || pool[0] || null;
+  return preferredFemaleVoice;
+}
+
+function stopNaturalSpeech() {
+  speechSessionToken++;
+  clearTimeout(speechPauseTimer);
+  if ('speechSynthesis' in window) {
+    try { window.speechSynthesis.cancel(); } catch (_) {}
+  }
+}
+
+function playLuxuryCartChimeSound() {
+  if (isGlobalMuted || globalVolumeLevel <= 0) return;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!window._rorraxyAudioCtx) window._rorraxyAudioCtx = new AudioCtx();
+    const ctx = window._rorraxyAudioCtx;
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+
+    const now = ctx.currentTime;
+    const notes = [659.25, 987.77];
+    notes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      const startAt = now + idx * 0.085;
+      const peakGain = Math.min(0.065, globalVolumeLevel * 0.08);
+      osc.frequency.setValueAtTime(freq, startAt);
+
+      gain.gain.setValueAtTime(0.0001, startAt);
+      gain.gain.exponentialRampToValueAtTime(peakGain, startAt + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.28);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(startAt);
+      osc.stop(startAt + 0.3);
+    });
+  } catch (_) {}
+}
+
+function speakNaturalEnglishDescription(prod) {
+  stopNaturalSpeech();
+  if (!prod || !('speechSynthesis' in window)) return;
+  if (!isAudioUnlocked || isGlobalMuted || globalVolumeLevel <= 0) return;
+
+  const speechText = buildNaturalEnglishSpeechText(prod);
+  if (!speechText) return;
+
+  const currentToken = ++speechSessionToken;
+  const voice = preferredFemaleVoice || resolveBestNaturalFemaleVoice();
+  const clauses = speechText
+    .split(/(?<=[.,;!?])\s+/)
+    .map(c => c.trim())
+    .filter(Boolean);
+
+  if (!clauses.length) return;
+
+  const speakClauseAt = (index) => {
+    if (currentToken !== speechSessionToken || isGlobalMuted || globalVolumeLevel <= 0) return;
+    if (index >= clauses.length) return;
+
+    const clause = clauses[index];
+    const utterance = new SpeechSynthesisUtterance(clause);
+    if (voice) {
+      utterance.voice = voice;
+      utterance.lang = voice.lang || 'en-US';
+    } else {
+      utterance.lang = 'en-US';
+    }
+
+    utterance.volume = Math.min(Math.max(globalVolumeLevel, 0.05), 1);
+    utterance.rate = 0.95;
+    utterance.pitch = 1.04;
+
+    utterance.onend = () => {
+      if (currentToken !== speechSessionToken) return;
+      const pauseMs = /[.!?]$/.test(clause) ? 260 : 140;
+      speechPauseTimer = setTimeout(() => speakClauseAt(index + 1), pauseMs);
+    };
+
+    utterance.onerror = () => {
+      if (currentToken !== speechSessionToken) return;
+      speechPauseTimer = setTimeout(() => speakClauseAt(index + 1), 160);
+    };
+
+    try {
+      window.speechSynthesis.speak(utterance);
+    } catch (_) {
+      speechPauseTimer = setTimeout(() => speakClauseAt(index + 1), 160);
+    }
+  };
+
+  speakClauseAt(0);
+}
+
+if ('speechSynthesis' in window) {
+  try {
+    window.speechSynthesis.onvoiceschanged = () => {
+      resolveBestNaturalFemaleVoice();
+    };
+  } catch (_) {}
+}
+
+function syncAllSoundHudsUI() {
+  document.querySelectorAll('.reel-sound-hud').forEach(hud => {
+    const muteBtn = hud.querySelector('.reel-sound-mute-btn');
+    const icon = muteBtn?.querySelector('i');
+    const slider = hud.querySelector('.reel-sound-slider');
+    if (muteBtn) muteBtn.classList.toggle('is-muted', isGlobalMuted);
+    if (icon) {
+      icon.className = isGlobalMuted
+        ? 'fa-solid fa-volume-xmark'
+        : (globalVolumeLevel < 0.35 ? 'fa-solid fa-volume-low' : 'fa-solid fa-volume-high');
+    }
+    if (slider) {
+      slider.value = String(isGlobalMuted ? 0 : globalVolumeLevel);
+    }
+  });
+}
+
+function showSoundHudForBox(box) {
+  if (!box) return;
+  const hud = box.querySelector('.reel-sound-hud');
+  if (!hud) return;
+  syncAllSoundHudsUI();
+  hud.classList.add('visible');
+  clearTimeout(box._hudHideTimer);
+  box._hudHideTimer = setTimeout(() => {
+    hud.classList.remove('visible');
+  }, 2800);
+}
+
+function handleHudMuteToggle(e) {
+  if (e) e.stopPropagation();
+  const box = e?.currentTarget?.closest('.reel-media-box');
+  isAudioUnlocked = true;
+  isGlobalMuted = !isGlobalMuted;
+  if (!isGlobalMuted && globalVolumeLevel <= 0) globalVolumeLevel = 0.55;
+  syncAllSoundHudsUI();
+
+  const activeCard = document.querySelector(`.reel-card[data-index="${currentReelIndex}"]`);
+  const activeVid = activeCard?.querySelector('video');
+  const activeProd = activeProductList[currentReelIndex];
+
+  if (activeVid) {
+    activeVid.muted = isGlobalMuted;
+    activeVid.volume = globalVolumeLevel;
+    if (!isGlobalMuted && activeVid.paused) activeVid.play().catch(() => {});
+  } else if (activeProd) {
+    if (isGlobalMuted) stopNaturalSpeech();
+    else if (!activeSlideController?.isPaused) speakNaturalEnglishDescription(activeProd);
+  }
+  showSoundHudForBox(box);
+}
+
+function handleHudVolumeInput(e) {
+  if (e) e.stopPropagation();
+  const box = e?.currentTarget?.closest('.reel-media-box');
+  const val = parseFloat(e?.target?.value);
+  if (isNaN(val)) return;
+
+  isAudioUnlocked = true;
+  globalVolumeLevel = Math.max(0, Math.min(1, val));
+  isGlobalMuted = globalVolumeLevel <= 0;
+  syncAllSoundHudsUI();
+
+  const activeCard = document.querySelector(`.reel-card[data-index="${currentReelIndex}"]`);
+  const activeVid = activeCard?.querySelector('video');
+  const activeProd = activeProductList[currentReelIndex];
+
+  if (activeVid) {
+    activeVid.muted = isGlobalMuted;
+    activeVid.volume = globalVolumeLevel;
+    if (!isGlobalMuted && activeVid.paused) activeVid.play().catch(() => {});
+  } else if (activeProd) {
+    if (isGlobalMuted) stopNaturalSpeech();
+    else if (!activeSlideController?.isPaused) speakNaturalEnglishDescription(activeProd);
+  }
+  showSoundHudForBox(box);
+}
+
+function stopActiveSlideshow() {
+  if (activeSlideController) {
+    try { cancelAnimationFrame(activeSlideController.rafId); } catch (_) {}
+    try { clearTimeout(activeSlideController.slideTimer); } catch (_) {}
+    activeSlideController = null;
+  }
+}
+
+function startSlideshowForCard(card, prod) {
+  stopActiveSlideshow();
+  if (!card || !prod) return;
+
+  const box = card.querySelector('.reel-media-box');
+  const frames = Array.from(card.querySelectorAll('.reel-slide-frame'));
+  const fill = card.querySelector('.reel-progress-fill');
+  const thumb = card.querySelector('.reel-progress-thumb');
+  const liveTimeEl = card.querySelector('.reel-live-time-indicator');
+  const scrubTimeEl = card.querySelector('.reel-scrub-time-text');
+
+  const slideCount = Math.max(1, frames.length);
+  const totalDurationMs = slideCount * SLIDE_DURATION_MS;
+  const totalSec = totalDurationMs / 1000;
+
+  let currentSlideIdx = 0;
+  let elapsedBeforePauseMs = 0;
+  let segmentStartPerf = performance.now();
+  let isPaused = false;
+
+  const applySlideFrame = (idx) => {
+    frames.forEach((img, i) => img.classList.toggle('active', i === idx));
+  };
+
+  const renderProgress = (ms) => {
+    const clampedMs = Math.max(0, Math.min(totalDurationMs, ms));
+    const pct = (clampedMs / totalDurationMs) * 100;
+    const curSec = clampedMs / 1000;
+    if (fill) fill.style.width = `${pct}%`;
+    if (thumb) thumb.style.left = `${pct}%`;
+    const formatted = `${formatVideoTime(curSec)} / ${formatVideoTime(totalSec)}`;
+    if (liveTimeEl) liveTimeEl.textContent = formatted;
+    if (scrubTimeEl) scrubTimeEl.textContent = formatted;
+  };
+
+  applySlideFrame(0);
+  if (box) box.classList.remove('is-paused');
+
+  const controller = {
+    rafId: 0,
+    slideTimer: 0,
+    get isPaused() { return isPaused; },
+    pause() {
+      if (isPaused) return;
+      elapsedBeforePauseMs += (performance.now() - segmentStartPerf);
+      isPaused = true;
+      cancelAnimationFrame(controller.rafId);
+      if (box) box.classList.add('is-paused');
+      stopNaturalSpeech();
+    },
+    resume() {
+      if (!isPaused) return;
+      isPaused = false;
+      segmentStartPerf = performance.now();
+      if (box) box.classList.remove('is-paused');
+      controller.rafId = requestAnimationFrame(tick);
+      if (isAudioUnlocked && !isGlobalMuted && globalVolumeLevel > 0) {
+        speakNaturalEnglishDescription(prod);
+      }
+    },
+    seekRatio(ratio) {
+      const clampedRatio = Math.max(0, Math.min(1, ratio));
+      elapsedBeforePauseMs = clampedRatio * totalDurationMs;
+      segmentStartPerf = performance.now();
+      const targetIdx = Math.min(slideCount - 1, Math.floor(elapsedBeforePauseMs / SLIDE_DURATION_MS));
+      if (targetIdx !== currentSlideIdx) {
+        currentSlideIdx = targetIdx;
+        applySlideFrame(currentSlideIdx);
+      }
+      renderProgress(elapsedBeforePauseMs);
+    }
+  };
+
+  function tick(now) {
+    if (activeSlideController !== controller || isPaused) return;
+    let totalElapsed = elapsedBeforePauseMs + (now - segmentStartPerf);
+    if (totalElapsed >= totalDurationMs) {
+      totalElapsed = totalElapsed % totalDurationMs;
+      elapsedBeforePauseMs = totalElapsed;
+      segmentStartPerf = now;
+    }
+    const targetIdx = Math.min(slideCount - 1, Math.floor(totalElapsed / SLIDE_DURATION_MS));
+    if (targetIdx !== currentSlideIdx) {
+      currentSlideIdx = targetIdx;
+      applySlideFrame(currentSlideIdx);
+    }
+    renderProgress(totalElapsed);
+    controller.rafId = requestAnimationFrame(tick);
+  }
+
+  activeSlideController = controller;
+  controller.rafId = requestAnimationFrame(tick);
+
+  if (isAudioUnlocked && !isGlobalMuted && globalVolumeLevel > 0) {
+    speakNaturalEnglishDescription(prod);
+  }
+}
+
 function toggleReelPlayPause(box) {
   if (!box) return;
+  showSoundHudForBox(box);
   const vid = box.querySelector('video');
   const icon = box.querySelector('.reel-center-play-state i');
-  if (!vid) return;
 
-  if (vid.paused) {
-    vid.play().then(() => {
-      box.classList.remove('is-paused');
+  if (vid) {
+    if (vid.paused) {
+      vid.play().then(() => {
+        box.classList.remove('is-paused');
+        if (icon) icon.className = 'fa-solid fa-play';
+        box.classList.remove('pulse-play');
+        void box.offsetWidth;
+        box.classList.add('pulse-play');
+        setTimeout(() => box.classList.remove('pulse-play'), 480);
+      }).catch(() => {});
+    } else {
+      vid.pause();
+      box.classList.add('is-paused');
+      box.classList.remove('pulse-play');
+      if (icon) icon.className = 'fa-solid fa-pause';
+    }
+    return;
+  }
+
+  if (activeSlideController) {
+    if (activeSlideController.isPaused) {
+      activeSlideController.resume();
       if (icon) icon.className = 'fa-solid fa-play';
       box.classList.remove('pulse-play');
       void box.offsetWidth;
       box.classList.add('pulse-play');
       setTimeout(() => box.classList.remove('pulse-play'), 480);
-    }).catch(() => {});
-  } else {
-    vid.pause();
-    box.classList.add('is-paused');
-    box.classList.remove('pulse-play');
-    if (icon) icon.className = 'fa-solid fa-pause';
+    } else {
+      activeSlideController.pause();
+      box.classList.remove('pulse-play');
+      if (icon) icon.className = 'fa-solid fa-pause';
+    }
   }
 }
 
-function setupReelProgressScrubber(box, vid) {
+function setupReelProgressScrubber(box, vid, slideTotalSec = 0) {
   const zone = box.querySelector('.reel-progress-scrubber-zone');
   const fill = box.querySelector('.reel-progress-fill');
   const thumb = box.querySelector('.reel-progress-thumb');
   const timePill = box.querySelector('.reel-scrub-time-pill');
   const timeText = box.querySelector('.reel-scrub-time-text');
-  if (!zone || !vid || !fill) return;
+  const liveTimeText = box.querySelector('.reel-live-time-indicator');
+  if (!zone || !fill) return;
 
   let isScrubbing = false;
   let wasPlayingBeforeScrub = false;
 
-  const updateProgressVisuals = (pct) => {
+  const updateVideoProgressVisuals = (pct) => {
     const clamped = Math.max(0, Math.min(100, pct));
     fill.style.width = `${clamped}%`;
     if (thumb) thumb.style.left = `${clamped}%`;
-    if (timePill) timePill.style.left = `${Math.max(10, Math.min(90, clamped))}%`;
-    if (timeText && isFinite(vid.duration) && vid.duration > 0) {
-      timeText.textContent = formatVideoTime((clamped / 100) * vid.duration);
+    if (timePill) timePill.style.left = `${Math.max(12, Math.min(88, clamped))}%`;
+    if (vid && isFinite(vid.duration) && vid.duration > 0) {
+      const cur = (clamped / 100) * vid.duration;
+      const formatted = `${formatVideoTime(cur)} / ${formatVideoTime(vid.duration)}`;
+      if (timeText) timeText.textContent = formatted;
+      if (liveTimeText) liveTimeText.textContent = formatted;
+    } else if (!vid && slideTotalSec > 0) {
+      const cur = (clamped / 100) * slideTotalSec;
+      const formatted = `${formatVideoTime(cur)} / ${formatVideoTime(slideTotalSec)}`;
+      if (timeText) timeText.textContent = formatted;
+      if (liveTimeText) liveTimeText.textContent = formatted;
     }
   };
 
-  vid.addEventListener('timeupdate', () => {
-    if (isScrubbing || !isFinite(vid.duration) || vid.duration <= 0) return;
-    updateProgressVisuals((vid.currentTime / vid.duration) * 100);
-  });
+  if (vid) {
+    vid.addEventListener('loadedmetadata', () => {
+      if (isFinite(vid.duration) && vid.duration > 0) {
+        updateVideoProgressVisuals((vid.currentTime / vid.duration) * 100);
+      }
+    });
+    vid.addEventListener('timeupdate', () => {
+      if (isScrubbing || !isFinite(vid.duration) || vid.duration <= 0) return;
+      updateVideoProgressVisuals((vid.currentTime / vid.duration) * 100);
+    });
+  }
 
   const seekToClientX = (clientX) => {
     const rect = zone.getBoundingClientRect();
     if (!rect.width) return;
     const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-    updateProgressVisuals(ratio * 100);
-    if (isFinite(vid.duration) && vid.duration > 0) vid.currentTime = ratio * vid.duration;
+    updateVideoProgressVisuals(ratio * 100);
+    if (vid && isFinite(vid.duration) && vid.duration > 0) {
+      vid.currentTime = ratio * vid.duration;
+    } else if (!vid && activeSlideController) {
+      activeSlideController.seekRatio(ratio);
+    }
   };
 
   zone.addEventListener('pointerdown', (e) => {
     e.stopPropagation();
     isScrubbing = true;
     zone.classList.add('is-scrubbing');
-    wasPlayingBeforeScrub = !vid.paused;
-    if (wasPlayingBeforeScrub) vid.pause();
+    if (vid) {
+      wasPlayingBeforeScrub = !vid.paused;
+      if (wasPlayingBeforeScrub) vid.pause();
+    } else if (activeSlideController) {
+      wasPlayingBeforeScrub = !activeSlideController.isPaused;
+      if (wasPlayingBeforeScrub) activeSlideController.pause();
+    }
     if (zone.setPointerCapture && e.pointerId !== undefined) {
       try { zone.setPointerCapture(e.pointerId); } catch (_) {}
     }
@@ -1081,7 +1615,8 @@ function setupReelProgressScrubber(box, vid) {
     isScrubbing = false;
     zone.classList.remove('is-scrubbing');
     if (wasPlayingBeforeScrub) {
-      vid.play().then(() => box.classList.remove('is-paused')).catch(() => {});
+      if (vid) vid.play().then(() => box.classList.remove('is-paused')).catch(() => {});
+      else if (activeSlideController) activeSlideController.resume();
     }
   };
 
@@ -1182,7 +1717,7 @@ function appendReelsBatch(count) {
   if (!wrapper || !list.length) return;
 
   if (renderedReelsCount >= list.length) {
-    activeProductList = activeProductList.concat(shuffleArray(getVideoOnlyList(globalMasterProductsList)));
+    activeProductList = activeProductList.concat(shuffleArray(getWholesaleMediaFeedList(globalMasterProductsList)));
   }
 
   const end = Math.min(renderedReelsCount + count, activeProductList.length);
@@ -1192,23 +1727,38 @@ function appendReelsBatch(count) {
   for (let idx = renderedReelsCount; idx < end; idx++) {
     const p = activeProductList[idx];
     const imgs = extractImages(p);
-    const vidUrl = p.video_url || p.youtube_video || DEMO_VIDEO;
+    const vidUrl = String(p.video_url || p.youtube_video || '').trim();
+    const hasVideo = Boolean(vidUrl);
     const sid = p.seller_id || 'rorraxy-wholesale';
     const cachedInfo = sellerProfileCache[sid];
     const sName = getCleanSellerName(cachedInfo, p);
     const sLetter = getSellerInitial(sName, 'W');
     const sLogo = getValidLogoUrl(cachedInfo, p);
     const isSub = Array.isArray(subs) && subs.includes(sid);
+    const slideTotalSec = Math.max(1, imgs.length) * (SLIDE_DURATION_MS / 1000);
+
+    const mediaVisualHtml = hasVideo
+      ? `<video src="${vidUrl}" poster="${imgs[0]}" ${idx === 0 ? 'autoplay preload="auto"' : 'preload="metadata"'} ${isAudioUnlocked && !isGlobalMuted ? '' : 'muted'} loop playsinline></video>`
+      : `<div class="reel-slideshow-stage">${imgs.map((imgUrl, sIdx) => `<img class="reel-slide-frame ${sIdx === 0 ? 'active' : ''}" src="${imgUrl}" onerror="this.onerror=null;this.src='${FALLBACK_LOGO}'" alt="${String(p.title || 'Wholesale Item').replace(/"/g, '&quot;')}">`).join('')}</div>`;
+
+    const initialTimeStr = hasVideo ? '0:00' : `0:00 / ${formatVideoTime(slideTotalSec)}`;
 
     const card = document.createElement('div');
     card.className = 'reel-card';
     card.dataset.index = idx;
+    card.dataset.hasVideo = hasVideo ? '1' : '0';
 
     card.innerHTML = `
       <div class="reel-media-box" onclick="toggleReelPlayPause(this)">
         <div class="reel-circular-loader"></div>
         <div class="reel-center-play-state"><i class="fa-solid fa-pause"></i></div>
-        <video src="${vidUrl}" poster="${imgs[0]}" ${idx === 0 ? 'autoplay preload="auto"' : 'preload="metadata"'} ${isAudioUnlocked ? '' : 'muted'} loop playsinline></video>
+        <div class="reel-sound-hud" onclick="event.stopPropagation()">
+          <button type="button" class="reel-sound-mute-btn ${isGlobalMuted ? 'is-muted' : ''}" onclick="handleHudMuteToggle(event)" aria-label="Mute or Unmute">
+            <i class="fa-solid ${isGlobalMuted ? 'fa-volume-xmark' : 'fa-volume-high'}"></i>
+          </button>
+          <input type="range" class="reel-sound-slider" min="0" max="1" step="0.05" value="${isGlobalMuted ? 0 : globalVolumeLevel}" oninput="handleHudVolumeInput(event)" aria-label="Volume">
+        </div>
+        ${mediaVisualHtml}
         <div class="reel-bottom-dock">
           <div class="reel-middle-controls-row">
             <div class="reel-bottom-price-overlay" onclick="event.stopPropagation();openBuyPreviewByIndex(${idx}, event)">
@@ -1229,13 +1779,14 @@ function appendReelsBatch(count) {
             <button type="button" class="reel-bottom-sub-btn" onclick="event.stopPropagation();subscribeFromBottomBar(event, ${idx})">SUBSCRIBE</button>
           </div>
         </div>
-        <div class="reel-progress-scrubber-zone" aria-label="Seek Video">
+        <div class="reel-progress-scrubber-zone" aria-label="Seek Media">
+          <span class="reel-live-time-indicator">${initialTimeStr}</span>
           <div class="reel-progress-track">
             <div class="reel-progress-fill"></div>
             <div class="reel-progress-thumb"></div>
           </div>
           <div class="reel-scrub-time-pill">
-            <span class="reel-scrub-time-text">0:00</span>
+            <span class="reel-scrub-time-text">${initialTimeStr}</span>
           </div>
         </div>
       </div>
@@ -1244,6 +1795,7 @@ function appendReelsBatch(count) {
     const box = card.querySelector('.reel-media-box');
     const vid = card.querySelector('video');
     if (vid && box) {
+      vid.volume = globalVolumeLevel;
       vid.addEventListener('waiting', () => { if (Number(card.dataset.index) === currentReelIndex) box.classList.add('is-buffering'); });
       vid.addEventListener('playing', () => { box.classList.remove('is-buffering', 'is-paused'); });
       vid.addEventListener('canplay', () => box.classList.remove('is-buffering'));
@@ -1251,7 +1803,9 @@ function appendReelsBatch(count) {
         box.classList.remove('is-buffering');
         if (vid.src !== DEMO_VIDEO) { vid.src = DEMO_VIDEO; vid.load(); }
       }, { once: true });
-      setupReelProgressScrubber(box, vid);
+      setupReelProgressScrubber(box, vid, 0);
+    } else if (box) {
+      setupReelProgressScrubber(box, null, slideTotalSec);
     }
 
     frag.appendChild(card);
@@ -1264,6 +1818,8 @@ function appendReelsBatch(count) {
 function openReelsModal(startIdx = 0) {
   const wrapper = $('reelModalWrapperBody');
   if (!wrapper) return;
+  stopActiveSlideshow();
+  stopNaturalSpeech();
   gridRenderingActive = false;
   $('appContainer')?.classList.remove('active-grid');
   $('galleryFloatingBackBar')?.classList.remove('visible');
@@ -1271,7 +1827,7 @@ function openReelsModal(startIdx = 0) {
   $('fixedGlobalActionsBar')?.classList.remove('clean-hidden');
   if ($('desktopReelNav')) $('desktopReelNav').style.display = 'flex';
 
-  activeProductList = getVideoOnlyList(activeProductList.length ? activeProductList : globalMasterProductsList);
+  activeProductList = getWholesaleMediaFeedList(activeProductList.length ? activeProductList : globalMasterProductsList);
   if (window._reelObs) window._reelObs.disconnect();
 
   window._reelObs = new IntersectionObserver((entries) => {
@@ -1297,19 +1853,25 @@ function openReelsModal(startIdx = 0) {
 
 function activateReelAtIndex(idx) {
   currentReelIndex = idx;
+  stopActiveSlideshow();
+  stopNaturalSpeech();
+
   const wrapper = $('reelModalWrapperBody');
+  const prod = activeProductList[idx];
+
   if (wrapper) {
     wrapper.querySelectorAll('video').forEach(v => {
       const box = v.closest('.reel-media-box');
       const cardIdx = Number(v.closest('.reel-card')?.dataset.index);
       if (cardIdx === idx) {
         v.preload = 'auto';
-        v.muted = !isAudioUnlocked;
+        v.muted = !isAudioUnlocked || isGlobalMuted;
+        v.volume = globalVolumeLevel;
         const playPromise = v.play();
         if (playPromise && typeof playPromise.then === 'function') {
           playPromise.then(() => {
             box?.classList.remove('is-buffering', 'is-paused');
-            if (!isAudioUnlocked) {
+            if (!isAudioUnlocked && !isGlobalMuted) {
               v.muted = false;
               if (!v.paused) isAudioUnlocked = true;
               else { v.muted = true; v.play().catch(() => {}); }
@@ -1329,8 +1891,13 @@ function activateReelAtIndex(idx) {
         else v.preload = 'none';
       }
     });
+
+    const activeCard = wrapper.querySelector(`.reel-card[data-index="${idx}"]`);
+    if (activeCard && activeCard.dataset.hasVideo === '0' && prod) {
+      startSlideshowForCard(activeCard, prod);
+    }
   }
-  const prod = activeProductList[idx];
+
   if (prod) {
     syncRightSellerAvatar(prod);
     recordProductView(prod);
@@ -1340,16 +1907,36 @@ function activateReelAtIndex(idx) {
 
 function unlockReelAudioOnFirstGesture() {
   if (isAudioUnlocked) return;
-  const activeVid = document.querySelector(`.reel-card[data-index="${currentReelIndex}"] video`);
-  if (!activeVid) return;
-  activeVid.muted = false;
-  activeVid.volume = 1;
-  activeVid.play().then(() => {
-    isAudioUnlocked = true;
-    ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(evt =>
-      window.removeEventListener(evt, unlockReelAudioOnFirstGesture, true)
-    );
-  }).catch(() => { activeVid.muted = true; });
+  isAudioUnlocked = true;
+  resolveBestNaturalFemaleVoice();
+
+  if (!window._rorraxyAudioCtx) {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) window._rorraxyAudioCtx = new AudioCtx();
+    } catch (_) {}
+  }
+  if (window._rorraxyAudioCtx && window._rorraxyAudioCtx.state === 'suspended') {
+    window._rorraxyAudioCtx.resume().catch(() => {});
+  }
+
+  const activeCard = document.querySelector(`.reel-card[data-index="${currentReelIndex}"]`);
+  const activeVid = activeCard?.querySelector('video');
+  const activeProd = activeProductList[currentReelIndex];
+
+  if (activeVid) {
+    activeVid.muted = isGlobalMuted;
+    activeVid.volume = globalVolumeLevel;
+    activeVid.play().catch(() => { activeVid.muted = true; });
+  } else if (activeProd && !isGlobalMuted) {
+    speakNaturalEnglishDescription(activeProd);
+  }
+
+  ['pointerdown', 'touchstart', 'click', 'keydown', 'wheel'].forEach(evt =>
+    window.removeEventListener(evt, unlockReelAudioOnFirstGesture, true)
+  );
+  const wrapper = $('reelModalWrapperBody');
+  if (wrapper) wrapper.removeEventListener('scroll', unlockReelAudioOnFirstGesture, true);
 }
 
 function recordProductView(prod) {
@@ -1554,6 +2141,7 @@ function removeSavedItem(pid) {
 function closeSavedGalleryModal() { $('savedGalleryOverlay').style.display = 'none'; }
 
 function prepareGalleryView() {
+  stopActiveSlideshow(); stopNaturalSpeech();
   closeBuyPreview(); closeSellerProfileModal(); closeSavedGalleryModal();
   $('inboxHubOverlay').style.display = 'none'; $('cartDrawerOverlay').style.display = 'none'; $('categoryTransparentOverlay').style.display = 'none';
   $('reelModalOverlay')?.classList.add('hidden-reels'); $('fixedGlobalActionsBar')?.classList.add('clean-hidden');
@@ -1714,7 +2302,7 @@ function openProductInReels(pid) {
   const cat = String(target.category || '').toLowerCase();
   const related = globalMasterProductsList.filter(p => String(p.id || p.product_id) !== String(target.id || target.product_id) && String(p.category || '').toLowerCase() === cat);
   const others = globalMasterProductsList.filter(p => String(p.id || p.product_id) !== String(target.id || target.product_id) && String(p.category || '').toLowerCase() !== cat);
-  activeProductList = getVideoOnlyList([target, ...shuffleArray(related), ...shuffleArray(others)]);
+  activeProductList = getWholesaleMediaFeedList([target, ...shuffleArray(related), ...shuffleArray(others)]);
   openReelsModal(0);
 }
 
@@ -1745,28 +2333,163 @@ function openProductDetailsPopup(e) {
 
 function closeProductDetailsPopup() { if ($('productDetailsPopupOverlay')) $('productDetailsPopupOverlay').style.display = 'none'; }
 
-function setOrderTierMode(mode) {
-  selectedOrderTierMode = mode === 'bulk' ? 'bulk' : 'sample';
-  document.querySelectorAll('.order-mode-pill').forEach(el => {
-    el.classList.toggle('active', el.dataset.tierMode === selectedOrderTierMode);
-  });
-  const btn = $('addWholesaleCartBtn');
-  if (btn && currentModalProduct) {
-    const { samplePrice, tier1Qty, tier100Price } = getWholesalePricing(currentModalProduct);
-    btn.textContent = selectedOrderTierMode === 'sample'
-      ? `ADD SAMPLE (1 PC • ${fmtUSD(samplePrice)} FREE SHIPPING)`
-      : `ADD BULK ORDER (${tier1Qty}+ PCS • ${fmtUSD(tier100Price)}/PC)`;
+/* Direct Customize Chat Routing with Selected Wholesale Product Image & Details */
+function openMoreCustomizeDirect(e) {
+  if (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    triggerClickParticles(e, 'order');
   }
+  const prod = currentModalProduct || activeProductList[currentReelIndex] || globalMasterProductsList[0];
+  if (!prod) return;
+
+  const chosenImg = (selectedVariantsList && selectedVariantsList[0]) || extractImages(prod)[0] || FALLBACK_LOGO;
+  const pid = String(prod.id || prod.product_id || '201');
+  const title = String(prod.title || 'Wholesale Bulk Item').trim();
+  const sku = getSku(prod);
+  const noteEl = $('orderCustomNoteInput');
+  const rawNote = (noteEl?.value || persistentCustomNote || '').trim();
+  const safeNote = validateCustomSizeNoteInput(rawNote).valid ? rawNote : '';
+
+  try {
+    sessionStorage.setItem('rorraxy_customize_product', JSON.stringify({
+      pid,
+      title,
+      sku,
+      img: chosenImg,
+      note: safeNote,
+      mode: 'wholesale',
+      ts: Date.now()
+    }));
+  } catch (_) {}
+
+  const targetUrl = new URL(DIRECT_CUSTOMIZE_CHAT_URL);
+  targetUrl.searchParams.set('customize', '1');
+  targetUrl.searchParams.set('mode', 'wholesale');
+  targetUrl.searchParams.set('pid', pid);
+  targetUrl.searchParams.set('title', title);
+  if (sku) targetUrl.searchParams.set('sku', sku);
+  if (chosenImg) targetUrl.searchParams.set('img', chosenImg);
+  if (safeNote) targetUrl.searchParams.set('note', safeNote);
+
+  showSoftToast('Opening More Customize Direct...');
+  window.location.href = targetUrl.toString();
+}
+
+/* Strict Custom Size & Note Guard: Blocks Links, Emails, Country Codes & Phone Numbers */
+function validateCustomSizeNoteInput(rawValue) {
+  const val = String(rawValue || '').trim();
+  if (!val) return { valid: true, reason: '' };
+
+  if (LINK_OR_SOCIAL_PATTERN.test(val)) {
+    return { valid: false, reason: 'Links, social handles or URLs are not allowed in custom size/note.' };
+  }
+  if (EMAIL_PATTERN.test(val)) {
+    return { valid: false, reason: 'Email addresses are not allowed in custom size/note.' };
+  }
+  if (BLOCKED_COUNTRY_CODES_PATTERN.test(val) || PHONE_DIGITS_PATTERN.test(val)) {
+    return { valid: false, reason: 'Phone numbers or country codes are not allowed. Enter size or note only.' };
+  }
+  return { valid: true, reason: '' };
+}
+
+function handleCustomNoteLiveInput(el) {
+  const errEl = $('customNoteGuardMsg');
+  if (!el) return;
+  const check = validateCustomSizeNoteInput(el.value);
+  if (!check.valid) {
+    if (errEl) errEl.textContent = check.reason;
+  } else {
+    if (errEl) errEl.textContent = '';
+    persistentCustomNote = el.value.trim();
+  }
+}
+
+function getUnitPriceForQty(product, mode, qty) {
+  const { samplePrice, tier1Qty, tier100Price, tier2Qty, tier300Price } = getWholesalePricing(product);
+  const safeQty = Math.max(1, parseInt(qty, 10) || 1);
+  if (mode === 'sample' && safeQty === 1) return samplePrice;
+  if (safeQty >= tier2Qty) return tier300Price;
+  if (safeQty >= tier1Qty) return tier100Price;
+  return mode === 'sample' ? samplePrice : tier100Price;
+}
+
+function syncOrderQtyDisplay() {
+  if (!currentModalProduct) return;
+  const { tier1Qty, tier2Qty } = getWholesalePricing(currentModalProduct);
+  const readout = $('orderQtyReadout');
+  if (readout) readout.textContent = `${selectedOrderQty} PCS`;
+
+  document.querySelectorAll('.order-mode-pill').forEach(el => {
+    const m = el.dataset.tierMode;
+    let isAct = false;
+    if (m === 'sample') isAct = selectedOrderTierMode === 'sample' && selectedOrderQty === 1;
+    else if (m === 'tier1') isAct = selectedOrderQty >= tier1Qty && selectedOrderQty < tier2Qty;
+    else if (m === 'tier2') isAct = selectedOrderQty >= tier2Qty;
+    el.classList.toggle('active', isAct);
+  });
+
+  const summaryEl = $('bulkOrderSummaryCaption');
+  if (summaryEl) {
+    const unitP = getUnitPriceForQty(currentModalProduct, selectedOrderTierMode, selectedOrderQty);
+    const totalP = unitP * selectedOrderQty;
+    const isSample = selectedOrderQty === 1 && selectedOrderTierMode === 'sample';
+    summaryEl.innerHTML = `
+      <span class="bulk-order-summary-qty">${selectedOrderQty} PCS</span>
+      <span class="bulk-order-summary-sep">•</span>
+      <span class="bulk-order-summary-total">${fmtUSD(totalP)}</span>
+      <span class="bulk-order-summary-sep">•</span>
+      <span class="${isSample ? 'bulk-order-summary-free' : 'bulk-order-summary-qty'}">${isSample ? 'FREE SHIPPING' : `${fmtUSD(unitP)} / PC`}</span>
+    `;
+  }
+
+  const btn = $('addWholesaleCartBtn');
+  if (btn) {
+    btn.textContent = 'ADD BULK ORDER';
+  }
+}
+
+function setOrderTierMode(mode) {
+  if (!currentModalProduct) return;
+  const { tier1Qty, tier2Qty } = getWholesalePricing(currentModalProduct);
+  if (mode === 'sample') {
+    selectedOrderTierMode = 'sample';
+    selectedOrderQty = 1;
+  } else if (mode === 'tier1') {
+    selectedOrderTierMode = 'tier1';
+    selectedOrderQty = tier1Qty;
+  } else if (mode === 'tier2') {
+    selectedOrderTierMode = 'tier2';
+    selectedOrderQty = tier2Qty;
+  }
+  syncOrderQtyDisplay();
+}
+
+function stepOrderQuantity(delta) {
+  if (!currentModalProduct) return;
+  const { tier1Qty, tier2Qty } = getWholesalePricing(currentModalProduct);
+  const step = selectedOrderQty >= tier1Qty ? 50 : (delta > 0 ? (tier1Qty - 1) : 1);
+  let nextQty = selectedOrderQty + (delta > 0 ? step : -step);
+  if (nextQty < 1) nextQty = 1;
+  if (delta < 0 && selectedOrderQty > tier1Qty && nextQty < tier1Qty) nextQty = tier1Qty;
+  if (delta < 0 && selectedOrderQty >= tier1Qty && nextQty < tier1Qty) nextQty = 1;
+
+  selectedOrderQty = nextQty;
+  if (selectedOrderQty === 1) selectedOrderTierMode = 'sample';
+  else if (selectedOrderQty >= tier2Qty) selectedOrderTierMode = 'tier2';
+  else selectedOrderTierMode = 'tier1';
+  syncOrderQtyDisplay();
 }
 
 function openBuyPreviewModal(product) {
   if (!product) return;
   currentModalProduct = product;
   selectedOrderTierMode = 'sample';
+  selectedOrderQty = 1;
   const imgs = extractImages(product);
   selectedVariantsList = [imgs[0]];
   const sku = getSku(product);
-  const { samplePrice, tier1Qty, tier100Price } = getWholesalePricing(product);
+  const { samplePrice, tier1Qty, tier100Price, tier2Qty, tier300Price } = getWholesalePricing(product);
 
   const imgsHtml = imgs.map((img, i) => {
     const safe = escapeJsStr(img);
@@ -1774,17 +2497,15 @@ function openBuyPreviewModal(product) {
   }).join('');
 
   $('buyPreviewModalContent').innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;">
-      <span style="font-size:0.94rem;font-weight:800;background:var(--gold);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">SAMPLE &amp; BULK ORDER</span>
-      <button type="button" onclick="closeBuyPreview()" style="background:rgba(255,255,255,0.1);color:#fff;width:30px;height:30px;border-radius:50%;font-size:1.2rem;cursor:pointer;">×</button>
-    </div>
-    <div style="background:var(--surface);padding:16px 12px 10px 12px;border-radius:14px;display:flex;flex-direction:column;gap:8px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <span style="font-size:0.68rem;font-weight:800;background:var(--gold);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">TIER PRICING (BULK MOQ: ${tier1Qty} PCS)</span>
-        ${sku ? `<span style="font-size:0.68rem;font-weight:800;color:#ffffff;">SKU: ${sku}</span>` : ''}
+    <div class="buy-order-header-row">
+      <div class="buy-order-header-shimmer">
+        <span class="buy-order-header-title">BULK ORDER</span>
       </div>
-      ${wholesaleTiersHtml(product)}
-      <div style="display:flex;justify-content:flex-end;">
+      <button type="button" class="buy-order-close-btn" onclick="closeBuyPreview()">×</button>
+    </div>
+    <div style="background:var(--surface);padding:10px 12px;border-radius:14px;display:flex;flex-direction:column;gap:8px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        ${sku ? `<span style="font-size:0.68rem;font-weight:800;color:#ffffff;">SKU: ${sku}</span>` : '<span></span>'}
         <button type="button" class="product-details-toggle-btn" onclick="openProductDetailsPopup(event)">
           <i class="fa-solid fa-sparkles"></i>
           <span>PRODUCT DETAILS</span>
@@ -1793,12 +2514,27 @@ function openBuyPreviewModal(product) {
     </div>
     <div class="order-mode-selector">
       <div class="order-mode-pill active" data-tier-mode="sample" onclick="setOrderTierMode('sample')">
-        <strong>1 SAMPLE (${fmtUSD(samplePrice)})</strong>
-        <span><i class="fa-solid fa-truck-fast"></i> FREE SHIPPING</span>
+        <span class="tier-pill-head">SAMPLE / 1</span>
+        <span class="tier-pill-price">${fmtUSD(samplePrice)}</span>
+        <span class="tier-pill-ship"><i class="fa-solid fa-truck-fast"></i> FREE SHIPPING</span>
       </div>
-      <div class="order-mode-pill" data-tier-mode="bulk" onclick="setOrderTierMode('bulk')">
-        <strong>BULK ${tier1Qty}+ (${fmtUSD(tier100Price)})</strong>
-        <span style="color:#fcf6ba;">FACTORY WHOLESALE</span>
+      <div class="order-mode-pill" data-tier-mode="tier1" onclick="setOrderTierMode('tier1')">
+        <span class="tier-pill-head">${tier1Qty} / PCS</span>
+        <span class="tier-pill-price">${fmtUSD(tier100Price)}</span>
+        <span class="tier-pill-sub">WHOLESALE TIER</span>
+      </div>
+      <div class="order-mode-pill" data-tier-mode="tier2" onclick="setOrderTierMode('tier2')">
+        <span class="tier-pill-head">${tier2Qty} / PCS</span>
+        <span class="tier-pill-price">${fmtUSD(tier300Price)}</span>
+        <span class="tier-pill-sub">FACTORY TIER</span>
+      </div>
+    </div>
+    <div class="order-qty-stepper-bar">
+      <span class="order-qty-label">ORDER QUANTITY</span>
+      <div class="order-qty-controls">
+        <button type="button" class="qty-step-btn" onclick="stepOrderQuantity(-1)" aria-label="Decrease Quantity"><i class="fa-solid fa-minus"></i></button>
+        <span class="qty-value-readout" id="orderQtyReadout">1 PCS</span>
+        <button type="button" class="qty-step-btn" onclick="stepOrderQuantity(1)" aria-label="Increase Quantity"><i class="fa-solid fa-plus"></i></button>
       </div>
     </div>
     <div class="variant-selection-bar">
@@ -1807,13 +2543,25 @@ function openBuyPreviewModal(product) {
     </div>
     <div class="preview-horizontal-scroll" id="variantGrid">${imgsHtml}</div>
     <div>
-      <label style="font-size:0.68rem;font-weight:800;background:var(--gold);-webkit-background-clip:text;-webkit-text-fill-color:transparent;display:block;margin-bottom:5px;">BULK QUANTITY / OEM LOGO NOTE</label>
-      <textarea id="orderCustomNoteInput" class="soft-textarea" rows="3" placeholder="Specify bulk quantity, custom branding, packaging or shipping note...">${persistentCustomNote}</textarea>
+      <label style="font-size:0.68rem;font-weight:800;background:var(--gold);-webkit-background-clip:text;-webkit-text-fill-color:transparent;display:block;margin-bottom:5px;">CUSTOM SIZE / NOTE</label>
+      <textarea id="orderCustomNoteInput" class="soft-textarea" rows="3" oninput="handleCustomNoteLiveInput(this)" placeholder="Enter custom size or note...">${persistentCustomNote}</textarea>
+      <div id="customNoteGuardMsg" class="custom-note-guard-msg"></div>
     </div>
-    <button type="button" id="addWholesaleCartBtn" class="confirm-order-shimmer-btn" style="width:100%;" onclick="selectToWholesaleCart(event)">ADD SAMPLE (1 PC • ${fmtUSD(samplePrice)} FREE SHIPPING)</button>
+    <div style="display:flex;flex-direction:column;gap:4px;">
+      <div id="bulkOrderSummaryCaption" class="bulk-order-summary-caption">
+        <span class="bulk-order-summary-qty">1 PCS</span>
+        <span class="bulk-order-summary-sep">•</span>
+        <span class="bulk-order-summary-total">${fmtUSD(samplePrice)}</span>
+        <span class="bulk-order-summary-sep">•</span>
+        <span class="bulk-order-summary-free">FREE SHIPPING</span>
+      </div>
+      <button type="button" id="addWholesaleCartBtn" class="confirm-order-shimmer-btn" style="width:100%;" onclick="selectToWholesaleCart(event)">ADD BULK ORDER</button>
+    </div>
+    <button type="button" class="customize-direct-btn" onclick="openMoreCustomizeDirect(event)">More Customize Direct</button>
     <div style="text-align:center;"><button type="button" class="shimmer-back-home-btn" onclick="handleHomeToggle()"><i class="fa-solid fa-arrow-left"></i> HOME</button></div>
   `;
   $('buyPreviewOverlay').style.display = 'flex';
+  syncOrderQtyDisplay();
   updateBottomNavActiveState();
 }
 
@@ -1841,8 +2589,9 @@ function clearVariants() {
 
 function closeBuyPreview() {
   closeProductDetailsPopup();
-  const n = $('orderCustomNoteInput')?.value?.trim();
-  if (n) persistentCustomNote = n;
+  const noteEl = $('orderCustomNoteInput');
+  const n = noteEl?.value?.trim();
+  if (n && validateCustomSizeNoteInput(n).valid) persistentCustomNote = n;
   $('buyPreviewOverlay').style.display = 'none';
   updateBottomNavActiveState();
 }
@@ -1851,11 +2600,19 @@ function selectToWholesaleCart(e) {
   const prod = currentModalProduct;
   if (!prod) return;
   const note = ($('orderCustomNoteInput')?.value || '').trim();
+  const check = validateCustomSizeNoteInput(note);
+  if (!check.valid) {
+    const errEl = $('customNoteGuardMsg');
+    if (errEl) errEl.textContent = check.reason;
+    showSoftToast(check.reason);
+    $('orderCustomNoteInput')?.focus();
+    return;
+  }
   if (note) persistentCustomNote = note;
-  const { samplePrice, tier1Qty, tier100Price, tier300Price } = getWholesalePricing(prod);
-  const isSample = selectedOrderTierMode === 'sample';
-  const unitPrice = isSample ? samplePrice : tier100Price;
-  const addQty = isSample ? 1 : tier1Qty;
+  const { samplePrice, tier1Qty, tier100Price, tier2Qty, tier300Price } = getWholesalePricing(prod);
+  const addQty = Math.max(1, parseInt(selectedOrderQty, 10) || 1);
+  const isSample = addQty === 1 && selectedOrderTierMode === 'sample';
+  const unitPrice = getUnitPriceForQty(prod, selectedOrderTierMode, addQty);
 
   const cart = safeJsonParse(WHOLESALE_CART_KEY, []);
   const chosen = selectedVariantsList.length ? selectedVariantsList : [extractImages(prod)[0]];
@@ -1868,7 +2625,7 @@ function selectToWholesaleCart(e) {
       Boolean(i.isSample) === isSample &&
       (i.note || '') === note
     );
-    if (found) found.qty = (parseInt(found.qty, 10) || addQty) + addQty;
+    if (found) found.qty = (parseInt(found.qty, 10) || 0) + addQty;
     else cart.push({
       productId: String(prod.id || prod.product_id || '201'),
       sellerId: prod.seller_id || 'rorraxy-wholesale',
@@ -1886,6 +2643,7 @@ function selectToWholesaleCart(e) {
       price_100: tier100Price,
       price_300: tier300Price,
       moq: tier1Qty,
+      tier2_qty: tier2Qty,
       price_bdt: Math.round(unitPrice * USD_TO_BDT_RATE),
       bdt_rate: USD_TO_BDT_RATE,
       qty: addQty,
@@ -1895,9 +2653,10 @@ function selectToWholesaleCart(e) {
   });
 
   safeStorageSet(WHOLESALE_CART_KEY, cart);
+  playLuxuryCartChimeSound();
   animateCoinToCart(e);
   closeBuyPreview();
-  showSoftToast(isSample ? 'Sample (1 pc • Free Shipping) Added!' : `Added (${tier1Qty} MOQ) to Wholesale Cart!`);
+  showSoftToast(isSample ? 'Sample Added (Free Shipping)!' : `Added ${addQty} PCS to Wholesale Cart!`);
 }
 
 function animateCoinToCart(e) {
@@ -1975,7 +2734,7 @@ function selectWholesaleCategory(key, label) {
   $('categoryTransparentOverlay').style.display = 'none';
   const normalized = key.replace(/-/g, ' ');
   const matched = globalMasterProductsList.filter(p => `${p.category || ''} ${p.title || ''} ${p.description || ''} ${p.material || ''}`.toLowerCase().includes(normalized));
-  activeProductList = getVideoOnlyList(matched.length ? matched : globalMasterProductsList);
+  activeProductList = getWholesaleMediaFeedList(matched.length ? matched : globalMasterProductsList);
   showSoftToast(label);
   openReelsModal(0);
 }
@@ -2016,7 +2775,7 @@ function handleHomeToggle() {
   $('inboxHubOverlay').style.display = 'none'; $('cartDrawerOverlay').style.display = 'none'; $('categoryTransparentOverlay').style.display = 'none';
   closeBuyPreview(); closeSellerProfileModal(); closeSavedGalleryModal();
   $('appContainer')?.classList.remove('active-grid'); $('galleryFloatingBackBar')?.classList.remove('visible');
-  activeProductList = shuffleArray(getVideoOnlyList(globalMasterProductsList));
+  activeProductList = shuffleArray(getWholesaleMediaFeedList(globalMasterProductsList));
   openReelsModal(0);
 }
 
@@ -2030,9 +2789,12 @@ function navigateReelStep(dir) {
 
 function toggleWorldPortal() {
   showSoftToast('Exploring rorraxy World...');
-  if (window.location.protocol.startsWith('http') && !window.location.hostname.includes('usercontent') && !window.location.hostname.includes('webcontainer')) {
-    window.location.href = '/world.html';
-  }
+  try {
+    const host = String(window.location.hostname || '');
+    if (window.location.protocol.startsWith('http') && !host.includes('usercontent') && !host.includes('webcontainer') && !host.includes('scf.usercontent')) {
+      window.location.href = '/world.html';
+    }
+  } catch (_) {}
 }
 
 function updateBottomNavActiveState() {
@@ -2055,14 +2817,42 @@ function toggleReelSearchBox(e) {
   if (!sb.classList.contains('search-hidden')) $('floatingSearchInput')?.focus();
 }
 
+function formatCompactLikeCount(val) {
+  const n = Math.max(0, parseInt(val, 10) || 0);
+  if (n >= 1000000) return `${(n / 1000000).toFixed(n % 1000000 === 0 ? 0 : 1)}M`;
+  if (n >= 1000) return `${(n / 1000).toFixed(n % 1000 === 0 ? 0 : 1)}K`;
+  return String(n);
+}
+
+function getBaseLikeCounterForProduct(p) {
+  const manualOverride = parseInt(p?.manual_like_count ?? p?.like_base ?? 0, 10);
+  if (manualOverride > 0) return manualOverride;
+
+  const apiLikes = parseInt(p?.like_count, 10);
+  if (apiLikes > 0) return apiLikes;
+
+  const pidStr = String(p?.id || p?.product_id || '201');
+  let hash = 0;
+  for (let i = 0; i < pidStr.length; i++) {
+    hash = ((hash * 31) + pidStr.charCodeAt(i)) >>> 0;
+  }
+  return MANUAL_LIKE_MILESTONES[hash % MANUAL_LIKE_MILESTONES.length];
+}
+
 function updateSideActionsState() {
   const p = activeProductList[currentReelIndex] || globalMasterProductsList[0];
   if (!p) return;
   const id = String(p.id || p.product_id || '201');
-  const liked = localStorage.getItem(`rorraxy_ws_like_${id}`) === 'true';
-  $('sideLoveActionBtn')?.classList.toggle('liked-active', liked);
-  const count = (parseInt(p.like_count, 10) || 12400) + (liked ? 1 : 0);
-  if ($('sideLoveCountText')) $('sideLoveCountText').textContent = count >= 1000 ? `${(count / 1000).toFixed(1)}K` : String(count);
+  const likeMeta = safeJsonParse(`rorraxy_ws_like_meta_${id}`, null);
+  const lastLikedAt = Number(likeMeta?.ts || 0);
+  const cooldownActive = lastLikedAt > 0 && (Date.now() - lastLikedAt) < LIKE_COOLDOWN_MS;
+  const liked = Boolean(likeMeta?.liked || localStorage.getItem(`rorraxy_ws_like_${id}`) === 'true');
+
+  $('sideLoveActionBtn')?.classList.toggle('liked-active', liked || cooldownActive);
+  const baseCount = getBaseLikeCounterForProduct(p);
+  const totalCount = baseCount + (liked ? 1 : 0);
+  if ($('sideLoveCountText')) $('sideLoveCountText').textContent = formatCompactLikeCount(totalCount);
+
   const saved = safeJsonParse(WHOLESALE_SAVED_KEY, []);
   $('sideSaveActionBtn')?.classList.toggle('active', Array.isArray(saved) && saved.some(x => String(x.id || x.product_id) === id));
 }
@@ -2084,10 +2874,35 @@ function handleWholesaleAction(e, kind) {
   if (!p) return;
   const id = String(p.id || p.product_id || '201');
   if (kind === 'like') {
-    const nextLiked = localStorage.getItem(`rorraxy_ws_like_${id}`) !== 'true';
+    const metaKey = `rorraxy_ws_like_meta_${id}`;
+    const currentMeta = safeJsonParse(metaKey, { liked: false, ts: 0 });
+    const now = Date.now();
+    const remainingMs = LIKE_COOLDOWN_MS - (now - Number(currentMeta.ts || 0));
+
+    if (Number(currentMeta.ts || 0) > 0 && remainingMs > 0) {
+      const hrs = Math.max(1, Math.ceil(remainingMs / (60 * 60 * 1000)));
+      showSoftToast(`Once every 24h (${hrs}h left)`);
+      updateSideActionsState();
+      return;
+    }
+
+    const nextLiked = !currentMeta.liked;
+    safeStorageSet(metaKey, { liked: nextLiked, ts: now });
     safeStorageSet(`rorraxy_ws_like_${id}`, String(nextLiked));
     if (nextLiked) triggerClickParticles(e, 'like');
     updateSideActionsState();
+
+    fetch('/api/products', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        id,
+        seller_id: p.seller_id || 'rorraxy-wholesale',
+        action: nextLiked ? 'like' : 'unlike',
+        like_delta: nextLiked ? 1 : -1,
+        liked_at: now
+      })
+    }).catch(() => {});
   } else if (kind === 'save') {
     const saved = safeJsonParse(WHOLESALE_SAVED_KEY, []);
     if (!saved.some(x => String(x.id || x.product_id) === id)) {
@@ -2196,7 +3011,7 @@ async function loadWholesaleProducts(isManualRefresh = false, isSilentBackground
     const items = Array.isArray(rawCache) ? rawCache : (Array.isArray(rawCache?.items) ? rawCache.items : []);
     if (items.length) {
       globalMasterProductsList = items;
-      activeProductList = shuffleArray(getVideoOnlyList(globalMasterProductsList));
+      activeProductList = shuffleArray(getWholesaleMediaFeedList(globalMasterProductsList));
       openReelsModal(0);
       renderedFromCache = true;
     } else {
@@ -2245,7 +3060,7 @@ async function loadWholesaleProducts(isManualRefresh = false, isSilentBackground
 
     if (isSilentBackground) {
       if (newItems.length) {
-        const newVids = getVideoOnlyList(newItems);
+        const newVids = getWholesaleMediaFeedList(newItems);
         const insertAt = Math.min(currentReelIndex + 1, activeProductList.length);
         activeProductList.splice(insertAt, 0, ...newVids);
         if (renderedReelsCount > insertAt) {
@@ -2262,7 +3077,7 @@ async function loadWholesaleProducts(isManualRefresh = false, isSilentBackground
     }
 
     if (!renderedFromCache || prevSignature !== nextSignature || isManualRefresh) {
-      activeProductList = isManualRefresh ? getVideoOnlyList(finalList) : shuffleArray(getVideoOnlyList(finalList));
+      activeProductList = isManualRefresh ? getWholesaleMediaFeedList(finalList) : shuffleArray(getWholesaleMediaFeedList(finalList));
       openReelsModal(0);
       if (isManualRefresh) showSoftToast('Latest wholesale products & prices synced!');
     }
@@ -2278,9 +3093,11 @@ window.addEventListener('DOMContentLoaded', () => {
   safeStorageSet('rorraxy_active_platform', 'wholesale');
   getActiveAffiliateId();
 
-  ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(evt =>
+  ['pointerdown', 'touchstart', 'click', 'keydown', 'wheel'].forEach(evt =>
     window.addEventListener(evt, unlockReelAudioOnFirstGesture, { capture: true, passive: true })
   );
+  const wrapper = $('reelModalWrapperBody');
+  if (wrapper) wrapper.addEventListener('scroll', unlockReelAudioOnFirstGesture, { capture: true, passive: true });
 
   syncCartBadges();
   initPullToRefreshReels();
