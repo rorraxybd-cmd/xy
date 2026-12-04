@@ -178,21 +178,80 @@ header.app-header {
   100% { opacity: 0; transform: translate(-50%, -50%) scale(1.22); }
 }
 
-/* Smooth 9:16 Image Slideshow Layer */
+/* Cinematic Smooth 9:16 Luxury Slideshow Layer (No Voice, Pure Visual Motion) */
 .reel-slideshow-stage {
   position: relative; width: 100%; height: 100%; overflow: hidden; background: #000000;
 }
-.reel-slide-frame {
-  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;
-  opacity: 0; transform: scale(1.035);
-  transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 4.4s ease-out;
-  will-change: opacity, transform; pointer-events: none;
+.reel-slideshow-stage::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 4;
+  background: linear-gradient(180deg, rgba(0,0,0,0.34) 0%, rgba(0,0,0,0) 24%, rgba(0,0,0,0) 64%, rgba(0,0,0,0.72) 100%);
 }
-.reel-slide-frame.active {
-  opacity: 1; transform: scale(1); z-index: 2;
+.reel-slide-layer {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  opacity: 0; z-index: 1; pointer-events: none;
+  transition: opacity 1.05s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity;
+}
+.reel-slide-layer.is-exiting {
+  opacity: 0; z-index: 1;
+}
+.reel-slide-layer.active {
+  opacity: 1; z-index: 2;
+}
+.reel-slide-bg-blur {
+  position: absolute; inset: -14px; width: calc(100% + 28px); height: calc(100% + 28px);
+  object-fit: cover; filter: blur(22px) brightness(0.48) saturate(1.2);
+  transform: scale(1.08); pointer-events: none;
+}
+.reel-slide-frame {
+  position: relative; z-index: 2; width: 100%; height: 100%; object-fit: cover; display: block;
+  transform: scale(1.08) translate3d(0, 0, 0);
+  transition: transform 4.6s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform; pointer-events: none;
+}
+.reel-slide-layer.motion-zoom-in .reel-slide-frame {
+  transform: scale(1.09) translate3d(0, 0, 0);
+}
+.reel-slide-layer.motion-zoom-in.active .reel-slide-frame {
+  transform: scale(1.0) translate3d(0, 0, 0);
+}
+.reel-slide-layer.motion-pan-left .reel-slide-frame {
+  transform: scale(1.08) translate3d(1.8%, -0.8%, 0);
+}
+.reel-slide-layer.motion-pan-left.active .reel-slide-frame {
+  transform: scale(1.03) translate3d(-1.5%, 0.6%, 0);
+}
+.reel-slide-layer.motion-pan-right .reel-slide-frame {
+  transform: scale(1.08) translate3d(-1.8%, 0.8%, 0);
+}
+.reel-slide-layer.motion-pan-right.active .reel-slide-frame {
+  transform: scale(1.03) translate3d(1.5%, -0.6%, 0);
+}
+.reel-slide-layer.motion-zoom-out .reel-slide-frame {
+  transform: scale(1.01) translate3d(0, 0.8%, 0);
+}
+.reel-slide-layer.motion-zoom-out.active .reel-slide-frame {
+  transform: scale(1.085) translate3d(0, -0.8%, 0);
 }
 
-/* Sound Volume & Mute HUD (Reveals on Press/Tap) */
+/* Segmented Story-Style Slide Indicators at Top for Slideshow */
+.reel-slide-segments-bar {
+  position: absolute; top: 10px; left: 12px; right: 64px; z-index: 45;
+  display: flex; align-items: center; gap: 5px; pointer-events: none;
+}
+.reel-slide-seg {
+  flex: 1; height: 2.5px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.26); overflow: hidden;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+}
+.reel-slide-seg-fill {
+  width: 0%; height: 100%; border-radius: 999px;
+  background: linear-gradient(90deg, #fcf6ba 0%, #d4af37 55%, #ff2a85 100%);
+  transition: width 0.12s linear;
+}
+.reel-slide-seg.done .reel-slide-seg-fill { width: 100%; }
+
+/* Sound Volume & Mute HUD (Reveals on Video Press/Tap) */
 .reel-sound-hud {
   position: absolute; top: calc(var(--header-h) + 12px); left: 14px; z-index: 90;
   display: inline-flex; align-items: center; gap: 8px;
@@ -911,12 +970,14 @@ const RETAIL_CART_KEY = 'rorraxy_cart';
 const RETAIL_SAVED_KEY = 'rorraxy_saved_items';
 const REELS_BATCH_SIZE = 18;
 const GRID_CHUNK_SIZE = 18;
-const SLIDE_DURATION_MS = 4200;
+const SLIDE_DURATION_MS = 4000;
 const LIKE_COOLDOWN_MS = 24 * 60 * 60 * 1000;
 const MANUAL_LIKE_MILESTONES = [
   33, 38, 55, 100, 250, 300, 500, 700, 750, 950,
   1300, 1500, 1900, 2600, 2700, 5000, 10000, 100000, 200000, 1000000
 ];
+
+const SLIDE_MOTION_CLASSES = ['motion-zoom-in', 'motion-pan-left', 'motion-pan-right', 'motion-zoom-out'];
 
 const BLOCKED_COUNTRY_CODES_PATTERN = /(\+\s*\d{1,4}|\b(?:00\s*)?(?:880|1|44|91|971|966|61|49|33|81|65|60|92|974|965|968|973|39|34|46|47|31|41|55|52|27|20|234|254)\s*[-.\s]?\d{5,12}\b)/i;
 const EMAIL_PATTERN = /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i;
@@ -976,14 +1037,11 @@ let persistentCustomNote = '';
 let gridSourceList = [], gridRenderedCount = 0, gridRenderingActive = false;
 let sellerProfileCache = {};
 
-/* Global Audio, Natural Female Voice & Slideshow State */
+/* Global Video Audio & Smooth Visual Slideshow State (No Robotic TTS) */
 let isAudioUnlocked = false;
 let isGlobalMuted = false;
-let globalVolumeLevel = 0.55;
-let preferredFemaleVoice = null;
+let globalVolumeLevel = 0.65;
 let activeSlideController = null;
-let speechSessionToken = 0;
-let speechPauseTimer = null;
 
 const $ = id => document.getElementById(id);
 
@@ -1189,84 +1247,6 @@ function formatVideoTime(sec) {
   return `${m}:${s < 10 ? '0' : ''}${s}`;
 }
 
-/* Natural English Description Formatter & Neural/Natural Female Voice Engine */
-function buildNaturalEnglishSpeechText(prod) {
-  if (!prod) return '';
-  const title = String(prod.title || '').replace(/\s+/g, ' ').trim();
-  const rawDesc = String(prod.description || prod.details || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
-  const material = String(prod.material || prod.materials || '').replace(/\s+/g, ' ').trim();
-
-  let combined = '';
-  if (title && rawDesc) {
-    combined = rawDesc.toLowerCase().startsWith(title.toLowerCase()) ? rawDesc : `${title}; ${rawDesc}`;
-  } else {
-    combined = rawDesc || title;
-  }
-  if (material && !combined.toLowerCase().includes(material.toLowerCase())) {
-    combined = `${combined}; crafted with ${material}`;
-  }
-
-  combined = combined
-    .replace(/\s*([,;:])\s*/g, '$1 ')
-    .replace(/\s*([.!?])\s*/g, '$1 ')
-    .replace(/\s*-\s*/g, ', ')
-    .replace(/\s+/g, ' ')
-    .trim();
-
-  if (combined && !/[.!?]$/.test(combined)) combined += '.';
-  return combined;
-}
-
-function resolveBestNaturalFemaleVoice() {
-  if (!('speechSynthesis' in window)) return null;
-  const voices = window.speechSynthesis.getVoices() || [];
-  if (!voices.length) return null;
-
-  const enVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
-  const pool = enVoices.length ? enVoices : voices;
-
-  const bannedRobotHints = ['espeak', 'festival', 'flite', 'mbrola', 'desktop', 'david', 'mark', 'george', 'daniel', 'fred', 'albert', 'bahh', 'bells', 'boing', 'bubbles', 'cellos', 'deranged', 'hysterical', 'trinoids', 'whisper', 'zarvox'];
-  const naturalNeuralHints = [
-    'aria online (natural)', 'jenny online (natural)', 'ava online (natural)',
-    'emma online (natural)', 'sonia online (natural)', 'libby online (natural)',
-    'natural', 'neural', 'aria', 'jenny', 'ava', 'emma', 'sonia', 'libby',
-    'google uk english female', 'google us english', 'samantha', 'victoria',
-    'karen', 'moira', 'tessa', 'fiona', 'serena', 'zira', 'hazel', 'susan', 'female'
-  ];
-
-  let bestVoice = null;
-  let bestScore = -999;
-
-  pool.forEach(v => {
-    const n = (v.name || '').toLowerCase();
-    const l = (v.lang || '').toLowerCase();
-    let score = 0;
-
-    if (bannedRobotHints.some(b => n.includes(b))) score -= 80;
-    naturalNeuralHints.forEach((hint, idx) => {
-      if (n.includes(hint)) score += (120 - idx * 3);
-    });
-    if (!v.localService) score += 18;
-    if (l === 'en-us' || l === 'en-gb') score += 10;
-
-    if (score > bestScore) {
-      bestScore = score;
-      bestVoice = v;
-    }
-  });
-
-  preferredFemaleVoice = bestVoice || pool[0] || null;
-  return preferredFemaleVoice;
-}
-
-function stopNaturalSpeech() {
-  speechSessionToken++;
-  clearTimeout(speechPauseTimer);
-  if ('speechSynthesis' in window) {
-    try { window.speechSynthesis.cancel(); } catch (_) {}
-  }
-}
-
 /* Luxury Subtle Sound Cue for Cart Coin Drop (Non-intrusive, Soft Chime) */
 function playLuxuryCartChimeSound() {
   if (isGlobalMuted || globalVolumeLevel <= 0) return;
@@ -1296,69 +1276,6 @@ function playLuxuryCartChimeSound() {
       osc.start(startAt);
       osc.stop(startAt + 0.3);
     });
-  } catch (_) {}
-}
-
-function speakNaturalEnglishDescription(prod) {
-  stopNaturalSpeech();
-  if (!prod || !('speechSynthesis' in window)) return;
-  if (!isAudioUnlocked || isGlobalMuted || globalVolumeLevel <= 0) return;
-
-  const speechText = buildNaturalEnglishSpeechText(prod);
-  if (!speechText) return;
-
-  const currentToken = ++speechSessionToken;
-  const voice = preferredFemaleVoice || resolveBestNaturalFemaleVoice();
-  const clauses = speechText
-    .split(/(?<=[.,;!?])\s+/)
-    .map(c => c.trim())
-    .filter(Boolean);
-
-  if (!clauses.length) return;
-
-  const speakClauseAt = (index) => {
-    if (currentToken !== speechSessionToken || isGlobalMuted || globalVolumeLevel <= 0) return;
-    if (index >= clauses.length) return;
-
-    const clause = clauses[index];
-    const utterance = new SpeechSynthesisUtterance(clause);
-    if (voice) {
-      utterance.voice = voice;
-      utterance.lang = voice.lang || 'en-US';
-    } else {
-      utterance.lang = 'en-US';
-    }
-
-    utterance.volume = Math.min(Math.max(globalVolumeLevel, 0.05), 1);
-    utterance.rate = 0.95;
-    utterance.pitch = 1.04;
-
-    utterance.onend = () => {
-      if (currentToken !== speechSessionToken) return;
-      const pauseMs = /[.!?]$/.test(clause) ? 260 : 140;
-      speechPauseTimer = setTimeout(() => speakClauseAt(index + 1), pauseMs);
-    };
-
-    utterance.onerror = () => {
-      if (currentToken !== speechSessionToken) return;
-      speechPauseTimer = setTimeout(() => speakClauseAt(index + 1), 160);
-    };
-
-    try {
-      window.speechSynthesis.speak(utterance);
-    } catch (_) {
-      speechPauseTimer = setTimeout(() => speakClauseAt(index + 1), 160);
-    }
-  };
-
-  speakClauseAt(0);
-}
-
-if ('speechSynthesis' in window) {
-  try {
-    window.speechSynthesis.onvoiceschanged = () => {
-      resolveBestNaturalFemaleVoice();
-    };
   } catch (_) {}
 }
 
@@ -1396,20 +1313,16 @@ function handleHudMuteToggle(e) {
   const box = e?.currentTarget?.closest('.reel-media-box');
   isAudioUnlocked = true;
   isGlobalMuted = !isGlobalMuted;
-  if (!isGlobalMuted && globalVolumeLevel <= 0) globalVolumeLevel = 0.55;
+  if (!isGlobalMuted && globalVolumeLevel <= 0) globalVolumeLevel = 0.65;
   syncAllSoundHudsUI();
 
   const activeCard = document.querySelector(`.reel-card[data-index="${currentReelIndex}"]`);
   const activeVid = activeCard?.querySelector('video');
-  const activeProd = activeProductList[currentReelIndex];
 
   if (activeVid) {
     activeVid.muted = isGlobalMuted;
     activeVid.volume = globalVolumeLevel;
     if (!isGlobalMuted && activeVid.paused) activeVid.play().catch(() => {});
-  } else if (activeProd) {
-    if (isGlobalMuted) stopNaturalSpeech();
-    else if (!activeSlideController?.isPaused) speakNaturalEnglishDescription(activeProd);
   }
   showSoundHudForBox(box);
 }
@@ -1427,15 +1340,11 @@ function handleHudVolumeInput(e) {
 
   const activeCard = document.querySelector(`.reel-card[data-index="${currentReelIndex}"]`);
   const activeVid = activeCard?.querySelector('video');
-  const activeProd = activeProductList[currentReelIndex];
 
   if (activeVid) {
     activeVid.muted = isGlobalMuted;
     activeVid.volume = globalVolumeLevel;
     if (!isGlobalMuted && activeVid.paused) activeVid.play().catch(() => {});
-  } else if (activeProd) {
-    if (isGlobalMuted) stopNaturalSpeech();
-    else if (!activeSlideController?.isPaused) speakNaturalEnglishDescription(activeProd);
   }
   showSoundHudForBox(box);
 }
@@ -1448,18 +1357,21 @@ function stopActiveSlideshow() {
   }
 }
 
+/* Smooth Cinematic Slideshow Engine (Pure Visual Presentation, Zero Robotic TTS) */
 function startSlideshowForCard(card, prod) {
   stopActiveSlideshow();
   if (!card || !prod) return;
 
   const box = card.querySelector('.reel-media-box');
-  const frames = Array.from(card.querySelectorAll('.reel-slide-frame'));
+  const layers = Array.from(card.querySelectorAll('.reel-slide-layer'));
+  const segFills = Array.from(card.querySelectorAll('.reel-slide-seg-fill'));
+  const segContainers = Array.from(card.querySelectorAll('.reel-slide-seg'));
   const fill = card.querySelector('.reel-progress-fill');
   const thumb = card.querySelector('.reel-progress-thumb');
   const liveTimeEl = card.querySelector('.reel-live-time-indicator');
   const scrubTimeEl = card.querySelector('.reel-scrub-time-text');
 
-  const slideCount = Math.max(1, frames.length);
+  const slideCount = Math.max(1, layers.length);
   const totalDurationMs = slideCount * SLIDE_DURATION_MS;
   const totalSec = totalDurationMs / 1000;
 
@@ -1469,7 +1381,18 @@ function startSlideshowForCard(card, prod) {
   let isPaused = false;
 
   const applySlideFrame = (idx) => {
-    frames.forEach((img, i) => img.classList.toggle('active', i === idx));
+    layers.forEach((layer, i) => {
+      if (i === idx) {
+        layer.classList.remove('is-exiting');
+        void layer.offsetWidth;
+        layer.classList.add('active');
+      } else if (layer.classList.contains('active')) {
+        layer.classList.remove('active');
+        layer.classList.add('is-exiting');
+      } else {
+        layer.classList.remove('active', 'is-exiting');
+      }
+    });
   };
 
   const renderProgress = (ms) => {
@@ -1478,6 +1401,20 @@ function startSlideshowForCard(card, prod) {
     const curSec = clampedMs / 1000;
     if (fill) fill.style.width = `${pct}%`;
     if (thumb) thumb.style.left = `${pct}%`;
+
+    const activeSegIdx = Math.min(slideCount - 1, Math.floor(clampedMs / SLIDE_DURATION_MS));
+    const withinSegMs = clampedMs - activeSegIdx * SLIDE_DURATION_MS;
+    const withinSegPct = Math.max(0, Math.min(100, (withinSegMs / SLIDE_DURATION_MS) * 100));
+
+    segContainers.forEach((seg, sIdx) => {
+      seg.classList.toggle('done', sIdx < activeSegIdx);
+      const barFill = segFills[sIdx];
+      if (!barFill) return;
+      if (sIdx < activeSegIdx) barFill.style.width = '100%';
+      else if (sIdx === activeSegIdx) barFill.style.width = `${withinSegPct}%`;
+      else barFill.style.width = '0%';
+    });
+
     const formatted = `${formatVideoTime(curSec)} / ${formatVideoTime(totalSec)}`;
     if (liveTimeEl) liveTimeEl.textContent = formatted;
     if (scrubTimeEl) scrubTimeEl.textContent = formatted;
@@ -1496,7 +1433,6 @@ function startSlideshowForCard(card, prod) {
       isPaused = true;
       cancelAnimationFrame(controller.rafId);
       if (box) box.classList.add('is-paused');
-      stopNaturalSpeech();
     },
     resume() {
       if (!isPaused) return;
@@ -1504,9 +1440,6 @@ function startSlideshowForCard(card, prod) {
       segmentStartPerf = performance.now();
       if (box) box.classList.remove('is-paused');
       controller.rafId = requestAnimationFrame(tick);
-      if (isAudioUnlocked && !isGlobalMuted && globalVolumeLevel > 0) {
-        speakNaturalEnglishDescription(prod);
-      }
     },
     seekRatio(ratio) {
       const clampedRatio = Math.max(0, Math.min(1, ratio));
@@ -1540,19 +1473,15 @@ function startSlideshowForCard(card, prod) {
 
   activeSlideController = controller;
   controller.rafId = requestAnimationFrame(tick);
-
-  if (isAudioUnlocked && !isGlobalMuted && globalVolumeLevel > 0) {
-    speakNaturalEnglishDescription(prod);
-  }
 }
 
 function toggleReelPlayPause(box) {
   if (!box) return;
-  showSoundHudForBox(box);
   const vid = box.querySelector('video');
   const icon = box.querySelector('.reel-center-play-state i');
 
   if (vid) {
+    showSoundHudForBox(box);
     if (vid.paused) {
       vid.play().then(() => {
         box.classList.remove('is-paused');
@@ -1792,10 +1721,34 @@ function appendReelsBatch(count) {
     const sLogo = getValidLogoUrl(cachedInfo, p);
     const isSub = Array.isArray(subs) && subs.includes(sid);
     const slideTotalSec = Math.max(1, imgs.length) * (SLIDE_DURATION_MS / 1000);
+    const safeAlt = String(p.title || 'Product').replace(/"/g, '&quot;');
+
+    const segmentsHtml = imgs.length > 1
+      ? `<div class="reel-slide-segments-bar">${imgs.map((_, sIdx) => `<div class="reel-slide-seg"><div class="reel-slide-seg-fill" style="width:${sIdx === 0 ? '0%' : '0%'}"></div></div>`).join('')}</div>`
+      : '';
+
+    const slidesHtml = imgs.map((imgUrl, sIdx) => {
+      const motionCls = SLIDE_MOTION_CLASSES[sIdx % SLIDE_MOTION_CLASSES.length];
+      return `
+        <div class="reel-slide-layer ${motionCls} ${sIdx === 0 ? 'active' : ''}">
+          <img class="reel-slide-bg-blur" src="${imgUrl}" onerror="this.onerror=null;this.src='${FALLBACK_LOGO}'" alt="">
+          <img class="reel-slide-frame" src="${imgUrl}" onerror="this.onerror=null;this.src='${FALLBACK_LOGO}'" alt="${safeAlt}">
+        </div>
+      `;
+    }).join('');
 
     const mediaVisualHtml = hasVideo
       ? `<video src="${vidUrl}" poster="${imgs[0]}" ${idx === 0 ? 'autoplay preload="auto"' : 'preload="metadata"'} ${isAudioUnlocked && !isGlobalMuted ? '' : 'muted'} loop playsinline></video>`
-      : `<div class="reel-slideshow-stage">${imgs.map((imgUrl, sIdx) => `<img class="reel-slide-frame ${sIdx === 0 ? 'active' : ''}" src="${imgUrl}" onerror="this.onerror=null;this.src='${FALLBACK_LOGO}'" alt="${String(p.title || 'Product').replace(/"/g, '&quot;')}">`).join('')}</div>`;
+      : `<div class="reel-slideshow-stage">${segmentsHtml}${slidesHtml}</div>`;
+
+    const soundHudHtml = hasVideo
+      ? `<div class="reel-sound-hud" onclick="event.stopPropagation()">
+          <button type="button" class="reel-sound-mute-btn ${isGlobalMuted ? 'is-muted' : ''}" onclick="handleHudMuteToggle(event)" aria-label="Mute or Unmute">
+            <i class="fa-solid ${isGlobalMuted ? 'fa-volume-xmark' : 'fa-volume-high'}"></i>
+          </button>
+          <input type="range" class="reel-sound-slider" min="0" max="1" step="0.05" value="${isGlobalMuted ? 0 : globalVolumeLevel}" oninput="handleHudVolumeInput(event)" aria-label="Volume">
+        </div>`
+      : '';
 
     const initialTimeStr = hasVideo ? '0:00' : `0:00 / ${formatVideoTime(slideTotalSec)}`;
 
@@ -1808,12 +1761,7 @@ function appendReelsBatch(count) {
       <div class="reel-media-box" onclick="toggleReelPlayPause(this)">
         <div class="reel-circular-loader"></div>
         <div class="reel-center-play-state"><i class="fa-solid fa-pause"></i></div>
-        <div class="reel-sound-hud" onclick="event.stopPropagation()">
-          <button type="button" class="reel-sound-mute-btn ${isGlobalMuted ? 'is-muted' : ''}" onclick="handleHudMuteToggle(event)" aria-label="Mute or Unmute">
-            <i class="fa-solid ${isGlobalMuted ? 'fa-volume-xmark' : 'fa-volume-high'}"></i>
-          </button>
-          <input type="range" class="reel-sound-slider" min="0" max="1" step="0.05" value="${isGlobalMuted ? 0 : globalVolumeLevel}" oninput="handleHudVolumeInput(event)" aria-label="Volume">
-        </div>
+        ${soundHudHtml}
         ${mediaVisualHtml}
         <div class="reel-bottom-dock">
           <div class="reel-middle-controls-row">
@@ -1875,7 +1823,6 @@ function openReelsModal(startIdx = 0) {
   const wrapper = $('reelModalWrapperBody');
   if (!wrapper) return;
   stopActiveSlideshow();
-  stopNaturalSpeech();
   gridRenderingActive = false;
   $('appContainer')?.classList.remove('active-grid');
   $('galleryFloatingBackBar')?.classList.remove('visible');
@@ -1910,7 +1857,6 @@ function openReelsModal(startIdx = 0) {
 function activateReelAtIndex(idx) {
   currentReelIndex = idx;
   stopActiveSlideshow();
-  stopNaturalSpeech();
 
   const wrapper = $('reelModalWrapperBody');
   const prod = activeProductList[idx];
@@ -1964,7 +1910,6 @@ function activateReelAtIndex(idx) {
 function unlockReelAudioOnFirstGesture() {
   if (isAudioUnlocked) return;
   isAudioUnlocked = true;
-  resolveBestNaturalFemaleVoice();
 
   if (!window._rorraxyAudioCtx) {
     try {
@@ -1978,14 +1923,11 @@ function unlockReelAudioOnFirstGesture() {
 
   const activeCard = document.querySelector(`.reel-card[data-index="${currentReelIndex}"]`);
   const activeVid = activeCard?.querySelector('video');
-  const activeProd = activeProductList[currentReelIndex];
 
   if (activeVid) {
     activeVid.muted = isGlobalMuted;
     activeVid.volume = globalVolumeLevel;
     activeVid.play().catch(() => { activeVid.muted = true; });
-  } else if (activeProd && !isGlobalMuted) {
-    speakNaturalEnglishDescription(activeProd);
   }
 
   ['pointerdown', 'touchstart', 'click', 'keydown', 'wheel'].forEach(evt =>
@@ -2197,7 +2139,7 @@ function removeSavedItem(pid) {
 function closeSavedGalleryModal() { $('savedGalleryOverlay').style.display = 'none'; }
 
 function prepareGalleryView() {
-  stopActiveSlideshow(); stopNaturalSpeech();
+  stopActiveSlideshow();
   closeBuyPreview(); closeSellerProfileModal(); closeSavedGalleryModal();
   $('inboxHubOverlay').style.display = 'none'; $('cartDrawerOverlay').style.display = 'none'; $('categoryTransparentOverlay').style.display = 'none';
   $('reelModalOverlay')?.classList.add('hidden-reels'); $('fixedGlobalActionsBar')?.classList.add('clean-hidden');
