@@ -130,7 +130,7 @@ button, input { font-family: var(--font-main); border: none; outline: none; }
 }
 .desktop-nav-circle:hover { transform: scale(1.06); }
 
-/* Right Vertical Action Bar (Unlimited Like, Icon-only Save, Icon-only Share, Similar) */
+/* Right Vertical Action Bar */
 .right-vertical-actions {
   position: fixed;
   right: 10px;
@@ -353,7 +353,7 @@ button, input { font-family: var(--font-main); border: none; outline: none; }
   color: #ffffff;
 }
 
-/* Bottom Navigation: 5 Items Raised Cleanly Above Bottom Edge */
+/* Bottom Navigation */
 .bottom-nav-bar {
   position: fixed;
   bottom: 0;
@@ -476,7 +476,7 @@ button, input { font-family: var(--font-main); border: none; outline: none; }
   font-size: 0.78rem;
 }
 
-/* Clean Borderless Course Sheet */
+/* Course Grid */
 .courses-grid-35 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -518,7 +518,7 @@ button, input { font-family: var(--font-main); border: none; outline: none; }
 .course-status-pill.unlocked { background: rgba(212, 175, 55, 0.16); color: #fcf6ba; }
 .course-status-pill.coming { background: rgba(255, 42, 133, 0.14); color: #ff2a85; }
 
-/* Pinterest Masonry Style Grid (Exact New/Trending Feel, No Price, Direct Retail & Wholesale Arrows) */
+/* Pinterest Masonry Style Grid with Direct Retail & Wholesale Buttons */
 .pinterest-masonry-grid {
   column-count: 2;
   column-gap: 10px;
@@ -613,7 +613,7 @@ button, input { font-family: var(--font-main); border: none; outline: none; }
   <button class="desktop-nav-circle" type="button" onclick="navigateCourseStep(1)" title="Next"><i class="fa-solid fa-chevron-down"></i></button>
 </div>
 
-<!-- Right Vertical Action Bar: Unlimited Like, Icon-Only Save, Icon-Only Share, Similar -->
+<!-- Right Vertical Action Bar -->
 <div class="right-vertical-actions">
   <div class="side-action-item love-action-btn" id="sideLoveActionBtn" onclick="incrementCourseVideoLike(event)" title="Like">
     <i class="fa-solid fa-heart action-pure-icon"></i>
@@ -661,7 +661,7 @@ button, input { font-family: var(--font-main); border: none; outline: none; }
   </div>
 </div>
 
-<!-- Bottom Navigation: 5 Buttons (WORLD, ELEMENTS, TOOLS & MACHINE, COURSES, HOME) -->
+<!-- Bottom Navigation: 5 Buttons -->
 <nav class="bottom-nav-bar">
   <a id="navWorldBtn" class="bottom-nav-item" href="https://rorraxy.com/world" onclick="openWorldPortal(event)">
     <i class="fa-solid fa-globe"></i>
@@ -734,6 +734,7 @@ const DEFAULT_35_COURSES = [
 
 let allCoursesList = [];
 let allProductsList = [];
+let productLookupMap = new Map();
 let activeCourseFilterId = '';
 let activeCatalogSection = '';
 let activeVideoFeed = [];
@@ -741,6 +742,19 @@ let currentReelIndex = 0;
 let reelObserver = null;
 
 const $ = id => document.getElementById(id);
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function escapeJsStr(str) {
+  return String(str ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+}
 
 function safeJsonParse(key, fallback) {
   try {
@@ -751,10 +765,6 @@ function safeJsonParse(key, fallback) {
 
 function safeStorageSet(key, val) {
   try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
-}
-
-function escapeJsStr(str) {
-  return String(str ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
 }
 
 function formatCompactCount(num) {
@@ -791,10 +801,29 @@ function goToHomeFeed() {
   selectAllCoursesFeed();
 }
 
+function buildChannelProductUrl(product, channel, pidFallback) {
+  const isWholesale = channel === 'wholesale';
+  const explicitUrl = isWholesale
+    ? (product?.wholesale_url || product?.url || product?.link || '')
+    : (product?.retail_url || product?.url || product?.link || '');
+
+  const rawId = String(product?.id || product?.product_id || product?.slug || pidFallback || '').trim();
+  const cleanPid = encodeURIComponent(rawId);
+
+  if (explicitUrl && /^https?:\/\//i.test(explicitUrl)) {
+    const sep = explicitUrl.includes('?') ? '&' : '?';
+    return `${explicitUrl}${sep}channel=${encodeURIComponent(channel)}`;
+  }
+
+  const baseUrl = isWholesale ? WHOLESALE_BASE_URL : RETAIL_BASE_URL;
+  const slugPart = product?.slug ? `product/${encodeURIComponent(product.slug)}?` : '?';
+  return `${baseUrl}${slugPart}product=${cleanPid}&channel=${encodeURIComponent(channel)}`;
+}
+
 function navigateToStoreChannel(channel, pid) {
-  const cleanPid = encodeURIComponent(String(pid || ''));
-  const baseUrl = channel === 'wholesale' ? WHOLESALE_BASE_URL : RETAIL_BASE_URL;
-  window.location.href = `${baseUrl}?product=${cleanPid}`;
+  const product = productLookupMap.get(String(pid || ''));
+  const targetUrl = buildChannelProductUrl(product, channel, pid);
+  window.location.href = targetUrl;
 }
 
 function parseYouTubeMetadata(rawUrl, fallbackId = '') {
@@ -855,6 +884,7 @@ async function loadCoursesAndSellerProducts() {
 
   const collected = [];
   const seen = new Set();
+  productLookupMap.clear();
 
   for (const mode of ['retail', 'wholesale']) {
     try {
@@ -866,10 +896,13 @@ async function loadCoursesAndSellerProducts() {
           : (Array.isArray(pJson?.products) ? pJson.products : (Array.isArray(pJson) ? pJson : []));
 
         list.forEach(item => {
-          const key = String(item.id || item.product_id || item.sku || `${mode}_${collected.length}`);
-          if (!seen.has(key)) {
-            seen.add(key);
-            collected.push({ ...item, _channel: mode });
+          const rawKey = String(item.id || item.product_id || item.sku || item.slug || `${mode}_${collected.length}`);
+          const enriched = { ...item, _pid: rawKey, _channel: mode };
+          productLookupMap.set(rawKey, enriched);
+
+          if (!seen.has(rawKey)) {
+            seen.add(rawKey);
+            collected.push(enriched);
           }
         });
       }
@@ -951,19 +984,23 @@ function renderCourseReelsFeed(startIndex = 0) {
     const epChipsHtml = item.all_episodes.map((ep, eIdx) => `
       <button type="button" class="reel-ep-chip ${eIdx === item.episode_index ? 'active' : ''}"
         onclick="jumpToCourseEpisode('${escapeJsStr(item.course_id)}', ${eIdx})">
-        EP ${ep.episode_no || (eIdx + 1)}
+        EP ${escapeHtml(ep.episode_no || (eIdx + 1))}
       </button>
     `).join('');
 
     const mediaStageHtml = item.is_short
-      ? `<div class="shorts-iframe-stage" data-ytid="${item.youtube_id}" data-short="1"></div>`
-      : `<div class="long-video-stage-wrap" data-ytid="${item.youtube_id}" data-short="0"></div>`;
+      ? `<div class="shorts-iframe-stage" data-ytid="${escapeHtml(item.youtube_id)}" data-short="1"></div>`
+      : `<div class="long-video-stage-wrap" data-ytid="${escapeHtml(item.youtube_id)}" data-short="0"></div>`;
+
+    const labelText = item.title && item.title !== item.course_title
+      ? `${item.course_title} • ${item.title}`
+      : item.course_title;
 
     card.innerHTML = `
       <div class="reel-media-box ${item.is_short ? 'is-short-reel' : 'is-long-video'}">
         ${mediaStageHtml}
         <div class="reel-bottom-dock">
-          <div class="reel-episode-title">${item.course_title}${item.title && item.title !== item.course_title ? ' • ' + item.title : ''}</div>
+          <div class="reel-episode-title">${escapeHtml(labelText)}</div>
           <div class="reel-episodes-strip">${epChipsHtml}</div>
         </div>
       </div>
@@ -1068,8 +1105,8 @@ function renderCourseMenuGrid() {
 
     return `
       <div class="course-card-item ${isSelected ? 'is-selected' : ''}" onclick="handleSelectCourseFromMenu('${escapeJsStr(c.id)}')">
-        <i class="${c.icon || 'fa-solid fa-graduation-cap'} course-main-icon"></i>
-        <div class="course-card-title">${c.title}</div>
+        <i class="${escapeHtml(c.icon || 'fa-solid fa-graduation-cap')} course-main-icon"></i>
+        <div class="course-card-title">${escapeHtml(c.title)}</div>
         ${pill}
       </div>
     `;
@@ -1113,7 +1150,7 @@ function extractProductThumb(p) {
   return FALLBACK_LOGO;
 }
 
-/* Shared Pinterest-Style Renderer (No Price, Direct Retail & Wholesale Links) */
+/* Pinterest-Style Renderer with Direct Retail & Wholesale Links */
 function renderPinterestProductsGrid(pool, fallbackTags = []) {
   const grid = $('catalogItemsGrid');
   if (!grid) return;
@@ -1122,7 +1159,7 @@ function renderPinterestProductsGrid(pool, fallbackTags = []) {
     const tags = (fallbackTags.length ? fallbackTags : ['Craft Elements', 'Tools & Machine']).slice(0, 10);
     grid.innerHTML = tags.map(t => `
       <div class="pin-product-card" style="padding:18px;text-align:center;">
-        <div class="pin-product-title">${t.toUpperCase()}</div>
+        <div class="pin-product-title">${escapeHtml(String(t).toUpperCase())}</div>
       </div>
     `).join('');
     return;
@@ -1130,18 +1167,20 @@ function renderPinterestProductsGrid(pool, fallbackTags = []) {
 
   grid.innerHTML = pool.slice(0, 48).map(p => {
     const img = extractProductThumb(p);
-    const pid = escapeJsStr(p.id || p.product_id || '101');
-    const pTitle = escapeJsStr(p.title || 'Craft Item');
+    const pid = String(p._pid || p.id || p.product_id || p.sku || '101');
+    const safePid = escapeJsStr(pid);
+    const titleRaw = p.title || 'Craft Item';
+
     return `
       <div class="pin-product-card">
-        <img src="${img}" onerror="this.onerror=null;this.src='${FALLBACK_LOGO}'" loading="lazy" alt="${pTitle}">
+        <img src="${escapeHtml(img)}" onerror="this.onerror=null;this.src='${escapeHtml(FALLBACK_LOGO)}'" loading="lazy" alt="${escapeHtml(titleRaw)}">
         <div class="pin-product-body">
-          <div class="pin-product-title">${p.title || 'Craft Item'}</div>
+          <div class="pin-product-title">${escapeHtml(titleRaw)}</div>
           <div class="pin-channel-actions">
-            <button type="button" class="pin-channel-btn" onclick="navigateToStoreChannel('retail','${pid}')">
+            <button type="button" class="pin-channel-btn" onclick="navigateToStoreChannel('retail','${safePid}')">
               <span>RETAIL</span><i class="fa-solid fa-arrow-right"></i>
             </button>
-            <button type="button" class="pin-channel-btn wholesale-btn" onclick="navigateToStoreChannel('wholesale','${pid}')">
+            <button type="button" class="pin-channel-btn wholesale-btn" onclick="navigateToStoreChannel('wholesale','${safePid}')">
               <span>WHOLESALE</span><i class="fa-solid fa-arrow-right"></i>
             </button>
           </div>
@@ -1169,6 +1208,10 @@ function openCatalogSection(sectionType) {
   ];
 
   let pool = allProductsList.filter(p => {
+    const explicitType = String(p.item_type || p.kind || p.section || '').toLowerCase();
+    if (isTools && (explicitType.includes('tool') || explicitType.includes('machine'))) return true;
+    if (!isTools && (explicitType.includes('element') || explicitType.includes('material'))) return true;
+
     const blob = `${p.category || ''} ${p.sub_category || ''} ${p.title || ''} ${p.material || ''} ${p.description || ''} ${p.tags || ''}`.toLowerCase();
     const matchesTool = toolMachineWords.some(w => blob.includes(w));
     return isTools ? matchesTool : !matchesTool;
@@ -1257,7 +1300,6 @@ function incrementCourseVideoLike(e) {
   updateRightActionBarState();
 }
 
-/* Right Bar State: Unlimited Like Count, Save Icon, Share Icon, Similar */
 function updateRightActionBarState() {
   const item = activeVideoFeed[currentReelIndex];
   if (!item) return;
@@ -1291,7 +1333,8 @@ function toggleCourseVideoSave() {
 function shareActiveCourseVideo() {
   const item = activeVideoFeed[currentReelIndex];
   if (!item) return;
-  const shareUrl = `${window.location.origin}/course.html?course=${encodeURIComponent(item.course_id)}&ep=${encodeURIComponent(item.episode_no)}`;
+  const basePath = window.location.pathname || '/courses.html';
+  const shareUrl = `${window.location.origin}${basePath}?course=${encodeURIComponent(item.course_id)}&ep=${encodeURIComponent(item.episode_no)}`;
   if (navigator.share) {
     navigator.share({ title: item.title, url: shareUrl }).catch(() => {});
   } else if (navigator.clipboard) {
