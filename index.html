@@ -432,28 +432,39 @@ header.app-header {
 }
 .disc-flag-emoji { font-size: 0.72rem; line-height: 1; }
 .price-ship-tag { font-size: 0.62rem; font-weight: 800; letter-spacing: 0.3px; white-space: nowrap; }
-  .price-disc-tag { font-size: 0.52rem; padding: 2px 5px; }
-  .price-ship-tag { font-size: 0.53rem; }
-  .reel-similar-popup { padding: 5px 8px; }
-}
 
-/* SIMILAR Action - Separate Soft Black Shimmer Card */
+/* SIMILAR Action - Separate Soft Black Shimmer Card (Fixed & Clean) */
 .reel-similar-popup {
   pointer-events: auto; position: relative; overflow: hidden;
   background: rgba(8, 8, 14, 0.86) !important;
   backdrop-filter: blur(8px) !important; -webkit-backdrop-filter: blur(8px) !important;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.82) !important;
-  padding: 6px 10px; border-radius: 12px; margin: 0; cursor: pointer; flex-shrink: 0;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.82), inset 0 0 0 1px rgba(252, 246, 186, 0.14) !important;
+  padding: 6px 11px; border-radius: 12px; margin: 0; cursor: pointer; flex-shrink: 0;
   display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 2px; line-height: 1.1; user-select: none; transition: transform 0.14s ease;
+  gap: 3px; line-height: 1; user-select: none; transition: transform 0.14s ease;
+  min-width: 58px;
 }
 .reel-similar-popup:active { transform: scale(0.95); }
-.ai-golden-icon { display: inline-flex; align-items: center; justify-content: center; font-size: 1.16rem; line-height: 1; }
+.ai-golden-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 1.12rem; line-height: 1;
+}
 .ai-golden-icon i {
   background: var(--gold) !important; -webkit-background-clip: text !important; background-clip: text !important;
   -webkit-text-fill-color: transparent !important; filter: drop-shadow(0 1px 4px rgba(0,0,0,0.98));
 }
-.reel-similar-label { font-size: 0.56rem; font-weight: 800; letter-spacing: 0.5px; color: var(--pink); text-shadow: 0 1px 4px rgba(0,0,0,0.98); }
+.reel-similar-label {
+  display: block; font-size: 0.55rem; font-weight: 800; letter-spacing: 0.55px;
+  text-transform: uppercase; color: var(--pink);
+  text-shadow: 0 1px 4px rgba(0,0,0,0.98); white-space: nowrap;
+}
+
+@media (max-width: 420px) {
+  .price-disc-tag { font-size: 0.52rem; padding: 2px 5px; }
+  .price-ship-tag { font-size: 0.53rem; }
+  .reel-similar-popup { padding: 5px 9px; min-width: 52px; }
+  .reel-similar-label { font-size: 0.5rem; }
+}
 
 /* Seller Bottom Row */
 .reel-seller-subscribe-bar {
@@ -1138,22 +1149,13 @@ function getCountryMeta(p) {
   };
 }
 
-/**
- * Core Pricing & Discount Calculation:
- * 1. Base USD is ALWAYS displayed on top (mandatory).
- * 2. Seller's target/discount country determines the local currency & flag.
- * 3. Discount % (from product, country-specific JSON, or admin override) is applied first,
- *    then converted to local currency using the live/admin exchange rate.
- */
 function getRetailPriceStrings(p) {
   const baseUsd = parseFloat(p.retail_min_price ?? p.price ?? 0) || 0;
   const meta = getCountryMeta(p);
   const code = meta.code;
 
-  // Resolve discount percentage for the seller's target country
   let disc = parseFloat(p.discount_rate ?? p.discount ?? 0) || 0;
 
-  // Support per-country discount map on the product if seller provided JSON (e.g., {"bd": 18, "pk": 20})
   if (p.country_discounts_json) {
     try {
       const cMap = typeof p.country_discounts_json === 'string'
@@ -1166,20 +1168,16 @@ function getRetailPriceStrings(p) {
     } catch (_) {}
   }
 
-  // Admin country-level discount override (when admin sets a live country campaign rate like 18%, 20%, 25%)
   const adminCountryDisc = parseFloat(liveCountryDiscounts[code] ?? liveCountryDiscounts[code.toUpperCase()]);
   if (!isNaN(adminCountryDisc) && adminCountryDisc > 0 && disc <= 0) {
     disc = adminCountryDisc;
   }
 
-  // Clamp discount between 0% and 95%
   disc = Math.max(0, Math.min(95, disc));
 
-  // Calculate discounted USD & converted local price
   const finalUsd = disc > 0 ? +(baseUsd * (1 - disc / 100)).toFixed(2) : baseUsd;
   const localAmount = Math.round(finalUsd * meta.rate);
 
-  // Also calculate BDT reference for backend cart compatibility
   const bdRate = getEffectiveExchangeRate('bd');
   const finalBdt = Math.round(finalUsd * bdRate);
 
@@ -1220,7 +1218,6 @@ function priceBadgeHtml(p, compact = false) {
   `;
 }
 
-/* Re-render all visible price tags instantly when Admin updates rates or discounts */
 function refreshAllVisiblePrices() {
   document.querySelectorAll('.reel-card').forEach(card => {
     const idx = Number(card.dataset.index);
@@ -1247,7 +1244,6 @@ function refreshAllVisiblePrices() {
   }
 }
 
-/* Sync Exchange Rates & Country Discounts from Cloudflare D1 API + LocalStorage + BroadcastChannel */
 async function syncLiveCurrencyAndDiscountRates(forceFresh = false) {
   loadLocalAdminCurrencyState();
 
@@ -1281,7 +1277,6 @@ async function syncLiveCurrencyAndDiscountRates(forceFresh = false) {
   } catch (_) {}
 }
 
-/* Global API helper so Admin Panel or iframe can push rate updates directly */
 window.updateRorraxyAdminRates = function (ratesMap = {}, discountsMap = {}) {
   if (ratesMap && typeof ratesMap === 'object') {
     Object.entries(ratesMap).forEach(([k, v]) => {
@@ -2478,22 +2473,72 @@ function openTrendingGallery(e) {
   appendGridChunk(); updateBottomNavActiveState();
 }
 
+/* Direct Related / Similar Products Gallery */
 function openSimilarGallery(idx, e) {
-  triggerClickParticles(e, 'similar');
-  const current = activeProductList[idx] || globalMasterProductsList[0];
+  if (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    triggerClickParticles(e, 'similar');
+  }
+  const current = activeProductList[idx] || activeProductList[currentReelIndex] || globalMasterProductsList[0];
   if (!current) return;
-  const curId = String(current.id || current.product_id);
+
+  const curBaseId = String(current.id || current.product_id || '').replace(/_v\d+$/, '');
   const curCat = String(current.category || '').toLowerCase().trim();
-  const sameCategoryItems = globalMasterProductsList.filter(p => {
-    const pid = String(p.id || p.product_id);
+  const curTitleWords = String(current.title || '').toLowerCase().split(/\s+/).filter(w => w.length > 2);
+  const curMat = String(current.material || '').toLowerCase().trim();
+
+  // Deduplicate master items and exclude current item
+  const seenIds = new Set([curBaseId]);
+  const exactCategoryItems = [];
+  const keywordRelatedItems = [];
+  const fallbackItems = [];
+
+  globalMasterProductsList.forEach(p => {
+    const pid = String(p.id || p.product_id || '').replace(/_v\d+$/, '');
+    if (!pid || seenIds.has(pid)) return;
+    seenIds.add(pid);
+
     const pCat = String(p.category || '').toLowerCase().trim();
-    return pid !== curId && curCat !== '' && pCat === curCat;
+    const pBlob = `${p.title || ''} ${p.category || ''} ${p.material || ''} ${p.tags || ''}`.toLowerCase();
+
+    if (curCat && pCat === curCat) {
+      exactCategoryItems.push(p);
+    } else if (
+      (curMat && pBlob.includes(curMat)) ||
+      curTitleWords.some(word => pBlob.includes(word))
+    ) {
+      keywordRelatedItems.push(p);
+    } else {
+      fallbackItems.push(p);
+    }
   });
+
+  const relatedPool = [
+    ...shuffleArray(exactCategoryItems),
+    ...shuffleArray(keywordRelatedItems)
+  ];
+
+  // Always show related items directly; if catalog is small, pad with other items
+  const finalSimilarList = relatedPool.length
+    ? [current, ...relatedPool]
+    : [current, ...shuffleArray(fallbackItems)];
+
   prepareGalleryView();
-  gridSourceList = [current, ...shuffleArray(sameCategoryItems)];
-  gridRenderedCount = 0; gridRenderingActive = true;
-  if ($('appContainer')) $('appContainer').innerHTML = '';
-  appendGridChunk(); updateBottomNavActiveState();
+  const container = $('appContainer');
+  if (container) {
+    container.innerHTML = `
+      <div class="search-section-header">
+        <span class="search-section-title">SIMILAR & RELATED PRODUCTS (${Math.max(1, finalSimilarList.length - 1)})</span>
+      </div>
+    `;
+  }
+
+  gridSourceList = finalSimilarList;
+  gridRenderedCount = 0;
+  gridRenderingActive = true;
+  appendGridChunk();
+  updateBottomNavActiveState();
 }
 
 function appendGridChunk() {
@@ -2613,10 +2658,11 @@ async function executeSmartSearch(rawQuery, e) {
 }
 
 function openProductInReels(pid) {
-  const target = globalMasterProductsList.find(p => String(p.id || p.product_id) === String(pid)) || globalMasterProductsList[0];
+  const cleanPid = String(pid || '').replace(/_v\d+$/, '');
+  const target = globalMasterProductsList.find(p => String(p.id || p.product_id).replace(/_v\d+$/, '') === cleanPid) || globalMasterProductsList[0];
   const cat = String(target.category || '').toLowerCase();
-  const related = globalMasterProductsList.filter(p => String(p.id || p.product_id) !== String(target.id || target.product_id) && String(p.category || '').toLowerCase() === cat);
-  const others = globalMasterProductsList.filter(p => String(p.id || p.product_id) !== String(target.id || target.product_id) && String(p.category || '').toLowerCase() !== cat);
+  const related = globalMasterProductsList.filter(p => String(p.id || p.product_id).replace(/_v\d+$/, '') !== cleanPid && String(p.category || '').toLowerCase() === cat);
+  const others = globalMasterProductsList.filter(p => String(p.id || p.product_id).replace(/_v\d+$/, '') !== cleanPid && String(p.category || '').toLowerCase() !== cat);
   activeProductList = getReelMediaFeedList([target, ...shuffleArray(related), ...shuffleArray(others)]);
   openReelsModal(0);
 }
@@ -2648,7 +2694,6 @@ function openProductDetailsPopup(e) {
 
 function closeProductDetailsPopup() { if ($('productDetailsPopupOverlay')) $('productDetailsPopupOverlay').style.display = 'none'; }
 
-/* Direct Customize Chat Routing with Selected Product Image & Details */
 function openMoreCustomizeDirect(e) {
   if (e) {
     e.preventDefault();
@@ -3230,7 +3275,6 @@ async function loadRetailProducts(isManualRefresh = false, isSilentBackground = 
     const json = await res.json();
     const list = (json && json.success && Array.isArray(json.data)) ? json.data : (Array.isArray(json) ? json : []);
 
-    // If /api/products also returns live currency_rates or country_discounts, ingest them immediately
     if (json && json.currency_rates) {
       window.updateRorraxyAdminRates(json.currency_rates, json.country_discounts || {});
     }
