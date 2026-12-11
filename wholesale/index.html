@@ -1210,6 +1210,60 @@ function escapeJsStr(str) {
   return String(str ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
 }
 
+/* ============================================================================
+   DIRECT DEEP-LINK RESOLVER (FROM COURSES.HTML WHOLESALE CLICK -> WHOLESALE.HTML)
+   ============================================================================ */
+
+function getRequestedTargetProductKey() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const paramVal = params.get('product') || params.get('pid') || params.get('id') || params.get('sku') || params.get('slug') || '';
+    if (paramVal.trim()) return decodeURIComponent(paramVal).trim();
+
+    const pathMatch = String(window.location.pathname || '').match(/\/product\/([^/?#]+)/i);
+    if (pathMatch && pathMatch[1]) return decodeURIComponent(pathMatch[1]).trim();
+  } catch (_) {}
+  return '';
+}
+
+function matchProductByKey(item, targetKey) {
+  if (!item || !targetKey) return false;
+  const cleanKey = String(targetKey).replace(/_v\d+$/, '').trim().toLowerCase();
+  if (!cleanKey) return false;
+
+  const candidates = [
+    item.id,
+    item.product_id,
+    item._pid,
+    item.sku,
+    item.product_code,
+    item.slug
+  ]
+    .filter(Boolean)
+    .map(v => String(v).replace(/_v\d+$/, '').trim().toLowerCase());
+
+  return candidates.includes(cleanKey);
+}
+
+function prioritizeTargetProductInFeed(baseList, targetKey, keepOrder = false) {
+  const list = Array.isArray(baseList) ? baseList : [];
+  if (!targetKey) {
+    return keepOrder ? getWholesaleMediaFeedList(list) : shuffleArray(getWholesaleMediaFeedList(list));
+  }
+
+  const target = list.find(p => matchProductByKey(p, targetKey));
+  if (!target) {
+    return keepOrder ? getWholesaleMediaFeedList(list) : shuffleArray(getWholesaleMediaFeedList(list));
+  }
+
+  const targetBaseId = normalizeProductId(target).replace(/_v\d+$/, '');
+  const cat = String(target.category || '').toLowerCase();
+  const related = list.filter(p => normalizeProductId(p).replace(/_v\d+$/, '') !== targetBaseId && String(p.category || '').toLowerCase() === cat);
+  const others = list.filter(p => normalizeProductId(p).replace(/_v\d+$/, '') !== targetBaseId && String(p.category || '').toLowerCase() !== cat);
+
+  return getWholesaleMediaFeedList([target, ...shuffleArray(related), ...shuffleArray(others)]);
+}
+
 function toggleModeDropdown(e) {
   if (e) {
     e.preventDefault();
@@ -2503,11 +2557,7 @@ async function executeSmartSearch(rawQuery, e) {
 }
 
 function openProductInReels(pid) {
-  const target = globalMasterProductsList.find(p => String(p.id || p.product_id) === String(pid)) || globalMasterProductsList[0];
-  const cat = String(target.category || '').toLowerCase();
-  const related = globalMasterProductsList.filter(p => String(p.id || p.product_id) !== String(target.id || target.product_id) && String(p.category || '').toLowerCase() === cat);
-  const others = globalMasterProductsList.filter(p => String(p.id || p.product_id) !== String(target.id || target.product_id) && String(p.category || '').toLowerCase() !== cat);
-  activeProductList = getWholesaleMediaFeedList([target, ...shuffleArray(related), ...shuffleArray(others)]);
+  activeProductList = prioritizeTargetProductInFeed(globalMasterProductsList, pid);
   openReelsModal(0);
 }
 
@@ -3148,7 +3198,7 @@ function handleWholesaleAction(e, kind) {
   } else if (kind === 'share') {
     triggerClickParticles(e, 'share');
     const affId = getActiveAffiliateId();
-    let url = `${window.location.origin}/wholesale/pd.html?id=${encodeURIComponent(id)}`;
+    let url = `${window.location.origin}/wholesale/index.html?product=${encodeURIComponent(id)}`;
     if (affId) url += `&ref=${encodeURIComponent(affId)}&rate=${WHOLESALE_AFFILIATE_RATE}&platform=wholesale`;
     if (navigator.share) {
       navigator.share({ title: `${p.title || 'Wholesale Item'} - rorraxy Wholesale`, url }).catch(() => {});
@@ -3234,6 +3284,7 @@ async function loadWholesaleProducts(isManualRefresh = false, isSilentBackground
   if (isSyncingProducts) return;
   isSyncingProducts = true;
 
+  const targetProductKey = getRequestedTargetProductKey();
   let renderedFromCache = false;
 
   if (!isManualRefresh && !isSilentBackground) {
@@ -3241,10 +3292,11 @@ async function loadWholesaleProducts(isManualRefresh = false, isSilentBackground
     const items = Array.isArray(rawCache) ? rawCache : (Array.isArray(rawCache?.items) ? rawCache.items : []);
     if (items.length) {
       globalMasterProductsList = items;
-      activeProductList = shuffleArray(getWholesaleMediaFeedList(globalMasterProductsList));
+      activeProductList = prioritizeTargetProductInFeed(globalMasterProductsList, targetProductKey, false);
       openReelsModal(0);
       renderedFromCache = true;
     } else {
+      activeProductList = prioritizeTargetProductInFeed(globalMasterProductsList, targetProductKey, false);
       openReelsModal(0);
     }
   }
@@ -3306,8 +3358,11 @@ async function loadWholesaleProducts(isManualRefresh = false, isSilentBackground
       return;
     }
 
-    if (!renderedFromCache || prevSignature !== nextSignature || isManualRefresh) {
-      activeProductList = isManualRefresh ? getWholesaleMediaFeedList(finalList) : shuffleArray(getWholesaleMediaFeedList(finalList));
+    const activeFirstMatchesTarget = targetProductKey && activeProductList[0] && matchProductByKey(activeProductList[0], targetProductKey);
+    const shouldReRenderTarget = targetProductKey && !activeFirstMatchesTarget && finalList.some(p => matchProductByKey(p, targetProductKey));
+
+    if (!renderedFromCache || prevSignature !== nextSignature || isManualRefresh || shouldReRenderTarget) {
+      activeProductList = prioritizeTargetProductInFeed(finalList, targetProductKey, isManualRefresh);
       openReelsModal(0);
       if (isManualRefresh) showSoftToast('Latest wholesale products & prices synced!');
     }
