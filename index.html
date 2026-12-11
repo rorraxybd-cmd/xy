@@ -433,12 +433,13 @@ header.app-header {
 .disc-flag-emoji { font-size: 0.72rem; line-height: 1; }
 .price-ship-tag { font-size: 0.62rem; font-weight: 800; letter-spacing: 0.3px; white-space: nowrap; }
 
-/* SIMILAR Action - Separate Soft Black Shimmer Card (Fixed & Clean) */
+/* SIMILAR Action - Zero Border & Zero Outline */
 .reel-similar-popup {
   pointer-events: auto; position: relative; overflow: hidden;
   background: rgba(8, 8, 14, 0.86) !important;
   backdrop-filter: blur(8px) !important; -webkit-backdrop-filter: blur(8px) !important;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.82), inset 0 0 0 1px rgba(252, 246, 186, 0.14) !important;
+  border: 0 !important; outline: 0 !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.82) !important;
   padding: 6px 11px; border-radius: 12px; margin: 0; cursor: pointer; flex-shrink: 0;
   display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 3px; line-height: 1; user-select: none; transition: transform 0.14s ease;
@@ -1105,6 +1106,56 @@ function safeStorageSet(key, val) {
 
 function escapeJsStr(str) {
   return String(str ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+}
+
+/* ============================================================================
+   DIRECT DEEP-LINK RESOLVER (FROM COURSES.HTML RETAIL CLICK -> INDEX.HTML)
+   ============================================================================ */
+
+function getRequestedTargetProductKey() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const paramVal = params.get('product') || params.get('pid') || params.get('id') || params.get('slug') || '';
+    if (paramVal.trim()) return decodeURIComponent(paramVal).trim();
+
+    const pathMatch = String(window.location.pathname || '').match(/\/product\/([^/?#]+)/i);
+    if (pathMatch && pathMatch[1]) return decodeURIComponent(pathMatch[1]).trim();
+  } catch (_) {}
+  return '';
+}
+
+function matchProductByKey(item, targetKey) {
+  if (!item || !targetKey) return false;
+  const cleanKey = String(targetKey).replace(/_v\d+$/, '').trim().toLowerCase();
+  if (!cleanKey) return false;
+
+  const candidates = [
+    item.id,
+    item.product_id,
+    item._pid,
+    item.sku,
+    item.product_code,
+    item.slug
+  ]
+    .filter(Boolean)
+    .map(v => String(v).replace(/_v\d+$/, '').trim().toLowerCase());
+
+  return candidates.includes(cleanKey);
+}
+
+function prioritizeTargetProductInFeed(baseList, targetKey) {
+  const list = Array.isArray(baseList) ? baseList : [];
+  if (!targetKey) return shuffleArray(getReelMediaFeedList(list));
+
+  const target = list.find(p => matchProductByKey(p, targetKey));
+  if (!target) return shuffleArray(getReelMediaFeedList(list));
+
+  const targetBaseId = String(target.id || target.product_id || '').replace(/_v\d+$/, '');
+  const cat = String(target.category || '').toLowerCase();
+  const related = list.filter(p => String(p.id || p.product_id || '').replace(/_v\d+$/, '') !== targetBaseId && String(p.category || '').toLowerCase() === cat);
+  const others = list.filter(p => String(p.id || p.product_id || '').replace(/_v\d+$/, '') !== targetBaseId && String(p.category || '').toLowerCase() !== cat);
+
+  return getReelMediaFeedList([target, ...shuffleArray(related), ...shuffleArray(others)]);
 }
 
 /* ============================================================================
@@ -2488,7 +2539,6 @@ function openSimilarGallery(idx, e) {
   const curTitleWords = String(current.title || '').toLowerCase().split(/\s+/).filter(w => w.length > 2);
   const curMat = String(current.material || '').toLowerCase().trim();
 
-  // Deduplicate master items and exclude current item
   const seenIds = new Set([curBaseId]);
   const exactCategoryItems = [];
   const keywordRelatedItems = [];
@@ -2519,7 +2569,6 @@ function openSimilarGallery(idx, e) {
     ...shuffleArray(keywordRelatedItems)
   ];
 
-  // Always show related items directly; if catalog is small, pad with other items
   const finalSimilarList = relatedPool.length
     ? [current, ...relatedPool]
     : [current, ...shuffleArray(fallbackItems)];
@@ -2658,12 +2707,7 @@ async function executeSmartSearch(rawQuery, e) {
 }
 
 function openProductInReels(pid) {
-  const cleanPid = String(pid || '').replace(/_v\d+$/, '');
-  const target = globalMasterProductsList.find(p => String(p.id || p.product_id).replace(/_v\d+$/, '') === cleanPid) || globalMasterProductsList[0];
-  const cat = String(target.category || '').toLowerCase();
-  const related = globalMasterProductsList.filter(p => String(p.id || p.product_id).replace(/_v\d+$/, '') !== cleanPid && String(p.category || '').toLowerCase() === cat);
-  const others = globalMasterProductsList.filter(p => String(p.id || p.product_id).replace(/_v\d+$/, '') !== cleanPid && String(p.category || '').toLowerCase() !== cat);
-  activeProductList = getReelMediaFeedList([target, ...shuffleArray(related), ...shuffleArray(others)]);
+  activeProductList = prioritizeTargetProductInFeed(globalMasterProductsList, pid);
   openReelsModal(0);
 }
 
@@ -3253,6 +3297,7 @@ function initPullToRefreshReels() {
 
 async function loadRetailProducts(isManualRefresh = false, isSilentBackground = false) {
   const CACHE_TTL_MS = 300000;
+  const targetProductKey = getRequestedTargetProductKey();
   let hasFreshCache = false;
 
   if (!isManualRefresh && !isSilentBackground) {
@@ -3263,9 +3308,9 @@ async function loadRetailProducts(isManualRefresh = false, isSilentBackground = 
       globalMasterProductsList = items;
       hasFreshCache = savedAt > 0 && (Date.now() - savedAt) < CACHE_TTL_MS;
     }
-    activeProductList = shuffleArray(getReelMediaFeedList(globalMasterProductsList));
+    activeProductList = prioritizeTargetProductInFeed(globalMasterProductsList, targetProductKey);
     openReelsModal(0);
-    if (hasFreshCache) return;
+    if (hasFreshCache && (!targetProductKey || items.some(p => matchProductByKey(p, targetProductKey)))) return;
   }
 
   try {
@@ -3295,7 +3340,11 @@ async function loadRetailProducts(isManualRefresh = false, isSilentBackground = 
         return;
       }
 
-      activeProductList = isManualRefresh ? getReelMediaFeedList(list) : shuffleArray(getReelMediaFeedList(list));
+      if (targetProductKey) {
+        activeProductList = prioritizeTargetProductInFeed(list, targetProductKey);
+      } else {
+        activeProductList = isManualRefresh ? getReelMediaFeedList(list) : shuffleArray(getReelMediaFeedList(list));
+      }
       openReelsModal(0);
       if (isManualRefresh) showSoftToast('Fresh retail reels loaded!');
     }
