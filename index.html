@@ -383,12 +383,12 @@ header.app-header {
 
 /* Bottom Dock Over Media */
 .reel-bottom-dock {
-  position: absolute; bottom: 16px; left: 12px; right: 58px; z-index: 60;
+  position: absolute; bottom: 16px; left: 12px; right: 56px; z-index: 60;
   display: flex; flex-direction: column; align-items: flex-start; gap: 9px; pointer-events: none;
 }
 @media (min-width: 768px) { .reel-bottom-dock { left: 16px; right: 64px; bottom: 18px; } }
 .reel-middle-controls-row {
-  width: 100%; display: flex; align-items: center; justify-content: flex-start; gap: 12px; pointer-events: none;
+  width: 100%; display: flex; align-items: center; justify-content: flex-start; gap: 8px; pointer-events: none;
 }
 
 /* Soft Black Shimmer Card for Price Row */
@@ -414,13 +414,14 @@ header.app-header {
 @keyframes softShimmerSweep { 0% { left: -130%; } 48%, 100% { left: 155%; } }
 
 .price-stack-left { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; line-height: 1.15; min-width: 0; }
-.price-usd-row { display: inline-flex; align-items: baseline; gap: 5px; white-space: nowrap; }
 .price-usd-big {
   font-size: 1.02rem; font-weight: 800; background: var(--gold); -webkit-background-clip: text;
   -webkit-text-fill-color: transparent; filter: drop-shadow(0 1px 3px rgba(0,0,0,0.95)); white-space: nowrap;
 }
+.price-sub-line { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
 .price-usd-strike {
-  font-size: 0.68rem; font-weight: 600; color: #a1a1aa; text-decoration: line-through; white-space: nowrap;
+  font-size: 0.66rem; font-weight: 600; color: #a1a1aa; text-decoration: line-through;
+  text-decoration-color: var(--pink); text-decoration-thickness: 1.4px; white-space: nowrap;
 }
 .price-local-sub { font-size: 0.72rem; font-weight: 800; color: #ffffff; text-shadow: 0 1px 3px rgba(0,0,0,0.98); white-space: nowrap; }
 .price-stack-right { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; line-height: 1.1; flex-shrink: 0; }
@@ -431,14 +432,18 @@ header.app-header {
 }
 .disc-flag-emoji { font-size: 0.72rem; line-height: 1; }
 .price-ship-tag { font-size: 0.62rem; font-weight: 800; letter-spacing: 0.3px; white-space: nowrap; }
+  .price-disc-tag { font-size: 0.52rem; padding: 2px 5px; }
+  .price-ship-tag { font-size: 0.53rem; }
+  .reel-similar-popup { padding: 5px 8px; }
+}
 
 /* SIMILAR Action - Separate Soft Black Shimmer Card */
 .reel-similar-popup {
   pointer-events: auto; position: relative; overflow: hidden;
-  background: rgba(8, 8, 14, 0.84) !important;
+  background: rgba(8, 8, 14, 0.86) !important;
   backdrop-filter: blur(8px) !important; -webkit-backdrop-filter: blur(8px) !important;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.82) !important;
-  padding: 6px 11px; border-radius: 12px; margin: 0 auto; cursor: pointer; flex-shrink: 0;
+  padding: 6px 10px; border-radius: 12px; margin: 0; cursor: pointer; flex-shrink: 0;
   display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 2px; line-height: 1.1; user-select: none; transition: transform 0.14s ease;
 }
@@ -846,20 +851,20 @@ header.app-header {
 </head>
 <body>
 
-<!-- Top Header with Ultra-Clean Borderless B2C / B2B Dropdown -->
+<!-- Top Header with Ultra-Clean Borderless RETAIL / WHOLESALE Dropdown -->
 <header class="app-header" id="mainHeader">
   <div class="mode-selector-wrapper" id="modeDropdownWrapper">
     <button type="button" class="mode-dropdown-trigger" id="modeDropdownTrigger" aria-haspopup="listbox" aria-expanded="false" onclick="toggleModeDropdown(event)">
-      <span class="mode-label-gold" id="activeModeLabel">B2C</span>
+      <span class="mode-label-gold" id="activeModeLabel">RETAIL</span>
       <i class="fa-solid fa-caret-down"></i>
     </button>
     <div class="mode-dropdown-menu" id="modeDropdownMenu" role="listbox">
       <button type="button" class="mode-dropdown-option active" id="modeOptRetail" role="option" aria-selected="true" onclick="selectStoreMode('retail', event)">
-        <span>B2C</span>
+        <span>RETAIL</span>
         <i class="fa-solid fa-check"></i>
       </button>
       <button type="button" class="mode-dropdown-option" id="modeOptWholesale" role="option" aria-selected="false" onclick="selectStoreMode('wholesale', event)">
-        <span>B2B</span>
+        <span>WHOLESALE</span>
       </button>
     </div>
   </div>
@@ -1043,7 +1048,9 @@ const RETAIL_CATEGORIES = [
   { id: 'cat-9', title: 'CLOTH', key: 'cloth', icon: 'fa-solid fa-shirt' },
   { id: 'cat-10', title: 'SPORTS', key: 'sports', icon: 'fa-solid fa-trophy' },
   { id: 'cat-11', title: 'POTTERY & CLAY', key: 'pottery-clay', icon: 'fa-solid fa-hands-holding-circle' },
-  { id: 'cat-12', title: 'SHOES', key: 'shoes', icon: 'fa-solid fa-shoe-prints' }
+  { id: 'cat-12', title: 'SHOES', key: 'shoes', icon: 'fa-solid fa-shoe-prints' },
+  { id: 'cat-13', title: 'ELEMENT', key: 'element', icon: 'fa-solid fa-atom' },
+  { id: 'cat-14', title: 'TOOLS & MACHINE', key: 'tools-machine', icon: 'fa-solid fa-screwdriver-wrench' }
 ];
 
 let globalMasterProductsList = [
@@ -1199,16 +1206,16 @@ function priceBadgeHtml(p, compact = false) {
   const usdCls = compact ? 'price-usd' : 'price-usd-big';
   const localCls = compact ? 'price-local-compact' : 'price-local-sub';
 
-  const usdDisplayHtml = (!compact && disc > 0)
-    ? `<div class="price-usd-row"><span class="${usdCls}">${usdText}</span><span class="price-usd-strike">${baseUsdText}</span></div>`
-    : `<span class="${usdCls}">${usdText}</span>`;
+  const bottomLineHtml = (!compact && disc > 0)
+    ? `<div class="price-sub-line"><span class="${localCls}">${localText}</span><span class="price-usd-strike">${baseUsdText}</span></div>`
+    : `<span class="${localCls}">${localText}</span>`;
 
   const discHtml = disc > 0
     ? `<span class="price-disc-tag"><span class="disc-flag-emoji">${flag}</span>${disc}% OFF</span>`
     : `<span class="price-disc-tag"><span class="disc-flag-emoji">${flag}</span>OFFER</span>`;
 
   return `
-    <div class="price-stack-left">${usdDisplayHtml}<span class="${localCls}">${localText}</span></div>
+    <div class="price-stack-left"><span class="${usdCls}">${usdText}</span>${bottomLineHtml}</div>
     <div class="price-stack-right">${discHtml}<span class="price-ship-tag" style="color:${shipColor};text-shadow:0 1px 3px rgba(0,0,0,0.98), 0 0 8px ${shipColor}55;">${shippingText}</span></div>
   `;
 }
@@ -1395,9 +1402,9 @@ function selectStoreMode(mode, e) {
   if (trigger) trigger.setAttribute('aria-expanded', 'false');
 
   if (mode === 'wholesale') {
-    if (label) label.textContent = 'B2B';
-    if (optRetail) { optRetail.classList.remove('active'); optRetail.innerHTML = '<span>B2C</span>'; }
-    if (optWholesale) { optWholesale.classList.add('active'); optWholesale.innerHTML = '<span>B2B</span><i class="fa-solid fa-check"></i>'; }
+    if (label) label.textContent = 'WHOLESALE';
+    if (optRetail) { optRetail.classList.remove('active'); optRetail.innerHTML = '<span>RETAIL</span>'; }
+    if (optWholesale) { optWholesale.classList.add('active'); optWholesale.innerHTML = '<span>WHOLESALE</span><i class="fa-solid fa-check"></i>'; }
     try {
       const host = String(window.location.hostname || '');
       if (window.location.protocol.startsWith('http') && !host.includes('usercontent') && !host.includes('webcontainer') && !host.includes('scf.usercontent')) {
@@ -1405,9 +1412,9 @@ function selectStoreMode(mode, e) {
       }
     } catch (_) {}
   } else {
-    if (label) label.textContent = 'B2C';
-    if (optWholesale) { optWholesale.classList.remove('active'); optWholesale.innerHTML = '<span>B2B</span>'; }
-    if (optRetail) { optRetail.classList.add('active'); optRetail.innerHTML = '<span>B2C</span><i class="fa-solid fa-check"></i>'; }
+    if (label) label.textContent = 'RETAIL';
+    if (optWholesale) { optWholesale.classList.remove('active'); optWholesale.innerHTML = '<span>WHOLESALE</span>'; }
+    if (optRetail) { optRetail.classList.add('active'); optRetail.innerHTML = '<span>RETAIL</span><i class="fa-solid fa-check"></i>'; }
     try {
       if (String(window.location.pathname || '').includes('/wholesale')) {
         window.location.href = '/';
