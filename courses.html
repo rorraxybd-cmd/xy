@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/png" sizes="32x32" href="https://pub-508ef1e45bab487aadde85a1dba202c4.r2.dev/rorraxyfree/rorraxy.png">
+<link rel="apple-touch-icon" href="https://pub-508ef1e45bab487aadde85a1dba202c4.r2.dev/rorraxyfree/rorraxy.png">
+<title>rorraxy - Craft Courses</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root {
+  --bg-main: #000000;
+  --card-dark: #0b0b12;
+  --surface: #141420;
+  --gold: linear-gradient(135deg, #bf953f 0%, #fcf6ba 35%, #b38728 65%, #aa771c 100%);
+  --gold-solid: #d4af37;
+  --gold-light: #fcf6ba;
+  --pink: #ff2a85;
+  --text-white: #ffffff;
+  --text-gray: #a1a1aa;
+  --font-main: 'Poppins', sans-serif;
+  --nav-h: 64px;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  margin: 0;
+  padding: 0;
+  border: none;
+  outline: none;
+}
+
+html, body {
+  width: 100%;
+  max-width: 100vw;
+  min-height: 100dvh;
+  background: var(--bg-main);
+  color: var(--text-white);
+  font-family: var(--font-main);
+  overflow: hidden;
+  scrollbar-width: none;
+}
+html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; }
+button, input { font-family: var(--font-main); border: none; outline: none; }
+
+/* Minimal Loader & Toast */
+#courseLoaderOverlay {
+  position: fixed;
+  inset: 0;
+  background: #000000;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: opacity 0.18s ease;
+  pointer-events: none;
+}
+.loader-brand-name {
+  font-size: 1.4rem;
+  font-weight: 800;
+  letter-spacing: 3px;
+  background: var(--gold);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.loader-sub-tag {
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 2.2px;
+  color: var(--gold-solid);
+}
+
+.soft-toast {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translate3d(-50%, -90px, 0);
+  z-index: 99999;
+  background: rgba(14, 14, 22, 0.94);
+  backdrop-filter: blur(8px);
+  color: #fcf6ba;
+  padding: 7px 16px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.8);
+  transition: transform 0.22s ease;
+  pointer-events: none;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+}
+.soft-toast.show {
+  transform: translate3d(-50%, 0, 0);
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Desktop Up/Down Navigation */
+.desktop-reel-nav {
+  position: fixed;
+  right: 74px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4600;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+@media (max-width: 768px) { .desktop-reel-nav { display: none !important; } }
+.desktop-nav-circle {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: rgba(16, 16, 24, 0.9);
+  color: #fcf6ba;
+  font-size: 0.95rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s ease;
+}
+.desktop-nav-circle:hover { transform: scale(1.06); }
+
+/* Right Vertical Action Bar (Unlimited Like, Icon-only Save, Icon-only Share, Similar) */
+.right-vertical-actions {
+  position: fixed;
+  right: 10px;
+  bottom: calc(var(--nav-h) + 18px);
+  z-index: 4500;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+  width: 50px;
+}
+@media (min-width: 768px) {
+  .right-vertical-actions { right: 18px; bottom: calc(var(--nav-h) + 22px); gap: 17px; }
+}
+.side-action-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  cursor: pointer;
+  position: relative;
+  flex-shrink: 0;
+  transition: transform 0.14s ease;
+}
+.side-action-item:active { transform: scale(0.88); }
+.action-pure-icon {
+  font-size: 1.28rem;
+  line-height: 1.2;
+  background: var(--gold);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.98));
+}
+.side-count-text {
+  font-size: 0.48rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: 0.25px;
+  line-height: 1.1;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.98);
+  white-space: nowrap;
+}
+.love-action-btn.liked-active .action-pure-icon,
+.save-action-btn.active .action-pure-icon,
+.similar-action-btn.active .action-pure-icon {
+  background: none;
+  -webkit-text-fill-color: initial;
+  color: var(--pink);
+}
+
+/* Floating Heart Burst on Unlimited Like */
+.floating-heart-burst {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  color: var(--pink);
+  font-size: 1.15rem;
+  animation: floatHeartUp 0.7s ease-out forwards;
+}
+@keyframes floatHeartUp {
+  0% { opacity: 1; transform: translate(-50%, 0) scale(0.85); }
+  100% { opacity: 0; transform: translate(-50%, -48px) scale(1.35); }
+}
+
+/* Full-Screen Reels Snap Feed */
+.reel-modal-overlay {
+  display: flex;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: var(--nav-h);
+  background: #000000;
+  z-index: 4000;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.reel-modal-wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #000000;
+  overflow-y: scroll;
+  overflow-x: hidden;
+  scroll-snap-type: y mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.reel-modal-wrapper::-webkit-scrollbar { display: none; }
+
+.reel-card {
+  width: 100%;
+  height: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  flex-shrink: 0;
+  background: #000000;
+  overflow: hidden;
+  position: relative;
+}
+
+.reel-media-box {
+  position: relative;
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  aspect-ratio: 9 / 16;
+  background: #000000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+@media (max-width: 540px) {
+  .reel-media-box { width: 100%; height: 100%; aspect-ratio: unset; }
+}
+
+.reel-media-box.is-long-video {
+  width: 100%;
+  max-width: 960px;
+  height: 100%;
+  aspect-ratio: unset;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 58px 92px 14px;
+}
+@media (max-width: 640px) {
+  .reel-media-box.is-long-video { padding: 0 52px 96px 10px; }
+}
+.long-video-stage-wrap {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 70vh;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #07070c;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.92);
+}
+.long-video-stage-wrap iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+.shorts-iframe-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000000;
+}
+.shorts-iframe-stage iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  background: #000000;
+}
+
+/* Bottom Dock inside Reel */
+.reel-bottom-dock {
+  position: absolute;
+  bottom: 14px;
+  left: 12px;
+  right: 58px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  pointer-events: none;
+}
+@media (min-width: 768px) {
+  .reel-bottom-dock { left: 18px; right: 66px; bottom: 18px; max-width: 760px; }
+}
+.reel-episode-title {
+  pointer-events: auto;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #ffffff;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.98);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.reel-episodes-strip {
+  pointer-events: auto;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 0;
+  scrollbar-width: none;
+}
+.reel-episodes-strip::-webkit-scrollbar { display: none; }
+.reel-ep-chip {
+  flex-shrink: 0;
+  background: rgba(14, 14, 24, 0.85);
+  backdrop-filter: blur(8px);
+  color: #e4e4e7;
+  font-size: 0.6rem;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.reel-ep-chip.active {
+  background: var(--pink);
+  color: #ffffff;
+}
+
+/* Bottom Navigation: 5 Items Raised Cleanly Above Bottom Edge */
+.bottom-nav-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: var(--nav-h);
+  background: #000000;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  z-index: 8500;
+  padding: 4px 4px calc(10px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.06);
+}
+@media (min-width: 768px) {
+  .bottom-nav-bar { justify-content: center; gap: 36px; padding-bottom: 10px; }
+  .bottom-nav-item { width: auto !important; min-width: 82px; }
+}
+.bottom-nav-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  gap: 3px;
+  flex: 1;
+  max-width: 96px;
+  height: 100%;
+  text-decoration: none;
+}
+.bottom-nav-item i {
+  font-size: 1.04rem;
+  line-height: 1.1;
+  background: var(--gold);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.bottom-nav-item span {
+  font-size: 0.5rem;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  line-height: 1.1;
+  background: var(--gold);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  white-space: nowrap;
+}
+.bottom-nav-item.nav-active i,
+.bottom-nav-item.nav-active span {
+  background: none;
+  -webkit-text-fill-color: initial;
+  color: var(--pink);
+}
+
+/* Portal Overlays */
+.full-portal-overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: var(--nav-h);
+  background: rgba(4, 4, 9, 0.98);
+  backdrop-filter: blur(14px);
+  z-index: 7000;
+  overflow-y: auto;
+  padding: 14px 12px 26px;
+}
+.portal-inner-wrap {
+  max-width: 1160px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.portal-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.portal-title-gold {
+  font-size: 0.84rem;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  background: var(--gold);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-align: center;
+}
+.portal-close-btn {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: 1.15rem;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.portal-pill-btn {
+  background: var(--surface);
+  color: #fcf6ba;
+  font-size: 0.62rem;
+  font-weight: 800;
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.course-search-box {
+  width: 100%;
+  background: var(--surface);
+  border-radius: 999px;
+  padding: 9px 16px;
+  color: #ffffff;
+  font-size: 0.78rem;
+}
+
+/* Clean Borderless Course Sheet */
+.courses-grid-35 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (min-width: 640px) { .courses-grid-35 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; } }
+@media (min-width: 960px) { .courses-grid-35 { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; } }
+
+.course-card-item {
+  background: linear-gradient(145deg, rgba(22, 22, 34, 0.92) 0%, rgba(12, 12, 20, 0.96) 100%);
+  border-radius: 16px;
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: transform 0.16s ease, background 0.16s ease;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+}
+.course-card-item:hover { background: var(--surface); transform: translateY(-2px); }
+.course-card-item.is-selected { background: rgba(255, 42, 133, 0.14); }
+.course-main-icon {
+  font-size: 1.28rem;
+  background: var(--gold);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.course-card-title { font-size: 0.72rem; font-weight: 800; color: #ffffff; line-height: 1.3; }
+.course-status-pill {
+  font-size: 0.54rem;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  text-transform: uppercase;
+}
+.course-status-pill.unlocked { background: rgba(212, 175, 55, 0.16); color: #fcf6ba; }
+.course-status-pill.coming { background: rgba(255, 42, 133, 0.14); color: #ff2a85; }
+
+/* Pinterest Masonry Style Grid (Exact New/Trending Feel, No Price, Direct Retail & Wholesale Arrows) */
+.pinterest-masonry-grid {
+  column-count: 2;
+  column-gap: 10px;
+  width: 100%;
+}
+@media (min-width: 640px) {
+  .pinterest-masonry-grid { column-count: 3; column-gap: 12px; }
+}
+@media (min-width: 960px) {
+  .pinterest-masonry-grid { column-count: 4; column-gap: 14px; }
+}
+
+.pin-product-card {
+  break-inside: avoid;
+  margin-bottom: 10px;
+  background: var(--card-dark);
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.68);
+  transition: transform 0.16s ease;
+}
+@media (min-width: 640px) { .pin-product-card { margin-bottom: 12px; } }
+@media (min-width: 960px) { .pin-product-card { margin-bottom: 14px; } }
+.pin-product-card:active { transform: scale(0.98); }
+
+.pin-product-card img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: cover;
+  background: var(--surface);
+}
+.pin-product-body {
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: #090910;
+}
+.pin-product-title {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.28;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.pin-channel-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+.pin-channel-btn {
+  background: rgba(212, 175, 55, 0.14);
+  color: #fcf6ba;
+  font-size: 0.55rem;
+  font-weight: 800;
+  padding: 6px 6px;
+  border-radius: 8px;
+  cursor: pointer;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  white-space: nowrap;
+  transition: background 0.15s ease, transform 0.12s ease;
+}
+.pin-channel-btn:hover { background: rgba(212, 175, 55, 0.24); }
+.pin-channel-btn.wholesale-btn {
+  background: rgba(255, 42, 133, 0.16);
+  color: #ff6ba9;
+}
+.pin-channel-btn.wholesale-btn:hover { background: rgba(255, 42, 133, 0.28); }
+</style>
+</head>
+<body>
+
+<div id="softToast" class="soft-toast"></div>
+<div id="courseLoaderOverlay">
+  <div class="loader-brand-name">rorraxy</div>
+  <div class="loader-sub-tag">COURSES</div>
+</div>
+
+<!-- Desktop Up/Down Navigation -->
+<div class="desktop-reel-nav">
+  <button class="desktop-nav-circle" type="button" onclick="navigateCourseStep(-1)" title="Previous"><i class="fa-solid fa-chevron-up"></i></button>
+  <button class="desktop-nav-circle" type="button" onclick="navigateCourseStep(1)" title="Next"><i class="fa-solid fa-chevron-down"></i></button>
+</div>
+
+<!-- Right Vertical Action Bar: Unlimited Like, Icon-Only Save, Icon-Only Share, Similar -->
+<div class="right-vertical-actions">
+  <div class="side-action-item love-action-btn" id="sideLoveActionBtn" onclick="incrementCourseVideoLike(event)" title="Like">
+    <i class="fa-solid fa-heart action-pure-icon"></i>
+    <span class="side-count-text" id="sideLoveCountText">1.2K</span>
+  </div>
+  <div class="side-action-item save-action-btn" id="sideSaveActionBtn" onclick="toggleCourseVideoSave()" title="Save">
+    <i class="fa-solid fa-bookmark action-pure-icon"></i>
+  </div>
+  <div class="side-action-item" onclick="shareActiveCourseVideo()" title="Share">
+    <i class="fa-solid fa-reply action-pure-icon" style="transform:scaleX(-1)"></i>
+  </div>
+  <div class="side-action-item similar-action-btn" id="sideSimilarActionBtn" onclick="openSimilarMaterialsOverlay()" title="Similar Products">
+    <i class="fa-solid fa-layer-group action-pure-icon"></i>
+    <span class="side-count-text">SIMILAR</span>
+  </div>
+</div>
+
+<!-- Reels & Long Video Feed -->
+<div id="courseReelOverlay" class="reel-modal-overlay">
+  <div class="reel-modal-wrapper" id="courseReelWrapper"></div>
+</div>
+
+<!-- Craft Courses Selection Sheet -->
+<div id="courseMenuOverlay" class="full-portal-overlay" onclick="if(event.target===this) closeAllOverlays();">
+  <div class="portal-inner-wrap">
+    <div class="portal-top-bar">
+      <button type="button" class="portal-pill-btn" onclick="selectAllCoursesFeed()">ALL REELS</button>
+      <span class="portal-title-gold">COURSES</span>
+      <button type="button" class="portal-close-btn" onclick="closeAllOverlays()">×</button>
+    </div>
+    <input type="text" id="courseFilterInput" class="course-search-box" placeholder="Search courses..." oninput="renderCourseMenuGrid()">
+    <div class="courses-grid-35" id="coursesGrid35"></div>
+  </div>
+</div>
+
+<!-- Pinterest-Style Grid Sheet for ELEMENTS, TOOLS & MACHINE, and SIMILAR -->
+<div id="catalogItemsOverlay" class="full-portal-overlay" onclick="if(event.target===this) closeAllOverlays();">
+  <div class="portal-inner-wrap">
+    <div class="portal-top-bar">
+      <button type="button" class="portal-pill-btn" onclick="closeAllOverlays()">REELS</button>
+      <span id="catalogOverlayTitle" class="portal-title-gold">ELEMENTS</span>
+      <button type="button" class="portal-close-btn" onclick="closeAllOverlays()">×</button>
+    </div>
+    <div class="pinterest-masonry-grid" id="catalogItemsGrid"></div>
+  </div>
+</div>
+
+<!-- Bottom Navigation: 5 Buttons (WORLD, ELEMENTS, TOOLS & MACHINE, COURSES, HOME) -->
+<nav class="bottom-nav-bar">
+  <a id="navWorldBtn" class="bottom-nav-item" href="https://rorraxy.com/world" onclick="openWorldPortal(event)">
+    <i class="fa-solid fa-globe"></i>
+    <span>WORLD</span>
+  </a>
+  <div id="navElementsBtn" class="bottom-nav-item" onclick="openCatalogSection('elements')">
+    <i class="fa-solid fa-cubes"></i>
+    <span>ELEMENTS</span>
+  </div>
+  <div id="navToolsBtn" class="bottom-nav-item" onclick="openCatalogSection('tools')">
+    <i class="fa-solid fa-screwdriver-wrench"></i>
+    <span>TOOLS & MACHINE</span>
+  </div>
+  <div id="navCoursesBtn" class="bottom-nav-item" onclick="openCourseMenuModal()">
+    <i class="fa-solid fa-graduation-cap"></i>
+    <span>COURSES</span>
+  </div>
+  <div id="navHomeBtn" class="bottom-nav-item nav-active" onclick="goToHomeFeed()">
+    <i class="fa-solid fa-house"></i>
+    <span>HOME</span>
+  </div>
+</nav>
+
+<script>
+const FALLBACK_LOGO = 'https://pub-508ef1e45bab487aadde85a1dba202c4.r2.dev/rorraxyfree/rorraxy.png';
+const CRAFT_COURSES_LOCAL_KEY = 'rorraxy_craft_courses_v1';
+const SAVED_COURSE_VIDEOS_KEY = 'rorraxy_saved_course_videos_v1';
+
+const WORLD_PORTAL_URL = 'https://rorraxy.com/world';
+const RETAIL_BASE_URL = 'https://rorraxy.com/';
+const WHOLESALE_BASE_URL = 'https://rorraxy.com/wholesale/';
+
+const DEFAULT_35_COURSES = [
+  { id: 'crs-1', title: 'Crochet Craft', mapped_category: 'cloth', element_keywords: 'yarn,crochet hook,needle,cotton thread,wool', icon: 'fa-solid fa-mitten', status: 'coming_soon', episodes: [] },
+  { id: 'crs-2', title: 'Jewelry Making', mapped_category: 'jewelry', element_keywords: 'beads,wire,clasp,pliers,gemstone,chain,pendant', icon: 'fa-solid fa-gem', status: 'coming_soon', episodes: [] },
+  { id: 'crs-3', title: 'Leather Craft', mapped_category: 'accessories', element_keywords: 'leather hide,stitching awl,waxed thread,rivet,buckle', icon: 'fa-solid fa-briefcase', status: 'coming_soon', episodes: [] },
+  { id: 'crs-4', title: 'Macrame Craft', mapped_category: 'wall-art-decor', element_keywords: 'macrame cord,wooden ring,dowel,cotton rope', icon: 'fa-solid fa-link', status: 'coming_soon', episodes: [] },
+  { id: 'crs-5', title: 'Sewing & Fabric Craft', mapped_category: 'cloth', element_keywords: 'fabric,sewing needle,thread,scissors,buttons,zipper', icon: 'fa-solid fa-scissors', status: 'coming_soon', episodes: [] },
+  { id: 'crs-6', title: 'Hand Embroidery', mapped_category: 'cloth', element_keywords: 'embroidery hoop,floss,needle,linen fabric', icon: 'fa-solid fa-shirt', status: 'coming_soon', episodes: [] },
+  { id: 'crs-7', title: 'Epoxy Resin Art', mapped_category: 'luxury-gifts', element_keywords: 'epoxy resin,hardener,silicone mold,pigment,mica powder', icon: 'fa-solid fa-droplet', status: 'coming_soon', episodes: [] },
+  { id: 'crs-8', title: 'Candle Making', mapped_category: 'lamps-lighting', element_keywords: 'soy wax,candle wick,fragrance oil,jar,melting pot', icon: 'fa-solid fa-fire-flame-curved', status: 'coming_soon', episodes: [] },
+  { id: 'crs-9', title: 'Pottery & Ceramics', mapped_category: 'pottery-clay', element_keywords: 'pottery clay,glaze,pottery wheel,carving tool,kiln', icon: 'fa-solid fa-hands-holding-circle', status: 'coming_soon', episodes: [] },
+  { id: 'crs-10', title: 'Woodworking & Carving', mapped_category: 'watches', element_keywords: 'wood block,chisel,sandpaper,wood varnish,carving knife', icon: 'fa-solid fa-tree', status: 'coming_soon', episodes: [] },
+  { id: 'crs-11', title: 'Handmade Paper Craft', mapped_category: 'luxury-gifts', element_keywords: 'cardstock,craft paper,glue,paper cutter,deckle', icon: 'fa-solid fa-scroll', status: 'coming_soon', episodes: [] },
+  { id: 'crs-12', title: 'Concrete & Jesmonite Craft', mapped_category: 'wall-art-decor', element_keywords: 'cement,jesmonite,silicone mold,sealer,pigment', icon: 'fa-solid fa-cubes', status: 'coming_soon', episodes: [] },
+  { id: 'crs-13', title: 'Polymer & Air Dry Clay', mapped_category: 'pottery-clay', element_keywords: 'polymer clay,air dry clay,sculpting tools,roller,varnish', icon: 'fa-solid fa-shapes', status: 'coming_soon', episodes: [] },
+  { id: 'crs-14', title: 'Hand Painting & Canvas Art', mapped_category: 'wall-art-decor', element_keywords: 'acrylic paint,paint brush,canvas,palette,easel', icon: 'fa-solid fa-palette', status: 'coming_soon', episodes: [] },
+  { id: 'crs-15', title: 'Miniature Diorama Craft', mapped_category: 'luxury-gifts', element_keywords: 'balsa wood,miniature lights,moss,craft glue,tweezers', icon: 'fa-solid fa-house-chimney', status: 'coming_soon', episodes: [] },
+  { id: 'crs-16', title: 'Artisan Soap Making', mapped_category: 'luxury-gifts', element_keywords: 'soap base,essential oil,soap mold,shea butter,colorant', icon: 'fa-solid fa-pump-soap', status: 'coming_soon', episodes: [] },
+  { id: 'crs-17', title: 'Artificial & Paper Flower Craft', mapped_category: 'luxury-gifts', element_keywords: 'crepe paper,floral wire,floral tape,ribbon,foam sheet', icon: 'fa-solid fa-spa', status: 'coming_soon', episodes: [] },
+  { id: 'crs-18', title: 'Origami & Paper Folding', mapped_category: 'wall-art-decor', element_keywords: 'origami paper,folding bone,washi paper,craft ruler', icon: 'fa-solid fa-paper-plane', status: 'coming_soon', episodes: [] },
+  { id: 'crs-19', title: 'Bamboo & Cane Craft', mapped_category: 'wall-art-decor', element_keywords: 'bamboo strips,cane reed,binding wire,wood polish', icon: 'fa-solid fa-leaf', status: 'coming_soon', episodes: [] },
+  { id: 'crs-20', title: 'Jute & Burlap Craft', mapped_category: 'accessories', element_keywords: 'jute twine,burlap fabric,hessian cloth,hot glue,handle', icon: 'fa-solid fa-bag-shopping', status: 'coming_soon', episodes: [] },
+  { id: 'crs-21', title: 'Dreamcatcher Making', mapped_category: 'wall-art-decor', element_keywords: 'metal hoop,feathers,suede lace,wooden beads,thread', icon: 'fa-solid fa-dharmachakra', status: 'coming_soon', episodes: [] },
+  { id: 'crs-22', title: 'Handmade Doll & Toy Making', mapped_category: 'luxury-gifts', element_keywords: 'plush fabric,fiberfill stuffing,safety eyes,felt sheet', icon: 'fa-solid fa-robot', status: 'coming_soon', episodes: [] },
+  { id: 'crs-23', title: 'Basket Weaving Craft', mapped_category: 'accessories', element_keywords: 'rattan reed,seagrass cord,weaving awl,basket base', icon: 'fa-solid fa-basket-shopping', status: 'coming_soon', episodes: [] },
+  { id: 'crs-24', title: 'Terracotta Art & Pottery', mapped_category: 'pottery-clay', element_keywords: 'terracotta clay,engraving tool,natural slip,clay pot', icon: 'fa-solid fa-jar', status: 'coming_soon', episodes: [] },
+  { id: 'crs-25', title: 'Upcycled & Recycled Craft', mapped_category: 'wall-art-decor', element_keywords: 'chalk paint,decoupage glue,varnish,stencil,brush', icon: 'fa-solid fa-recycle', status: 'coming_soon', episodes: [] },
+  { id: 'crs-26', title: 'Nokshi Kantha Stitch Art', mapped_category: 'cloth', element_keywords: 'cotton quilt fabric,kantha thread,long needle,embroidery frame', icon: 'fa-solid fa-rug', status: 'coming_soon', episodes: [] },
+  { id: 'crs-27', title: 'Handloom & Jamdani Weaving', mapped_category: 'cloth', element_keywords: 'handloom yarn,shuttle,reed,cotton thread,silk thread', icon: 'fa-solid fa-shirt', status: 'coming_soon', episodes: [] },
+  { id: 'crs-28', title: 'Block Print & Batik Dyeing', mapped_category: 'cloth', element_keywords: 'wooden block,fabric dye,batik wax,tjanting tool,cotton cloth', icon: 'fa-solid fa-stamp', status: 'coming_soon', episodes: [] },
+  { id: 'crs-29', title: 'Handmade Jute Bags & Accessories', mapped_category: 'accessories', element_keywords: 'laminated jute,bag handles,zipper,cotton webbing,rivets', icon: 'fa-solid fa-bag-shopping', status: 'coming_soon', episodes: [] },
+  { id: 'crs-30', title: 'Rattan & Cane Furniture Craft', mapped_category: 'wall-art-decor', element_keywords: 'rattan cane,bentwood frame,cane webbing,stapler,lacquer', icon: 'fa-solid fa-chair', status: 'coming_soon', episodes: [] },
+  { id: 'crs-31', title: 'Traditional Reed Mat Weaving', mapped_category: 'wall-art-decor', element_keywords: 'murta reed strips,natural dye,weaving loom,binding fiber', icon: 'fa-solid fa-border-all', status: 'coming_soon', episodes: [] },
+  { id: 'crs-32', title: 'Clay Dolls & Folk Sculpture', mapped_category: 'pottery-clay', element_keywords: 'earthen clay,modeling spatula,mineral paint,brush', icon: 'fa-solid fa-hands-holding-circle', status: 'coming_soon', episodes: [] },
+  { id: 'crs-33', title: 'Handmade Rugs & Floor Mats', mapped_category: 'wall-art-decor', element_keywords: 'tufting gun,monks cloth,rug yarn,carpet backing,trimmer', icon: 'fa-solid fa-layer-group', status: 'coming_soon', episodes: [] },
+  { id: 'crs-34', title: 'Eco Paper Bags & Gift Boxes', mapped_category: 'luxury-gifts', element_keywords: 'kraft paper,board sheet,ribbon handle,scoring board,glue', icon: 'fa-solid fa-bag-shopping', status: 'coming_soon', episodes: [] },
+  { id: 'crs-35', title: 'Boutique Gift Hampers & Floral Decor', mapped_category: 'luxury-gifts', element_keywords: 'gift box,satin ribbon,dried flowers,shredded filler,tag', icon: 'fa-solid fa-gift', status: 'coming_soon', episodes: [] }
+];
+
+let allCoursesList = [];
+let allProductsList = [];
+let activeCourseFilterId = '';
+let activeCatalogSection = '';
+let activeVideoFeed = [];
+let currentReelIndex = 0;
+let reelObserver = null;
+
+const $ = id => document.getElementById(id);
+
+function safeJsonParse(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (_) { return fallback; }
+}
+
+function safeStorageSet(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
+}
+
+function escapeJsStr(str) {
+  return String(str ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+}
+
+function formatCompactCount(num) {
+  const n = Number(num) || 0;
+  if (n >= 1000000) return (n / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
+  if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
+  return String(n);
+}
+
+function showSoftToast(msg) {
+  const el = $('softToast');
+  if (!el || !msg) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+}
+
+function hideLoader() {
+  const l = $('courseLoaderOverlay');
+  if (l && l.style.display !== 'none') {
+    l.style.opacity = '0';
+    setTimeout(() => { if (l) l.style.display = 'none'; }, 160);
+  }
+}
+
+function openWorldPortal(e) {
+  if (e) e.preventDefault();
+  window.location.href = WORLD_PORTAL_URL;
+}
+
+function goToHomeFeed() {
+  closeAllOverlays();
+  selectAllCoursesFeed();
+}
+
+function navigateToStoreChannel(channel, pid) {
+  const cleanPid = encodeURIComponent(String(pid || ''));
+  const baseUrl = channel === 'wholesale' ? WHOLESALE_BASE_URL : RETAIL_BASE_URL;
+  window.location.href = `${baseUrl}?product=${cleanPid}`;
+}
+
+function parseYouTubeMetadata(rawUrl, fallbackId = '') {
+  const urlStr = String(rawUrl || '').trim();
+  const isShort = /youtube\.com\/shorts\//i.test(urlStr);
+  let ytId = String(fallbackId || '').trim();
+
+  if (!ytId && urlStr) {
+    if (/^[a-zA-Z0-9_-]{11}$/.test(urlStr)) {
+      ytId = urlStr;
+    } else {
+      const patterns = [
+        /(?:youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/i,
+        /(?:youtu\.be\/)([a-zA-Z0-9_-]{11})/i,
+        /(?:youtube\.com\/watch\?v=)([a-zA-Z0-9_-]{11})/i,
+        /(?:youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/i,
+        /[?&]v=([a-zA-Z0-9_-]{11})/i
+      ];
+      for (const re of patterns) {
+        const m = urlStr.match(re);
+        if (m && m[1]) { ytId = m[1]; break; }
+      }
+    }
+  }
+  return { ytId, isShort };
+}
+
+function mergeCoursesWithDefaults(apiCourses) {
+  const apiMap = new Map((apiCourses || []).map(c => [String(c.id), c]));
+  return DEFAULT_35_COURSES.map(def => {
+    const live = apiMap.get(String(def.id));
+    if (!live) return { ...def };
+    const eps = Array.isArray(live.episodes) ? live.episodes : [];
+    return {
+      ...def,
+      ...live,
+      icon: def.icon,
+      episodes: eps,
+      status: eps.length > 0 ? 'unlocked' : 'coming_soon'
+    };
+  });
+}
+
+async function loadCoursesAndSellerProducts() {
+  const cached = safeJsonParse(CRAFT_COURSES_LOCAL_KEY, null);
+  allCoursesList = mergeCoursesWithDefaults(Array.isArray(cached) ? cached : []);
+
+  try {
+    const res = await fetch('/api/courses?t=' + Date.now(), { cache: 'no-store' });
+    if (res.ok) {
+      const json = await res.json();
+      if (json && json.success && Array.isArray(json.courses)) {
+        allCoursesList = mergeCoursesWithDefaults(json.courses);
+        safeStorageSet(CRAFT_COURSES_LOCAL_KEY, allCoursesList);
+      }
+    }
+  } catch (_) {}
+
+  const collected = [];
+  const seen = new Set();
+
+  for (const mode of ['retail', 'wholesale']) {
+    try {
+      const pRes = await fetch(`/api/products?mode=${mode}&t=${Date.now()}`, { cache: 'no-store' });
+      if (pRes.ok) {
+        const pJson = await pRes.json();
+        const list = (pJson && pJson.success && Array.isArray(pJson.data))
+          ? pJson.data
+          : (Array.isArray(pJson?.products) ? pJson.products : (Array.isArray(pJson) ? pJson : []));
+
+        list.forEach(item => {
+          const key = String(item.id || item.product_id || item.sku || `${mode}_${collected.length}`);
+          if (!seen.has(key)) {
+            seen.add(key);
+            collected.push({ ...item, _channel: mode });
+          }
+        });
+      }
+    } catch (_) {}
+  }
+
+  if (collected.length) allProductsList = collected;
+}
+
+function buildVideoFeedList() {
+  const unlockedCourses = allCoursesList.filter(c => Array.isArray(c.episodes) && c.episodes.length > 0);
+  const targetCourses = activeCourseFilterId
+    ? unlockedCourses.filter(c => String(c.id) === String(activeCourseFilterId))
+    : unlockedCourses;
+
+  const feedItems = [];
+  targetCourses.forEach(course => {
+    const sortedEps = [...course.episodes].sort((a, b) => (Number(a.episode_no) || 0) - (Number(b.episode_no) || 0));
+    sortedEps.forEach((ep, epIdx) => {
+      const meta = parseYouTubeMetadata(ep.youtube_url, ep.youtube_id);
+      if (meta.ytId) {
+        feedItems.push({
+          uid: `${course.id}_${ep.id || ep.episode_no || epIdx}`,
+          course_id: course.id,
+          course_title: course.title,
+          mapped_category: course.mapped_category || '',
+          element_keywords: course.element_keywords || '',
+          episode_keywords: ep.element_keywords || ep.keywords || ep.tags || '',
+          base_likes: Number(ep.likes || ep.like_count) || 1200,
+          all_episodes: sortedEps,
+          episode_index: epIdx,
+          episode_no: ep.episode_no || (epIdx + 1),
+          title: ep.title || course.title,
+          youtube_id: meta.ytId,
+          is_short: meta.isShort
+        });
+      }
+    });
+  });
+
+  activeVideoFeed = feedItems;
+}
+
+function renderCourseReelsFeed(startIndex = 0) {
+  const wrapper = $('courseReelWrapper');
+  if (!wrapper) return;
+
+  if (reelObserver) reelObserver.disconnect();
+
+  if (!activeVideoFeed.length) {
+    wrapper.innerHTML = `
+      <div class="reel-card" style="flex-direction:column;gap:12px;padding:24px;text-align:center;">
+        <div style="font-size:0.9rem;font-weight:800;color:#fcf6ba;">COURSES</div>
+        <button type="button" class="portal-pill-btn" onclick="openCourseMenuModal()">BROWSE COURSES</button>
+      </div>
+    `;
+    hideLoader();
+    return;
+  }
+
+  reelObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      const idx = Number(entry.target.dataset.index);
+      if (entry.isIntersecting && entry.intersectionRatio >= 0.6) {
+        activateReelSlide(idx);
+      } else {
+        unloadReelIframe(entry.target);
+      }
+    });
+  }, { root: wrapper, threshold: 0.6 });
+
+  const frag = document.createDocumentFragment();
+
+  activeVideoFeed.forEach((item, idx) => {
+    const card = document.createElement('div');
+    card.className = 'reel-card';
+    card.dataset.index = idx;
+
+    const epChipsHtml = item.all_episodes.map((ep, eIdx) => `
+      <button type="button" class="reel-ep-chip ${eIdx === item.episode_index ? 'active' : ''}"
+        onclick="jumpToCourseEpisode('${escapeJsStr(item.course_id)}', ${eIdx})">
+        EP ${ep.episode_no || (eIdx + 1)}
+      </button>
+    `).join('');
+
+    const mediaStageHtml = item.is_short
+      ? `<div class="shorts-iframe-stage" data-ytid="${item.youtube_id}" data-short="1"></div>`
+      : `<div class="long-video-stage-wrap" data-ytid="${item.youtube_id}" data-short="0"></div>`;
+
+    card.innerHTML = `
+      <div class="reel-media-box ${item.is_short ? 'is-short-reel' : 'is-long-video'}">
+        ${mediaStageHtml}
+        <div class="reel-bottom-dock">
+          <div class="reel-episode-title">${item.course_title}${item.title && item.title !== item.course_title ? ' • ' + item.title : ''}</div>
+          <div class="reel-episodes-strip">${epChipsHtml}</div>
+        </div>
+      </div>
+    `;
+
+    frag.appendChild(card);
+    reelObserver.observe(card);
+  });
+
+  wrapper.innerHTML = '';
+  wrapper.appendChild(frag);
+
+  const safeStart = Math.max(0, Math.min(startIndex, activeVideoFeed.length - 1));
+  wrapper.scrollTop = safeStart * wrapper.clientHeight;
+  activateReelSlide(safeStart);
+  hideLoader();
+  updateNavActiveState();
+}
+
+function activateReelSlide(idx) {
+  currentReelIndex = idx;
+  const wrapper = $('courseReelWrapper');
+  if (!wrapper) return;
+
+  wrapper.querySelectorAll('.reel-card').forEach(card => {
+    const cIdx = Number(card.dataset.index);
+    if (cIdx === idx) mountReelIframe(card, true);
+    else if (Math.abs(cIdx - idx) === 1) mountReelIframe(card, false);
+    else unloadReelIframe(card);
+  });
+
+  updateRightActionBarState();
+}
+
+function mountReelIframe(card, autoplay = false) {
+  const stage = card.querySelector('[data-ytid]');
+  if (!stage || stage.querySelector('iframe')) return;
+  const ytId = stage.dataset.ytid;
+  const isShort = stage.dataset.short === '1';
+  const autoParam = autoplay ? '1' : '0';
+  const loopParams = isShort ? `&loop=1&playlist=${ytId}` : '';
+  const iframe = document.createElement('iframe');
+  iframe.src = `https://www.youtube.com/embed/${ytId}?autoplay=${autoParam}&rel=0&modestbranding=1&playsinline=1${loopParams}`;
+  iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+  iframe.allowFullscreen = true;
+  stage.appendChild(iframe);
+}
+
+function unloadReelIframe(card) {
+  const stage = card.querySelector('[data-ytid]');
+  if (stage) stage.innerHTML = '';
+}
+
+function navigateCourseStep(dir) {
+  const wrapper = $('courseReelWrapper');
+  if (!wrapper || !activeVideoFeed.length) return;
+  const next = Math.max(0, Math.min(activeVideoFeed.length - 1, currentReelIndex + dir));
+  wrapper.scrollTo({ top: next * wrapper.clientHeight, behavior: 'smooth' });
+  activateReelSlide(next);
+}
+
+function jumpToCourseEpisode(courseId, epIdx) {
+  const targetIdx = activeVideoFeed.findIndex(
+    item => String(item.course_id) === String(courseId) && Number(item.episode_index) === Number(epIdx)
+  );
+  if (targetIdx >= 0) {
+    const wrapper = $('courseReelWrapper');
+    if (wrapper) wrapper.scrollTo({ top: targetIdx * wrapper.clientHeight, behavior: 'smooth' });
+    activateReelSlide(targetIdx);
+  }
+}
+
+/* Overlays */
+function closeAllOverlays() {
+  $('courseMenuOverlay').style.display = 'none';
+  $('catalogItemsOverlay').style.display = 'none';
+  activeCatalogSection = '';
+  updateNavActiveState();
+}
+
+function openCourseMenuModal() {
+  closeAllOverlays();
+  renderCourseMenuGrid();
+  $('courseMenuOverlay').style.display = 'block';
+  updateNavActiveState();
+}
+
+function renderCourseMenuGrid() {
+  const grid = $('coursesGrid35');
+  if (!grid) return;
+  const query = String($('courseFilterInput')?.value || '').trim().toLowerCase();
+  const filtered = allCoursesList.filter(c =>
+    !query || c.title.toLowerCase().includes(query)
+  );
+
+  grid.innerHTML = filtered.map(c => {
+    const isUnlocked = c.status === 'unlocked' && Array.isArray(c.episodes) && c.episodes.length > 0;
+    const isSelected = String(activeCourseFilterId) === String(c.id);
+    const pill = isUnlocked
+      ? `<span class="course-status-pill unlocked">OPEN</span>`
+      : `<span class="course-status-pill coming">COMING SOON</span>`;
+
+    return `
+      <div class="course-card-item ${isSelected ? 'is-selected' : ''}" onclick="handleSelectCourseFromMenu('${escapeJsStr(c.id)}')">
+        <i class="${c.icon || 'fa-solid fa-graduation-cap'} course-main-icon"></i>
+        <div class="course-card-title">${c.title}</div>
+        ${pill}
+      </div>
+    `;
+  }).join('');
+}
+
+function handleSelectCourseFromMenu(courseId) {
+  const course = allCoursesList.find(c => String(c.id) === String(courseId));
+  if (!course) return;
+  if (course.status !== 'unlocked' || !course.episodes.length) {
+    showSoftToast(`${course.title} — Coming Soon`);
+    return;
+  }
+  activeCourseFilterId = course.id;
+  buildVideoFeedList();
+  closeAllOverlays();
+  renderCourseReelsFeed(0);
+}
+
+function selectAllCoursesFeed() {
+  activeCourseFilterId = '';
+  closeAllOverlays();
+  buildVideoFeedList();
+  renderCourseReelsFeed(0);
+}
+
+function extractProductThumb(p) {
+  try {
+    if (p.images_json) {
+      const parsed = typeof p.images_json === 'string' ? JSON.parse(p.images_json) : p.images_json;
+      if (Array.isArray(parsed) && parsed[0]) return parsed[0];
+    }
+    if (p.image_url) {
+      if (typeof p.image_url === 'string' && p.image_url.startsWith('[')) {
+        const arr = JSON.parse(p.image_url);
+        if (Array.isArray(arr) && arr[0]) return arr[0];
+      }
+      return Array.isArray(p.image_url) ? p.image_url[0] : p.image_url;
+    }
+  } catch (_) {}
+  return FALLBACK_LOGO;
+}
+
+/* Shared Pinterest-Style Renderer (No Price, Direct Retail & Wholesale Links) */
+function renderPinterestProductsGrid(pool, fallbackTags = []) {
+  const grid = $('catalogItemsGrid');
+  if (!grid) return;
+
+  if (!pool.length) {
+    const tags = (fallbackTags.length ? fallbackTags : ['Craft Elements', 'Tools & Machine']).slice(0, 10);
+    grid.innerHTML = tags.map(t => `
+      <div class="pin-product-card" style="padding:18px;text-align:center;">
+        <div class="pin-product-title">${t.toUpperCase()}</div>
+      </div>
+    `).join('');
+    return;
+  }
+
+  grid.innerHTML = pool.slice(0, 48).map(p => {
+    const img = extractProductThumb(p);
+    const pid = escapeJsStr(p.id || p.product_id || '101');
+    const pTitle = escapeJsStr(p.title || 'Craft Item');
+    return `
+      <div class="pin-product-card">
+        <img src="${img}" onerror="this.onerror=null;this.src='${FALLBACK_LOGO}'" loading="lazy" alt="${pTitle}">
+        <div class="pin-product-body">
+          <div class="pin-product-title">${p.title || 'Craft Item'}</div>
+          <div class="pin-channel-actions">
+            <button type="button" class="pin-channel-btn" onclick="navigateToStoreChannel('retail','${pid}')">
+              <span>RETAIL</span><i class="fa-solid fa-arrow-right"></i>
+            </button>
+            <button type="button" class="pin-channel-btn wholesale-btn" onclick="navigateToStoreChannel('wholesale','${pid}')">
+              <span>WHOLESALE</span><i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+/* ELEMENTS & TOOLS & MACHINE (Pinterest Style) */
+function openCatalogSection(sectionType) {
+  closeAllOverlays();
+  activeCatalogSection = sectionType;
+  const titleEl = $('catalogOverlayTitle');
+  const isTools = sectionType === 'tools';
+
+  if (titleEl) {
+    titleEl.textContent = isTools ? 'TOOLS & MACHINE' : 'ELEMENTS';
+  }
+
+  const toolMachineWords = [
+    'tool', 'tools', 'machine', 'machines', 'machinery', 'hook', 'needle',
+    'pliers', 'awl', 'scissors', 'kiln', 'wheel', 'chisel', 'cutter', 'mold',
+    'roller', 'brush', 'easel', 'loom', 'shuttle', 'gun', 'trimmer', 'pot', 'drill', 'saw'
+  ];
+
+  let pool = allProductsList.filter(p => {
+    const blob = `${p.category || ''} ${p.sub_category || ''} ${p.title || ''} ${p.material || ''} ${p.description || ''} ${p.tags || ''}`.toLowerCase();
+    const matchesTool = toolMachineWords.some(w => blob.includes(w));
+    return isTools ? matchesTool : !matchesTool;
+  });
+
+  if (!pool.length) pool = allProductsList;
+
+  renderPinterestProductsGrid(pool, isTools ? ['Tools', 'Machine'] : ['Craft Elements']);
+  $('catalogItemsOverlay').style.display = 'block';
+  updateNavActiveState();
+}
+
+/* SIMILAR Button: Exact Products Matching Currently Playing Course Video on Screen */
+function openSimilarMaterialsOverlay() {
+  closeAllOverlays();
+  activeCatalogSection = 'similar';
+  const currentItem = activeVideoFeed[currentReelIndex];
+  const activeCourse = allCoursesList.find(c => String(c.id) === String(currentItem?.course_id || activeCourseFilterId));
+  const titleEl = $('catalogOverlayTitle');
+
+  if (titleEl) {
+    titleEl.textContent = currentItem
+      ? `SIMILAR • ${currentItem.course_title}`
+      : 'SIMILAR PRODUCTS';
+  }
+
+  const rawKeywords = [
+    currentItem?.episode_keywords || '',
+    currentItem?.element_keywords || '',
+    activeCourse?.element_keywords || '',
+    currentItem?.title || '',
+    currentItem?.course_title || ''
+  ].join(',');
+
+  const tokens = rawKeywords
+    .toLowerCase()
+    .split(/[\s,|/&-]+/)
+    .map(w => w.trim())
+    .filter(w => w.length > 2 && !['craft', 'making', 'art', 'and', 'the', 'for', 'episode'].includes(w));
+
+  const mappedCat = String(currentItem?.mapped_category || activeCourse?.mapped_category || '').toLowerCase().trim();
+
+  const scored = allProductsList.map(p => {
+    let score = 0;
+    const pCat = String(p.category || '').toLowerCase().trim();
+    const blob = `${p.category || ''} ${p.sub_category || ''} ${p.title || ''} ${p.material || ''} ${p.description || ''} ${p.tags || ''}`.toLowerCase();
+
+    if (mappedCat && pCat.includes(mappedCat)) score += 6;
+    tokens.forEach(tok => {
+      if (blob.includes(tok)) score += 3;
+    });
+    return { product: p, score };
+  });
+
+  const exactMatches = scored
+    .filter(entry => entry.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .map(entry => entry.product);
+
+  const finalPool = exactMatches.length ? exactMatches : allProductsList;
+  renderPinterestProductsGrid(finalPool, tokens);
+
+  $('catalogItemsOverlay').style.display = 'block';
+  updateNavActiveState();
+}
+
+/* Unlimited Likes Per Video */
+function spawnHeartBurst(e) {
+  if (!e || typeof e.clientX !== 'number') return;
+  const heart = document.createElement('i');
+  heart.className = 'fa-solid fa-heart floating-heart-burst';
+  heart.style.left = `${e.clientX}px`;
+  heart.style.top = `${e.clientY}px`;
+  document.body.appendChild(heart);
+  setTimeout(() => heart.remove(), 720);
+}
+
+function incrementCourseVideoLike(e) {
+  const item = activeVideoFeed[currentReelIndex];
+  if (!item) return;
+  const key = `rorraxy_course_likes_count_${item.uid}`;
+  const currentAdded = Number(localStorage.getItem(key)) || 0;
+  const nextAdded = currentAdded + 1;
+  localStorage.setItem(key, String(nextAdded));
+  spawnHeartBurst(e);
+  updateRightActionBarState();
+}
+
+/* Right Bar State: Unlimited Like Count, Save Icon, Share Icon, Similar */
+function updateRightActionBarState() {
+  const item = activeVideoFeed[currentReelIndex];
+  if (!item) return;
+
+  const addedLikes = Number(localStorage.getItem(`rorraxy_course_likes_count_${item.uid}`)) || 0;
+  const totalLikes = (Number(item.base_likes) || 1200) + addedLikes;
+  $('sideLoveActionBtn')?.classList.toggle('liked-active', addedLikes > 0);
+  if ($('sideLoveCountText')) $('sideLoveCountText').textContent = formatCompactCount(totalLikes);
+
+  const saved = safeJsonParse(SAVED_COURSE_VIDEOS_KEY, []);
+  const isSaved = Array.isArray(saved) && saved.some(s => s.uid === item.uid);
+  $('sideSaveActionBtn')?.classList.toggle('active', isSaved);
+}
+
+function toggleCourseVideoSave() {
+  const item = activeVideoFeed[currentReelIndex];
+  if (!item) return;
+  let saved = safeJsonParse(SAVED_COURSE_VIDEOS_KEY, []);
+  const exists = saved.some(s => s.uid === item.uid);
+  if (exists) {
+    saved = saved.filter(s => s.uid !== item.uid);
+    showSoftToast('Removed');
+  } else {
+    saved.push(item);
+    showSoftToast('Saved');
+  }
+  safeStorageSet(SAVED_COURSE_VIDEOS_KEY, saved);
+  updateRightActionBarState();
+}
+
+function shareActiveCourseVideo() {
+  const item = activeVideoFeed[currentReelIndex];
+  if (!item) return;
+  const shareUrl = `${window.location.origin}/course.html?course=${encodeURIComponent(item.course_id)}&ep=${encodeURIComponent(item.episode_no)}`;
+  if (navigator.share) {
+    navigator.share({ title: item.title, url: shareUrl }).catch(() => {});
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(shareUrl).then(() => showSoftToast('Copied')).catch(() => {});
+  }
+}
+
+function updateNavActiveState() {
+  const menuOpen = $('courseMenuOverlay')?.style.display === 'block';
+  const catOpen = $('catalogItemsOverlay')?.style.display === 'block';
+  $('navCoursesBtn')?.classList.toggle('nav-active', menuOpen);
+  $('navElementsBtn')?.classList.toggle('nav-active', catOpen && activeCatalogSection === 'elements');
+  $('navToolsBtn')?.classList.toggle('nav-active', catOpen && activeCatalogSection === 'tools');
+  $('sideSimilarActionBtn')?.classList.toggle('active', catOpen && activeCatalogSection === 'similar');
+  $('navHomeBtn')?.classList.toggle('nav-active', !menuOpen && !catOpen);
+}
+
+window.addEventListener('DOMContentLoaded', async () => {
+  await loadCoursesAndSellerProducts();
+  const params = new URLSearchParams(window.location.search);
+  const preselectCourse = params.get('course');
+  if (preselectCourse) activeCourseFilterId = preselectCourse;
+
+  buildVideoFeedList();
+
+  let startIdx = 0;
+  const preselectEp = parseInt(params.get('ep'), 10);
+  if (preselectCourse && !isNaN(preselectEp)) {
+    const foundIdx = activeVideoFeed.findIndex(
+      i => String(i.course_id) === String(preselectCourse) && Number(i.episode_no) === preselectEp
+    );
+    if (foundIdx >= 0) startIdx = foundIdx;
+  }
+
+  renderCourseReelsFeed(startIdx);
+});
+</script>
+</body>
+</html>
