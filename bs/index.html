@@ -2,1332 +2,600 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>rorraxy | Ecosystem</title>
-    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>rorraxy | Global Ecosystem</title>
     <script src="/ecosystem-core.js"></script>
-    <!-- Cloudflare Turnstile Bot Verification Script -->
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
-
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/1PD_g_agcbmm7bbJTHoOWss8YtQ17LNsb=s400">
+    <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/1qyOXxZ8s2cJMEo66NDE4BdoxiC4hy_sG">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
     <style>
         :root {
-            --bg-black: #030305;
-            --surface-bg: linear-gradient(145deg, rgba(18, 18, 24, 0.92), rgba(10, 10, 14, 0.96));
-            --sub-surface: linear-gradient(145deg, rgba(22, 22, 30, 0.72), rgba(12, 12, 17, 0.88));
-            --widget-bg: rgba(0, 0, 0, 0.55);
-            --gold-gradient: linear-gradient(135deg, #bf953f, #fcf6ba, #b38728, #fbf5b7, #aa771c);
-            --gold-shimmer: linear-gradient(90deg, transparent, rgba(252, 246, 186, 0.08), transparent);
+            --bg-black: #030304;
+            --surface-soft: #09090d;
+            --card-soft: #0e0e14;
+            --graph-well: #050508;
+            --gold-gradient: linear-gradient(135deg, #bf953f 0%, #fcf6ba 35%, #b38728 65%, #fbf5b7 100%);
             --gold-solid: #d4af37;
             --gold-bright: #fcf6ba;
             --text-white: #ffffff;
-            --text-gray: #b8b8c4;
+            --text-muted: #b0b0bc;
             --font-luxury: 'Cinzel', serif;
             --font-body: 'Poppins', sans-serif;
         }
-
-        *, *::before, *::after { 
-            margin: 0; 
-            padding: 0; 
-            box-sizing: border-box; 
-            -webkit-tap-highlight-color: transparent; 
-        }
-        
-        html { 
-            width: 100%; 
-            background-color: var(--bg-black); 
-            overflow-x: hidden; 
-            scroll-behavior: smooth; 
-        }
-        
-        body { 
-            width: 100%; 
-            min-height: 100vh; 
-            background-color: var(--bg-black); 
-            background-image: 
-                radial-gradient(circle at 15% 6%, rgba(212, 175, 55, 0.07) 0%, transparent 45%),
-                radial-gradient(circle at 85% 85%, rgba(191, 149, 63, 0.05) 0%, transparent 50%);
-            color: var(--text-white); 
-            font-family: var(--font-body); 
-            padding: 24px 0 115px 0; 
-            overflow-x: hidden; 
-            -webkit-font-smoothing: antialiased; 
-            word-wrap: break-word;
-        }
-
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        html, body { width: 100%; max-width: 100%; background-color: var(--bg-black); color: var(--text-white); font-family: var(--font-body); overflow-x: hidden; -webkit-font-smoothing: antialiased; scroll-behavior: smooth; word-wrap: break-word; }
+        body { padding: 66px 0 50px 0; }
         h1, h2, h3, h4 { font-family: var(--font-luxury); }
 
-        @keyframes textShimmer {
-            0% { background-position: 0% center; }
-            100% { background-position: 200% center; }
-        }
-
-        @keyframes cardShimmerSweep {
-            0% { transform: translateX(-160%) skewX(-22deg); }
-            100% { transform: translateX(260%) skewX(-22deg); }
-        }
-
-        @keyframes fadeInFast {
-            from { opacity: 0; transform: translateY(8px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .main-wrapper { 
-            width: 100%; 
-            max-width: 1200px; 
-            margin: 0 auto; 
-            padding: 0 16px; 
-            display: flex;
-            flex-direction: column;
-            gap: 24px;
-        }
-
-        .luxury-card { 
-            position: relative;
-            overflow: hidden;
-            background: var(--surface-bg); 
-            border-radius: 22px; 
-            padding: 36px 20px; 
-            text-align: center; 
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.05); 
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            animation: fadeInFast 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        .luxury-card::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 45%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(252, 246, 186, 0.06), transparent);
-            animation: cardShimmerSweep 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-            pointer-events: none;
-        }
-
-        .brand-logo-img {
-            width: 78px;
-            height: 78px;
-            object-fit: contain;
-            margin: 0 auto 14px auto;
-            display: block;
-            filter: drop-shadow(0 0 14px rgba(212, 175, 55, 0.35));
-            animation: logoBreath 1.8s ease-in-out infinite alternate;
-        }
-        @keyframes logoBreath {
-            0% { transform: scale(0.97); }
-            100% { transform: scale(1.04); filter: drop-shadow(0 0 22px rgba(252, 246, 186, 0.55)); }
-        }
-
-        .hero-title { 
-            font-size: clamp(1.05rem, 3.3vw, 1.9rem); 
-            font-weight: 900; 
-            background: var(--gold-gradient); 
-            background-size: 200% auto;
-            -webkit-background-clip: text; 
-            -webkit-text-fill-color: transparent; 
-            text-transform: uppercase; 
-            margin-bottom: 10px; 
-            letter-spacing: 0.8px; 
-            white-space: nowrap;
-            animation: textShimmer 2.8s linear infinite;
-        }
-        
-        .hero-sub { 
-            font-size: 0.82rem; 
-            color: var(--text-gray); 
-            line-height: 1.7; 
-            max-width: 780px; 
-            margin: 0 auto; 
-            font-weight: 300;
-        }
-
-        .pinterest-masonry { 
-            display: grid; 
-            grid-template-columns: repeat(3, 1fr); 
-            gap: 18px; 
-        }
-        @media(max-width: 850px) { .pinterest-masonry { grid-template-columns: repeat(2, 1fr); } }
-        @media(max-width: 500px) { .pinterest-masonry { grid-template-columns: 1fr; } }
-
-        .feature-card { 
-            position: relative;
-            overflow: hidden;
-            background: var(--surface-bg); 
-            border-radius: 20px; 
-            padding: 24px 18px; 
-            text-align: center; 
-            box-shadow: 0 14px 35px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.04); 
-            display: flex; 
-            flex-direction: column; 
-            justify-content: space-between; 
-            min-height: 285px; 
-            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
-        }
-        .feature-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 45%;
-            height: 100%;
-            background: var(--gold-shimmer);
-            transform: translateX(-180%) skewX(-20deg);
-            transition: transform 0.55s ease;
-            pointer-events: none;
-        }
-        .feature-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 22px 45px rgba(0, 0, 0, 0.88), 0 0 25px rgba(212, 175, 55, 0.08);
-        }
-        .feature-card:hover::before {
-            transform: translateX(280%) skewX(-20deg);
-        }
-
-        .feature-icon { 
-            font-size: 1.85rem; 
-            background: var(--gold-gradient); 
-            -webkit-background-clip: text; 
-            -webkit-text-fill-color: transparent; 
-            margin: 0 auto 12px auto;
-            display: inline-block;
-            filter: drop-shadow(0 0 8px rgba(212, 175, 55, 0.25));
-        }
-
-        .feature-title { 
-            font-size: 0.92rem; 
-            font-weight: 800; 
-            background: var(--gold-gradient); 
-            background-size: 200% auto;
-            -webkit-background-clip: text; 
-            -webkit-text-fill-color: transparent; 
-            font-family: var(--font-luxury); 
-            margin-bottom: 8px; 
-            letter-spacing: 0.4px;
-        }
-        
-        .feature-desc { 
-            font-size: 0.72rem; 
-            color: var(--text-gray); 
-            line-height: 1.65; 
-            margin-bottom: 14px; 
-            font-weight: 300;
-        }
-
-        .graph-box { 
-            height: 76px; 
-            width: 100%; 
-            background: var(--widget-bg);
-            border-radius: 14px;
-            box-shadow: inset 0 4px 16px rgba(0, 0, 0, 0.85);
-            display: flex; 
-            align-items: center; 
-            justify-content: center; 
-            margin-top: auto; 
-            padding: 8px 12px; 
-            overflow: hidden; 
-        }
-
-        .graph-type-1-wrap { position: relative; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
-        .graph-type-1 {
-            width: 100%;
-            height: 100%;
-            border-radius: 50%;
-            background: conic-gradient(from 0deg, transparent 0%, var(--gold-solid) 60%, var(--gold-bright) 100%);
-            -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #fff 0);
-            mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #fff 0);
-            animation: spin1 0.85s linear infinite;
-        }
-        .graph-type-1-inner {
-            position: absolute;
-            width: 14px;
-            height: 14px;
-            background: var(--gold-gradient);
-            border-radius: 50%;
-            box-shadow: 0 0 12px var(--gold-bright);
-            animation: pulseCore 0.6s ease-in-out infinite alternate;
-        }
-        @keyframes spin1 { 100% { transform: rotate(360deg); } }
-        @keyframes pulseCore { 0% { transform: scale(0.75); } 100% { transform: scale(1.2); } }
-
-        .graph-type-2 { width: 100%; height: 100%; display: flex; align-items: flex-end; justify-content: space-between; gap: 4px; padding: 0 4px; }
-        .ecom-thick-bar {
-            flex: 1;
-            max-width: 7px;
-            background: var(--gold-gradient);
-            border-radius: 99px;
-            box-shadow: 0 0 8px rgba(212, 175, 55, 0.35);
-            animation: ecomAnim 0.42s cubic-bezier(0.4, 0, 0.2, 1) infinite alternate;
-        }
-        .ecom-thick-bar:nth-child(odd) { animation-delay: 0.1s; }
-        .ecom-thick-bar:nth-child(even) { animation-delay: 0.25s; }
-        @keyframes ecomAnim { 0% { height: 12px; opacity: 0.55; } 100% { height: 54px; opacity: 1; } }
-
-        .graph-type-3 { display: flex; align-items: center; justify-content: center; width: 100%; }
-        .badge-3 {
-            position: relative;
-            overflow: hidden;
-            background: var(--gold-gradient);
-            color: #000;
-            font-size: 0.66rem;
-            font-weight: 900;
-            padding: 7px 16px;
-            border-radius: 99px;
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
-            box-shadow: 0 0 18px rgba(212, 175, 55, 0.45);
-            animation: pulseBadge 0.6s ease-in-out infinite alternate;
-        }
-        .badge-3::after {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; width: 40%; height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent);
-            animation: cardShimmerSweep 1.4s linear infinite;
-        }
-        @keyframes pulseBadge { from { transform: scale(0.95); } to { transform: scale(1.06); } }
-
-        .graph-type-4 { display: flex; gap: 8px; align-items: center; justify-content: center; width: 100%; padding: 0 8px; }
-        .node-4 {
-            width: 11px;
-            height: 11px;
-            background: var(--gold-gradient);
-            border-radius: 50%;
-            box-shadow: 0 0 12px var(--gold-bright);
-            animation: pulseCore 0.5s ease-in-out infinite alternate;
-        }
-        .line-4 {
-            height: 3.5px;
-            flex: 1;
-            background: rgba(212, 175, 55, 0.25);
-            position: relative;
-            overflow: hidden;
-            border-radius: 99px;
-        }
-        .ball-4 {
-            width: 10px;
-            height: 10px;
-            background: var(--gold-bright);
-            border-radius: 50%;
-            position: absolute;
-            top: -3.2px;
-            box-shadow: 0 0 12px #fff, 0 0 20px var(--gold-solid);
-            animation: anim4ball 0.55s linear infinite;
-        }
-        @keyframes anim4ball { 0% { left: 0%; } 100% { left: calc(100% - 10px); } }
-
-        .graph-type-5 { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; width: 100%; }
-        .track-5 { width: 86%; height: 6px; background: rgba(255, 255, 255, 0.05); position: relative; overflow: hidden; border-radius: 99px; }
-        .fill-5 {
-            width: 42%;
-            height: 100%;
-            background: var(--gold-gradient);
-            border-radius: 99px;
-            box-shadow: 0 0 14px rgba(252, 246, 186, 0.65);
-            position: absolute;
-            animation: anim5 0.65s linear infinite;
-        }
-        @keyframes anim5 { 0% { left: -42%; } 100% { left: 100%; } }
-
-        .graph-type-6 { display: flex; flex-direction: column; justify-content: center; gap: 8px; width: 100%; padding: 0 8px; }
-        .track-6 { width: 100%; height: 7px; background: rgba(255, 255, 255, 0.05); border-radius: 99px; overflow: hidden; }
-        .fill-6 {
-            height: 100%;
-            width: 25%;
-            background: var(--gold-gradient);
-            border-radius: 99px;
-            box-shadow: 0 0 12px rgba(212, 175, 55, 0.5);
-            animation: fillProgress 0.75s cubic-bezier(0.4, 0, 0.2, 1) infinite alternate;
-        }
-        @keyframes fillProgress { 0% { width: 25%; } 100% { width: 98%; } }
-
-        .graph-type-7 { display: flex; align-items: flex-end; justify-content: center; gap: 4px; width: 100%; height: 100%; }
-        .eq-7 {
-            width: 5px;
-            background: var(--gold-gradient);
-            border-radius: 99px;
-            box-shadow: 0 0 8px rgba(212, 175, 55, 0.3);
-            animation: anim7 0.35s ease-in-out infinite alternate;
-        }
-        .eq-7:nth-child(odd) { animation-delay: 0.08s; }
-        .eq-7:nth-child(even) { animation-delay: 0.2s; }
-        @keyframes anim7 { from { height: 10px; opacity: 0.6; } to { height: 50px; opacity: 1; } }
-
-        .graph-type-8 { width: 100%; height: 100%; display: flex; align-items: flex-end; justify-content: space-around; gap: 6px; padding: 0 8px; }
-        .aff-bar {
-            width: 8px;
-            background: var(--gold-gradient);
-            border-radius: 99px;
-            box-shadow: 0 0 10px rgba(212, 175, 55, 0.35);
-            animation: affAnim 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) infinite alternate;
-        }
-        .aff-bar:nth-child(1) { animation-delay: 0.05s; }
-        .aff-bar:nth-child(2) { animation-delay: 0.15s; }
-        .aff-bar:nth-child(3) { animation-delay: 0.1s; }
-        .aff-bar:nth-child(4) { animation-delay: 0.22s; }
-        .aff-bar:nth-child(5) { animation-delay: 0.08s; }
-        .aff-bar:nth-child(6) { animation-delay: 0.18s; }
-        @keyframes affAnim { 0% { height: 14px; } 100% { height: 54px; } }
-
-        .graph-type-9 { position: relative; width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; margin: 0 auto; }
-        .core-9 {
-            width: 12px;
-            height: 12px;
-            background: var(--gold-gradient);
-            border-radius: 50%;
-            box-shadow: 0 0 14px var(--gold-bright);
-            z-index: 2;
-        }
-        .ring-9 {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            background: radial-gradient(circle, rgba(252, 246, 186, 0.45) 0%, transparent 70%);
-            border-radius: 50%;
-            animation: anim9 0.75s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-        }
-        @keyframes anim9 { 0% { transform: scale(0.3); opacity: 1; } 100% { transform: scale(1.65); opacity: 0; } }
-
-        .principles-section {
-            position: relative;
-            overflow: hidden;
-            background: var(--surface-bg);
-            border-radius: 22px;
-            padding: 28px 22px;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.04);
-        }
-        .principles-section::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; width: 40%; height: 100%;
-            background: var(--gold-shimmer);
-            animation: cardShimmerSweep 3.8s ease-in-out infinite;
-            pointer-events: none;
-        }
-
-        .principles-header {
-            text-align: center;
-            margin-bottom: 22px;
-        }
-
-        .principles-title {
-            font-size: clamp(0.95rem, 2.8vw, 1.4rem);
-            font-weight: 900;
-            background: var(--gold-gradient);
-            background-size: 200% auto;
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
-            margin-bottom: 6px;
-            white-space: nowrap;
-            animation: textShimmer 3s linear infinite;
-        }
-
-        .principles-sub {
-            font-size: 0.74rem;
-            color: var(--text-gray);
-            letter-spacing: 0.5px;
-            font-weight: 300;
-        }
-
-        .principles-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 16px;
-        }
-
-        @media(max-width: 850px) { .principles-grid { grid-template-columns: repeat(2, 1fr); } }
-        @media(max-width: 500px) { .principles-grid { grid-template-columns: 1fr; } }
-
-        .principle-item {
-            background: var(--sub-surface);
-            border-radius: 16px;
-            padding: 16px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.03);
-            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease, box-shadow 0.25s ease;
-        }
-
-        .principle-item:hover {
-            transform: translateY(-3px);
-            background: linear-gradient(145deg, rgba(28, 28, 38, 0.85), rgba(15, 15, 22, 0.95));
-            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.75), 0 0 18px rgba(212, 175, 55, 0.07);
-        }
-
-        .principle-left {
-            display: flex;
-            align-items: flex-start;
-            gap: 11px;
-            flex: 1;
-        }
-
-        .principle-icon {
-            font-size: 1.15rem;
-            background: var(--gold-gradient);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            flex-shrink: 0;
-            margin-top: 2px;
-        }
-
-        .principle-content h4 {
-            font-size: 0.78rem;
-            font-weight: 800;
-            background: var(--gold-gradient);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 4px;
-            font-family: var(--font-luxury);
-            letter-spacing: 0.3px;
-        }
-
-        .principle-content p {
-            font-size: 0.66rem;
-            color: var(--text-gray);
-            line-height: 1.45;
-            font-weight: 300;
-        }
-
-        .tiny-graph-box {
-            width: 56px;
-            height: 46px;
-            background: var(--widget-bg);
-            border-radius: 10px;
-            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.8);
-            flex-shrink: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        @keyframes chunkAnim {
-            0% { transform: scaleY(0.4); opacity: 0.6; }
-            100% { transform: scaleY(1.1); opacity: 1; }
-        }
-
-        .contact-section {
-            position: relative;
-            overflow: hidden;
-            background: var(--surface-bg);
-            border-radius: 22px;
-            padding: 32px 20px;
-            text-align: center;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.04);
-        }
-
-        .contact-header {
-            margin-bottom: 14px;
-        }
-
-        .contact-main-title {
-            font-size: clamp(1.1rem, 2.6vw, 1.5rem);
-            font-weight: 900;
-            background: var(--gold-gradient);
-            background-size: 200% auto;
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 4px;
-            font-family: var(--font-luxury);
-            animation: textShimmer 3s linear infinite;
-        }
-
-        .contact-sub-title {
-            font-size: 0.72rem;
-            color: var(--text-gray);
-            text-transform: uppercase;
-            letter-spacing: 1.5px;
-            font-weight: 500;
-            margin-bottom: 8px;
-        }
-
-        .top-email-link {
-            font-size: 0.85rem;
-            font-weight: 700;
-            background: var(--gold-gradient);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            text-decoration: none;
-            display: inline-block;
-            letter-spacing: 0.6px;
-        }
-
-        .contact-card-box {
-            background: var(--sub-surface);
-            border-radius: 18px;
-            padding: 24px 18px;
-            max-width: 850px;
-            margin: 16px auto 0 auto;
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-            text-align: left;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03), 0 12px 30px rgba(0, 0, 0, 0.6);
-        }
-
-        .box-top-bar {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            padding: 0 4px;
-        }
-
-        .detected-location-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 0.8rem;
-            background: rgba(212, 175, 55, 0.12);
-            padding: 7px 20px;
-            border-radius: 99px;
-            color: var(--gold-bright);
-            font-weight: 700;
-            letter-spacing: 0.5px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
-        }
-
-        .detected-location-badge img {
-            width: 22px;
-            height: 15px;
-            object-fit: cover;
-            border-radius: 3px;
-            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
-        }
-
-        .ecosystem-form {
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-            margin-top: 8px;
-        }
-
-        .form-group {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
-        .form-label {
-            font-size: 0.72rem;
-            font-weight: 700;
-            font-family: var(--font-luxury);
-            background: var(--gold-gradient);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            letter-spacing: 0.7px;
-            text-transform: uppercase;
-            padding-left: 2px;
-        }
-
-        .form-input, .form-textarea {
-            width: 100%;
-            background: rgba(4, 4, 7, 0.78);
-            border: none;
-            border-radius: 12px;
-            padding: 14px 16px;
-            color: #ffffff;
-            font-family: var(--font-body);
-            font-size: 0.85rem;
-            outline: none;
-            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.85);
-            transition: background 0.25s ease, box-shadow 0.25s ease;
-        }
-
-        .form-input::placeholder, .form-textarea::placeholder {
-            color: rgba(255, 255, 255, 0.16);
-            font-size: 0.76rem;
-            font-weight: 300;
-            opacity: 1;
-        }
-
-        .form-input:focus, .form-textarea:focus {
-            background: rgba(10, 10, 16, 0.95);
-            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.9), 0 0 16px rgba(212, 175, 55, 0.16);
-        }
-
-        .phone-input-group {
-            display: flex;
-            align-items: center;
-            background: rgba(4, 4, 7, 0.78);
-            border-radius: 12px;
-            overflow: hidden;
-            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.85);
-            transition: background 0.25s ease, box-shadow 0.25s ease;
-        }
-
-        .phone-input-group:focus-within {
-            background: rgba(10, 10, 16, 0.95);
-            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.9), 0 0 16px rgba(212, 175, 55, 0.16);
-        }
-
-        .country-code-select {
-            background: rgba(14, 14, 22, 0.92);
-            color: var(--gold-solid);
-            border: none;
-            padding: 14px 10px;
-            font-size: 0.84rem;
-            font-weight: 700;
-            font-family: var(--font-body);
-            outline: none;
-            cursor: pointer;
-            max-width: 132px;
-        }
-
-        .country-code-select option {
-            background: #0a0a12;
-            color: #ffffff;
-        }
-
-        .phone-control {
-            border-radius: 0 !important;
-            background: transparent !important;
-            flex: 1;
-            box-shadow: none !important;
-        }
-
-        .form-textarea {
-            min-height: 115px;
-            resize: vertical;
-        }
-
-        .form-status-msg {
-            font-size: 0.78rem;
-            display: none;
-            text-align: center;
-            padding: 10px 14px;
-            border-radius: 12px;
-            line-height: 1.4;
-            font-weight: 600;
-        }
-        .form-status-msg.error {
-            color: #ff6b6b;
-            background: rgba(255, 77, 77, 0.12);
-        }
-        .form-status-msg.success {
-            color: #4ade80;
-            background: rgba(74, 222, 128, 0.12);
-        }
-
-        .turnstile-bottom-wrap {
-            width: 100%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            margin-top: 4px;
-        }
-
-        .turnstile-clip {
-            width: 298px;
-            height: 63px;
-            border-radius: 12px;
-            overflow: hidden;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .turnstile-clip .cf-turnstile {
-            transform: scale(1.01);
-            transform-origin: center;
-        }
-
-        .inline-submit-btn {
-            position: relative;
-            overflow: hidden;
-            background: var(--gold-gradient);
-            color: #000;
-            border: none;
-            border-radius: 99px;
-            padding: 13px 24px;
-            font-size: 0.82rem;
-            font-weight: 900;
-            font-family: var(--font-luxury);
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            cursor: pointer;
-            box-shadow: 0 8px 22px rgba(212, 175, 55, 0.28);
-            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
-            width: 100%;
-            margin-top: 6px;
-        }
-        .inline-submit-btn::after {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; width: 40%; height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
-            animation: cardShimmerSweep 2.2s linear infinite;
-        }
-        .inline-submit-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 12px 28px rgba(252, 246, 186, 0.45);
-        }
-        .inline-submit-btn:disabled {
-            opacity: 0.65;
-            cursor: not-allowed;
-        }
-
-        /* বড় টিক চিহ্ন ও Thank You স্ক্রিন */
-        .submission-success-stage {
-            display: none;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            padding: 42px 18px;
-            gap: 16px;
-            position: relative;
-            animation: fadeInFast 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        .submission-success-stage.active {
-            display: flex;
-        }
-
-        .success-check-circle {
-            width: clamp(84px, 20vw, 112px);
-            height: clamp(84px, 20vw, 112px);
-            border-radius: 50%;
-            background: var(--gold-gradient);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 0 36px rgba(212, 175, 55, 0.55), 0 12px 30px rgba(0, 0, 0, 0.85);
-            animation: checkPopIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-            position: relative;
-        }
-
-        .success-check-circle::after {
-            content: '';
-            position: absolute;
-            inset: -8px;
-            border-radius: 50%;
-            border: 2px solid rgba(252, 246, 186, 0.45);
-            animation: pulseRingOut 1.4s ease-out infinite;
-        }
-
-        .success-check-circle i {
-            font-size: clamp(2.4rem, 6vw, 3.3rem);
-            color: #030305;
-        }
-
-        @keyframes checkPopIn {
-            0% { transform: scale(0.2) rotate(-25deg); opacity: 0; }
-            65% { transform: scale(1.12) rotate(4deg); opacity: 1; }
-            100% { transform: scale(1) rotate(0deg); opacity: 1; }
-        }
-
-        @keyframes pulseRingOut {
-            0% { transform: scale(0.92); opacity: 0.85; }
-            100% { transform: scale(1.38); opacity: 0; }
-        }
-
-        .success-thank-title {
-            font-family: var(--font-luxury);
-            font-size: clamp(1.35rem, 4vw, 2rem);
-            font-weight: 900;
-            background: var(--gold-gradient);
-            background-size: 200% auto;
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            letter-spacing: 1.5px;
-            text-transform: uppercase;
-            animation: textShimmer 2.6s linear infinite;
-        }
-
-        .success-thank-sub {
-            font-size: clamp(0.78rem, 2.2vw, 0.9rem);
-            color: var(--text-gray);
-            max-width: 440px;
-            line-height: 1.65;
-            font-weight: 300;
-        }
-
-        .gold-particle-burst {
-            position: fixed;
-            pointer-events: none;
-            z-index: 99999;
-            font-size: 1rem;
-            will-change: transform, opacity;
-        }
-
-        .fixed-bottom-nav {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            background: rgba(3, 3, 5, 0.92);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            box-shadow: 0 -8px 25px rgba(0, 0, 0, 0.85);
-            z-index: 9999;
-            padding: 7px 12px;
-        }
-
-        .fixed-nav-container {
-            max-width: 800px;
-            margin: 0 auto;
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 10px;
-            text-align: center;
-        }
-
-        .fixed-nav-item {
-            background: transparent;
-            border: none;
-            padding: 3px 4px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 3px;
-            text-decoration: none;
-            transition: transform 0.2s ease;
-        }
-        .fixed-nav-item:hover {
-            transform: translateY(-2px);
-        }
-
-        .fixed-nav-icon {
-            font-size: 1.12rem;
-            background: var(--gold-gradient);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0 0 6px rgba(212, 175, 55, 0.3));
-        }
-
-        .fixed-nav-title {
-            font-size: 0.62rem;
-            font-weight: 800;
-            font-family: var(--font-luxury);
-            background: var(--gold-gradient);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        @keyframes shareFloatPulse {
-            0%, 100% {
-                transform: translateY(0) scale(1);
-                filter: drop-shadow(0 0 10px rgba(212, 175, 55, 0.55)) drop-shadow(0 4px 12px rgba(0, 0, 0, 0.9));
-            }
-            50% {
-                transform: translateY(-5px) scale(1.1);
-                filter: drop-shadow(0 0 18px rgba(252, 246, 186, 0.9)) drop-shadow(0 8px 16px rgba(0, 0, 0, 0.95));
-            }
-        }
-
-        .floating-share-btn {
-            position: fixed;
-            bottom: 72px;
-            right: 18px;
-            width: auto;
-            height: auto;
-            padding: 8px;
-            background: transparent !important;
-            border: none !important;
-            outline: none !important;
-            box-shadow: none !important;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            z-index: 10002;
-            animation: shareFloatPulse 2.4s ease-in-out infinite;
-            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        .floating-share-btn i {
-            font-size: 1.85rem;
-            background: var(--gold-gradient);
-            background-size: 200% auto;
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-            animation: textShimmer 2.5s linear infinite;
-        }
-
-        .floating-share-btn:hover {
-            animation-play-state: paused;
-            transform: scale(1.18) rotate(-8deg);
-        }
-
-        .floating-share-btn:active {
-            transform: scale(0.92);
-        }
-
-        .share-modal-overlay {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.82);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            z-index: 99999;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-        }
-        .share-modal-overlay.active { display: flex; }
-
-        .share-modal-box {
-            background: var(--surface-bg);
-            border-radius: 20px;
-            width: 100%;
-            max-width: 390px;
-            padding: 22px 18px;
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-        }
-        .share-modal-title {
-            font-size: 0.9rem;
-            font-weight: 800;
-            background: var(--gold-gradient);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            text-align: center;
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
-        }
-        .share-link-copy-row {
-            display: flex;
-            gap: 8px;
-        }
-        .share-link-box {
-            flex: 1;
-            min-width: 0;
-            background: rgba(4, 4, 7, 0.85);
-            border: none;
-            border-radius: 10px;
-            padding: 11px 12px;
-            color: var(--gold-bright);
-            font-size: 0.72rem;
-            outline: none;
-            text-transform: none;
-            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.85);
-        }
-        .copy-btn {
-            background: var(--gold-gradient);
-            color: #000;
-            border: none;
-            padding: 0 16px;
-            border-radius: 10px;
-            font-weight: 800;
-            font-size: 0.7rem;
-            cursor: pointer;
-            letter-spacing: 0.5px;
-        }
-        .close-modal-btn {
-            background: rgba(255, 255, 255, 0.06);
-            color: #fff;
-            border: none;
-            padding: 10px;
-            border-radius: 10px;
-            font-weight: 700;
-            font-size: 0.72rem;
-            cursor: pointer;
-            letter-spacing: 0.8px;
-            transition: background 0.2s ease;
-        }
-        .close-modal-btn:hover {
-            background: rgba(255, 255, 255, 0.12);
-        }
+        @keyframes goldTextShimmer { 0% { background-position: 0% center; } 100% { background-position: 200% center; } }
+        @keyframes softGoldSweep { 0% { transform: translateX(-180%) skewX(-22deg); } 100% { transform: translateX(340%) skewX(-22deg); } }
+        @keyframes logoGlossPulse { 0% { transform: scale(0.98); filter: drop-shadow(0 0 8px rgba(212, 175, 55, 0.25)); } 100% { transform: scale(1.03); filter: drop-shadow(0 0 18px rgba(252, 246, 186, 0.55)); } }
+        @keyframes fastSpin { 100% { transform: rotate(360deg); } }
+        @keyframes fastReverseSpin { 100% { transform: rotate(-360deg); } }
+        @keyframes fastBarDance { 0% { transform: scaleY(0.25); } 100% { transform: scaleY(1); } }
+        @keyframes fastSlideBar { 0% { width: 25%; } 100% { width: 96%; } }
+        @keyframes fastBeamRight { 0% { left: -45%; } 100% { left: 105%; } }
+        @keyframes fastBeamLeft { 0% { right: -45%; } 100% { right: 105%; } }
+        @keyframes fastScanAlt { 0% { left: 0%; } 100% { left: 56%; } }
+        @keyframes fastNodePulse { 0% { transform: scale(0.75); opacity: 0.7; } 100% { transform: scale(1.3); opacity: 1; } }
+        @keyframes fastWaveDraw { 0% { stroke-dashoffset: 320; } 100% { stroke-dashoffset: 0; } }
+        @keyframes fastDiamondFlip { 0% { transform: rotate(45deg) scale(0.75); } 100% { transform: rotate(225deg) scale(1.1); } }
+        @keyframes fastPulseScale { 0% { transform: scale(0.85); } 100% { transform: scale(1.15); } }
+
+        .top-minimal-bar { position: fixed; top: 0; left: 0; width: 100%; background: rgba(3, 3, 4, 0.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); z-index: 10000; padding: 11px 16px; }
+        .top-bar-inner { max-width: 1160px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; }
+        .back-world-btn { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; background: rgba(212, 175, 55, 0.12); padding: 7px 16px; border-radius: 99px; transition: transform 0.2s ease, background 0.2s ease; }
+        .back-world-btn i { font-size: 0.85rem; color: var(--gold-bright); transition: transform 0.2s ease; }
+        .back-world-btn span { font-family: var(--font-luxury); font-size: 0.74rem; font-weight: 800; background: var(--gold-gradient); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: 1px; text-transform: uppercase; animation: goldTextShimmer 1.8s linear infinite; }
+        .back-world-btn:hover { background: rgba(212, 175, 55, 0.22); }
+        .back-world-btn:hover i { transform: translateX(-3px); }
+        .top-brand-tag { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
+        .top-brand-tag img { width: 26px; height: 26px; object-fit: contain; }
+        .top-brand-tag span { font-family: var(--font-luxury); font-size: 0.85rem; font-weight: 900; background: var(--gold-gradient); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: 2px; animation: goldTextShimmer 2s linear infinite; }
+
+        .main-wrapper { width: 100%; max-width: 1160px; margin: 0 auto; padding: 0 14px; display: flex; flex-direction: column; gap: 22px; }
+
+        /* হিরো সেকশন: লোগোর চারপাশে কোনো ঘূর্ণায়মান রিং নেই, একদম ক্রিস্প ও সফট শিমার */
+        .hero-showcase { position: relative; overflow: hidden; background: var(--surface-soft); border-radius: 22px; padding: 26px 18px 22px 18px; text-align: center; box-shadow: 0 18px 45px rgba(0, 0, 0, 0.85); }
+        .hero-showcase::after { content: ''; position: absolute; top: 0; left: 0; width: 24%; height: 100%; background: linear-gradient(90deg, transparent, rgba(252, 246, 186, 0.08), transparent); animation: softGoldSweep 3.2s ease-in-out infinite; pointer-events: none; }
+        .brand-logo-img { width: 68px; height: 68px; object-fit: contain; margin: 0 auto 12px auto; display: block; animation: logoGlossPulse 1.5s ease-in-out infinite alternate; }
+        .hero-title { font-size: clamp(1.15rem, 3.6vw, 1.85rem); font-weight: 900; background: var(--gold-gradient); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; animation: goldTextShimmer 2s linear infinite; }
+        .hero-tagline { font-size: clamp(0.75rem, 1.9vw, 0.85rem); color: var(--text-muted); max-width: 640px; margin: 0 auto 16px auto; line-height: 1.5; }
+
+        .hero-live-visual { background: var(--graph-well); border-radius: 16px; padding: 14px 16px; max-width: 780px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; align-items: center; }
+        @media(max-width: 620px) { .hero-live-visual { grid-template-columns: 1fr; gap: 12px; } }
+        .hv-item { display: flex; flex-direction: column; align-items: center; gap: 7px; }
+        .hv-lbl { font-family: var(--font-luxury); font-size: 0.62rem; font-weight: 800; color: var(--gold-bright); letter-spacing: 0.8px; text-transform: uppercase; }
+
+        .soft-section { position: relative; overflow: hidden; background: var(--surface-soft); border-radius: 22px; padding: 22px 16px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.82); }
+        .soft-section::before { content: ''; position: absolute; top: 0; left: 0; width: 22%; height: 100%; background: linear-gradient(90deg, transparent, rgba(252, 246, 186, 0.06), transparent); animation: softGoldSweep 3.8s ease-in-out infinite; pointer-events: none; }
+        .sec-header { text-align: center; margin-bottom: 16px; }
+        .sec-title { font-size: clamp(1rem, 3vw, 1.38rem); font-weight: 900; background: var(--gold-gradient); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px; animation: goldTextShimmer 2.2s linear infinite; }
+        .sec-sub { font-size: clamp(0.72rem, 1.85vw, 0.8rem); color: var(--text-muted); max-width: 680px; margin: 0 auto; line-height: 1.45; }
+
+        .logic-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+        @media(max-width: 920px) { .logic-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media(max-width: 520px) { .logic-grid { grid-template-columns: 1fr; } }
+
+        .soft-card { position: relative; overflow: hidden; background: var(--card-soft); border-radius: 16px; padding: 16px 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65); transition: transform 0.2s ease, background 0.2s ease; }
+        .soft-card:hover { transform: translateY(-3px); background: #12121a; }
+        .step-top { display: flex; align-items: center; justify-content: space-between; }
+        .step-pill { font-family: var(--font-luxury); font-size: 0.6rem; font-weight: 900; color: #030304; background: var(--gold-gradient); padding: 3px 10px; border-radius: 99px; }
+        .soft-card h3 { font-size: 0.84rem; font-weight: 800; background: var(--gold-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-top: 6px; }
+        .soft-card p { font-size: 0.72rem; color: var(--text-muted); line-height: 1.48; }
+
+        .accounting-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+        @media(max-width: 768px) { .accounting-grid { grid-template-columns: 1fr; } }
+
+        .acc-head { display: flex; align-items: center; gap: 9px; font-family: var(--font-luxury); font-size: 0.86rem; font-weight: 800; background: var(--gold-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-transform: uppercase; }
+        .acc-head i { font-size: 0.96rem; background: var(--gold-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .acc-list { display: flex; flex-direction: column; gap: 7px; margin-top: 8px; }
+        .acc-item { background: rgba(255, 255, 255, 0.025); padding: 9px 12px; border-radius: 10px; }
+        .acc-item strong { display: block; font-family: var(--font-luxury); color: var(--gold-bright); font-size: 0.74rem; margin-bottom: 2px; }
+        .acc-item span { display: block; font-size: 0.71rem; color: var(--text-muted); line-height: 1.42; }
+
+        .graph-well { background: var(--graph-well); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; justify-content: center; min-height: 68px; overflow: hidden; box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.85); }
+        .graph-top-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.6rem; color: var(--gold-solid); font-family: var(--font-luxury); font-weight: 700; margin-bottom: 7px; letter-spacing: 0.5px; text-transform: uppercase; }
+        .graph-pill { background: rgba(212, 175, 55, 0.16); color: var(--gold-bright); padding: 2px 8px; border-radius: 99px; font-size: 0.54rem; }
+
+        /* ইউনিক গ্রাফ স্টাইলসমূহ (কোনো অ্যানিমেশন রিপিট ছাড়া) */
+        .donut-row { display: flex; align-items: center; gap: 14px; }
+        .gold-donut { width: 46px; height: 46px; border-radius: 50%; background: conic-gradient(#fcf6ba 0%, #d4af37 50%, #aa771c 88%, rgba(255,255,255,0.08) 88% 100%); display: flex; align-items: center; justify-content: center; flex-shrink: 0; animation: fastSpin 1.4s linear infinite; }
+        .gold-donut-core { width: 32px; height: 32px; background: var(--graph-well); border-radius: 50%; display: flex; align-items: center; justify-content: center; animation: fastReverseSpin 1.4s linear infinite; }
+        .gold-donut-core span { font-size: 0.62rem; font-weight: 800; color: var(--gold-bright); }
+        .bars-stack { flex: 1; display: flex; flex-direction: column; gap: 7px; }
+        .track-line { width: 100%; height: 6px; background: rgba(255,255,255,0.07); border-radius: 99px; overflow: hidden; position: relative; }
+        .fill-line { height: 100%; background: var(--gold-gradient); border-radius: 99px; animation: fastSlideBar 0.65s ease-in-out infinite alternate; }
+
+        .candles-wrap { display: flex; align-items: flex-end; justify-content: space-between; height: 44px; gap: 8px; padding: 0 4px; }
+        .c-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; position: relative; }
+        .c-wick { width: 2px; background: var(--gold-solid); position: absolute; top: 0; bottom: 0; opacity: 0.55; }
+        .c-body { width: 70%; max-width: 20px; background: var(--gold-gradient); border-radius: 4px; z-index: 2; animation: fastBarDance 0.42s ease-in-out infinite alternate; transform-origin: bottom; }
+
+        .svg-curve { width: 100%; height: 42px; overflow: visible; }
+        .svg-path { fill: none; stroke: url(#goldStrokeGrad); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 320; animation: fastWaveDraw 0.95s linear infinite; }
+
+        .gateway-bars { display: flex; align-items: flex-end; gap: 8px; height: 46px; }
+        .gw-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; gap: 3px; }
+        .gw-fill { width: 100%; max-width: 26px; background: var(--gold-gradient); border-radius: 4px; animation: fastBarDance 0.38s ease-in-out infinite alternate; transform-origin: bottom; }
+        .gw-txt { font-size: 0.5rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600; }
+
+        .node-net { display: flex; justify-content: space-between; align-items: center; height: 26px; position: relative; padding: 0 10px; }
+        .node-wire { position: absolute; left: 10px; width: calc(100% - 20px); height: 3px; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden; }
+        .node-wire::after { content: ''; position: absolute; top: 0; left: -45%; width: 45%; height: 100%; background: var(--gold-gradient); animation: fastBeamRight 0.55s linear infinite; }
+        .node-orb { width: 10px; height: 10px; background: var(--gold-gradient); border-radius: 50%; z-index: 2; animation: fastNodePulse 0.38s ease-in-out infinite alternate; }
+
+        .dual-flow { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+        .flow-r { position: absolute; height: 100%; width: 38%; background: var(--gold-gradient); border-radius: 99px; animation: fastBeamRight 0.6s linear infinite; }
+        .flow-l { position: absolute; height: 100%; width: 38%; background: var(--gold-gradient); border-radius: 99px; animation: fastBeamLeft 0.6s linear infinite; }
+
+        .eq-bars { display: flex; align-items: flex-end; gap: 4px; height: 34px; width: 100%; }
+        .eq-col { flex: 1; background: var(--gold-gradient); border-radius: 4px; animation: fastBarDance 0.35s ease-in-out infinite alternate; transform-origin: bottom; }
+
+        .scan-beam { position: absolute; height: 100%; width: 42%; background: var(--gold-gradient); border-radius: 99px; animation: fastScanAlt 0.55s ease-in-out infinite alternate; }
+
+        .orbit-box { position: relative; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; margin: 0 auto; }
+        .orb-ring-1 { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, transparent 0%, var(--gold-solid) 60%, var(--gold-bright) 100%); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #fff 0); mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #fff 0); animation: fastSpin 0.65s linear infinite; }
+        .orb-ring-2 { position: absolute; inset: 6px; border-radius: 50%; background: conic-gradient(from 180deg, transparent 0%, var(--gold-bright) 75%, transparent 100%); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #fff 0); mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #fff 0); animation: fastReverseSpin 0.5s linear infinite; }
+        .orb-center { width: 8px; height: 8px; background: var(--gold-bright); border-radius: 50%; animation: fastPulseScale 0.45s ease-in-out infinite alternate; }
+
+        .hex-cluster { display: flex; gap: 8px; align-items: center; justify-content: center; }
+        .hex-gem { width: 11px; height: 11px; background: var(--gold-gradient); clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%); animation: fastNodePulse 0.4s infinite alternate; }
+
+        .diamond-spinner { width: 18px; height: 18px; background: var(--gold-gradient); border-radius: 3px; margin: 4px auto; animation: fastDiamondFlip 0.8s ease-in-out infinite alternate; }
+
+        .tools-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+        @media(max-width: 900px) { .tools-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media(max-width: 540px) { .tools-grid { grid-template-columns: 1fr; } }
+        .tool-tag { font-size: 0.6rem; font-weight: 700; color: var(--gold-solid); letter-spacing: 0.8px; text-transform: uppercase; }
+
+        .contact-well { background: var(--card-soft); border-radius: 18px; padding: 20px 16px; max-width: 800px; margin: 14px auto 0 auto; display: flex; flex-direction: column; gap: 12px; }
+        .email-link { font-size: 0.82rem; font-weight: 700; background: var(--gold-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-decoration: none; display: inline-block; margin-top: 4px; }
+        .loc-pill { display: inline-flex; align-items: center; gap: 8px; font-size: 0.76rem; background: rgba(212, 175, 55, 0.12); padding: 6px 16px; border-radius: 99px; color: var(--gold-bright); font-weight: 700; margin: 0 auto; }
+        .loc-pill img { width: 20px; height: 14px; object-fit: cover; border-radius: 2px; }
+        .form-2col { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        @media(max-width: 600px) { .form-2col { grid-template-columns: 1fr; } }
+        .f-group { display: flex; flex-direction: column; gap: 5px; text-align: left; }
+        .f-label { font-size: 0.68rem; font-weight: 700; font-family: var(--font-luxury); background: var(--gold-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: 0.6px; text-transform: uppercase; }
+        .f-input, .f-textarea { width: 100%; background: var(--graph-well); border: none; border-radius: 10px; padding: 12px 14px; color: #ffffff; font-family: var(--font-body); font-size: 0.82rem; outline: none; box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.7); }
+        .f-input:focus, .f-textarea:focus { box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(212, 175, 55, 0.45); }
+        .phone-wrap { display: flex; align-items: center; background: var(--graph-well); border-radius: 10px; overflow: hidden; box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.7); }
+        .dial-select { background: #0b0b10; color: var(--gold-solid); border: none; padding: 12px 8px; font-size: 0.8rem; font-weight: 700; outline: none; cursor: pointer; max-width: 120px; }
+        .dial-select option { background: #0a0a10; color: #ffffff; }
+        .phone-field { box-shadow: none !important; background: transparent !important; flex: 1; }
+        .f-textarea { min-height: 90px; resize: vertical; }
+
+        .status-box { font-size: 0.75rem; display: none; text-align: center; padding: 9px 12px; border-radius: 10px; font-weight: 600; }
+        .status-box.error { color: #ff6b6b; background: rgba(255, 77, 77, 0.14); }
+        .status-box.success { color: #4ade80; background: rgba(74, 222, 128, 0.14); }
+
+        .submit-gold-btn { position: relative; overflow: hidden; background: var(--gold-gradient); color: #030304; border: none; border-radius: 99px; padding: 13px 22px; font-size: 0.8rem; font-weight: 900; font-family: var(--font-luxury); text-transform: uppercase; letter-spacing: 1px; cursor: pointer; width: 100%; transition: transform 0.18s ease; }
+        .submit-gold-btn::after { content: ''; position: absolute; top: 0; left: 0; width: 30%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent); animation: softGoldSweep 2s linear infinite; }
+        .submit-gold-btn:hover { transform: translateY(-2px); }
+        .submit-gold-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .turnstile-wrap { width: 100%; display: flex; justify-content: center; margin-top: 4px; }
+        .turnstile-clip { width: 298px; height: 63px; border-radius: 10px; overflow: hidden; display: flex; justify-content: center; align-items: center; }
+
+        .success-stage { display: none; flex-direction: column; align-items: center; text-align: center; padding: 32px 16px; gap: 14px; }
+        .success-stage.active { display: flex; }
+        .check-orb { width: 80px; height: 80px; border-radius: 50%; background: var(--gold-gradient); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 28px rgba(212, 175, 55, 0.5); }
+        .check-orb i { font-size: 2.2rem; color: #030304; }
+        .thank-title { font-size: 1.45rem; font-weight: 900; background: var(--gold-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-transform: uppercase; }
+        .thank-sub { font-size: 0.8rem; color: var(--text-muted); max-width: 440px; line-height: 1.6; }
+        .gold-burst { position: fixed; pointer-events: none; z-index: 99999; }
+
+        /* শেয়ার আইকন: কোনো বর্ডার বা গোল ব্যাকগ্রাউন্ড ছাড়া শুধু ক্রিস্প গোল্ডেন আইকন */
+        @keyframes shareFloat { 0%, 100% { transform: translateY(0) scale(1); filter: drop-shadow(0 0 6px rgba(212, 175, 55, 0.55)); } 50% { transform: translateY(-4px) scale(1.08); filter: drop-shadow(0 0 14px rgba(252, 246, 186, 0.85)); } }
+        .floating-share-btn { position: fixed; bottom: 22px; right: 20px; padding: 6px; background: transparent !important; border: none !important; outline: none !important; box-shadow: none !important; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; z-index: 10002; animation: shareFloat 1.8s ease-in-out infinite; }
+        .floating-share-btn i { font-size: 1.85rem; background: var(--gold-gradient); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: goldTextShimmer 1.8s linear infinite; }
+
+        .share-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.88); z-index: 99999; align-items: center; justify-content: center; padding: 16px; }
+        .share-overlay.active { display: flex; }
+        .share-box { background: var(--surface-soft); border-radius: 18px; width: 100%; max-width: 380px; padding: 22px 18px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9); }
+        .share-title { font-size: 0.88rem; font-weight: 800; background: var(--gold-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-align: center; text-transform: uppercase; }
+        .share-row { display: flex; gap: 8px; }
+        .share-input { flex: 1; min-width: 0; background: var(--graph-well); border: none; border-radius: 10px; padding: 10px 12px; color: var(--gold-bright); font-size: 0.72rem; outline: none; }
+        .copy-gold-btn { background: var(--gold-gradient); color: #030304; border: none; padding: 0 14px; border-radius: 10px; font-weight: 800; font-size: 0.7rem; cursor: pointer; }
+        .close-soft-btn { background: rgba(255, 255, 255, 0.08); color: #fff; border: none; padding: 9px; border-radius: 10px; font-weight: 700; font-size: 0.72rem; cursor: pointer; }
     </style>
 </head>
 <body>
 
+    <header class="top-minimal-bar">
+        <div class="top-bar-inner">
+            <a href="world.html" class="back-world-btn" aria-label="Back to World">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>Back</span>
+            </a>
+            <a href="world.html" class="top-brand-tag">
+                <img src="https://lh3.googleusercontent.com/d/1PD_g_agcbmm7bbJTHoOWss8YtQ17LNsb=s400" alt="rorraxy">
+                <span>RORRAXY</span>
+            </a>
+        </div>
+    </header>
+
     <div class="main-wrapper">
         
-        <div class="luxury-card">
+        <section class="hero-showcase">
             <img src="https://lh3.googleusercontent.com/d/1qyOXxZ8s2cJMEo66NDE4BdoxiC4hy_sG" alt="rorraxy Logo" class="brand-logo-img">
-            <h1 class="hero-title">All in One Global Ecosystem</h1>
-            <p class="hero-sub">A fully unified, high-performance digital architecture designed to scale your enterprise globally with absolute security and lightning speed.</p>
-        </div>
+            <h1 class="hero-title">All-In-One Global Business Ecosystem</h1>
+            <p class="hero-tagline">Modular architecture, 100% security, and automated customer-to-VAT accounting for startups, service agencies, and enterprises.</p>
 
-        <div class="pinterest-masonry" id="dynamic-services-grid"></div>
+            <div class="hero-live-visual" id="heroLiveVisual"></div>
+        </section>
 
-        <div class="principles-section">
-            <div class="principles-header">
-                <h3 class="principles-title">Core Principles & Architecture</h3>
-                <p class="principles-sub">Engineered for precision, speed, and seamless global scalability</p>
+        <section class="soft-section">
+            <div class="sec-header">
+                <h2 class="sec-title">Modular Logic & Unified Delivery</h2>
+                <p class="sec-sub">Dividing large operations into fast secure modules, unifying the core, and delivering everywhere</p>
             </div>
-            <div class="principles-grid" id="principlesGridContainer"></div>
-        </div>
-
-        <div class="contact-section">
-            <div class="contact-header">
-                <h3 class="contact-main-title">Contact With Us</h3>
-                <p class="contact-sub-title">Direct Corporate Communication & Inquiry</p>
-                <a href="mailto:official@rorraxy.com" class="top-email-link">official@rorraxy.com</a>
+            <div class="logic-grid">
+                <div class="soft-card">
+                    <div>
+                        <div class="step-top"><span class="step-pill">STEP 01</span><i class="fa-solid fa-cubes" style="color:var(--gold-solid);"></i></div>
+                        <h3>Micro-Segmentation</h3>
+                        <p>Large business tasks split into fast independent modules and sub-domains.</p>
+                    </div>
+                    <div class="graph-well" style="min-height:52px;">
+                        <div class="graph-top-row"><span>Module Split</span><span class="graph-pill">Agile</span></div>
+                        <div class="hex-cluster"><div class="hex-gem"></div><div class="hex-gem" style="animation-delay:0.1s;"></div><div class="hex-gem" style="animation-delay:0.2s;"></div><div class="hex-gem" style="animation-delay:0.3s;"></div></div>
+                    </div>
+                </div>
+                <div class="soft-card">
+                    <div>
+                        <div class="step-top"><span class="step-pill">STEP 02</span><i class="fa-solid fa-shield-halved" style="color:var(--gold-solid);"></i></div>
+                        <h3>100% Security Lock</h3>
+                        <p>Passkey role access, firewall protection, and real-time cloud backups on every node.</p>
+                    </div>
+                    <div class="graph-well" style="min-height:52px;">
+                        <div class="graph-top-row"><span>Shield Layer</span><span class="graph-pill">100% Safe</span></div>
+                        <div class="track-line"><div class="scan-beam"></div></div>
+                    </div>
+                </div>
+                <div class="soft-card">
+                    <div>
+                        <div class="step-top"><span class="step-pill">STEP 03</span><i class="fa-solid fa-atom" style="color:var(--gold-solid);"></i></div>
+                        <h3>Central Unification</h3>
+                        <p>Departments, APIs, gateways, and ledgers synchronize into one unified brain.</p>
+                    </div>
+                    <div class="graph-well" style="min-height:52px;">
+                        <div class="graph-top-row"><span>Core Sync</span><span class="graph-pill">Unified</span></div>
+                        <div class="orbit-box"><div class="orb-ring-1"></div><div class="orb-ring-2"></div><div class="orb-center"></div></div>
+                    </div>
+                </div>
+                <div class="soft-card">
+                    <div>
+                        <div class="step-top"><span class="step-pill">STEP 04</span><i class="fa-solid fa-paper-plane" style="color:var(--gold-solid);"></i></div>
+                        <h3>Global Dispatch</h3>
+                        <p>Invoices, VAT filings, and live reports sent cleanly to clients, vendors, and teams.</p>
+                    </div>
+                    <div class="graph-well" style="min-height:52px;">
+                        <div class="graph-top-row"><span>Delivery Stream</span><span class="graph-pill">Live</span></div>
+                        <div class="node-net" style="height:20px;"><div class="node-wire"></div><div class="node-orb"></div><div class="node-orb" style="animation-delay:0.15s;"></div><div class="node-orb" style="animation-delay:0.3s;"></div></div>
+                    </div>
+                </div>
             </div>
+        </section>
 
-            <div class="contact-card-box">
-                
-                <div class="box-top-bar">
-                    <div class="detected-location-badge" id="detectedLocationBadge">
-                        <span id="locText"><img src="https://flagcdn.com/w40/bd.png" alt="BD"> Bangladesh</span>
+        <section class="soft-section">
+            <div class="sec-header">
+                <h2 class="sec-title">End-To-End Accounting Lifecycle</h2>
+                <p class="sec-sub">Customer-to-VAT accounting, inventory, payouts, and audit reports for any business</p>
+            </div>
+            <div class="accounting-grid">
+                <div class="soft-card">
+                    <div>
+                        <div class="acc-head"><i class="fa-solid fa-vault"></i> 1. Capital & Infrastructure</div>
+                        <div class="acc-list">
+                            <div class="acc-item"><strong>Seed & Owner Equity</strong><span>Recording initial capital and working funds cleanly.</span></div>
+                            <div class="acc-item"><strong>Setup & CapEx Ledger</strong><span>Tracking platform setup, licensing, and infrastructure costs.</span></div>
+                        </div>
+                    </div>
+                    <div class="graph-well">
+                        <div class="graph-top-row"><span>Capital Allocation</span><span class="graph-pill">88% Active</span></div>
+                        <div class="donut-row">
+                            <div class="gold-donut"><div class="gold-donut-core"><span>88%</span></div></div>
+                            <div class="bars-stack"><div class="track-line"><div class="fill-line"></div></div><div class="track-line"><div class="fill-line" style="animation-delay:0.3s;"></div></div></div>
+                        </div>
                     </div>
                 </div>
 
-                <form class="ecosystem-form" id="ecosystemContactForm" novalidate>
-                    <div class="form-group">
-                        <label for="fullName" class="form-label">Full Name</label>
-                        <input type="text" id="fullName" class="form-input" placeholder="Write here..." required autocomplete="name">
+                <div class="soft-card">
+                    <div>
+                        <div class="acc-head"><i class="fa-solid fa-boxes-stacked"></i> 2. Procurement & Stock</div>
+                        <div class="acc-list">
+                            <div class="acc-item"><strong>COGS & Supplier Spend</strong><span>Tracking raw materials, suppliers, and wholesale purchases.</span></div>
+                            <div class="acc-item"><strong>Live Stock Valuation</strong><span>Real-time inventory tracking with low-stock alerts.</span></div>
+                        </div>
                     </div>
-
-                    <div class="form-group">
-                        <label for="email" class="form-label">Email Address</label>
-                        <input type="email" id="email" class="form-input" placeholder="Write here..." required autocomplete="email">
+                    <div class="graph-well">
+                        <div class="graph-top-row"><span>Stock Candlestick</span><span class="graph-pill">Live</span></div>
+                        <div class="candles-wrap" id="candlesGraph"></div>
                     </div>
+                </div>
 
-                    <div class="form-group">
-                        <label for="whatsapp" class="form-label">WhatsApp Number</label>
-                        <div class="phone-input-group">
-                            <select class="country-code-select" id="bsCountryDialCode" aria-label="Country Dial Code">
-                                <option value="+880" data-country="BD" selected>🇧🇩 +880</option>
-                            </select>
-                            <input type="tel" id="whatsapp" class="form-input phone-control" placeholder="Write number..." pattern="[0-9]*" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '')" required>
+                <div class="soft-card">
+                    <div>
+                        <div class="acc-head"><i class="fa-solid fa-chart-line"></i> 3. Marketing & Overheads</div>
+                        <div class="acc-list">
+                            <div class="acc-item"><strong>Ad-Spend & ROI</strong><span>Dynamic campaign tracking across global ad channels.</span></div>
+                            <div class="acc-item"><strong>Payroll & Overheads</strong><span>Categorizing salaries, maintenance, and recurring costs.</span></div>
+                        </div>
+                    </div>
+                    <div class="graph-well">
+                        <div class="graph-top-row"><span>Growth Trend Curve</span><span class="graph-pill">Real-Time</span></div>
+                        <svg class="svg-curve" viewBox="0 0 300 42" preserveAspectRatio="none">
+                            <defs><linearGradient id="goldStrokeGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#bf953f" /><stop offset="50%" stop-color="#fcf6ba" /><stop offset="100%" stop-color="#aa771c" /></linearGradient></defs>
+                            <path class="svg-path" d="M 0,36 Q 75,5 150,22 T 300,7" />
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="soft-card">
+                    <div>
+                        <div class="acc-head"><i class="fa-solid fa-globe"></i> 4. Sales & Billing</div>
+                        <div class="acc-list">
+                            <div class="acc-item"><strong>Gateway Revenue Inflow</strong><span>Instant capture of B2B, B2C, and service payments.</span></div>
+                            <div class="acc-item"><strong>Vendor & Service Splits</strong><span>Automated commission routing and milestone billing.</span></div>
+                        </div>
+                    </div>
+                    <div class="graph-well">
+                        <div class="graph-top-row"><span>Gateway Stream</span><span class="graph-pill">Synced</span></div>
+                        <div class="gateway-bars" id="gatewayGraph"></div>
+                    </div>
+                </div>
+
+                <div class="soft-card">
+                    <div>
+                        <div class="acc-head"><i class="fa-solid fa-handshake"></i> 5. Affiliate Ledger</div>
+                        <div class="acc-list">
+                            <div class="acc-item"><strong>Referral Attribution</strong><span>Accurate conversion tracking via referral links.</span></div>
+                            <div class="acc-item"><strong>Automated Commissions</strong><span>Real-time partner payouts and multi-currency balances.</span></div>
+                        </div>
+                    </div>
+                    <div class="graph-well">
+                        <div class="graph-top-row"><span>Partner Node Map</span><span class="graph-pill">Active</span></div>
+                        <div class="node-net"><div class="node-wire"></div><div class="node-orb"></div><div class="node-orb" style="animation-delay:0.12s;"></div><div class="node-orb" style="animation-delay:0.24s;"></div><div class="node-orb" style="animation-delay:0.36s;"></div></div>
+                    </div>
+                </div>
+
+                <div class="soft-card">
+                    <div>
+                        <div class="acc-head"><i class="fa-solid fa-rotate-left"></i> 6. Returns & Logistics</div>
+                        <div class="acc-list">
+                            <div class="acc-item"><strong>Courier & Tariff Sync</strong><span>Automated shipping rates, booking, and return freight.</span></div>
+                            <div class="acc-item"><strong>Refund Reversal</strong><span>Instant revenue reversal and stock restocking on returns.</span></div>
+                        </div>
+                    </div>
+                    <div class="graph-well">
+                        <div class="graph-top-row"><span>Reverse Flow Map</span><span class="graph-pill">Balanced</span></div>
+                        <div class="dual-flow"><div class="track-line"><div class="flow-r"></div></div><div class="track-line"><div class="flow-l"></div></div></div>
+                    </div>
+                </div>
+
+                <div class="soft-card">
+                    <div>
+                        <div class="acc-head"><i class="fa-solid fa-chart-pie"></i> 7. Cash Flow & Profit</div>
+                        <div class="acc-list">
+                            <div class="acc-item"><strong>True Net Profit</strong><span>Deducting COGS, ads, payouts, and overheads automatically.</span></div>
+                            <div class="acc-item"><strong>Live Cash Ledger</strong><span>Transparent tracking of inflows and outflows.</span></div>
+                        </div>
+                    </div>
+                    <div class="graph-well">
+                        <div class="graph-top-row"><span>Profit & Cash Index</span><span class="graph-pill">Healthy</span></div>
+                        <div class="eq-bars" id="profitEqGraph"></div>
+                    </div>
+                </div>
+
+                <div class="soft-card">
+                    <div>
+                        <div class="acc-head"><i class="fa-solid fa-file-invoice-dollar"></i> 8. VAT & Audit Reports</div>
+                        <div class="acc-list">
+                            <div class="acc-item"><strong>Auto-Invoice & VAT/GST</strong><span>Digital tax invoices and regional VAT compliance.</span></div>
+                            <div class="acc-item"><strong>Balance Sheet & Closing</strong><span>Audit-ready statements and financial summaries.</span></div>
+                        </div>
+                    </div>
+                    <div class="graph-well">
+                        <div class="graph-top-row"><span>VAT Audit Scanner</span><span class="graph-pill">Verified</span></div>
+                        <div class="track-line" style="height:7px;"><div class="scan-beam"></div></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="soft-section">
+            <div class="sec-header">
+                <h2 class="sec-title">In-House Proprietary Software Suite</h2>
+                <p class="sec-sub">Zero third-party plugins—native tools built for speed, media, billing, and AI support</p>
+            </div>
+            <div class="tools-grid" id="toolsSuiteGrid"></div>
+        </section>
+
+        <section class="soft-section" style="text-align:center;">
+            <div class="sec-header" style="margin-bottom:8px;">
+                <h2 class="sec-title">Start Your Enterprise Setup</h2>
+                <p class="sec-sub">Direct Corporate Inquiry & Proposal</p>
+                <a href="mailto:official@rorraxy.com" class="email-link">official@rorraxy.com</a>
+            </div>
+
+            <div class="contact-well">
+                <div class="loc-pill" id="detectedLocationBadge">
+                    <span id="locText"><img src="https://flagcdn.com/w40/bd.png" alt="BD"> Bangladesh</span>
+                </div>
+
+                <form id="ecosystemContactForm" style="display:flex;flex-direction:column;gap:12px;" novalidate>
+                    <div class="form-2col">
+                        <div class="f-group">
+                            <label for="fullName" class="f-label">Full Name / Business Name</label>
+                            <input type="text" id="fullName" class="f-input" placeholder="Enter your name..." required autocomplete="name">
+                        </div>
+                        <div class="f-group">
+                            <label for="email" class="f-label">Email Address</label>
+                            <input type="email" id="email" class="f-input" placeholder="Enter business email..." required autocomplete="email">
                         </div>
                     </div>
 
-                    <div class="form-group">
-                        <label for="budget" class="form-label">Estimated Budget (USD)</label>
-                        <input type="number" id="budget" class="form-input" min="1" step="any" placeholder="Write amount..." required>
+                    <div class="form-2col">
+                        <div class="f-group">
+                            <label for="whatsapp" class="f-label">WhatsApp Number</label>
+                            <div class="phone-wrap">
+                                <select class="dial-select" id="bsCountryDialCode" aria-label="Country Dial Code">
+                                    <option value="+880" data-country="BD" selected>🇧🇩 +880</option>
+                                </select>
+                                <input type="tel" id="whatsapp" class="f-input phone-field" placeholder="Number..." pattern="[0-9]*" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '')" required>
+                            </div>
+                        </div>
+                        <div class="f-group">
+                            <label for="budget" class="f-label">Estimated Budget (USD)</label>
+                            <input type="number" id="budget" class="f-input" min="1" step="any" placeholder="Amount in USD..." required>
+                        </div>
                     </div>
 
-                    <div class="form-group">
-                        <label for="businessPlan" class="form-label">Project Details</label>
-                        <textarea id="businessPlan" class="form-textarea" placeholder="Write details..." required></textarea>
+                    <div class="f-group">
+                        <label for="businessPlan" class="f-label">Business Type & Requirements</label>
+                        <textarea id="businessPlan" class="f-textarea" placeholder="Describe your business and requirements..." required></textarea>
                     </div>
 
-                    <div id="bsFormStatus" class="form-status-msg"></div>
+                    <div id="bsFormStatus" class="status-box"></div>
+                    <button type="submit" id="submitProposalBtn" class="submit-gold-btn">SUBMIT PROPOSAL</button>
 
-                    <button type="submit" id="submitProposalBtn" class="inline-submit-btn">
-                        SUBMIT
-                    </button>
-
-                    <!-- Cloudflare Turnstile Bot Verification -->
-                    <div class="turnstile-bottom-wrap">
+                    <div class="turnstile-wrap">
                         <div class="turnstile-clip">
                             <div class="cf-turnstile" data-sitekey="0x4AAAAAAGYVWyF9x23SfIId" data-theme="dark"></div>
                         </div>
                     </div>
                 </form>
 
-                <!-- সাবমিট করার পর বড় টিক চিহ্ন ও Thank You স্ক্রিন -->
-                <div id="submissionSuccessStage" class="submission-success-stage">
-                    <div class="success-check-circle" id="successCheckCircle">
-                        <i class="fa-solid fa-check"></i>
-                    </div>
-                    <h2 class="success-thank-title">Thank You</h2>
-                    <p class="success-thank-sub">Your project inquiry has been received securely. Our executive team will review your requirements and connect with you shortly.</p>
+                <div id="submissionSuccessStage" class="success-stage">
+                    <div class="check-orb" id="successCheckCircle"><i class="fa-solid fa-check"></i></div>
+                    <h2 class="thank-title">Thank You</h2>
+                    <p class="thank-sub">Your inquiry has been securely received. Our executive team will connect with you shortly.</p>
                 </div>
-
             </div>
-        </div>
+        </section>
 
     </div>
 
     <button type="button" class="floating-share-btn" onclick="openShareModal()" aria-label="Share"><i class="fa-solid fa-share-nodes"></i></button>
 
-    <div id="universalShareModal" class="share-modal-overlay" onclick="if(event.target===this) closeShareModal()">
-        <div class="share-modal-box">
-            <div class="share-modal-title"><i class="fa-solid fa-link"></i> SHARE LINK</div>
-            <div class="share-link-copy-row">
-                <input type="text" id="shareModalUrlInput" class="share-link-box" readonly>
-                <button type="button" id="shareModalCopyBtn" onclick="copyShareLinkFromModal()" class="copy-btn">COPY</button>
+    <div id="universalShareModal" class="share-overlay" onclick="if(event.target===this) closeShareModal()">
+        <div class="share-box">
+            <div class="share-title"><i class="fa-solid fa-link"></i> Share Ecosystem Link</div>
+            <div class="share-row">
+                <input type="text" id="shareModalUrlInput" class="share-input" readonly>
+                <button type="button" id="shareModalCopyBtn" onclick="copyShareLinkFromModal()" class="copy-gold-btn">COPY</button>
             </div>
-            <button type="button" onclick="closeShareModal()" class="close-modal-btn">CLOSE</button>
+            <button type="button" onclick="closeShareModal()" class="close-soft-btn">CLOSE</button>
         </div>
     </div>
 
-    <nav class="fixed-bottom-nav">
-        <div class="fixed-nav-container">
-            <a href="/bs/ov.html" class="fixed-nav-item">
-                <div class="fixed-nav-icon"><i class="fa-solid fa-eye"></i></div>
-                <span class="fixed-nav-title">VISION</span>
-            </a>
-            <a href="/bs/ts.html" class="fixed-nav-item">
-                <div class="fixed-nav-icon"><i class="fa-solid fa-laptop-code"></i></div>
-                <span class="fixed-nav-title">SOFTWARE & TOOLS</span>
-            </a>
-            <a href="/bs/ac.html" class="fixed-nav-item">
-                <div class="fixed-nav-icon"><i class="fa-solid fa-calculator"></i></div>
-                <span class="fixed-nav-title">ACCOUNTING</span>
-            </a>
-        </div>
-    </nav>
-
     <script>
+        function renderVisualGraphs() {
+            const heroVis = document.getElementById('heroLiveVisual');
+            if (heroVis) {
+                const eqBars = Array.from({ length: 8 }, (_, i) => `<div class="eq-col" style="height:20px;animation-delay:${i * 0.05}s;"></div>`).join('');
+                heroVis.innerHTML = `
+                    <div class="hv-item"><span class="hv-lbl">100% Zero-Trust Security</span><div class="track-line" style="width:85%;"><div class="scan-beam"></div></div></div>
+                    <div class="hv-item"><span class="hv-lbl">Unified Ecosystem Core</span><div class="orbit-box"><div class="orb-ring-1"></div><div class="orb-ring-2"></div><div class="orb-center"></div></div></div>
+                    <div class="hv-item"><span class="hv-lbl">Customer-to-VAT Automation</span><div class="eq-bars" style="height:22px;width:76%;">${eqBars}</div></div>
+                `;
+            }
+
+            const candlesEl = document.getElementById('candlesGraph');
+            if (candlesEl) {
+                const heights = [54, 88, 64, 96, 72, 92];
+                candlesEl.innerHTML = heights.map((h, i) => `<div class="c-col"><div class="c-wick"></div><div class="c-body" style="height:${h}%;animation-delay:${i * 0.06}s;"></div></div>`).join('');
+            }
+
+            const gwEl = document.getElementById('gatewayGraph');
+            if (gwEl) {
+                const gws = [['Visa', 72], ['Master', 92], ['Stripe', 64], ['PayPal', 86], ['Wallet', 78], ['Direct', 96]];
+                gwEl.innerHTML = gws.map(([lbl, h], i) => `<div class="gw-col"><div class="gw-fill" style="height:${h}%;animation-delay:${i * 0.05}s;"></div><span class="gw-txt">${lbl}</span></div>`).join('');
+            }
+
+            const eqEl = document.getElementById('profitEqGraph');
+            if (eqEl) {
+                const pHeights = [56, 82, 68, 92, 74, 98];
+                eqEl.innerHTML = pHeights.map((h, i) => `<div class="eq-col" style="height:${h}%;animation-delay:${i * 0.05}s;"></div>`).join('');
+            }
+
+            const toolsGrid = document.getElementById('toolsSuiteGrid');
+            if (toolsGrid) {
+                const eqMini = Array.from({ length: 7 }, (_, i) => `<div class="eq-col" style="height:22px;animation-delay:${i * 0.05}s;"></div>`).join('');
+                const toolsData = [
+                    { cat: "Web & Apps", title: "Custom Web, Mobile & Desktop", desc: "Supersonic zero-plugin platforms built for global scale.", graph: `<div class="orbit-box"><div class="orb-ring-1"></div><div class="orb-ring-2"></div><div class="orb-center"></div></div>` },
+                    { cat: "Media Studio", title: "In-House Video & WebP Optimizer", desc: "Batch video editor, WebP compressor, and size resizer.", graph: `<div class="dual-flow"><div class="track-line"><div class="flow-r"></div></div><div class="track-line"><div class="flow-l"></div></div></div>` },
+                    { cat: "Smart Calculators", title: "Pricing, Sizing & Tariff Engines", desc: "Customer sizing guide, profit calculator, and shipping rates.", graph: `<div class="track-line"><div class="fill-line"></div></div>` },
+                    { cat: "Chat & AI CRM", title: "Live Chat, Video & AI Support", desc: "Buyer messenger, video calls, and AI support system.", graph: `<div class="eq-bars" style="height:24px;">${eqMini}</div>` },
+                    { cat: "Marketing", title: "Omnichannel Campaign Scheduler", desc: "Campaign launcher, social scheduler, and retention flows.", graph: `<div class="node-net" style="height:22px;"><div class="node-wire"></div><div class="node-orb"></div><div class="node-orb" style="animation-delay:0.15s;"></div><div class="node-orb" style="animation-delay:0.3s;"></div></div>` },
+                    { cat: "Security & Admin", title: "Digital Contracts & Passkey RBAC", desc: "Auto agreements, passkey access control, and cloud backups.", graph: `<div class="diamond-spinner"></div>` }
+                ];
+                toolsGrid.innerHTML = toolsData.map(t => `
+                    <div class="soft-card">
+                        <div><span class="tool-tag">${t.cat}</span><h4 style="font-size:0.84rem;font-weight:800;color:#fff;margin:4px 0;">${t.title}</h4><p>${t.desc}</p></div>
+                        <div class="graph-well" style="min-height:46px;padding:8px;">${t.graph}</div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', renderVisualGraphs);
+
         const urlParams = new URLSearchParams(window.location.search);
         const refParam = urlParams.get('ref') || urlParams.get('aff') || urlParams.get('affiliate');
-        const rateParam = urlParams.get('rate') || '20';
-        const platformParam = urlParams.get('platform') || 'business';
-
         if (refParam) {
             localStorage.setItem('rorraxy_active_affiliate_ref', refParam);
-            localStorage.setItem('rorraxy_active_commission_rate', rateParam);
-            localStorage.setItem('rorraxy_active_platform', platformParam);
+            localStorage.setItem('rorraxy_active_commission_rate', urlParams.get('rate') || '20');
+            localStorage.setItem('rorraxy_active_platform', urlParams.get('platform') || 'business');
         }
-
-        function getActiveAffiliateId() {
-            return localStorage.getItem('rorraxy_active_affiliate_ref') || 'Direct/None';
-        }
-
+        function getActiveAffiliateId() { return localStorage.getItem('rorraxy_active_affiliate_ref') || 'Direct/None'; }
         function buildShareUrl() {
             const affId = localStorage.getItem('rorraxy_active_affiliate_ref');
             const baseUrl = window.location.origin + window.location.pathname;
             if (!affId) return baseUrl;
-            const rate = localStorage.getItem('rorraxy_active_commission_rate') || '20';
-            const platform = localStorage.getItem('rorraxy_active_platform') || 'business';
-            return `${baseUrl}?ref=${encodeURIComponent(affId)}&rate=${rate}&platform=${platform}`;
+            return `${baseUrl}?ref=${encodeURIComponent(affId)}&rate=${localStorage.getItem('rorraxy_active_commission_rate') || '20'}&platform=${localStorage.getItem('rorraxy_active_platform') || 'business'}`;
         }
-
+        async function copyTextToClipboard(text) {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+                document.body.appendChild(ta); ta.focus(); ta.select();
+                const ok = document.execCommand('copy'); document.body.removeChild(ta); return ok;
+            } catch (e) { return false; }
+        }
         async function openShareModal() {
             const shareUrl = buildShareUrl();
-            const shareTitle = 'rorraxy | Global Ecosystem';
-            if (navigator.share) {
-                try {
-                    await navigator.share({ title: shareTitle, url: shareUrl });
-                    return;
-                } catch (err) {
-                    if (err && err.name === 'AbortError') return;
-                }
-            }
+            if (navigator.share) { try { await navigator.share({ title: 'rorraxy | Global Ecosystem', url: shareUrl }); return; } catch (err) { if (err && err.name === 'AbortError') return; } }
             await copyTextToClipboard(shareUrl);
             const modal = document.getElementById('universalShareModal');
             const urlInput = document.getElementById('shareModalUrlInput');
             const copyBtn = document.getElementById('shareModalCopyBtn');
             if (urlInput) urlInput.value = shareUrl;
-            if (copyBtn) {
-                copyBtn.innerText = 'COPIED';
-                setTimeout(() => { copyBtn.innerText = 'COPY'; }, 1800);
-            }
+            if (copyBtn) { copyBtn.innerText = 'COPIED'; setTimeout(() => { copyBtn.innerText = 'COPY'; }, 1600); }
             if (modal) modal.classList.add('active');
         }
-
-        function closeShareModal() {
-            document.getElementById('universalShareModal').classList.remove('active');
-        }
-
-        async function copyTextToClipboard(text) {
-            if (navigator.clipboard && window.isSecureContext) {
-                try {
-                    await navigator.clipboard.writeText(text);
-                    return true;
-                } catch (e) {}
-            }
-            try {
-                const ta = document.createElement('textarea');
-                ta.value = text;
-                ta.style.position = 'fixed';
-                ta.style.left = '-9999px';
-                document.body.appendChild(ta);
-                ta.focus();
-                ta.select();
-                const ok = document.execCommand('copy');
-                document.body.removeChild(ta);
-                return ok;
-            } catch (e) {
-                return false;
-            }
-        }
-
+        function closeShareModal() { document.getElementById('universalShareModal').classList.remove('active'); }
         async function copyShareLinkFromModal() {
             const input = document.getElementById('shareModalUrlInput');
             const btn = document.getElementById('shareModalCopyBtn');
             if (!input) return;
-            input.select();
-            await copyTextToClipboard(input.value);
-            if (btn) {
-                btn.innerText = 'COPIED';
-                setTimeout(() => { btn.innerText = 'COPY'; }, 1400);
-            }
+            input.select(); await copyTextToClipboard(input.value);
+            if (btn) { btn.innerText = 'COPIED'; setTimeout(() => { btn.innerText = 'COPY'; }, 1400); }
         }
 
         const BS_COUNTRIES = [
-            { code: "AF", name: "Afghanistan", dial: "+93" }, { code: "AX", name: "Aland Islands", dial: "+358" }, { code: "AL", name: "Albania", dial: "+355" }, { code: "DZ", name: "Algeria", dial: "+213" },
-            { code: "AS", name: "American Samoa", dial: "+1684" }, { code: "AD", name: "Andorra", dial: "+376" }, { code: "AO", name: "Angola", dial: "+244" }, { code: "AI", name: "Anguilla", dial: "+1264" },
-            { code: "AQ", name: "Antarctica", dial: "+672" }, { code: "AG", name: "Antigua and Barbuda", dial: "+1268" }, { code: "AR", name: "Argentina", dial: "+54" }, { code: "AM", name: "Armenia", dial: "+374" },
-            { code: "AW", name: "Aruba", dial: "+297" }, { code: "AU", name: "Australia", dial: "+61" }, { code: "AT", name: "Austria", dial: "+43" }, { code: "AZ", name: "Azerbaijan", dial: "+994" },
-            { code: "BS", name: "Bahamas", dial: "+1242" }, { code: "BH", name: "Bahrain", dial: "+973" }, { code: "BD", name: "Bangladesh", dial: "+880" }, { code: "BB", name: "Barbados", dial: "+1246" },
-            { code: "BY", name: "Belarus", dial: "+375" }, { code: "BE", name: "Belgium", dial: "+32" }, { code: "BZ", name: "Belize", dial: "+501" }, { code: "BJ", name: "Benin", dial: "+229" },
-            { code: "BM", name: "Bermuda", dial: "+1441" }, { code: "BT", name: "Bhutan", dial: "+975" }, { code: "BO", name: "Bolivia", dial: "+591" }, { code: "BA", name: "Bosnia and Herzegovina", dial: "+387" },
-            { code: "BW", name: "Botswana", dial: "+267" }, { code: "BR", name: "Brazil", dial: "+55" }, { code: "IO", name: "British Indian Ocean Territory", dial: "+246" }, { code: "VG", name: "British Virgin Islands", dial: "+1284" },
-            { code: "BN", name: "Brunei", dial: "+673" }, { code: "BG", name: "Bulgaria", dial: "+359" }, { code: "BF", name: "Burkina Faso", dial: "+226" }, { code: "BI", name: "Burundi", dial: "+257" },
-            { code: "KH", name: "Cambodia", dial: "+855" }, { code: "CM", name: "Cameroon", dial: "+237" }, { code: "CA", name: "Canada", dial: "+1" }, { code: "CV", name: "Cape Verde", dial: "+238" },
-            { code: "BQ", name: "Caribbean Netherlands", dial: "+599" }, { code: "KY", name: "Cayman Islands", dial: "+1345" }, { code: "CF", name: "Central African Republic", dial: "+236" }, { code: "TD", name: "Chad", dial: "+235" },
-            { code: "CL", name: "Chile", dial: "+56" }, { code: "CN", name: "China", dial: "+86" }, { code: "CX", name: "Christmas Island", dial: "+61" }, { code: "CC", name: "Cocos Islands", dial: "+61" },
-            { code: "CO", name: "Colombia", dial: "+57" }, { code: "KM", name: "Comoros", dial: "+269" }, { code: "CG", name: "Congo", dial: "+242" }, { code: "CD", name: "DR Congo", dial: "+243" },
-            { code: "CK", name: "Cook Islands", dial: "+682" }, { code: "CR", name: "Costa Rica", dial: "+506" }, { code: "CI", name: "Cote d'Ivoire", dial: "+225" }, { code: "HR", name: "Croatia", dial: "+385" },
-            { code: "CU", name: "Cuba", dial: "+53" }, { code: "CW", name: "Curacao", dial: "+599" }, { code: "CY", name: "Cyprus", dial: "+357" }, { code: "CZ", name: "Czech Republic", dial: "+420" },
-            { code: "DK", name: "Denmark", dial: "+45" }, { code: "DJ", name: "Djibouti", dial: "+253" }, { code: "DM", name: "Dominica", dial: "+1767" }, { code: "DO", name: "Dominican Republic", dial: "+1809" },
-            { code: "EC", name: "Ecuador", dial: "+593" }, { code: "EG", name: "Egypt", dial: "+20" }, { code: "SV", name: "El Salvador", dial: "+503" }, { code: "GQ", name: "Equatorial Guinea", dial: "+240" },
-            { code: "ER", name: "Eritrea", dial: "+291" }, { code: "EE", name: "Estonia", dial: "+372" }, { code: "SZ", name: "Eswatini", dial: "+268" }, { code: "ET", name: "Ethiopia", dial: "+251" },
-            { code: "FK", name: "Falkland Islands", dial: "+500" }, { code: "FO", name: "Faroe Islands", dial: "+298" }, { code: "FJ", name: "Fiji", dial: "+679" }, { code: "FI", name: "Finland", dial: "+358" },
-            { code: "FR", name: "France", dial: "+33" }, { code: "GF", name: "French Guiana", dial: "+594" }, { code: "PF", name: "French Polynesia", dial: "+689" }, { code: "GA", name: "Gabon", dial: "+241" },
-            { code: "GM", name: "Gambia", dial: "+220" }, { code: "GE", name: "Georgia", dial: "+995" }, { code: "DE", name: "Germany", dial: "+49" }, { code: "GH", name: "Ghana", dial: "+233" },
-            { code: "GI", name: "Gibraltar", dial: "+350" }, { code: "GR", name: "Greece", dial: "+30" }, { code: "GL", name: "Greenland", dial: "+299" }, { code: "GD", name: "Grenada", dial: "+1473" },
-            { code: "GP", name: "Guadeloupe", dial: "+590" }, { code: "GU", name: "Guam", dial: "+1671" }, { code: "GT", name: "Guatemala", dial: "+502" }, { code: "GG", name: "Guernsey", dial: "+44" },
-            { code: "GN", name: "Guinea", dial: "+224" }, { code: "GW", name: "Guinea-Bissau", dial: "+245" }, { code: "GY", name: "Guyana", dial: "+592" }, { code: "HT", name: "Haiti", dial: "+509" },
-            { code: "HN", name: "Honduras", dial: "+504" }, { code: "HK", name: "Hong Kong", dial: "+852" }, { code: "HU", name: "Hungary", dial: "+36" }, { code: "IS", name: "Iceland", dial: "+354" },
-            { code: "IN", name: "India", dial: "+91" }, { code: "ID", name: "Indonesia", dial: "+62" }, { code: "IR", name: "Iran", dial: "+98" }, { code: "IQ", name: "Iraq", dial: "+964" },
-            { code: "IE", name: "Ireland", dial: "+353" }, { code: "IM", name: "Isle of Man", dial: "+44" }, { code: "IL", name: "Israel", dial: "+972" }, { code: "IT", name: "Italy", dial: "+39" },
-            { code: "JM", name: "Jamaica", dial: "+1876" }, { code: "JP", name: "Japan", dial: "+81" }, { code: "JE", name: "Jersey", dial: "+44" }, { code: "JO", name: "Jordan", dial: "+962" },
-            { code: "KZ", name: "Kazakhstan", dial: "+7" }, { code: "KE", name: "Kenya", dial: "+254" }, { code: "KI", name: "Kiribati", dial: "+686" }, { code: "XK", name: "Kosovo", dial: "+383" },
-            { code: "KW", name: "Kuwait", dial: "+965" }, { code: "KG", name: "Kyrgyzstan", dial: "+996" }, { code: "LA", name: "Laos", dial: "+856" }, { code: "LV", name: "Latvia", dial: "+371" },
-            { code: "LB", name: "Lebanon", dial: "+961" }, { code: "LS", name: "Lesotho", dial: "+266" }, { code: "LR", name: "Liberia", dial: "+231" }, { code: "LY", name: "Libya", dial: "+218" },
-            { code: "LI", name: "Liechtenstein", dial: "+423" }, { code: "LT", name: "Lithuania", dial: "+370" }, { code: "LU", name: "Luxembourg", dial: "+352" }, { code: "MO", name: "Macau", dial: "+853" },
-            { code: "MK", name: "North Macedonia", dial: "+389" }, { code: "MG", name: "Madagascar", dial: "+261" }, { code: "MW", name: "Malawi", dial: "+265" }, { code: "MY", name: "Malaysia", dial: "+60" },
-            { code: "MV", name: "Maldives", dial: "+960" }, { code: "ML", name: "Mali", dial: "+223" }, { code: "MT", name: "Malta", dial: "+356" }, { code: "MH", name: "Marshall Islands", dial: "+692" },
-            { code: "MQ", name: "Martinique", dial: "+596" }, { code: "MR", name: "Mauritania", dial: "+222" }, { code: "MU", name: "Mauritius", dial: "+230" }, { code: "YT", name: "Mayotte", dial: "+262" },
-            { code: "MX", name: "Mexico", dial: "+52" }, { code: "FM", name: "Micronesia", dial: "+691" }, { code: "MD", name: "Moldova", dial: "+373" }, { code: "MC", name: "Monaco", dial: "+377" },
-            { code: "MN", name: "Mongolia", dial: "+976" }, { code: "ME", name: "Montenegro", dial: "+382" }, { code: "MS", name: "Montserrat", dial: "+1664" }, { code: "MA", name: "Morocco", dial: "+212" },
-            { code: "MZ", name: "Mozambique", dial: "+258" }, { code: "MM", name: "Myanmar", dial: "+95" }, { code: "NA", name: "Namibia", dial: "+264" }, { code: "NR", name: "Nauru", dial: "+674" },
-            { code: "NP", name: "Nepal", dial: "+977" }, { code: "NL", name: "Netherlands", dial: "+31" }, { code: "NC", name: "New Caledonia", dial: "+687" }, { code: "NZ", name: "New Zealand", dial: "+64" },
-            { code: "NI", name: "Nicaragua", dial: "+505" }, { code: "NE", name: "Niger", dial: "+227" }, { code: "NG", name: "Nigeria", dial: "+234" }, { code: "NU", name: "Niue", dial: "+683" },
-            { code: "NF", name: "Norfolk Island", dial: "+672" }, { code: "KP", name: "North Korea", dial: "+850" }, { code: "MP", name: "Northern Mariana Islands", dial: "+1670" }, { code: "NO", name: "Norway", dial: "+47" },
-            { code: "OM", name: "Oman", dial: "+968" }, { code: "PK", name: "Pakistan", dial: "+92" }, { code: "PW", name: "Palau", dial: "+680" }, { code: "PS", name: "Palestine", dial: "+970" },
-            { code: "PA", name: "Panama", dial: "+507" }, { code: "PG", name: "Papua New Guinea", dial: "+675" }, { code: "PY", name: "Paraguay", dial: "+595" }, { code: "PE", name: "Peru", dial: "+51" },
-            { code: "PH", name: "Philippines", dial: "+63" }, { code: "PL", name: "Poland", dial: "+48" }, { code: "PT", name: "Portugal", dial: "+351" }, { code: "PR", name: "Puerto Rico", dial: "+1787" },
-            { code: "QA", name: "Qatar", dial: "+974" }, { code: "RE", name: "Reunion", dial: "+262" }, { code: "RO", name: "Romania", dial: "+40" }, { code: "RU", name: "Russia", dial: "+7" },
-            { code: "RW", name: "Rwanda", dial: "+250" }, { code: "WS", name: "Samoa", dial: "+685" }, { code: "SM", name: "San Marino", dial: "+378" }, { code: "ST", name: "Sao Tome and Principe", dial: "+239" },
-            { code: "SA", name: "Saudi Arabia", dial: "+966" }, { code: "SN", name: "Senegal", dial: "+221" }, { code: "RS", name: "Serbia", dial: "+381" }, { code: "SC", name: "Seychelles", dial: "+248" },
-            { code: "SL", name: "Sierra Leone", dial: "+232" }, { code: "SG", name: "Singapore", dial: "+65" }, { code: "SX", name: "Sint Maarten", dial: "+1721" }, { code: "SK", name: "Slovakia", dial: "+421" },
-            { code: "SI", name: "Slovenia", dial: "+386" }, { code: "SB", name: "Solomon Islands", dial: "+677" }, { code: "SO", name: "Somalia", dial: "+252" }, { code: "ZA", name: "South Africa", dial: "+27" },
-            { code: "KR", name: "South Korea", dial: "+82" }, { code: "SS", name: "South Sudan", dial: "+211" }, { code: "ES", name: "Spain", dial: "+34" }, { code: "LK", name: "Sri Lanka", dial: "+94" },
-            { code: "BL", name: "Saint Barthelemy", dial: "+590" }, { code: "SH", name: "Saint Helena", dial: "+290" }, { code: "KN", name: "Saint Kitts and Nevis", dial: "+1869" }, { code: "LC", name: "Saint Lucia", dial: "+1758" },
-            { code: "MF", name: "Saint Martin", dial: "+590" }, { code: "PM", name: "Saint Pierre and Miquelon", dial: "+508" }, { code: "VC", name: "Saint Vincent and the Grenadines", dial: "+1784" }, { code: "SD", name: "Sudan", dial: "+249" },
-            { code: "SR", name: "Suriname", dial: "+597" }, { code: "SJ", name: "Svalbard and Jan Mayen", dial: "+47" }, { code: "SE", name: "Sweden", dial: "+46" }, { code: "CH", name: "Switzerland", dial: "+41" },
-            { code: "SY", name: "Syria", dial: "+963" }, { code: "TW", name: "Taiwan", dial: "+886" }, { code: "TJ", name: "Tajikistan", dial: "+992" }, { code: "TZ", name: "Tanzania", dial: "+255" },
-            { code: "TH", name: "Thailand", dial: "+66" }, { code: "TL", name: "Timor-Leste", dial: "+670" }, { code: "TG", name: "Togo", dial: "+228" }, { code: "TK", name: "Tokelau", dial: "+690" },
-            { code: "TO", name: "Tonga", dial: "+676" }, { code: "TT", name: "Trinidad and Tobago", dial: "+1868" }, { code: "TN", name: "Tunisia", dial: "+216" }, { code: "TR", name: "Turkey", dial: "+90" },
-            { code: "TM", name: "Turkmenistan", dial: "+993" }, { code: "TC", name: "Turks and Caicos Islands", dial: "+1649" }, { code: "TV", name: "Tuvalu", dial: "+688" }, { code: "VI", name: "US Virgin Islands", dial: "+1340" },
-            { code: "UG", name: "Uganda", dial: "+256" }, { code: "UA", name: "Ukraine", dial: "+380" }, { code: "AE", name: "United Arab Emirates", dial: "+971" }, { code: "GB", name: "United Kingdom", dial: "+44" },
-            { code: "US", name: "United States", dial: "+1" }, { code: "UY", name: "Uruguay", dial: "+598" }, { code: "UZ", name: "Uzbekistan", dial: "+998" }, { code: "VU", name: "Vanuatu", dial: "+678" },
-            { code: "VA", name: "Vatican City", dial: "+379" }, { code: "VE", name: "Venezuela", dial: "+58" }, { code: "VN", name: "Vietnam", dial: "+84" }, { code: "WF", name: "Wallis and Futuna", dial: "+681" },
-            { code: "EH", name: "Western Sahara", dial: "+212" }, { code: "YE", name: "Yemen", dial: "+967" }, { code: "ZM", name: "Zambia", dial: "+260" }, { code: "ZW", name: "Zimbabwe", dial: "+263" }
+            { code: "BD", name: "Bangladesh", dial: "+880" }, { code: "US", name: "United States", dial: "+1" }, { code: "GB", name: "United Kingdom", dial: "+44" },
+            { code: "IN", name: "India", dial: "+91" }, { code: "AE", name: "United Arab Emirates", dial: "+971" }, { code: "SA", name: "Saudi Arabia", dial: "+966" },
+            { code: "CA", name: "Canada", dial: "+1" }, { code: "AU", name: "Australia", dial: "+61" }, { code: "SG", name: "Singapore", dial: "+65" },
+            { code: "MY", name: "Malaysia", dial: "+60" }, { code: "DE", name: "Germany", dial: "+49" }, { code: "FR", name: "France", dial: "+33" },
+            { code: "JP", name: "Japan", dial: "+81" }, { code: "PK", name: "Pakistan", dial: "+92" }, { code: "QA", name: "Qatar", dial: "+974" },
+            { code: "KW", name: "Kuwait", dial: "+965" }, { code: "OM", name: "Oman", dial: "+968" }, { code: "IT", name: "Italy", dial: "+39" },
+            { code: "ES", name: "Spain", dial: "+34" }, { code: "NL", name: "Netherlands", dial: "+31" }
         ];
-
-        function countryCodeToFlag(code) {
-            if (!code || code.length !== 2) return "🌍";
-            return code.toUpperCase().replace(/./g, c => String.fromCodePoint(127397 + c.charCodeAt(0)));
-        }
+        function countryCodeToFlag(code) { if (!code || code.length !== 2) return "🌍"; return code.toUpperCase().replace(/./g, c => String.fromCodePoint(127397 + c.charCodeAt(0))); }
 
         const ecosystemContactForm = document.getElementById('ecosystemContactForm');
         const submitProposalBtn = document.getElementById('submitProposalBtn');
@@ -1336,349 +604,91 @@
         const formStatusEl = document.getElementById('bsFormStatus');
         const submissionSuccessStage = document.getElementById('submissionSuccessStage');
         const successCheckCircle = document.getElementById('successCheckCircle');
-
-        function launchGoldParticleCelebration(originEl) {
-            const rect = originEl ? originEl.getBoundingClientRect() : {
-                left: window.innerWidth / 2,
-                top: window.innerHeight / 2,
-                width: 0,
-                height: 0
-            };
-            const cx = rect.left + rect.width / 2;
-            const cy = rect.top + rect.height / 2;
-            const glyphs = ['✦', '★', '❖', '✧', '✨', '◆'];
-            const colors = ['#fcf6ba', '#d4af37', '#bf953f', '#ffffff', '#fbf5b7'];
-
-            for (let i = 0; i < 42; i++) {
-                const p = document.createElement('div');
-                p.className = 'gold-particle-burst';
-                p.textContent = glyphs[i % glyphs.length];
-                p.style.color = colors[i % colors.length];
-                p.style.fontSize = `${12 + Math.random() * 12}px`;
-                p.style.left = `${cx}px`;
-                p.style.top = `${cy}px`;
-                p.style.textShadow = '0 0 10px rgba(252, 246, 186, 0.85)';
-                document.body.appendChild(p);
-
-                const angle = (Math.PI * 2 * i) / 42 + (Math.random() - 0.5) * 0.4;
-                const distance = 65 + Math.random() * 165;
-                const dx = Math.cos(angle) * distance;
-                const dy = Math.sin(angle) * distance - 25;
-                const rot = (Math.random() - 0.5) * 360;
-
-                const anim = p.animate([
-                    { transform: 'translate(-50%, -50%) scale(0.3) rotate(0deg)', opacity: 1 },
-                    { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(1.15) rotate(${rot}deg)`, opacity: 0 }
-                ], {
-                    duration: 900 + Math.random() * 450,
-                    easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
-                    fill: 'forwards'
-                });
-                anim.onfinish = () => p.remove();
-            }
-        }
-
         let userCountryInfo = { country: "Bangladesh", countryCode: "bd", ip: "", dialCode: "+880" };
 
         function showBsFormStatus(msg, isError = false) {
             if (!formStatusEl) return;
-            formStatusEl.innerText = msg;
-            formStatusEl.className = 'form-status-msg ' + (isError ? 'error' : 'success');
-            formStatusEl.style.display = 'block';
+            formStatusEl.innerText = msg; formStatusEl.className = 'status-box ' + (isError ? 'error' : 'success'); formStatusEl.style.display = 'block';
         }
-
         function setSelectedCountryUI(cCodeUpper, cName, ip = "") {
-            const codeUpper = (cCodeUpper || 'BD').toUpperCase();
-            const codeLower = codeUpper.toLowerCase();
-            const matched = BS_COUNTRIES.find(item => item.code === codeUpper) || BS_COUNTRIES.find(item => item.code === 'BD');
-            const finalName = cName || (matched ? matched.name : "Bangladesh");
-            const finalDial = matched ? matched.dial : "+880";
-
-            userCountryInfo = {
-                country: finalName,
-                countryCode: codeLower,
-                ip: ip || userCountryInfo.ip,
-                dialCode: finalDial
-            };
-
-            if (locText) {
-                locText.innerHTML = `<img src="https://flagcdn.com/w40/${codeLower}.png" alt="${codeUpper}" onerror="this.src='https://flagcdn.com/w40/bd.png'"> ${finalName}`;
-            }
-
-            if (countryDialSelect) {
-                for (let opt of countryDialSelect.options) {
-                    if (opt.dataset.country === codeUpper) {
-                        countryDialSelect.value = opt.value;
-                        break;
-                    }
-                }
-            }
+            const codeUpper = (cCodeUpper || 'BD').toUpperCase(); const codeLower = codeUpper.toLowerCase();
+            const matched = BS_COUNTRIES.find(item => item.code === codeUpper) || BS_COUNTRIES[0];
+            const finalName = cName || matched.name;
+            userCountryInfo = { country: finalName, countryCode: codeLower, ip: ip || userCountryInfo.ip, dialCode: matched.dial };
+            if (locText) locText.innerHTML = `<img src="https://flagcdn.com/w40/${codeLower}.png" alt="${codeUpper}" onerror="this.src='https://flagcdn.com/w40/bd.png'"> ${finalName}`;
+            if (countryDialSelect) { for (let opt of countryDialSelect.options) { if (opt.dataset.country === codeUpper) { countryDialSelect.value = opt.value; break; } } }
         }
-
-        function initBusinessCountrySelect() {
+        function initCountryDropdown() {
             if (!countryDialSelect) return;
             countryDialSelect.innerHTML = '';
             BS_COUNTRIES.forEach(c => {
                 const opt = document.createElement('option');
-                opt.value = c.dial;
-                opt.dataset.country = c.code;
-                opt.dataset.name = c.name;
+                opt.value = c.dial; opt.dataset.country = c.code; opt.dataset.name = c.name;
                 opt.textContent = `${countryCodeToFlag(c.code)} ${c.dial}`;
                 if (c.code === 'BD') opt.selected = true;
                 countryDialSelect.appendChild(opt);
             });
+            countryDialSelect.addEventListener('change', () => { const sel = countryDialSelect.options[countryDialSelect.selectedIndex]; if (sel) setSelectedCountryUI(sel.dataset.country, sel.dataset.name); });
+        }
+        async function detectGeoLocation() {
+            try { const res = await fetch('https://ipapi.co/json/'); const data = await res.json(); if (data && data.country_code) { setSelectedCountryUI(data.country_code, data.country_name, data.ip || ''); return; } } catch (e) {}
+            setSelectedCountryUI('BD', 'Bangladesh', '');
+        }
+        initCountryDropdown(); detectGeoLocation();
 
-            countryDialSelect.addEventListener('change', () => {
-                const selectedOpt = countryDialSelect.options[countryDialSelect.selectedIndex];
-                if (selectedOpt) {
-                    const selCode = selectedOpt.dataset.country || 'BD';
-                    const selName = selectedOpt.dataset.name || 'Bangladesh';
-                    userCountryInfo.country = selName;
-                    userCountryInfo.countryCode = selCode.toLowerCase();
-                    userCountryInfo.dialCode = selectedOpt.value;
-                    if (locText) {
-                        locText.innerHTML = `<img src="https://flagcdn.com/w40/${selCode.toLowerCase()}.png" alt="${selCode}" onerror="this.src='https://flagcdn.com/w40/bd.png'"> ${selName}`;
-                    }
-                }
-            });
-
-            try {
-                const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
-                const tzMap = {
-                    'Asia/Dhaka': 'BD', 'Asia/Kolkata': 'IN', 'Asia/Karachi': 'PK',
-                    'Asia/Dubai': 'AE', 'Asia/Riyadh': 'SA', 'Asia/Singapore': 'SG',
-                    'Asia/Kuala_Lumpur': 'MY', 'Europe/London': 'GB', 'America/New_York': 'US'
-                };
-                const detectedCode = tzMap[tz] || 'BD';
-                setSelectedCountryUI(detectedCode, null, '');
-            } catch (_) {
-                setSelectedCountryUI('BD', 'Bangladesh', '');
+        function launchGoldCelebration(originEl) {
+            const rect = originEl ? originEl.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight / 2, width: 0, height: 0 };
+            const cx = rect.left + rect.width / 2; const cy = rect.top + rect.height / 2;
+            const glyphs = ['✦', '★', '❖', '✧', '✨'];
+            for (let i = 0; i < 30; i++) {
+                const p = document.createElement('div');
+                p.className = 'gold-burst'; p.textContent = glyphs[i % glyphs.length];
+                p.style.color = i % 2 === 0 ? '#fcf6ba' : '#d4af37'; p.style.fontSize = `${12 + Math.random() * 10}px`;
+                p.style.left = `${cx}px`; p.style.top = `${cy}px`; document.body.appendChild(p);
+                const angle = (Math.PI * 2 * i) / 30; const dist = 60 + Math.random() * 140;
+                const anim = p.animate([
+                    { transform: 'translate(-50%, -50%) scale(0.3)', opacity: 1 },
+                    { transform: `translate(calc(-50% + ${Math.cos(angle) * dist}px), calc(-50% + ${Math.sin(angle) * dist - 20}px)) scale(1.1)`, opacity: 0 }
+                ], { duration: 850, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' });
+                anim.onfinish = () => p.remove();
             }
         }
-
-        async function fetchEcosystemGeoLocation() {
-            try {
-                const response = await fetch('https://ipapi.co/json/');
-                const data = await response.json();
-                if (data && data.country_code) {
-                    setSelectedCountryUI(data.country_code, data.country_name, data.ip || '');
-                    return;
-                }
-            } catch (e) {}
-
-            try {
-                const fallbackRes = await fetch('https://ipwho.is/');
-                const fallbackData = await fallbackRes.json();
-                if (fallbackData && fallbackData.success && fallbackData.country_code) {
-                    setSelectedCountryUI(fallbackData.country_code, fallbackData.country, fallbackData.ip || '');
-                    return;
-                }
-            } catch (err) {}
-
-            if (!userCountryInfo.countryCode || userCountryInfo.countryCode === 'un') {
-                setSelectedCountryUI('BD', 'Bangladesh', '');
-            }
-        }
-
-        initBusinessCountrySelect();
-        fetchEcosystemGeoLocation();
 
         ecosystemContactForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             if (formStatusEl) formStatusEl.style.display = 'none';
-
             const fullName = document.getElementById('fullName').value.trim();
             const email = document.getElementById('email').value.trim();
             const rawWhatsapp = document.getElementById('whatsapp').value.trim();
             const selectedDial = countryDialSelect ? countryDialSelect.value : '+880';
-            const fullWhatsapp = rawWhatsapp ? `${selectedDial}${rawWhatsapp}` : '';
             const budget = document.getElementById('budget').value;
             const businessPlan = document.getElementById('businessPlan').value.trim();
-
-            if (!fullName || !email || !rawWhatsapp || !budget || Number(budget) <= 0 || !businessPlan) {
-                showBsFormStatus('Please fill in all required fields with a valid budget.', true);
-                return;
-            }
-
+            if (!fullName || !email || !rawWhatsapp || !budget || Number(budget) <= 0 || !businessPlan) { showBsFormStatus('Please fill in all required fields with a valid budget.', true); return; }
             const turnstileInput = document.querySelector('#ecosystemContactForm [name="cf-turnstile-response"]');
             const turnstileToken = turnstileInput ? turnstileInput.value : '';
-            if (!turnstileToken) {
-                showBsFormStatus('Please complete the Cloudflare bot security verification first.', true);
-                return;
-            }
+            if (!turnstileToken) { showBsFormStatus('Please complete the Cloudflare security verification first.', true); return; }
 
-            submitProposalBtn.disabled = true;
-            submitProposalBtn.innerText = 'SENDING...';
-
+            submitProposalBtn.disabled = true; submitProposalBtn.innerText = 'SENDING...';
             try {
-                const payload = {
-                    fullName: fullName,
-                    email: email,
-                    whatsapp: fullWhatsapp,
-                    budget: Number(budget),
-                    projectDetails: businessPlan,
-                    country: userCountryInfo.country || 'Bangladesh',
-                    countryCode: userCountryInfo.countryCode || 'bd',
-                    dialCode: selectedDial,
-                    ipAddress: userCountryInfo.ip,
-                    affiliateRef: getActiveAffiliateId(),
-                    turnstileToken: turnstileToken
-                };
-
-                const response = await fetch('/api/business', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify(payload)
-                });
-
+                const payload = { fullName, email, whatsapp: `${selectedDial}${rawWhatsapp}`, budget: Number(budget), projectDetails: businessPlan, country: userCountryInfo.country, countryCode: userCountryInfo.countryCode, dialCode: selectedDial, ipAddress: userCountryInfo.ip, affiliateRef: getActiveAffiliateId(), turnstileToken };
+                const response = await fetch('/api/business', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
                 const resData = await response.json().catch(() => ({}));
-
                 if (response.ok && resData.success) {
                     ecosystemContactForm.reset();
-                    setSelectedCountryUI((userCountryInfo.countryCode || 'bd').toUpperCase(), userCountryInfo.country || 'Bangladesh', userCountryInfo.ip);
-                    if (window.turnstile) {
-                        try { window.turnstile.reset(); } catch (_) {}
-                    }
+                    if (window.turnstile) { try { window.turnstile.reset(); } catch (_) {} }
                     ecosystemContactForm.style.display = 'none';
-                    if (submissionSuccessStage) {
-                        submissionSuccessStage.classList.add('active');
-                        requestAnimationFrame(() => {
-                            launchGoldParticleCelebration(successCheckCircle);
-                        });
-                    }
+                    submissionSuccessStage.classList.add('active');
+                    requestAnimationFrame(() => launchGoldCelebration(successCheckCircle));
                 } else {
                     showBsFormStatus(resData.error || 'Submission failed. Please verify and try again.', true);
-                    if (window.turnstile) {
-                        try { window.turnstile.reset(); } catch (_) {}
-                    }
-                    submitProposalBtn.innerText = 'SUBMIT';
+                    if (window.turnstile) { try { window.turnstile.reset(); } catch (_) {} }
+                    submitProposalBtn.innerText = 'SUBMIT PROPOSAL';
                 }
             } catch (error) {
-                console.error("Submission Error:", error);
                 showBsFormStatus('Network error. Please try again.', true);
-                if (window.turnstile) {
-                    try { window.turnstile.reset(); } catch (_) {}
-                }
-                submitProposalBtn.innerText = 'SUBMIT';
-            } finally {
-                submitProposalBtn.disabled = false;
-            }
-        });
-    </script>
-
-    <script>
-        const enterpriseData = [
-            { icon: "fa-desktop", title: "Web & Apps", desc: "Building high-performance custom websites, desktop software, and native mobile applications engineered for global scalability.", renderType: "type1" },
-            { icon: "fa-bolt", title: "Supersonic Performance", desc: "Lightning-fast execution speeds, optimized routing, and instantaneous response times across all digital platforms.", renderType: "type2" },
-            { icon: "fa-cubes", title: "No Plugins Dependency", desc: "A clean, native architecture completely free from heavy third-party plugins or external software dependencies.", renderType: "type3" },
-            { icon: "fa-network-wired", title: "Custom API & Sub-Domains", desc: "Seamless API creation, integration, and high-performance routing management designed to handle multiple sub-domains.", renderType: "type4" },
-            { icon: "fa-photo-film", title: "Media Production", desc: "High-end multimedia production, commercial video editing, and professional image retouching to elevate your brand.", renderType: "type5" },
-            { icon: "fa-ruler-combined", title: "Dimension Calculators", desc: "Custom business size calculators and smart data processing tools engineered for precise e-commerce sizing.", renderType: "type6" },
-            { icon: "fa-shield-halved", title: "Secure Architecture", desc: "Military-grade encryption and advanced firewall protection ensuring absolute data safety and secure transactions.", renderType: "type7" },
-            { icon: "fa-chart-line", title: "Global Affiliate & Scale", desc: "Robust portals featuring real-time tracking, multi-channel synchronization, and automated commission structures.", renderType: "type8" },
-            { icon: "fa-chess-queen", title: "Enterprise Growth Advisory", desc: "Tailored strategic blueprints and digital consulting for international business expansion and market leadership.", renderType: "type9" }
-        ];
-
-        const principlesData = [
-            { icon: "fa-wand-magic-sparkles", title: "Simplification", desc: "Transforming complex challenges into solutions.", type: "type1" },
-            { icon: "fa-boxes-stacked", title: "Micro-Segmentation", desc: "Breaking massive datasets into chunks.", type: "micro_custom" },
-            { icon: "fa-sitemap", title: "Sub-Domain Strategy", desc: "Organizing business operations cleanly.", type: "type3" },
-            { icon: "fa-folder-tree", title: "Clean Architecture", desc: "Maintaining strict code hierarchy.", type: "type4" },
-            { icon: "fa-eye", title: "Attention to Detail", desc: "Meticulous focus on every design feature.", type: "attention_custom" },
-            { icon: "fa-database", title: "Massive Data Organization", desc: "Instant retrieval and absolute order.", type: "type6" },
-            { icon: "fa-shield-cat", title: "Secure Tech Stack", desc: "Fast and secure infrastructure setup.", type: "type7" },
-            { icon: "fa-robot", title: "Automation-First", desc: "Automating all repetitive tasks.", type: "auto_custom" },
-            { icon: "fa-puzzle-piece", title: "Modular Scalability", desc: "Effortlessly integrating new tools.", type: "type9" }
-        ];
-
-        window.addEventListener('DOMContentLoaded', () => {
-            const gridContainer = document.getElementById('dynamic-services-grid');
-            if(gridContainer) {
-                const fragment = document.createDocumentFragment();
-                enterpriseData.forEach((item) => {
-                    const card = document.createElement('div');
-                    card.className = 'feature-card';
-
-                    let graphHTML = '';
-                    if(item.renderType === 'type1') {
-                        graphHTML = `<div class="graph-box"><div class="graph-type-1-wrap"><div class="graph-type-1"></div><div class="graph-type-1-inner"></div></div></div>`;
-                    } else if(item.renderType === 'type2') {
-                        graphHTML = `<div class="graph-box"><div class="graph-type-2">${'<div class="ecom-thick-bar"></div>'.repeat(10)}</div></div>`;
-                    } else if(item.renderType === 'type3') {
-                        graphHTML = `<div class="graph-box"><div class="graph-type-3"><div class="badge-3"><i class="fa-solid fa-bolt"></i> SUPERSONIC</div></div></div>`;
-                    } else if(item.renderType === 'type4') {
-                        graphHTML = `<div class="graph-box"><div class="graph-type-4"><div class="node-4"></div><div class="line-4"><div class="ball-4"></div></div><div class="node-4"></div></div></div>`;
-                    } else if(item.renderType === 'type5') {
-                        graphHTML = `<div class="graph-box"><div class="graph-type-5"><div style="font-size:0.55rem; color:var(--gold-bright); font-weight:700; letter-spacing:0.8px;">MEDIA STREAM</div><div class="track-5"><div class="fill-5"></div></div></div></div>`;
-                    } else if(item.renderType === 'type6') {
-                        graphHTML = `<div class="graph-box"><div class="graph-type-6"><div style="font-size:0.55rem; color:var(--gold-bright); font-weight:700; letter-spacing:0.8px;">CALCULATOR</div><div class="track-6"><div class="fill-6"></div></div></div></div>`;
-                    } else if(item.renderType === 'type7') {
-                        graphHTML = `<div class="graph-box"><div class="graph-type-7">${'<div class="eq-7"></div>'.repeat(10)}</div></div>`;
-                    } else if(item.renderType === 'type8') {
-                        graphHTML = `<div class="graph-box"><div class="graph-type-8">${'<div class="aff-bar"></div>'.repeat(6)}</div></div>`;
-                    } else if(item.renderType === 'type9') {
-                        graphHTML = `<div class="graph-box"><div class="graph-type-9"><div class="ring-9"></div><div class="core-9"></div></div></div>`;
-                    }
-
-                    card.innerHTML = `
-                        <div>
-                            <div class="feature-icon"><i class="fa-solid ${item.icon}"></i></div>
-                            <h3 class="feature-title">${item.title}</h3>
-                            <p class="feature-desc">${item.desc}</p>
-                        </div>
-                        ${graphHTML}
-                    `;
-                    fragment.appendChild(card);
-                });
-                gridContainer.appendChild(fragment);
-            }
-
-            const pGridContainer = document.getElementById('principlesGridContainer');
-            if(pGridContainer) {
-                const pFragment = document.createDocumentFragment();
-                principlesData.forEach((item) => {
-                    const pItem = document.createElement('div');
-                    pItem.className = 'principle-item';
-
-                    let tinyGraphHTML = '';
-                    if(item.type === 'type1') {
-                        tinyGraphHTML = `<div style="position:relative;width:30px;height:30px;display:flex;align-items:center;justify-content:center;"><div style="width:100%;height:100%;border-radius:50%;background:conic-gradient(from 0deg, transparent 0%, #d4af37 60%, #fcf6ba 100%);-webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 2.5px), #fff 0);mask:radial-gradient(farthest-side, transparent calc(100% - 2.5px), #fff 0);animation:spin1 0.85s infinite linear;"></div><div style="position:absolute;width:8px;height:8px;background:var(--gold-gradient);border-radius:50%;box-shadow:0 0 8px #fcf6ba;"></div></div>`;
-                    } else if(item.type === 'micro_custom') {
-                        tinyGraphHTML = `<div style="display:flex;align-items:center;gap:3.5px;height:30px;"><div style="width:4.5px;background:var(--gold-gradient);height:14px;border-radius:99px;animation: chunkAnim 0.45s infinite alternate;"></div><div style="width:4.5px;background:var(--gold-gradient);height:26px;border-radius:99px;animation: chunkAnim 0.45s 0.1s infinite alternate;"></div><div style="width:4.5px;background:var(--gold-gradient);height:18px;border-radius:99px;animation: chunkAnim 0.45s 0.2s infinite alternate;"></div><div style="width:4.5px;background:var(--gold-gradient);height:24px;border-radius:99px;animation: chunkAnim 0.45s 0.15s infinite alternate;"></div></div>`;
-                    } else if(item.type === 'type3') {
-                        tinyGraphHTML = `<div style="width:11px;height:11px;background:var(--gold-gradient);border-radius:50%;box-shadow:0 0 12px #fcf6ba;animation:pulseCore 0.6s infinite alternate;"></div>`;
-                    } else if(item.type === 'type4') {
-                        tinyGraphHTML = `<div style="width:36px;height:3px;background:rgba(212,175,55,0.25);border-radius:99px;position:relative;"><div style="width:8px;height:8px;background:#fcf6ba;border-radius:50%;position:absolute;top:-2.5px;box-shadow:0 0 10px #fcf6ba;animation:anim4ball 0.55s infinite linear;"></div></div>`;
-                    } else if(item.type === 'attention_custom') {
-                        tinyGraphHTML = `<div style="width:32px;height:32px;border-radius:50%;background:radial-gradient(circle, rgba(212,175,55,0.2) 0%, transparent 70%);position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;"><div style="position:absolute;width:100%;height:100%;background:conic-gradient(from 0deg, transparent 0%, rgba(252,246,186,0.75) 100%);border-radius:50%;animation: spin1 0.8s infinite linear;"></div><div style="width:7px;height:7px;background:#fcf6ba;border-radius:50%;z-index:2;box-shadow:0 0 8px #fcf6ba;"></div></div>`;
-                    } else if(item.type === 'type6') {
-                        tinyGraphHTML = `<div style="width:36px;height:5px;background:rgba(255,255,255,0.06);border-radius:99px;overflow:hidden;"><div style="width:75%;height:100%;background:var(--gold-gradient);border-radius:99px;animation:fillProgress 0.7s infinite alternate;"></div></div>`;
-                    } else if(item.type === 'type7') {
-                        tinyGraphHTML = `<div style="display:flex;align-items:flex-end;gap:3px;height:26px;">${'<div style="width:4px;height:24px;background:var(--gold-gradient);border-radius:99px;animation:chunkAnim 0.4s infinite alternate;"></div>'.repeat(4)}</div>`;
-                    } else if(item.type === 'auto_custom') {
-                        tinyGraphHTML = `<div style="display:flex;align-items:center;justify-content:center;width:35px;height:30px;"><i class="fa-solid fa-microchip" style="font-size:1.15rem;background:var(--gold-gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 6px rgba(212,175,55,0.4));animation: pulseBadge 0.55s infinite alternate;"></i></div>`;
-                    } else if(item.type === 'type9') {
-                        tinyGraphHTML = `<div style="position:relative;width:28px;height:28px;display:flex;align-items:center;justify-content:center;"><div style="position:absolute;width:100%;height:100%;background:radial-gradient(circle, rgba(252,246,186,0.5) 0%, transparent 70%);border-radius:50%;animation:anim9 0.75s infinite ease-out;"></div><div style="width:7px;height:7px;background:var(--gold-gradient);border-radius:50%;box-shadow:0 0 8px #fcf6ba;"></div></div>`;
-                    }
-
-                    pItem.innerHTML = `
-                        <div class="principle-left">
-                            <div class="principle-icon"><i class="fa-solid ${item.icon}"></i></div>
-                            <div class="principle-content">
-                                <h4>${item.title}</h4>
-                                <p>${item.desc}</p>
-                            </div>
-                        </div>
-                        <div class="tiny-graph-box">
-                            ${tinyGraphHTML}
-                        </div>
-                    `;
-                    pFragment.appendChild(pItem);
-                });
-                pGridContainer.appendChild(pFragment);
-            }
+                if (window.turnstile) { try { window.turnstile.reset(); } catch (_) {} }
+                submitProposalBtn.innerText = 'SUBMIT PROPOSAL';
+            } finally { submitProposalBtn.disabled = false; }
         });
     </script>
 </body>
