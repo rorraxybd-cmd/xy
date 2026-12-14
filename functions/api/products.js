@@ -1,4 +1,32 @@
-for (const col of [
+export async function onRequest(context) {
+  const { request, env } = context;
+
+  const corsHeaders = {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
+    "Pragma": "no-cache",
+    "Expires": "0",
+  };
+
+  if (request.method === "OPTIONS") {
+    return new Response(null, { headers: corsHeaders });
+  }
+
+  const json = (data, status = 200) =>
+    new Response(JSON.stringify(data), {
+      status,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+
+  const db = env.retail || env.DB;
+  if (!db) {
+    return json({ success: false, error: "Database binding not found" }, 500);
+  }
+
+  // Ensure optional columns exist safely in D1 for Retail, Wholesale, Maker & YouTube media
+  for (const col of [
     "videos_json TEXT",
     "wholesale_tier2_qty INTEGER DEFAULT 300",
     "retail_qty INTEGER DEFAULT 1",
@@ -23,13 +51,80 @@ for (const col of [
   const BDT_RATE = parseFloat(env.BDT_RATE || "120");
   const MAX_PRODUCTS_PER_SELLER = 60;
   const PLATFORM_FEE_RATE = 8;
-// ... existing code ...
+  const AFFILIATE_FEE_RATE = 7;
+  const TOTAL_COMMISSION_RATE = PLATFORM_FEE_RATE + AFFILIATE_FEE_RATE;
+  const WHOLESALE_FEE_RATE = 7;
+
+  function formatRange(min, max, symbol, isBdt = false) {
+    const minVal = isBdt ? Math.round(min) : Number(min.toFixed(2));
+    const maxVal = isBdt ? Math.round(max) : Number(max.toFixed(2));
+    const fmt = (n) => (isBdt ? n.toLocaleString("en-US") : n.toString());
+    if (minVal <= 0 && maxVal <= 0) return `${symbol}0`;
+    if (maxVal === minVal || maxVal === 0) return `${symbol}${fmt(minVal)}`;
+    const low = Math.min(minVal, maxVal);
+    const high = Math.max(minVal, maxVal);
+    return `${symbol}${fmt(low)} – ${symbol}${fmt(high)}`;
+  }
+
+  function extractAllVideos(row) {
+    const list = [];
+    const pushClean = (val) => {
+      const s = String(val || "").trim();
+      if (s && /^https?:\/\//i.test(s) && !list.includes(s)) list.push(s);
+    };
     pushClean(row.video_url);
     pushClean(row.youtube_url);
     pushClean(row.youtube_shorts_url);
     pushClean(row.youtube_video);
     if (row.videos_json) {
-// ... existing code ...
+      try {
+        const parsed = typeof row.videos_json === "string" ? JSON.parse(row.videos_json) : row.videos_json;
+        if (Array.isArray(parsed)) {
+          parsed.forEach((item) => {
+            if (typeof item === "string") pushClean(item);
+            else if (item && item.url) pushClean(item.url);
+          });
+        }
+      } catch (_) {}
+    }
+    return list;
+  }
+
+  function enrichProductData(row) {
+    if (!row || typeof row !== "object") return row;
+
+    const platRate = parseFloat(row.platform_commission_rate) || PLATFORM_FEE_RATE;
+    const affRate = parseFloat(row.affiliate_commission_rate) || AFFILIATE_FEE_RATE;
+    const totalRate = parseFloat(row.total_commission_rate) || (platRate + affRate);
+    const netMultiplier = Math.max(0, (100 - totalRate) / 100);
+    const wholesaleNetMultiplier = Math.max(0, (100 - WHOLESALE_FEE_RATE) / 100);
+    const affMultiplier = affRate / 100;
+    const platMultiplier = platRate / 100;
+
+    // Retail & Sample Price
+    const rMinUsd = Number(parseFloat(row.retail_min_price) || 0);
+    const rMaxUsd = Number(parseFloat(row.retail_max_price) || rMinUsd);
+    const rMinBdt =
+      row.retail_min_price_bdt != null && row.retail_min_price_bdt !== "" && Number(row.retail_min_price_bdt) > 0
+        ? Math.round(parseFloat(row.retail_min_price_bdt))
+        : Math.round(rMinUsd * BDT_RATE);
+    const rMaxBdt =
+      row.retail_max_price_bdt != null && row.retail_max_price_bdt !== "" && Number(row.retail_max_price_bdt) > 0
+        ? Math.round(parseFloat(row.retail_max_price_bdt))
+        : Math.round(rMaxUsd * BDT_RATE);
+
+    // Wholesale Tier 1 (100+) & Tier 2 (300+) exact preservation
+    const wMinUsd = Number(parseFloat(row.wholesale_min_price) || 0);
+    const wMaxUsd = Number(parseFloat(row.wholesale_max_price) || 0);
+    const wMinBdt =
+      row.wholesale_min_price_bdt != null && row.wholesale_min_price_bdt !== "" && Number(row.wholesale_min_price_bdt) > 0
+        ? Math.round(parseFloat(row.wholesale_min_price_bdt))
+        : Math.round(wMinUsd * BDT_RATE);
+    const wMaxBdt =
+      row.wholesale_max_price_bdt != null && row.wholesale_max_price_bdt !== "" && Number(row.wholesale_max_price_bdt) > 0
+        ? Math.round(parseFloat(row.wholesale_max_price_bdt))
+        : Math.round(wMaxUsd * BDT_RATE);
+
     const tier1Qty = parseInt(row.moq) || 100;
     const tier2Qty = parseInt(row.wholesale_tier2_qty) || 300;
     const retailQty = parseInt(row.retail_qty) || 1;
@@ -53,6 +148,7 @@ for (const col of [
       ...row,
       is_maker_item: isMakerItem,
       video_url: videosList[0] || resolvedYoutubeUrl || row.video_url || null,
+      videos_list: videosList,
       youtube_url: resolvedYoutubeUrl,
       youtube_shorts_url: row.youtube_shorts_url || (row.youtube_video_type === "shorts" ? resolvedYoutubeUrl : null),
       youtube_embed_url: row.youtube_embed_url || null,
@@ -169,6 +265,36 @@ for (const col of [
           vids.forEach((vUrl, vIdx) => {
             data.push({
               ...enriched,
+              id: vIdx === 0 ? enriched.id : `${enriched.id}_v${vIdx + 1}`,
+              parent_product_id: enriched.id,
+              video_url: vUrl,
+            });
+          });
+        } else {
+          data.push(enriched);
+        }
+      }
+
+      return json({
+        success: true,
+        data,
+        bdt_rate: BDT_RATE,
+        platform_commission_rate: PLATFORM_FEE_RATE,
+        affiliate_commission_rate: AFFILIATE_FEE_RATE,
+        total_commission_rate: TOTAL_COMMISSION_RATE,
+      });
+    }
+
+    if (request.method === "POST") {
+      const body = await request.json();
+
+      if (!body.sku || String(body.sku).trim().length < 3) {
+        return json({ success: false, error: "SKU is required (min 3 chars)." }, 400);
+      }
+      if (!body.title) {
+        return json({ success: false, error: "Title is required." }, 400);
+      }
+
       if (body.seller_id && !body.admin_unlimited && String(body.seller_id).toUpperCase() !== "ADMIN-UNLIMITED") {
         const countRow = await db
           .prepare("SELECT COUNT(*) as total FROM products WHERE seller_id = ?")
@@ -180,7 +306,14 @@ for (const col of [
       }
 
       const cleanSku = String(body.sku).trim().toUpperCase();
-// ... existing code ...
+      const existing = await db
+        .prepare("SELECT id FROM products WHERE UPPER(TRIM(sku)) = ?")
+        .bind(cleanSku)
+        .first();
+      if (existing) {
+        return json({ success: false, error: "SKU already exists. Use a unique SKU." }, 409);
+      }
+
       // Exact Retail & Wholesale Price Parsing (supports both USD and direct BDT Maker tiers)
       const rMin = Number(parseFloat(body.retail_min_price) || 0);
       const rMax = Number(parseFloat(body.retail_max_price) || rMin);
@@ -279,7 +412,44 @@ for (const col of [
           body.description || null
         )
         .run();
-// ... existing code ...
+
+      return json({
+        success: true,
+        message: "Product uploaded successfully!",
+        id: result.meta?.last_row_id ?? null,
+        sku: cleanSku,
+        retail_min_price: rMin,
+        wholesale_min_price: wMin,
+        wholesale_max_price: wMax,
+        bdt_rate: BDT_RATE,
+      });
+    }
+
+    if (request.method === "PUT") {
+      const body = await request.json();
+      const rawId = String(body.parent_product_id || body.id || url.searchParams.get("id") || body.product_code || body.sku || "").replace(/_v\d+$/, "").trim();
+      if (!rawId) return json({ success: false, error: "Product ID / SKU is required." }, 400);
+
+      const target = await db
+        .prepare("SELECT * FROM products WHERE CAST(id AS TEXT) = ? OR product_code = ? OR UPPER(TRIM(sku)) = UPPER(TRIM(?)) LIMIT 1")
+        .bind(rawId, rawId, rawId)
+        .first();
+      if (!target) return json({ success: false, error: `Product not found for ID: ${rawId}` }, 404);
+
+      if (body.increment_view) {
+        await db.prepare("UPDATE products SET view_count = COALESCE(view_count, 0) + 1 WHERE id = ?").bind(target.id).run();
+        return json({ success: true, message: "View counted." });
+      }
+
+      if (body.sku) {
+        const newSku = String(body.sku).trim().toUpperCase();
+        const dup = await db
+          .prepare("SELECT id FROM products WHERE UPPER(TRIM(sku)) = ? AND id != ?")
+          .bind(newSku, target.id)
+          .first();
+        if (dup) return json({ success: false, error: "SKU already exists." }, 409);
+      }
+
       // Direct numeric conversion for Retail & Wholesale prices (preserves explicit BDT values when USD is 0)
       if (body.retail_min_price !== undefined) {
         const rVal = Number(parseFloat(body.retail_min_price) || 0);
@@ -333,3 +503,45 @@ for (const col of [
         setParts.push(`${field} = ?`);
         values.push(val);
       }
+
+      if (setParts.length === 0) return json({ success: false, error: "No fields to update." }, 400);
+      values.push(target.id);
+
+      const result = await db
+        .prepare(`UPDATE products SET ${setParts.join(", ")} WHERE id = ?`)
+        .bind(...values)
+        .run();
+
+      const updatedRow = await db.prepare("SELECT * FROM products WHERE id = ?").bind(target.id).first();
+
+      return json({
+        success: true,
+        message: "Product updated successfully!",
+        changes: result.meta?.changes ?? 0,
+        data: enrichProductData(updatedRow),
+      });
+    }
+
+    if (request.method === "DELETE") {
+      const deleteId = String(url.searchParams.get("id") || url.searchParams.get("sku") || url.pathname.split("/").pop() || "").replace(/_v\d+$/, "");
+      if (!deleteId || deleteId === "products") {
+        return json({ success: false, error: "Valid Product ID / SKU is required." }, 400);
+      }
+
+      const result = await db
+        .prepare("DELETE FROM products WHERE id = ? OR product_code = ? OR UPPER(TRIM(sku)) = UPPER(TRIM(?))")
+        .bind(deleteId, deleteId, deleteId)
+        .run();
+
+      return json({
+        success: true,
+        message: "Product deleted successfully!",
+        changes: result.meta?.changes ?? 0,
+      });
+    }
+
+    return json({ success: false, error: "Method not allowed." }, 405);
+  } catch (err) {
+    return json({ success: false, error: err.message }, 500);
+  }
+}
