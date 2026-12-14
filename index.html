@@ -402,6 +402,31 @@ header.app-header {
   background: #000000; border: none; outline: none;
 }
 
+/* YouTube Share & Embed 9:16 Full-Bleed Reels Stage */
+.reel-yt-embed-stage {
+  position: relative; z-index: 2; width: 100%; height: 100%;
+  background: #000000; overflow: hidden; display: flex; align-items: center; justify-content: center;
+}
+.reel-yt-embed-stage iframe {
+  width: 100%; height: 100%; border: 0; display: block;
+  pointer-events: none; background: #000000;
+}
+.reel-yt-embed-stage.interactive-mode iframe {
+  pointer-events: auto;
+}
+.reel-yt-tap-shield {
+  position: absolute; inset: 0; z-index: 5; background: transparent; cursor: pointer;
+}
+.reel-yt-badge {
+  position: absolute; top: 12px; left: 12px; z-index: 45;
+  display: inline-flex; align-items: center; gap: 5px;
+  background: rgba(10, 10, 16, 0.78); backdrop-filter: blur(8px);
+  padding: 4px 10px; border-radius: 999px;
+  font-size: 0.56rem; font-weight: 800; letter-spacing: 0.45px; color: #fcf6ba;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.75); pointer-events: none;
+}
+.reel-yt-badge i { color: #ff2a85; font-size: 0.72rem; }
+
 /* Bottom Dock Over Media */
 .reel-bottom-dock {
   position: absolute; bottom: 16px; left: 12px; right: 56px; z-index: 60;
@@ -1591,10 +1616,24 @@ function getReelMediaFeedList(list) {
     const urls = [];
     const pushUrl = v => {
       const s = String(v || '').trim();
-      if (s && (s.startsWith('http') || s.includes('.mp4') || s.includes('.webm') || s.includes('.r2.dev')) && !urls.includes(s)) urls.push(s);
+      if (!s) return;
+      // Accept direct videos, YouTube Share URLs, YouTube Embed URLs, or full <iframe> HTML
+      const ytId = extractYouTubeVideoId(s);
+      if (ytId) {
+        const canonicalYt = `https://www.youtube.com/embed/${ytId}`;
+        if (!urls.some(u => extractYouTubeVideoId(u) === ytId)) urls.push(canonicalYt);
+        return;
+      }
+      if ((s.startsWith('http') || s.includes('.mp4') || s.includes('.webm') || s.includes('.r2.dev')) && !urls.includes(s)) {
+        urls.push(s);
+      }
     };
     pushUrl(p.video_url);
     pushUrl(p.youtube_video);
+    pushUrl(p.share_link);
+    pushUrl(p.embed_link);
+    pushUrl(p.youtube_share_link);
+    pushUrl(p.youtube_embed_link);
     if (Array.isArray(p.videos_list)) p.videos_list.forEach(pushUrl);
     if (p.videos_json) {
       try {
@@ -1609,6 +1648,46 @@ function getReelMediaFeedList(list) {
     }
   });
   return expanded.length ? expanded : list;
+}
+
+/* Parse YouTube Video ID from Share Links, Shorts Links, Watch URLs, Embed URLs, or <iframe> Snippets */
+function extractYouTubeVideoId(rawInput) {
+  const str = String(rawInput || '').trim();
+  if (!str) return '';
+
+  // Extract src="..." if seller pasted full <iframe> embed code
+  let candidate = str;
+  const iframeSrcMatch = str.match(/<iframe[^>]+src=["']([^"']+)["']/i);
+  if (iframeSrcMatch && iframeSrcMatch[1]) {
+    candidate = iframeSrcMatch[1].trim();
+  }
+
+  // Match youtu.be/ID, youtube.com/shorts/ID, youtube.com/embed/ID, youtube.com/v/ID, youtube.com/live/ID, or ?v=ID
+  const patterns = [
+    /(?:youtube\.com\/shorts\/|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/v\/|youtube\.com\/live\/)([a-zA-Z0-9_-]{11})/i,
+    /[?&]v=([a-zA-Z0-9_-]{11})/i
+  ];
+  for (const rx of patterns) {
+    const m = candidate.match(rx);
+    if (m && m[1]) return m[1];
+  }
+  return '';
+}
+
+function buildYouTubeEmbedSrc(ytId, autoplay = false, muted = true) {
+  const origin = encodeURIComponent(window.location.origin || 'https://rorraxy.com');
+  return `https://www.youtube.com/embed/${ytId}?autoplay=${autoplay ? 1 : 0}&mute=${muted ? 1 : 0}&loop=1&playlist=${ytId}&controls=0&modestbranding=1&rel=0&showinfo=0&iv_load_policy=3&playsinline=1&enablejsapi=1&origin=${origin}`;
+}
+
+function postYouTubeCommand(iframe, func, args = []) {
+  if (!iframe || !iframe.contentWindow) return;
+  try {
+    iframe.contentWindow.postMessage(JSON.stringify({
+      event: 'command',
+      func,
+      args
+    }), '*');
+  } catch (_) {}
 }
 
 function extractImages(p) {
@@ -1723,11 +1802,20 @@ function handleHudMuteToggle(e) {
 
   const activeCard = document.querySelector(`.reel-card[data-index="${currentReelIndex}"]`);
   const activeVid = activeCard?.querySelector('video');
+  const activeYt = activeCard?.querySelector('iframe.reel-yt-iframe');
 
   if (activeVid) {
     activeVid.muted = isGlobalMuted;
     activeVid.volume = globalVolumeLevel;
     if (!isGlobalMuted && activeVid.paused) activeVid.play().catch(() => {});
+  } else if (activeYt) {
+    if (isGlobalMuted) {
+      postYouTubeCommand(activeYt, 'mute');
+    } else {
+      postYouTubeCommand(activeYt, 'unMute');
+      postYouTubeCommand(activeYt, 'setVolume', [Math.round(globalVolumeLevel * 100)]);
+      postYouTubeCommand(activeYt, 'playVideo');
+    }
   }
   showSoundHudForBox(box);
 }
@@ -1745,11 +1833,20 @@ function handleHudVolumeInput(e) {
 
   const activeCard = document.querySelector(`.reel-card[data-index="${currentReelIndex}"]`);
   const activeVid = activeCard?.querySelector('video');
+  const activeYt = activeCard?.querySelector('iframe.reel-yt-iframe');
 
   if (activeVid) {
     activeVid.muted = isGlobalMuted;
     activeVid.volume = globalVolumeLevel;
     if (!isGlobalMuted && activeVid.paused) activeVid.play().catch(() => {});
+  } else if (activeYt) {
+    if (isGlobalMuted) {
+      postYouTubeCommand(activeYt, 'mute');
+    } else {
+      postYouTubeCommand(activeYt, 'unMute');
+      postYouTubeCommand(activeYt, 'setVolume', [Math.round(globalVolumeLevel * 100)]);
+      postYouTubeCommand(activeYt, 'playVideo');
+    }
   }
   showSoundHudForBox(box);
 }
@@ -1882,6 +1979,7 @@ function startSlideshowForCard(card, prod) {
 function toggleReelPlayPause(box) {
   if (!box) return;
   const vid = box.querySelector('video');
+  const ytIframe = box.querySelector('iframe.reel-yt-iframe');
   const icon = box.querySelector('.reel-center-play-state i');
 
   if (vid) {
@@ -1897,6 +1995,30 @@ function toggleReelPlayPause(box) {
       }).catch(() => {});
     } else {
       vid.pause();
+      box.classList.add('is-paused');
+      box.classList.remove('pulse-play');
+      if (icon) icon.className = 'fa-solid fa-pause';
+    }
+    return;
+  }
+
+  if (ytIframe) {
+    showSoundHudForBox(box);
+    const currentlyPaused = box.classList.contains('is-paused');
+    if (currentlyPaused) {
+      postYouTubeCommand(ytIframe, 'playVideo');
+      if (!isGlobalMuted) {
+        postYouTubeCommand(ytIframe, 'unMute');
+        postYouTubeCommand(ytIframe, 'setVolume', [Math.round(globalVolumeLevel * 100)]);
+      }
+      box.classList.remove('is-paused');
+      if (icon) icon.className = 'fa-solid fa-play';
+      box.classList.remove('pulse-play');
+      void box.offsetWidth;
+      box.classList.add('pulse-play');
+      setTimeout(() => box.classList.remove('pulse-play'), 480);
+    } else {
+      postYouTubeCommand(ytIframe, 'pauseVideo');
       box.classList.add('is-paused');
       box.classList.remove('pulse-play');
       if (icon) icon.className = 'fa-solid fa-pause';
@@ -2116,7 +2238,10 @@ function appendReelsBatch(count) {
   for (let idx = renderedReelsCount; idx < end; idx++) {
     const p = activeProductList[idx];
     const imgs = extractImages(p);
-    const vidUrl = String(p.video_url || p.youtube_video || '').trim();
+    const rawMediaLink = String(p.video_url || p.youtube_video || p.share_link || p.embed_link || '').trim();
+    const ytId = extractYouTubeVideoId(rawMediaLink);
+    const hasYouTube = Boolean(ytId);
+    const vidUrl = hasYouTube ? '' : rawMediaLink;
     const hasVideo = Boolean(vidUrl);
     const sid = p.seller_id || 'rorraxy-store';
     const cachedInfo = sellerProfileCache[sid];
@@ -2140,11 +2265,23 @@ function appendReelsBatch(count) {
       `;
     }).join('');
 
-    const mediaVisualHtml = hasVideo
-      ? `<video src="${vidUrl}" poster="${imgs[0]}" ${idx === 0 ? 'autoplay preload="auto"' : 'preload="metadata"'} ${isAudioUnlocked && !isGlobalMuted ? '' : 'muted'} loop playsinline></video>`
-      : `<div class="reel-slideshow-stage">${segmentsHtml}${slidesHtml}</div>`;
+    let mediaVisualHtml = '';
+    if (hasYouTube) {
+      const initialYtSrc = idx === 0 ? buildYouTubeEmbedSrc(ytId, true, !isAudioUnlocked || isGlobalMuted) : '';
+      mediaVisualHtml = `
+        <div class="reel-yt-embed-stage" data-yt-id="${ytId}">
+          <span class="reel-yt-badge"><i class="fa-brands fa-youtube"></i><span>SHORTS</span></span>
+          <iframe class="reel-yt-iframe" src="${initialYtSrc}" data-yt-id="${ytId}" title="${safeAlt}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen playsinline></iframe>
+          <div class="reel-yt-tap-shield"></div>
+        </div>
+      `;
+    } else if (hasVideo) {
+      mediaVisualHtml = `<video src="${vidUrl}" poster="${imgs[0]}" ${idx === 0 ? 'autoplay preload="auto"' : 'preload="metadata"'} ${isAudioUnlocked && !isGlobalMuted ? '' : 'muted'} loop playsinline></video>`;
+    } else {
+      mediaVisualHtml = `<div class="reel-slideshow-stage">${segmentsHtml}${slidesHtml}</div>`;
+    }
 
-    const soundHudHtml = hasVideo
+    const soundHudHtml = (hasVideo || hasYouTube)
       ? `<div class="reel-sound-hud" onclick="event.stopPropagation()">
           <button type="button" class="reel-sound-mute-btn ${isGlobalMuted ? 'is-muted' : ''}" onclick="handleHudMuteToggle(event)" aria-label="Mute or Unmute">
             <i class="fa-solid ${isGlobalMuted ? 'fa-volume-xmark' : 'fa-volume-high'}"></i>
@@ -2153,12 +2290,13 @@ function appendReelsBatch(count) {
         </div>`
       : '';
 
-    const initialTimeStr = hasVideo ? '0:00' : `0:00 / ${formatVideoTime(slideTotalSec)}`;
+    const initialTimeStr = (hasVideo || hasYouTube) ? (hasYouTube ? 'YOUTUBE' : '0:00') : `0:00 / ${formatVideoTime(slideTotalSec)}`;
 
     const card = document.createElement('div');
     card.className = 'reel-card';
     card.dataset.index = idx;
     card.dataset.hasVideo = hasVideo ? '1' : '0';
+    card.dataset.hasYoutube = hasYouTube ? '1' : '0';
 
     card.innerHTML = `
       <div class="reel-media-box" onclick="toggleReelPlayPause(this)">
@@ -2211,6 +2349,9 @@ function appendReelsBatch(count) {
         if (vid.src !== DEMO_VIDEO) { vid.src = DEMO_VIDEO; vid.load(); }
       }, { once: true });
       setupReelProgressScrubber(box, vid, 0);
+    } else if (hasYouTube && box) {
+      const fillEl = box.querySelector('.reel-progress-fill');
+      if (fillEl) fillEl.style.width = '100%';
     } else if (box) {
       setupReelProgressScrubber(box, null, slideTotalSec);
     }
@@ -2297,8 +2438,39 @@ function activateReelAtIndex(idx) {
       }
     });
 
+    // Manage YouTube Share / Embed iframes across reels
+    wrapper.querySelectorAll('iframe.reel-yt-iframe').forEach(ytFrame => {
+      const box = ytFrame.closest('.reel-media-box');
+      const cardIdx = Number(ytFrame.closest('.reel-card')?.dataset.index);
+      const ytId = ytFrame.dataset.ytId;
+      if (!ytId) return;
+
+      if (cardIdx === idx) {
+        const shouldMute = !isAudioUnlocked || isGlobalMuted;
+        if (!ytFrame.getAttribute('src')) {
+          ytFrame.setAttribute('src', buildYouTubeEmbedSrc(ytId, true, shouldMute));
+        } else {
+          postYouTubeCommand(ytFrame, 'playVideo');
+          if (shouldMute) {
+            postYouTubeCommand(ytFrame, 'mute');
+          } else {
+            postYouTubeCommand(ytFrame, 'unMute');
+            postYouTubeCommand(ytFrame, 'setVolume', [Math.round(globalVolumeLevel * 100)]);
+          }
+        }
+        box?.classList.remove('is-paused');
+      } else {
+        postYouTubeCommand(ytFrame, 'pauseVideo');
+        postYouTubeCommand(ytFrame, 'mute');
+        box?.classList.remove('is-paused');
+        if (Math.abs(cardIdx - idx) > 2 && ytFrame.getAttribute('src')) {
+          ytFrame.setAttribute('src', '');
+        }
+      }
+    });
+
     const activeCard = wrapper.querySelector(`.reel-card[data-index="${idx}"]`);
-    if (activeCard && activeCard.dataset.hasVideo === '0' && prod) {
+    if (activeCard && activeCard.dataset.hasVideo === '0' && activeCard.dataset.hasYoutube === '0' && prod) {
       startSlideshowForCard(activeCard, prod);
     }
   }
@@ -2326,11 +2498,16 @@ function unlockReelAudioOnFirstGesture() {
 
   const activeCard = document.querySelector(`.reel-card[data-index="${currentReelIndex}"]`);
   const activeVid = activeCard?.querySelector('video');
+  const activeYt = activeCard?.querySelector('iframe.reel-yt-iframe');
 
   if (activeVid) {
     activeVid.muted = isGlobalMuted;
     activeVid.volume = globalVolumeLevel;
     activeVid.play().catch(() => { activeVid.muted = true; });
+  } else if (activeYt && !isGlobalMuted) {
+    postYouTubeCommand(activeYt, 'unMute');
+    postYouTubeCommand(activeYt, 'setVolume', [Math.round(globalVolumeLevel * 100)]);
+    postYouTubeCommand(activeYt, 'playVideo');
   }
 
   ['pointerdown', 'touchstart', 'click', 'keydown', 'wheel'].forEach(evt =>
@@ -2679,7 +2856,7 @@ function appendGridChunk() {
   for (let i = gridRenderedCount; i < end; i++) {
     const item = gridSourceList[i];
     const imgs = extractImages(item);
-    const hasVid = Boolean(item.video_url || item.youtube_video);
+    const hasVid = Boolean(item.video_url || item.youtube_video || item.share_link || item.embed_link);
     const card = document.createElement('div');
     card.className = 'product-card';
     card.innerHTML = `
