@@ -559,7 +559,7 @@ header.app-header {
 .reel-scrub-time-text { font-size: 0.62rem; font-weight: 800; letter-spacing: 0.4px; color: #ffffff; }
 .reel-progress-scrubber-zone.is-scrubbing .reel-scrub-time-pill { opacity: 1; transform: translate(-50%, 0) scale(1); }
 
-/* Grid & Galleries */
+/* Grid & Galleries (Pinterest Style: 2 Columns Mobile, 3-5 Columns Desktop) */
 .pinterest-feed-container {
   padding: calc(var(--header-h) + 12px) 10px 84px 10px; display: none; grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px; width: 100%; max-width: 1280px; margin: 0 auto;
@@ -585,7 +585,7 @@ header.app-header {
   transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .product-card:hover .product-media-box img { transform: scale(1.03); }
-.gallery-floating-back-bar { position: fixed; bottom: 66px; left: 50%; transform: translateX(-50%); z-index: 5400; display: none; }
+.gallery-floating-back-bar { position: fixed; bottom: 66px; left: 50%; transform: translateX(-50%); z-index: 5400; display: none; gap: 8px; align-items: center; }
 .gallery-floating-back-bar.visible { display: flex; }
 
 /* Search Results Sellers & Products Layout */
@@ -828,6 +828,7 @@ header.app-header {
   display: none; position: fixed; top: var(--header-h); left: 0; right: 0; bottom: var(--nav-h);
   background: rgba(0,0,0,0.88); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); z-index: 6500;
   overflow-y: auto; padding: 14px 12px 24px; align-items: center; justify-content: center;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
 }
 .cat-inner-wrap { max-width: 860px; width: 100%; margin: auto; display: flex; flex-direction: column; justify-content: center; }
 .direct-cat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -1047,7 +1048,7 @@ const EMAIL_PATTERN = /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i;
 const LINK_OR_SOCIAL_PATTERN = /(https?:\/\/|www\.|t\.me\/|wa\.me\/|api\.whatsapp\.com|instagram\.com|facebook\.com|fb\.com|tiktok\.com|youtube\.com|youtu\.be|linkedin\.com|x\.com|twitter\.com|discord\.gg|snapchat\.com|pinterest\.com|@[a-z0-9_]{3,})/i;
 const PHONE_DIGITS_PATTERN = /(?:^|[^\d.])(?:\+?\d[\d\s().-]{6,16}\d)(?:$|[^\d.])/;
 
-/* Updated 12 Wholesale Categories (Removed: RESIN CRAFT, CLAY & CEMENT, GLASSWARE, SCULPTURES; Updated: WATCHES -> WATCH & BRACELET) */
+/* 12 Wholesale Categories */
 const WHOLESALE_CATEGORIES = [
   { id: 'cat-1', title: 'WATCH & BRACELET', key: 'watch-bracelet', icon: 'fa-solid fa-clock' },
   { id: 'cat-2', title: 'JEWELRY', key: 'jewelry', icon: 'fa-solid fa-gem' },
@@ -1063,12 +1064,67 @@ const WHOLESALE_CATEGORIES = [
   { id: 'cat-16', title: 'ACCESSORIES', key: 'accessories', icon: 'fa-solid fa-crown' }
 ];
 
+/* Category Strict Matching Rules so each Category accurately displays its own products */
+const CATEGORY_MATCH_RULES = {
+  'watch-bracelet': {
+    exact: ['watch-bracelet', 'watch & bracelet', 'watches', 'watch', 'bracelet', 'bracelets'],
+    keywords: ['watch', 'bracelet', 'timepiece', 'wristband', 'bangle', 'strap']
+  },
+  'jewelry': {
+    exact: ['jewelry', 'jewellery', 'fine-jewelry', 'fashion-jewelry'],
+    keywords: ['jewelry', 'jewellery', 'necklace', 'ring', 'earring', 'pendant', 'anklet', 'brooch', 'locket', 'gem']
+  },
+  'clocks': {
+    exact: ['clocks', 'clock', 'wall-clock', 'table-clock'],
+    keywords: ['clock', 'wall clock', 'desk clock', 'mantel clock', 'alarm clock', 'chronometer'],
+    exclude: ['watch', 'bracelet']
+  },
+  'lamps-lighting': {
+    exact: ['lamps-lighting', 'lamps & lighting', 'lamp', 'lamps', 'lighting'],
+    keywords: ['lamp', 'lighting', 'light', 'lantern', 'chandelier', 'sconce', 'led', 'nightlight', 'bulb']
+  },
+  'wall-art': {
+    exact: ['wall-art', 'wall art', 'art', 'painting', 'poster', 'wall-decor'],
+    keywords: ['wall art', 'wall decor', 'painting', 'canvas', 'poster', 'frame', 'portrait', 'mural', 'sculpture', 'calligraphy']
+  },
+  'kitchen-dining': {
+    exact: ['kitchen-dining', 'kitchen & dining', 'kitchen', 'dining', 'tableware', 'drinkware'],
+    keywords: ['kitchen', 'dining', 'mug', 'cup', 'plate', 'bowl', 'cutlery', 'spoon', 'fork', 'knife', 'tray', 'teapot', 'coffee', 'cookware', 'utensil']
+  },
+  'toys-games': {
+    exact: ['toys-games', 'toys & games', 'toys', 'toy', 'games', 'game'],
+    keywords: ['toy', 'game', 'puzzle', 'chess', 'board game', 'doll', 'figurine', 'playset', 'kids']
+  },
+  'desk-office': {
+    exact: ['desk-office', 'desk & office', 'desk', 'office', 'stationery'],
+    keywords: ['desk', 'office', 'pen', 'notebook', 'organizer', 'stand', 'journal', 'stationery', 'calendar', 'paperweight']
+  },
+  'furniture': {
+    exact: ['furniture', 'chair', 'table', 'sofa', 'shelf'],
+    keywords: ['furniture', 'chair', 'table', 'stool', 'cabinet', 'shelf', 'rack', 'bench', 'couch', 'ottoman', 'stand']
+  },
+  'home-living': {
+    exact: ['home-living', 'home & living', 'home-decor', 'home', 'living'],
+    keywords: ['home', 'living', 'vase', 'cushion', 'pillow', 'blanket', 'rug', 'candle', 'mirror', 'decor', 'planter', 'storage']
+  },
+  'luxury-gifts': {
+    exact: ['luxury-gifts', 'luxury gifts', 'gifts', 'gift', 'gift-set'],
+    keywords: ['gift', 'luxury', 'souvenir', 'keepsake', 'hamper', 'box', 'collectible', 'premium', 'royal']
+  },
+  'accessories': {
+    exact: ['accessories', 'accessory', 'fashion-accessories'],
+    keywords: ['accessory', 'accessories', 'wallet', 'bag', 'belt', 'keychain', 'sunglasses', 'scarf', 'hat', 'cap', 'case', 'pouch', 'crown']
+  }
+};
+
 let globalMasterProductsList = [
   { id: '201', seller_id: 'mahmud-factory', brand_name: 'Mahmud Factory', sku: 'WS-201', title: 'Wholesale Brass Watch & Bracelet Lot', category: 'watch-bracelet', material: 'Solid Brass & Leather', moq: 100, wholesale_tier2_qty: 300, retail_min_price: 42.00, wholesale_min_price: 33.60, wholesale_max_price: 29.00, image_url: FALLBACK_LOGO, video_url: DEMO_VIDEO, description: 'Factory direct wholesale brass watches & bracelets with custom OEM logo engraving and bulk carton packaging.' },
   { id: '202', seller_id: 'noor-atelier', brand_name: 'Noor Export House', sku: 'WS-202', title: 'Bulk Artisan Carved Lamps', category: 'lamps-lighting', material: 'Hand-carved Wood & Warm LED', moq: 100, wholesale_tier2_qty: 300, retail_min_price: 28.50, wholesale_min_price: 21.80, wholesale_max_price: 18.50, image_url: FALLBACK_LOGO, video_url: DEMO_VIDEO, description: 'Export quality handcrafted wooden lamps available in bulk wholesale lots with free sample shipping.' }
 ];
 
 let activeProductList = [];
+let activeFeedContextList = null; // Stores filtered category/search list when user opens a reel from a category grid
+let activeCategoryFilterState = null; // { key, label } when browsing a category
 let renderedReelsCount = 0;
 let currentReelIndex = 0;
 let selectedVariantsList = [];
@@ -1105,6 +1161,74 @@ function safeStorageSet(key, val) {
 
 function escapeJsStr(str) {
   return String(str ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+}
+
+/* ============================================================================
+   STRICT CATEGORY FILTER ENGINE
+   ============================================================================ */
+
+function normalizeCatToken(str) {
+  return String(str || '')
+    .toLowerCase()
+    .replace(/&/g, ' and ')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+function filterProductsByCategoryKey(key, label = '') {
+  const cleanKey = normalizeCatToken(key);
+  const cleanLabel = normalizeCatToken(label);
+  const rules = CATEGORY_MATCH_RULES[cleanKey] || {
+    exact: [cleanKey, cleanLabel].filter(Boolean),
+    keywords: cleanKey.split('-').filter(w => w.length > 2)
+  };
+
+  const exactSet = new Set((rules.exact || []).map(normalizeCatToken).filter(Boolean));
+  if (cleanKey) exactSet.add(cleanKey);
+  if (cleanLabel) exactSet.add(cleanLabel);
+
+  const keywords = (rules.keywords || []).map(k => k.toLowerCase().trim()).filter(Boolean);
+  const excludes = (rules.exclude || []).map(x => x.toLowerCase().trim()).filter(Boolean);
+
+  const exactMatches = [];
+  const keywordMatches = [];
+
+  (globalMasterProductsList || []).forEach(p => {
+    const rawCat = normalizeCatToken(p.category);
+    const rawSubCat = normalizeCatToken(p.sub_category);
+    const rawCatPlain = String(p.category || '').toLowerCase().trim();
+    const rawSubPlain = String(p.sub_category || '').toLowerCase().trim();
+
+    if (exactSet.has(rawCat) || exactSet.has(rawSubCat) || exactSet.has(normalizeCatToken(rawCatPlain)) || exactSet.has(normalizeCatToken(rawSubPlain))) {
+      exactMatches.push(p);
+      return;
+    }
+
+    const tagsText = Array.isArray(p.tags) ? p.tags.join(' ') : String(p.tags || '');
+    const searchBlob = `${rawCatPlain} ${rawSubPlain} ${p.title || ''} ${tagsText} ${p.keywords || ''} ${p.material || ''} ${p.description || ''}`.toLowerCase();
+    if (excludes.length && excludes.some(ex => searchBlob.includes(ex))) {
+      return;
+    }
+
+    if (keywords.some(kw => {
+      const escaped = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return new RegExp(`(?:^|[^a-z0-9])${escaped}s?(?:$|[^a-z0-9])`, 'i').test(searchBlob);
+    })) {
+      keywordMatches.push(p);
+    }
+  });
+
+  const combined = [...exactMatches];
+  const seen = new Set(exactMatches.map(item => normalizeProductId(item)));
+  keywordMatches.forEach(item => {
+    const pid = normalizeProductId(item);
+    if (!seen.has(pid)) {
+      seen.add(pid);
+      combined.push(item);
+    }
+  });
+
+  return combined;
 }
 
 function getRequestedTargetProductKey() {
@@ -1732,7 +1856,8 @@ function spawnLuxuryParticles(x, y, mode = 'subscribe') {
     save: { glyphs: ['❖', '✦', '★', '✧'], colors: ['#ff2a85', '#fcf6ba', '#d4af37', '#ff6ba9'] },
     share: { glyphs: ['✦', '✧', '❖', '✨'], colors: ['#38bdf8', '#fcf6ba', '#d4af37', '#10b981'] },
     new: { glyphs: ['✦', '★', '✨', '❖'], colors: ['#fcf6ba', '#ff2a85', '#d4af37', '#10b981'] },
-    trending: { glyphs: ['◆', '✦', '★', '❖'], colors: ['#ff2a85', '#fb923c', '#fcf6ba', '#d4af37'] }
+    trending: { glyphs: ['◆', '✦', '★', '❖'], colors: ['#ff2a85', '#fb923c', '#fcf6ba', '#d4af37'] },
+    category: { glyphs: ['✦', '❖', '★', '✨'], colors: ['#fcf6ba', '#d4af37', '#ff2a85', '#10b981'] }
   };
   const chosen = palettes[mode] || palettes.subscribe;
   for (let i = 0; i < 14; i++) {
@@ -1812,7 +1937,10 @@ function appendReelsBatch(count) {
   if (!wrapper || !list.length) return;
 
   if (renderedReelsCount >= list.length) {
-    activeProductList = activeProductList.concat(shuffleArray(getWholesaleMediaFeedList(globalMasterProductsList)));
+    const loopPool = (activeFeedContextList && activeFeedContextList.length)
+      ? activeFeedContextList
+      : globalMasterProductsList;
+    activeProductList = activeProductList.concat(shuffleArray(getWholesaleMediaFeedList(loopPool)));
   }
 
   const end = Math.min(renderedReelsCount + count, activeProductList.length);
@@ -2247,13 +2375,30 @@ function removeSavedItem(pid) {
 
 function closeSavedGalleryModal() { $('savedGalleryOverlay').style.display = 'none'; }
 
+function updateFloatingGalleryBackBar() {
+  const bar = $('galleryFloatingBackBar');
+  if (!bar) return;
+  if (activeCategoryFilterState && activeCategoryFilterState.key) {
+    bar.innerHTML = `
+      <button type="button" class="shimmer-back-home-btn" onclick="toggleCategoryModal(event)"><i class="fa-solid fa-list-check"></i><span>CATEGORY</span></button>
+      <button type="button" class="shimmer-back-home-btn" onclick="handleHomeToggle()"><i class="fa-solid fa-arrow-left"></i><span>REELS</span></button>
+    `;
+  } else {
+    bar.innerHTML = `
+      <button type="button" class="shimmer-back-home-btn" onclick="handleHomeToggle()"><i class="fa-solid fa-arrow-left"></i><span>BACK TO REELS</span></button>
+    `;
+  }
+}
+
 function prepareGalleryView() {
   stopActiveSlideshow();
   closeBuyPreview(); closeSellerProfileModal(); closeSavedGalleryModal();
   $('inboxHubOverlay').style.display = 'none'; $('cartDrawerOverlay').style.display = 'none'; $('categoryTransparentOverlay').style.display = 'none';
   $('reelModalOverlay')?.classList.add('hidden-reels'); $('fixedGlobalActionsBar')?.classList.add('clean-hidden');
   if ($('desktopReelNav')) $('desktopReelNav').style.display = 'none';
-  $('appContainer')?.classList.add('active-grid'); $('galleryFloatingBackBar')?.classList.add('visible');
+  $('appContainer')?.classList.add('active-grid');
+  updateFloatingGalleryBackBar();
+  $('galleryFloatingBackBar')?.classList.add('visible');
 }
 
 function interleaveByCategory(sortedList) {
@@ -2284,6 +2429,7 @@ function getEffectiveLikeScore(item) {
 }
 
 function openNewProductsGallery(e) {
+  activeCategoryFilterState = null;
   triggerClickParticles(e, 'new');
   prepareGalleryView();
   const newestSorted = [...globalMasterProductsList].sort((a, b) => {
@@ -2298,6 +2444,7 @@ function openNewProductsGallery(e) {
 }
 
 function openTrendingGallery(e) {
+  activeCategoryFilterState = null;
   triggerClickParticles(e, 'trending');
   prepareGalleryView();
   const trendingSorted = [...globalMasterProductsList].sort((a, b) => {
@@ -2312,6 +2459,7 @@ function openTrendingGallery(e) {
 }
 
 function openSimilarGallery(idx, e) {
+  activeCategoryFilterState = null;
   triggerClickParticles(e, 'similar');
   const current = activeProductList[idx] || globalMasterProductsList[0];
   if (!current) return;
@@ -2347,7 +2495,7 @@ function appendGridChunk() {
       </div>
       <div class="card-bottom-price-strip">${wholesaleTiersHtml(item)}</div>
     `;
-    card.addEventListener('click', () => openProductInReels(item.id || item.product_id));
+    card.addEventListener('click', () => openProductInReels(item.id || item.product_id, gridSourceList));
     frag.appendChild(card);
   }
   container.appendChild(frag);
@@ -2365,6 +2513,7 @@ function buildSearchableProductBlob(p) {
 }
 
 async function executeSmartSearch(rawQuery, e) {
+  activeCategoryFilterState = null;
   if (e) triggerClickParticles(e, 'search');
   const q = String(rawQuery || '').trim().toLowerCase();
   if (!q) { handleHomeToggle(); return; }
@@ -2441,8 +2590,23 @@ async function executeSmartSearch(rawQuery, e) {
   appendGridChunk(); updateBottomNavActiveState();
 }
 
-function openProductInReels(pid) {
-  activeProductList = prioritizeTargetProductInFeed(globalMasterProductsList, pid);
+function openProductInReels(pid, contextCollection = null) {
+  const basePool = (Array.isArray(contextCollection) && contextCollection.length)
+    ? contextCollection
+    : globalMasterProductsList;
+
+  activeFeedContextList = (Array.isArray(contextCollection) && contextCollection.length)
+    ? [...contextCollection]
+    : null;
+
+  const target = basePool.find(p => matchProductByKey(p, pid)) || globalMasterProductsList.find(p => matchProductByKey(p, pid));
+  if (target) {
+    const targetBaseId = normalizeProductId(target).replace(/_v\d+$/, '');
+    const remainingInPool = basePool.filter(p => normalizeProductId(p).replace(/_v\d+$/, '') !== targetBaseId);
+    activeProductList = getWholesaleMediaFeedList([target, ...remainingInPool]);
+  } else {
+    activeProductList = prioritizeTargetProductInFeed(basePool, pid);
+  }
   openReelsModal(0);
 }
 
@@ -2869,16 +3033,19 @@ function syncCartBadges() {
 function buildCategoriesGrid() {
   const box = $('categoryMainListView');
   if (!box) return;
-  box.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-      <button type="button" class="shimmer-back-home-btn" onclick="handleHomeToggle()"><i class="fa-solid fa-arrow-left"></i> HOME</button>
-      <span style="font-size:0.92rem;font-weight:800;letter-spacing:0.4px;background:var(--gold);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">WHOLESALE CATEGORIES (${WHOLESALE_CATEGORIES.length})</span>
-      <button type="button" onclick="handleHomeToggle()" style="background:rgba(255,255,255,0.08);color:#fff;width:30px;height:30px;border-radius:50%;font-size:1.2rem;cursor:pointer;">×</button>
-    </div>
-    <div class="direct-cat-grid">
-      ${WHOLESALE_CATEGORIES.map(c => `<div class="direct-cat-card" onclick="selectWholesaleCategory('${escapeJsStr(c.key)}','${escapeJsStr(c.title)}')"><i class="${c.icon}"></i><span>${c.title}</span></div>`).join('')}
-    </div>
-  `;
+  if (!box.dataset.built) {
+    box.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <button type="button" class="shimmer-back-home-btn" onclick="handleHomeToggle()"><i class="fa-solid fa-arrow-left"></i> HOME</button>
+        <span style="font-size:0.92rem;font-weight:800;letter-spacing:0.4px;background:var(--gold);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">WHOLESALE CATEGORIES (${WHOLESALE_CATEGORIES.length})</span>
+        <button type="button" onclick="handleHomeToggle()" style="background:rgba(255,255,255,0.08);color:#fff;width:30px;height:30px;border-radius:50%;font-size:1.2rem;cursor:pointer;">×</button>
+      </div>
+      <div class="direct-cat-grid">
+        ${WHOLESALE_CATEGORIES.map(c => `<div class="direct-cat-card" onclick="selectWholesaleCategory('${escapeJsStr(c.key)}','${escapeJsStr(c.title)}', event)"><i class="${c.icon}"></i><span>${c.title}</span></div>`).join('')}
+      </div>
+    `;
+    box.dataset.built = '1';
+  }
 }
 
 function toggleCategoryModal(e) {
@@ -2894,17 +3061,50 @@ function toggleCategoryModal(e) {
   updateBottomNavActiveState();
 }
 
-function selectWholesaleCategory(key, label) {
+/* Category Click -> Opens Pinterest Masonry/Grid View First (2 columns on mobile, 3-5 columns on desktop) */
+function selectWholesaleCategory(key, label, e) {
+  if (e) {
+    e.stopPropagation();
+    triggerClickParticles(e, 'category');
+  }
   $('categoryTransparentOverlay').style.display = 'none';
-  const tokens = String(key || '').toLowerCase().split(/[-_\s]+/).filter(Boolean);
-  const matched = globalMasterProductsList.filter(p => {
-    const tagsText = Array.isArray(p.tags) ? p.tags.join(' ') : String(p.tags || '');
-    const hay = `${p.category || ''} ${p.sub_category || ''} ${p.title || ''} ${p.description || ''} ${p.material || ''} ${tagsText}`.toLowerCase();
-    return tokens.some(tok => hay.includes(tok));
-  });
-  activeProductList = getWholesaleMediaFeedList(matched.length ? matched : globalMasterProductsList);
-  showSoftToast(label);
-  openReelsModal(0);
+
+  const matched = filterProductsByCategoryKey(key, label);
+  activeCategoryFilterState = { key, label };
+
+  prepareGalleryView();
+  const container = $('appContainer');
+  if (!container) return;
+
+  if (!matched.length) {
+    gridSourceList = [];
+    gridRenderedCount = 0;
+    gridRenderingActive = false;
+    container.innerHTML = `
+      <div class="search-section-header">
+        <span class="search-section-title">${label} (0)</span>
+      </div>
+      <div style="grid-column:1/-1;text-align:center;padding:42px 14px;display:flex;flex-direction:column;align-items:center;gap:12px;">
+        <i class="fa-solid fa-box-open" style="font-size:1.8rem;background:var(--gold);-webkit-background-clip:text;-webkit-text-fill-color:transparent;"></i>
+        <p style="font-size:0.78rem;color:var(--text-gray);font-weight:600;">No wholesale products found in ${label} yet.</p>
+        <button type="button" class="shimmer-back-home-btn" onclick="toggleCategoryModal(event)"><i class="fa-solid fa-list-check"></i><span>CHOOSE ANOTHER CATEGORY</span></button>
+      </div>
+    `;
+    updateBottomNavActiveState();
+    return;
+  }
+
+  container.innerHTML = `
+    <div class="search-section-header">
+      <span class="search-section-title">${label} (${matched.length})</span>
+    </div>
+  `;
+
+  gridSourceList = matched;
+  gridRenderedCount = 0;
+  gridRenderingActive = true;
+  appendGridChunk();
+  window.scrollTo({ top: 0, behavior: 'instant' });
   updateBottomNavActiveState();
 }
 
@@ -2941,6 +3141,8 @@ function handleBottomBuy(e) {
 }
 
 function handleHomeToggle() {
+  activeCategoryFilterState = null;
+  activeFeedContextList = null;
   $('inboxHubOverlay').style.display = 'none'; $('cartDrawerOverlay').style.display = 'none'; $('categoryTransparentOverlay').style.display = 'none';
   closeBuyPreview(); closeSellerProfileModal(); closeSavedGalleryModal();
   $('appContainer')?.classList.remove('active-grid'); $('galleryFloatingBackBar')?.classList.remove('visible');
@@ -2972,9 +3174,10 @@ function updateBottomNavActiveState() {
   const cartOpen = $('cartDrawerOverlay')?.style.display === 'flex';
   const catOpen = $('categoryTransparentOverlay')?.style.display === 'flex';
   const gridOpen = $('appContainer')?.classList.contains('active-grid');
+  const isCategoryContext = catOpen || (gridOpen && Boolean(activeCategoryFilterState));
   $('bottomBuyBtn')?.classList.toggle('nav-active', buyOpen);
   $('bottomInboxBtn')?.classList.toggle('nav-active', inbOpen);
-  $('bottomCategoryBtn')?.classList.toggle('nav-active', catOpen);
+  $('bottomCategoryBtn')?.classList.toggle('nav-active', isCategoryContext);
   $('bottomHomeToggleBtn')?.classList.toggle('nav-active', !buyOpen && !inbOpen && !cartOpen && !catOpen && !gridOpen);
 }
 
@@ -3181,10 +3384,12 @@ async function loadWholesaleProducts(isManualRefresh = false, isSilentBackground
     const items = Array.isArray(rawCache) ? rawCache : (Array.isArray(rawCache?.items) ? rawCache.items : []);
     if (items.length) {
       globalMasterProductsList = items;
+      activeFeedContextList = null;
       activeProductList = prioritizeTargetProductInFeed(globalMasterProductsList, targetProductKey, false);
       openReelsModal(0);
       renderedFromCache = true;
     } else {
+      activeFeedContextList = null;
       activeProductList = prioritizeTargetProductInFeed(globalMasterProductsList, targetProductKey, false);
       openReelsModal(0);
     }
@@ -3230,7 +3435,7 @@ async function loadWholesaleProducts(isManualRefresh = false, isSilentBackground
     safeStorageSet(CACHE_KEY, { items: finalList, ts: Date.now() });
 
     if (isSilentBackground) {
-      if (newItems.length) {
+      if (!activeFeedContextList && newItems.length) {
         const newVids = getWholesaleMediaFeedList(newItems);
         const insertAt = Math.min(currentReelIndex + 1, activeProductList.length);
         activeProductList.splice(insertAt, 0, ...newVids);
@@ -3251,6 +3456,7 @@ async function loadWholesaleProducts(isManualRefresh = false, isSilentBackground
     const shouldReRenderTarget = targetProductKey && !activeFirstMatchesTarget && finalList.some(p => matchProductByKey(p, targetProductKey));
 
     if (!renderedFromCache || prevSignature !== nextSignature || isManualRefresh || shouldReRenderTarget) {
+      activeFeedContextList = null;
       activeProductList = prioritizeTargetProductInFeed(finalList, targetProductKey, isManualRefresh);
       openReelsModal(0);
       if (isManualRefresh) showSoftToast('Latest wholesale products & prices synced!');
