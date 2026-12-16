@@ -568,13 +568,13 @@ header.app-header {
 .reel-scrub-time-text { font-size: 0.62rem; font-weight: 800; letter-spacing: 0.4px; color: #ffffff; }
 .reel-progress-scrubber-zone.is-scrubbing .reel-scrub-time-pill { opacity: 1; transform: translate(-50%, 0) scale(1); }
 
-/* Grid & Galleries */
+/* Pinterest-Style Responsive Product Grid (2 columns mobile, 3-5 columns desktop) */
 .pinterest-feed-container {
-  padding: calc(var(--header-h) + 56px) 10px 84px 10px; display: none; grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: calc(var(--header-h) + 14px) 10px 88px 10px; display: none; grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px; width: 100%; max-width: 1280px; margin: 0 auto;
 }
 .pinterest-feed-container.active-grid { display: grid; }
-@media (min-width: 640px) { .pinterest-feed-container { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; padding: calc(var(--header-h) + 62px) 16px 86px 16px; } }
+@media (min-width: 640px) { .pinterest-feed-container { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; padding: calc(var(--header-h) + 20px) 16px 92px 16px; } }
 @media (min-width: 960px) { .pinterest-feed-container { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; } }
 @media (min-width: 1200px) { .pinterest-feed-container { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 
@@ -588,7 +588,7 @@ header.app-header {
 }
 .price-usd { font-size: 0.82rem; font-weight: 800; background: var(--gold); -webkit-background-clip: text; -webkit-text-fill-color: transparent; white-space: nowrap; }
 .price-local-compact { font-size: 0.62rem; font-weight: 700; color: #d4d4d8; white-space: nowrap; }
-.gallery-floating-back-bar { position: fixed; bottom: 66px; left: 50%; transform: translateX(-50%); z-index: 5400; display: none; }
+.gallery-floating-back-bar { position: fixed; bottom: 66px; left: 50%; transform: translateX(-50%); z-index: 5400; display: none; gap: 8px; align-items: center; }
 .gallery-floating-back-bar.visible { display: flex; }
 
 /* Search Results Sellers & Products Layout */
@@ -777,7 +777,7 @@ header.app-header {
 }
 .plain-home-text-link:hover { opacity: 0.9; transform: translateY(-1px); }
 .plain-home-text-link:active { transform: scale(0.95); }
-.shimmer-back-home-btn { position: relative; overflow: hidden; background: rgba(255,255,255,0.08); color: #fcf6ba; padding: 6px 14px; border-radius: 999px; font-size: 0.7rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.shimmer-back-home-btn { position: relative; overflow: hidden; background: rgba(14, 14, 22, 0.92); backdrop-filter: blur(8px); color: #fcf6ba; padding: 7px 15px; border-radius: 999px; font-size: 0.7rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.85), inset 0 0 0 1px rgba(252, 246, 186, 0.18); }
 
 /* Product Details Shimmer Button & Popup */
 .product-details-toggle-btn {
@@ -1095,6 +1095,59 @@ const RETAIL_CATEGORIES = [
   { id: 'cat-16', title: 'ACCESSORIES', key: 'accessories', icon: 'fa-solid fa-crown' }
 ];
 
+/* Category Strict Matching Rules so each Category accurately displays its own products */
+const CATEGORY_MATCH_RULES = {
+  'watch-bracelet': {
+    exact: ['watch-bracelet', 'watch & bracelet', 'watches', 'watch', 'bracelet', 'bracelets'],
+    keywords: ['watch', 'bracelet', 'timepiece', 'wristband', 'bangle', 'strap']
+  },
+  'jewelry': {
+    exact: ['jewelry', 'jewellery', 'fine-jewelry', 'fashion-jewelry'],
+    keywords: ['jewelry', 'jewellery', 'necklace', 'ring', 'earring', 'pendant', 'anklet', 'brooch', 'locket', 'gem']
+  },
+  'clocks': {
+    exact: ['clocks', 'clock', 'wall-clock', 'table-clock'],
+    keywords: ['clock', 'wall clock', 'desk clock', 'mantel clock', 'alarm clock', 'chronometer'],
+    exclude: ['watch', 'bracelet']
+  },
+  'lamps-lighting': {
+    exact: ['lamps-lighting', 'lamps & lighting', 'lamp', 'lamps', 'lighting'],
+    keywords: ['lamp', 'lighting', 'light', 'lantern', 'chandelier', 'sconce', 'led', 'nightlight', 'bulb']
+  },
+  'wall-art': {
+    exact: ['wall-art', 'wall art', 'art', 'painting', 'poster', 'wall-decor'],
+    keywords: ['wall art', 'wall decor', 'painting', 'canvas', 'poster', 'frame', 'portrait', 'mural', 'sculpture', 'calligraphy']
+  },
+  'kitchen-dining': {
+    exact: ['kitchen-dining', 'kitchen & dining', 'kitchen', 'dining', 'tableware', 'drinkware'],
+    keywords: ['kitchen', 'dining', 'mug', 'cup', 'plate', 'bowl', 'cutlery', 'spoon', 'fork', 'knife', 'tray', 'teapot', 'coffee', 'cookware', 'utensil']
+  },
+  'toys-games': {
+    exact: ['toys-games', 'toys & games', 'toys', 'toy', 'games', 'game'],
+    keywords: ['toy', 'game', 'puzzle', 'chess', 'board game', 'doll', 'figurine', 'playset', 'kids']
+  },
+  'desk-office': {
+    exact: ['desk-office', 'desk & office', 'desk', 'office', 'stationery'],
+    keywords: ['desk', 'office', 'pen', 'notebook', 'organizer', 'stand', 'journal', 'stationery', 'calendar', 'paperweight']
+  },
+  'furniture': {
+    exact: ['furniture', 'chair', 'table', 'sofa', 'shelf'],
+    keywords: ['furniture', 'chair', 'table', 'stool', 'cabinet', 'shelf', 'rack', 'bench', 'couch', 'ottoman', 'stand']
+  },
+  'home-living': {
+    exact: ['home-living', 'home & living', 'home-decor', 'home', 'living'],
+    keywords: ['home', 'living', 'vase', 'cushion', 'pillow', 'blanket', 'rug', 'candle', 'mirror', 'decor', 'planter', 'storage']
+  },
+  'luxury-gifts': {
+    exact: ['luxury-gifts', 'luxury gifts', 'gifts', 'gift', 'gift-set'],
+    keywords: ['gift', 'luxury', 'souvenir', 'keepsake', 'hamper', 'box', 'collectible', 'premium', 'royal']
+  },
+  'accessories': {
+    exact: ['accessories', 'accessory', 'fashion-accessories'],
+    keywords: ['accessory', 'accessories', 'wallet', 'bag', 'belt', 'keychain', 'sunglasses', 'scarf', 'hat', 'cap', 'case', 'pouch', 'crown']
+  }
+};
+
 let globalMasterProductsList = [
   { id: '101', seller_id: 'mahmud-craft', brand_name: 'Mahmud Craft', target_country: 'bd', sku: 'RET-101', title: 'Handcrafted Brass Watch Edition', category: 'watch-bracelet', material: 'Solid Brass & Genuine Leather', retail_min_price: 45, price: '45', discount_rate: '18', image_url: FALLBACK_LOGO, video_url: DEMO_VIDEO, description: 'Custom handcrafted retail timepiece made from solid brushed brass with free worldwide shipping.' },
   { id: '102', seller_id: 'lahore-artisan', brand_name: 'Lahore Atelier', target_country: 'pk', sku: 'RET-102', title: 'Royal Onyx & Brass Timepiece', category: 'watch-bracelet', material: 'Hand-carved Onyx & Brass', retail_min_price: 50, price: '50', discount_rate: '20', image_url: FALLBACK_LOGO, video_url: DEMO_VIDEO, description: 'Exclusive handcrafted edition with free delivery.' },
@@ -1102,6 +1155,8 @@ let globalMasterProductsList = [
 ];
 
 let activeProductList = [];
+let activeFeedContextList = null; // Stores filtered category/search list when user opens a reel from a category grid
+let activeCategoryFilterState = null; // { key, label } when browsing a category
 let renderedReelsCount = 0;
 let currentReelIndex = 0;
 let selectedVariantsList = [];
@@ -1136,6 +1191,73 @@ function safeStorageSet(key, val) {
 
 function escapeJsStr(str) {
   return String(str ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+}
+
+/* ============================================================================
+   STRICT CATEGORY FILTER ENGINE
+   ============================================================================ */
+
+function normalizeCatToken(str) {
+  return String(str || '')
+    .toLowerCase()
+    .replace(/&/g, ' and ')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+function filterProductsByCategoryKey(key, label = '') {
+  const cleanKey = normalizeCatToken(key);
+  const cleanLabel = normalizeCatToken(label);
+  const rules = CATEGORY_MATCH_RULES[cleanKey] || {
+    exact: [cleanKey, cleanLabel].filter(Boolean),
+    keywords: cleanKey.split('-').filter(w => w.length > 2)
+  };
+
+  const exactSet = new Set((rules.exact || []).map(normalizeCatToken).filter(Boolean));
+  if (cleanKey) exactSet.add(cleanKey);
+  if (cleanLabel) exactSet.add(cleanLabel);
+
+  const keywords = (rules.keywords || []).map(k => k.toLowerCase().trim()).filter(Boolean);
+  const excludes = (rules.exclude || []).map(x => x.toLowerCase().trim()).filter(Boolean);
+
+  const exactMatches = [];
+  const keywordMatches = [];
+
+  (globalMasterProductsList || []).forEach(p => {
+    const rawCat = normalizeCatToken(p.category);
+    const rawSubCat = normalizeCatToken(p.sub_category);
+    const rawCatPlain = String(p.category || '').toLowerCase().trim();
+    const rawSubPlain = String(p.sub_category || '').toLowerCase().trim();
+
+    if (exactSet.has(rawCat) || exactSet.has(rawSubCat) || exactSet.has(normalizeCatToken(rawCatPlain)) || exactSet.has(normalizeCatToken(rawSubPlain))) {
+      exactMatches.push(p);
+      return;
+    }
+
+    const searchBlob = `${rawCatPlain} ${rawSubPlain} ${p.title || ''} ${p.tags || ''} ${p.keywords || ''} ${p.description || ''}`.toLowerCase();
+    if (excludes.length && excludes.some(ex => searchBlob.includes(ex))) {
+      return;
+    }
+
+    if (keywords.some(kw => {
+      const escaped = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return new RegExp(`(?:^|[^a-z0-9])${escaped}s?(?:$|[^a-z0-9])`, 'i').test(searchBlob);
+    })) {
+      keywordMatches.push(p);
+    }
+  });
+
+  const combined = [...exactMatches];
+  const seen = new Set(exactMatches.map(item => String(item.id || item.product_id || '')));
+  keywordMatches.forEach(item => {
+    const pid = String(item.id || item.product_id || '');
+    if (!seen.has(pid)) {
+      seen.add(pid);
+      combined.push(item);
+    }
+  });
+
+  return combined;
 }
 
 /* ============================================================================
@@ -1541,7 +1663,6 @@ function getReelMediaFeedList(list) {
     const pushUrl = v => {
       const s = String(v || '').trim();
       if (!s) return;
-      // Accept direct videos, YouTube Share URLs, YouTube Embed URLs, or full <iframe> HTML
       const ytId = extractYouTubeVideoId(s);
       if (ytId) {
         const canonicalYt = `https://www.youtube.com/embed/${ytId}`;
@@ -1579,14 +1700,12 @@ function extractYouTubeVideoId(rawInput) {
   const str = String(rawInput || '').trim();
   if (!str) return '';
 
-  // Extract src="..." if seller pasted full <iframe> embed code
   let candidate = str;
   const iframeSrcMatch = str.match(/<iframe[^>]+src=["']([^"']+)["']/i);
   if (iframeSrcMatch && iframeSrcMatch[1]) {
     candidate = iframeSrcMatch[1].trim();
   }
 
-  // Match youtu.be/ID, youtube.com/shorts/ID, youtube.com/embed/ID, youtube.com/v/ID, youtube.com/live/ID, or ?v=ID
   const patterns = [
     /(?:youtube\.com\/shorts\/|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/v\/|youtube\.com\/live\/)([a-zA-Z0-9_-]{11})/i,
     /[?&]v=([a-zA-Z0-9_-]{11})/i
@@ -2072,7 +2191,8 @@ function spawnLuxuryParticles(x, y, mode = 'subscribe') {
     save: { glyphs: ['❖', '✦', '★', '✧'], colors: ['#ff2a85', '#fcf6ba', '#d4af37', '#ff6ba9'] },
     share: { glyphs: ['✦', '✧', '❖', '✨'], colors: ['#38bdf8', '#fcf6ba', '#d4af37', '#10b981'] },
     new: { glyphs: ['✦', '★', '✨', '❖'], colors: ['#fcf6ba', '#ff2a85', '#d4af37', '#10b981'] },
-    trending: { glyphs: ['◆', '✦', '★', '❖'], colors: ['#ff2a85', '#fb923c', '#fcf6ba', '#d4af37'] }
+    trending: { glyphs: ['◆', '✦', '★', '❖'], colors: ['#ff2a85', '#fb923c', '#fcf6ba', '#d4af37'] },
+    category: { glyphs: ['✦', '❖', '★', '✨'], colors: ['#fcf6ba', '#d4af37', '#ff2a85', '#10b981'] }
   };
   const chosen = palettes[mode] || palettes.subscribe;
   for (let i = 0; i < 14; i++) {
@@ -2152,7 +2272,10 @@ function appendReelsBatch(count) {
   if (!wrapper || !list.length) return;
 
   if (renderedReelsCount >= list.length) {
-    activeProductList = activeProductList.concat(shuffleArray(getReelMediaFeedList(globalMasterProductsList)));
+    const loopPool = (activeFeedContextList && activeFeedContextList.length)
+      ? activeFeedContextList
+      : globalMasterProductsList;
+    activeProductList = activeProductList.concat(shuffleArray(getReelMediaFeedList(loopPool)));
   }
 
   const end = Math.min(renderedReelsCount + count, activeProductList.length);
@@ -2177,7 +2300,7 @@ function appendReelsBatch(count) {
     const safeAlt = String(p.title || 'Product').replace(/"/g, '&quot;');
 
     const segmentsHtml = imgs.length > 1
-      ? `<div class="reel-slide-segments-bar">${imgs.map((_, sIdx) => `<div class="reel-slide-seg"><div class="reel-slide-seg-fill" style="width:${sIdx === 0 ? '0%' : '0%'}"></div></div>`).join('')}</div>`
+      ? `<div class="reel-slide-segments-bar">${imgs.map(() => `<div class="reel-slide-seg"><div class="reel-slide-seg-fill" style="width:0%"></div></div>`).join('')}</div>`
       : '';
 
     const slidesHtml = imgs.map((imgUrl, sIdx) => {
@@ -2362,7 +2485,6 @@ function activateReelAtIndex(idx) {
       }
     });
 
-    // Manage YouTube Share / Embed iframes across reels
     wrapper.querySelectorAll('iframe.reel-yt-iframe').forEach(ytFrame => {
       const box = ytFrame.closest('.reel-media-box');
       const cardIdx = Number(ytFrame.closest('.reel-card')?.dataset.index);
@@ -2642,13 +2764,32 @@ function removeSavedItem(pid) {
 
 function closeSavedGalleryModal() { $('savedGalleryOverlay').style.display = 'none'; }
 
+function updateFloatingGalleryBackBar() {
+  const bar = $('galleryFloatingBackBar');
+  if (!bar) return;
+  if (activeCategoryFilterState && activeCategoryFilterState.key) {
+    const safeKey = escapeJsStr(activeCategoryFilterState.key);
+    const safeLabel = escapeJsStr(activeCategoryFilterState.label);
+    bar.innerHTML = `
+      <button type="button" class="shimmer-back-home-btn" onclick="toggleCategoryModal(event)"><i class="fa-solid fa-list-check"></i><span>CATEGORY</span></button>
+      <button type="button" class="shimmer-back-home-btn" onclick="handleHomeToggle()"><i class="fa-solid fa-arrow-left"></i><span>REELS</span></button>
+    `;
+  } else {
+    bar.innerHTML = `
+      <button type="button" class="shimmer-back-home-btn" onclick="handleHomeToggle()"><i class="fa-solid fa-arrow-left"></i><span>BACK TO REELS</span></button>
+    `;
+  }
+}
+
 function prepareGalleryView() {
   stopActiveSlideshow();
   closeBuyPreview(); closeSellerProfileModal(); closeSavedGalleryModal();
   $('inboxHubOverlay').style.display = 'none'; $('cartDrawerOverlay').style.display = 'none'; $('categoryTransparentOverlay').style.display = 'none';
   $('reelModalOverlay')?.classList.add('hidden-reels'); $('fixedGlobalActionsBar')?.classList.add('clean-hidden');
   if ($('desktopReelNav')) $('desktopReelNav').style.display = 'none';
-  $('appContainer')?.classList.add('active-grid'); $('galleryFloatingBackBar')?.classList.add('visible');
+  $('appContainer')?.classList.add('active-grid');
+  updateFloatingGalleryBackBar();
+  $('galleryFloatingBackBar')?.classList.add('visible');
 }
 
 function interleaveByCategory(sortedList) {
@@ -2679,6 +2820,7 @@ function getEffectiveLikeScore(item) {
 }
 
 function openNewProductsGallery(e) {
+  activeCategoryFilterState = null;
   triggerClickParticles(e, 'new');
   prepareGalleryView();
   const newestSorted = [...globalMasterProductsList].sort((a, b) => {
@@ -2693,6 +2835,7 @@ function openNewProductsGallery(e) {
 }
 
 function openTrendingGallery(e) {
+  activeCategoryFilterState = null;
   triggerClickParticles(e, 'trending');
   prepareGalleryView();
   const trendingSorted = [...globalMasterProductsList].sort((a, b) => {
@@ -2708,6 +2851,7 @@ function openTrendingGallery(e) {
 
 /* Direct Related / Similar Products Gallery */
 function openSimilarGallery(idx, e) {
+  activeCategoryFilterState = null;
   if (e) {
     e.preventDefault();
     e.stopPropagation();
@@ -2790,7 +2934,7 @@ function appendGridChunk() {
       </div>
       <div class="card-bottom-price-strip">${priceBadgeHtml(item, true)}</div>
     `;
-    card.addEventListener('click', () => openProductInReels(item.id || item.product_id));
+    card.addEventListener('click', () => openProductInReels(item.id || item.product_id, gridSourceList));
     frag.appendChild(card);
   }
   container.appendChild(frag);
@@ -2808,6 +2952,7 @@ function buildSearchableProductBlob(p) {
 }
 
 async function executeSmartSearch(rawQuery, e) {
+  activeCategoryFilterState = null;
   if (e) triggerClickParticles(e, 'search');
   const q = String(rawQuery || '').trim().toLowerCase();
   if (!q) { handleHomeToggle(); return; }
@@ -2888,8 +3033,23 @@ async function executeSmartSearch(rawQuery, e) {
   appendGridChunk(); updateBottomNavActiveState();
 }
 
-function openProductInReels(pid) {
-  activeProductList = prioritizeTargetProductInFeed(globalMasterProductsList, pid);
+function openProductInReels(pid, contextCollection = null) {
+  const basePool = (Array.isArray(contextCollection) && contextCollection.length)
+    ? contextCollection
+    : globalMasterProductsList;
+
+  activeFeedContextList = (Array.isArray(contextCollection) && contextCollection.length)
+    ? [...contextCollection]
+    : null;
+
+  const target = basePool.find(p => matchProductByKey(p, pid)) || globalMasterProductsList.find(p => matchProductByKey(p, pid));
+  if (target) {
+    const targetBaseId = String(target.id || target.product_id || '').replace(/_v\d+$/, '');
+    const remainingInPool = basePool.filter(p => String(p.id || p.product_id || '').replace(/_v\d+$/, '') !== targetBaseId);
+    activeProductList = getReelMediaFeedList([target, ...remainingInPool]);
+  } else {
+    activeProductList = prioritizeTargetProductInFeed(basePool, pid);
+  }
   openReelsModal(0);
 }
 
@@ -3237,7 +3397,7 @@ function buildCategoriesGrid() {
         <button type="button" onclick="handleHomeToggle()" style="background:rgba(255,255,255,0.08);color:#fff;width:30px;height:30px;border-radius:50%;font-size:1.2rem;cursor:pointer;">×</button>
       </div>
       <div class="direct-cat-grid">
-        ${RETAIL_CATEGORIES.map(c => `<div class="direct-cat-card" onclick="selectRetailCategory('${escapeJsStr(c.key)}','${escapeJsStr(c.title)}')"><i class="${c.icon}"></i><span>${c.title}</span></div>`).join('')}
+        ${RETAIL_CATEGORIES.map(c => `<div class="direct-cat-card" onclick="selectRetailCategory('${escapeJsStr(c.key)}','${escapeJsStr(c.title)}', event)"><i class="${c.icon}"></i><span>${c.title}</span></div>`).join('')}
       </div>
     `;
     box.dataset.built = '1';
@@ -3257,16 +3417,51 @@ function toggleCategoryModal(e) {
   updateBottomNavActiveState();
 }
 
-function selectRetailCategory(key, label) {
+/* Category Click -> Opens Pinterest Masonry/Grid View First (2 columns on mobile, 3-5 columns on desktop) */
+function selectRetailCategory(key, label, e) {
+  if (e) {
+    e.stopPropagation();
+    triggerClickParticles(e, 'category');
+  }
   $('categoryTransparentOverlay').style.display = 'none';
-  const tokens = key.toLowerCase().split('-').filter(Boolean);
-  const matched = globalMasterProductsList.filter(p => {
-    const hay = `${p.category || ''} ${p.sub_category || ''} ${p.title || ''} ${p.description || ''} ${p.material || ''} ${p.tags || ''}`.toLowerCase();
-    return tokens.some(tok => hay.includes(tok));
-  });
-  activeProductList = getReelMediaFeedList(matched.length ? matched : globalMasterProductsList);
-  showSoftToast(label);
-  openReelsModal(0);
+
+  const matched = filterProductsByCategoryKey(key, label);
+  activeCategoryFilterState = { key, label };
+
+  prepareGalleryView();
+  const container = $('appContainer');
+  if (!container) return;
+
+  if (!matched.length) {
+    gridSourceList = [];
+    gridRenderedCount = 0;
+    gridRenderingActive = false;
+    container.innerHTML = `
+      <div class="search-section-header">
+        <span class="search-section-title">${label} (0)</span>
+      </div>
+      <div style="grid-column:1/-1;text-align:center;padding:42px 14px;display:flex;flex-direction:column;align-items:center;gap:12px;">
+        <i class="fa-solid fa-box-open" style="font-size:1.8rem;background:var(--gold);-webkit-background-clip:text;-webkit-text-fill-color:transparent;"></i>
+        <p style="font-size:0.78rem;color:var(--text-gray);font-weight:600;">No products found in ${label} yet.</p>
+        <button type="button" class="shimmer-back-home-btn" onclick="toggleCategoryModal(event)"><i class="fa-solid fa-list-check"></i><span>CHOOSE ANOTHER CATEGORY</span></button>
+      </div>
+    `;
+    updateBottomNavActiveState();
+    return;
+  }
+
+  container.innerHTML = `
+    <div class="search-section-header">
+      <span class="search-section-title">${label} (${matched.length})</span>
+    </div>
+  `;
+
+  gridSourceList = matched;
+  gridRenderedCount = 0;
+  gridRenderingActive = true;
+  appendGridChunk();
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  updateBottomNavActiveState();
 }
 
 function toggleInboxHub() {
@@ -3302,6 +3497,8 @@ function handleBottomBuy(e) {
 }
 
 function handleHomeToggle() {
+  activeCategoryFilterState = null;
+  activeFeedContextList = null;
   $('inboxHubOverlay').style.display = 'none'; $('cartDrawerOverlay').style.display = 'none'; $('categoryTransparentOverlay').style.display = 'none';
   closeBuyPreview(); closeSellerProfileModal(); closeSavedGalleryModal();
   $('appContainer')?.classList.remove('active-grid'); $('galleryFloatingBackBar')?.classList.remove('visible');
@@ -3333,9 +3530,10 @@ function updateBottomNavActiveState() {
   const cartOpen = $('cartDrawerOverlay')?.style.display === 'flex';
   const catOpen = $('categoryTransparentOverlay')?.style.display === 'flex';
   const gridOpen = $('appContainer')?.classList.contains('active-grid');
+  const isCategoryContext = catOpen || (gridOpen && Boolean(activeCategoryFilterState));
   $('bottomBuyBtn')?.classList.toggle('nav-active', buyOpen);
   $('bottomInboxBtn')?.classList.toggle('nav-active', inbOpen);
-  $('bottomCategoryBtn')?.classList.toggle('nav-active', catOpen);
+  $('bottomCategoryBtn')?.classList.toggle('nav-active', isCategoryContext);
   $('bottomHomeToggleBtn')?.classList.toggle('nav-active', !buyOpen && !inbOpen && !cartOpen && !catOpen && !gridOpen);
 }
 
@@ -3496,6 +3694,7 @@ async function loadRetailProducts(isManualRefresh = false, isSilentBackground = 
       globalMasterProductsList = items;
       hasFreshCache = savedAt > 0 && (Date.now() - savedAt) < CACHE_TTL_MS;
     }
+    activeFeedContextList = null;
     activeProductList = prioritizeTargetProductInFeed(globalMasterProductsList, targetProductKey);
     openReelsModal(0);
     if (hasFreshCache && (!targetProductKey || items.some(p => matchProductByKey(p, targetProductKey)))) return;
@@ -3520,7 +3719,7 @@ async function loadRetailProducts(isManualRefresh = false, isSilentBackground = 
       safeStorageSet(CACHE_KEY, { items: list, ts: Date.now() });
 
       if (isSilentBackground) {
-        if (list.length > prevCount || newFirstId !== prevFirstId) {
+        if (!activeFeedContextList && (list.length > prevCount || newFirstId !== prevFirstId)) {
           const newVids = getReelMediaFeedList(list.slice(0, Math.max(1, list.length - prevCount)));
           activeProductList.splice(currentReelIndex + 1, 0, ...newVids);
         }
@@ -3528,6 +3727,7 @@ async function loadRetailProducts(isManualRefresh = false, isSilentBackground = 
         return;
       }
 
+      activeFeedContextList = null;
       if (targetProductKey) {
         activeProductList = prioritizeTargetProductInFeed(list, targetProductKey);
       } else {
