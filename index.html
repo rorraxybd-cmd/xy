@@ -1365,38 +1365,43 @@ function getRetailPriceStrings(p) {
         ? JSON.parse(p.country_discounts_json)
         : p.country_discounts_json;
       if (cMap && typeof cMap === 'object') {
-        const specificDisc = parseFloat(cMap[code] ?? cMap[code.toUpperCase()]);
+        const specificDisc = parseFloat(cMap[code] ?? cMap[code.toUpperCase()] ?? cMap.bd ?? cMap.BD);
         if (!isNaN(specificDisc) && specificDisc >= 0) disc = specificDisc;
       }
     } catch (_) {}
   }
 
-  const adminCountryDisc = parseFloat(liveCountryDiscounts[code] ?? liveCountryDiscounts[code.toUpperCase()]);
+  const adminCountryDisc = parseFloat(liveCountryDiscounts[code] ?? liveCountryDiscounts[code.toUpperCase()] ?? liveCountryDiscounts.bd);
   if (!isNaN(adminCountryDisc) && adminCountryDisc > 0 && disc <= 0) {
     disc = adminCountryDisc;
   }
 
   disc = Math.max(0, Math.min(95, disc));
 
-  // মূল ইউএস ডলার প্রাইস থেকে ডিসকাউন্ট কেটে অটোমেটিক ফাইনাল প্রাইস হিসাব করা হচ্ছে
-  const finalUsd = disc > 0 ? Math.max(0, baseUsd * (1 - disc / 100)) : baseUsd;
+  // মূল ইন্টারন্যাশনাল ইউএস ডলার প্রাইস অপরিবর্তিত (mainUsd)
+  const mainUsd = baseUsd;
 
+  // ডিসকাউন্ট পার্সেন্টেজ মূল ইউএস ডলারে কেটে ডিসকাউন্টেড ডলার বের করা হচ্ছে
+  const discountedUsd = disc > 0 ? Math.max(0, mainUsd * (1 - disc / 100)) : mainUsd;
+
+  // ডিসকাউন্ট হওয়ার পর আসা ডলারকে BDT রেটে কনভার্ট করে বাংলা টাকা দেখানো হচ্ছে
   const bdRate = getEffectiveExchangeRate('bd');
-  const finalBdt = Math.round(finalUsd * bdRate);
+  const finalBdt = Math.round(discountedUsd * bdRate);
 
-  const localAmount = Math.round(finalUsd * meta.rate);
+  const localAmount = Math.round(discountedUsd * meta.rate);
 
   return {
-    baseUsd,
-    unitUsd: finalUsd,
+    baseUsd: mainUsd,
+    unitUsd: discountedUsd,
     unitBdt: finalBdt,
     localAmount,
     exchangeRate: meta.rate,
     currencySymbol: meta.symbol,
     countryCode: code,
     disc,
-    usdText: fmtUSD(finalUsd),
-    baseUsdText: fmtUSD(baseUsd),
+    usdText: fmtUSD(mainUsd),
+    discountedUsdText: fmtUSD(discountedUsd),
+    baseUsdText: fmtUSD(mainUsd),
     localText: `${meta.symbol}${localAmount.toLocaleString('en-US')}`,
     flag: meta.flag,
     shipColor: meta.shipColor,
@@ -3316,7 +3321,7 @@ function selectToCart(e) {
     return;
   }
   if (note) persistentCustomNote = note;
-  const { unitUsd, unitBdt, localAmount, currencySymbol, countryCode, exchangeRate, disc } = getRetailPriceStrings(prod);
+  const { baseUsd, unitUsd, unitBdt, localAmount, currencySymbol, countryCode, exchangeRate, disc } = getRetailPriceStrings(prod);
   const addQty = Math.max(1, parseInt(selectedRetailQty, 10) || 1);
   const cart = safeJsonParse(RETAIL_CART_KEY, []);
   const chosen = selectedVariantsList.length ? selectedVariantsList : [extractImages(prod)[0]];
@@ -3325,15 +3330,25 @@ function selectToCart(e) {
 
   chosen.forEach(imgUrl => {
     const found = cart.find(i => String(i.productId) === String(prod.id || prod.product_id) && i.img === imgUrl && (i.note || '') === note);
-    if (found) found.qty = (parseInt(found.qty, 10) || 0) + addQty;
-    else cart.push({
-      productId: String(prod.id || prod.product_id || '101'), sellerId: prod.seller_id || 'rorraxy-store', sku: getSku(prod),
-      affiliateRef: ref, affiliateId: ref, commissionRate: 7, platform: 'retail', freeShipping: true,
-      title: prod.title || 'Retail Item', price: `$${unitUsd.toFixed(2)}`, price_usd: unitUsd, price_bdt: unitBdt,
-      price_local: localAmount, local_symbol: currencySymbol, target_country: countryCode,
-      exchange_rate: exchangeRate, discount_rate: disc,
-      bdt_rate: bdRate, qty: addQty, img: imgUrl, note
-    });
+    if (found) {
+      found.qty = (parseInt(found.qty, 10) || 0) + addQty;
+      found.price = `$${unitUsd.toFixed(2)}`;
+      found.price_usd = unitUsd;
+      found.base_price_usd = baseUsd;
+      found.price_bdt = unitBdt;
+      found.price_local = localAmount;
+      found.discount_rate = disc;
+      found.bdt_rate = bdRate;
+    } else {
+      cart.push({
+        productId: String(prod.id || prod.product_id || '101'), sellerId: prod.seller_id || 'rorraxy-store', sku: getSku(prod),
+        affiliateRef: ref, affiliateId: ref, commissionRate: 7, platform: 'retail', freeShipping: true,
+        title: prod.title || 'Retail Item', price: `$${unitUsd.toFixed(2)}`, price_usd: unitUsd, base_price_usd: baseUsd,
+        price_bdt: unitBdt, price_local: localAmount, local_symbol: currencySymbol, target_country: countryCode,
+        exchange_rate: exchangeRate, discount_rate: disc,
+        bdt_rate: bdRate, qty: addQty, img: imgUrl, note
+      });
+    }
   });
 
   safeStorageSet(RETAIL_CART_KEY, cart);
