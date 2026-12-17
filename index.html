@@ -1378,11 +1378,31 @@ function getRetailPriceStrings(p) {
 
   disc = Math.max(0, Math.min(95, disc));
 
-  const finalUsd = disc > 0 ? +(baseUsd * (1 - disc / 100)).toFixed(2) : baseUsd;
-  const localAmount = Math.round(finalUsd * meta.rate);
+  // ইন্টারন্যাশনাল প্রাইস (USD) অপরিবর্তিত থাকবে
+  const finalUsd = baseUsd;
+
+  // বাংলাদেশি (BDT) ডিসকাউন্ট আলাদাভাবে হিসাব করা হচ্ছে
+  let bdDisc = parseFloat(liveCountryDiscounts['bd'] ?? liveCountryDiscounts['BD']) || disc;
+  if (p.country_discounts_json) {
+    try {
+      const cMap = typeof p.country_discounts_json === 'string'
+        ? JSON.parse(p.country_discounts_json)
+        : p.country_discounts_json;
+      if (cMap && typeof cMap === 'object') {
+        const specificBdDisc = parseFloat(cMap['bd'] ?? cMap['BD']);
+        if (!isNaN(specificBdDisc) && specificBdDisc >= 0) bdDisc = specificBdDisc;
+      }
+    } catch (_) {}
+  }
+  bdDisc = Math.max(0, Math.min(95, bdDisc));
 
   const bdRate = getEffectiveExchangeRate('bd');
-  const finalBdt = Math.round(finalUsd * bdRate);
+  const baseBdt = Math.round(baseUsd * bdRate);
+  const finalBdt = bdDisc > 0 ? Math.round(baseBdt * (1 - bdDisc / 100)) : baseBdt;
+
+  const localAmount = code === 'bd'
+    ? finalBdt
+    : Math.round((disc > 0 ? baseUsd * (1 - disc / 100) : baseUsd) * meta.rate);
 
   return {
     baseUsd,
@@ -1392,7 +1412,7 @@ function getRetailPriceStrings(p) {
     exchangeRate: meta.rate,
     currencySymbol: meta.symbol,
     countryCode: code,
-    disc,
+    disc: bdDisc,
     usdText: fmtUSD(finalUsd),
     baseUsdText: fmtUSD(baseUsd),
     localText: `${meta.symbol}${localAmount.toLocaleString('en-US')}`,
@@ -1403,21 +1423,19 @@ function getRetailPriceStrings(p) {
 }
 
 function priceBadgeHtml(p, compact = false) {
-  const { usdText, baseUsdText, localText, disc, flag, shipColor, shippingText } = getRetailPriceStrings(p);
-  const usdCls = compact ? 'price-usd' : 'price-usd-big';
-  const localCls = compact ? 'price-local-compact' : 'price-local-sub';
-
-  const bottomLineHtml = (!compact && disc > 0)
-    ? `<div class="price-sub-line"><span class="${localCls}">${localText}</span><span class="price-usd-strike">${baseUsdText}</span></div>`
-    : `<span class="${localCls}">${localText}</span>`;
-
-  const discHtml = disc > 0
-    ? `<span class="price-disc-tag"><span class="disc-flag-emoji">${flag}</span>${disc}% OFF</span>`
-    : `<span class="price-disc-tag"><span class="disc-flag-emoji">${flag}</span>OFFER</span>`;
+  const { usdText, unitBdt, shipColor, shippingText } = getRetailPriceStrings(p);
+  const bdtText = `৳${unitBdt.toLocaleString('en-US')}`;
+  const mainCls = compact ? 'price-usd' : 'price-usd-big';
+  const subCls = compact ? 'price-local-compact' : 'price-local-sub';
 
   return `
-    <div class="price-stack-left"><span class="${usdCls}">${usdText}</span>${bottomLineHtml}</div>
-    <div class="price-stack-right">${discHtml}<span class="price-ship-tag" style="color:${shipColor};text-shadow:0 1px 3px rgba(0,0,0,0.98), 0 0 8px ${shipColor}55;">${shippingText}</span></div>
+    <div class="price-stack-left" style="justify-content:center;">
+      <span class="${mainCls}" style="font-size:${compact ? '0.88rem' : '1.12rem'};line-height:1;">${usdText}</span>
+    </div>
+    <div class="price-stack-right" style="align-items:flex-end;gap:2px;">
+      <span class="${subCls}" style="display:inline-flex;align-items:center;gap:4px;line-height:1.1;"><span class="disc-flag-emoji" style="font-size:${compact ? '0.72rem' : '0.84rem'};">🇧🇩</span>${bdtText}</span>
+      <span class="price-ship-tag" style="color:${shipColor};text-shadow:0 1px 3px rgba(0,0,0,0.98), 0 0 8px ${shipColor}55;line-height:1.1;">${shippingText}</span>
+    </div>
   `;
 }
 
