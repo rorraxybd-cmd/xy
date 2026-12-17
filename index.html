@@ -1020,6 +1020,9 @@ header.app-header {
 const FALLBACK_LOGO = 'https://pub-508ef1e45bab487aadde85a1dba202c4.r2.dev/rorraxyfree/rorraxy.png';
 const DEMO_VIDEO = 'https://pub-508ef1e45bab487aadde85a1dba202c4.r2.dev/rorraxyfree/sample.mp4';
 const DIRECT_CUSTOMIZE_CHAT_URL = 'https://chat.rorraxy.com';
+const OFFICIAL_BRAND_NAME = 'RORRAXY';
+const OFFICIAL_BRAND_ID = 'rorraxy';
+const OFFICIAL_BRAND_DESC = 'Hand-picked, high-quality, and luxury products by RORRAXY.';
 const CACHE_KEY = 'rorraxy_retail_feed_cache';
 const RETAIL_CART_KEY = 'rorraxy_cart';
 const RETAIL_SAVED_KEY = 'rorraxy_saved_items';
@@ -1757,14 +1760,18 @@ function getSku(p) { return String((p && (p.sku || p.product_code)) || '').trim(
 function fmtUSD(v) { return `$${(parseFloat(v) || 0).toFixed(2)}`; }
 
 function getCleanSellerName(info, prod) {
-  let raw = (info && (info.brand_name || info.business_name || info.shop_name || info.full_name))
-    || (prod && (prod.brand_name || prod.business_name || prod.shop_name || prod.seller_name)) || '';
-  raw = String(raw).replace(/<[^>]*>/g, '').trim();
-  if (!raw) {
-    const sid = String((info && info.seller_id) || (prod && prod.seller_id) || 'RORRAXY STUDIO');
-    raw = sid.replace(/[-_]+/g, ' ').replace(/\d+/g, '').trim() || 'RORRAXY STUDIO';
-  }
-  return raw.toUpperCase();
+  const isAdminItem = Boolean(
+    prod?.is_admin ||
+    prod?.uploaded_by_admin ||
+    String(prod?.source || prod?.upload_source || '').toLowerCase() === 'admin' ||
+    String(prod?.seller_id || '').trim().toLowerCase() === OFFICIAL_BRAND_ID
+  );
+  if (isAdminItem) return OFFICIAL_BRAND_NAME;
+
+  const raw = (info && (info.brand_name || info.business_name || info.shop_name)) ||
+    (prod && (prod.brand_name || prod.business_name || prod.shop_name || prod.seller_name || prod.seller_id)) ||
+    OFFICIAL_BRAND_NAME;
+  return String(raw).trim().toUpperCase() || OFFICIAL_BRAND_NAME;
 }
 
 function getSellerInitial(nameOrId, fallback = 'R') {
@@ -1773,8 +1780,16 @@ function getSellerInitial(nameOrId, fallback = 'R') {
 }
 
 function getValidLogoUrl(info, prod) {
+  const isAdminItem = Boolean(
+    prod?.is_admin ||
+    prod?.uploaded_by_admin ||
+    String(prod?.source || prod?.upload_source || '').toLowerCase() === 'admin' ||
+    String(prod?.seller_id || '').trim().toLowerCase() === OFFICIAL_BRAND_ID
+  );
+  if (isAdminItem) return FALLBACK_LOGO;
+
   const url = (info && (info.logo_url || info.avatar_url)) || (prod && (prod.seller_logo || prod.logo_url)) || '';
-  return /^https?:\/\//i.test(String(url).trim()) ? String(url).trim() : '';
+  return /^https?:\/\//i.test(String(url).trim()) ? String(url).trim() : FALLBACK_LOGO;
 }
 
 function formatVideoTime(sec) {
@@ -2230,41 +2245,74 @@ function triggerClickParticles(e, mode = 'subscribe') {
 }
 
 async function fetchSellerInfo(sellerId) {
-  const sid = String(sellerId || 'rorraxy-store').trim();
-  if (sellerProfileCache[sid]) return sellerProfileCache[sid];
-  const cacheMap = safeJsonParse('rorraxy_seller_cache_v1', {});
-  if (cacheMap[sid] && (Date.now() - (cacheMap[sid]._ts || 0) < 1800000)) {
-    return sellerProfileCache[sid] = cacheMap[sid].data;
+  const rawSid = String(sellerId || OFFICIAL_BRAND_ID).trim() || OFFICIAL_BRAND_ID;
+  const cleanSid = rawSid.toLowerCase();
+  if (sellerProfileCache[cleanSid]) return sellerProfileCache[cleanSid];
+
+  if (cleanSid === OFFICIAL_BRAND_ID) {
+    return sellerProfileCache[cleanSid] = {
+      seller_id: OFFICIAL_BRAND_ID,
+      brand_name: OFFICIAL_BRAND_NAME,
+      business_desc: OFFICIAL_BRAND_DESC,
+      logo_url: FALLBACK_LOGO
+    };
   }
+
+  const matchedProd = globalMasterProductsList.find(p => String(p.seller_id || '').trim().toLowerCase() === cleanSid);
+  const fallbackName = String(matchedProd?.brand_name || matchedProd?.business_name || matchedProd?.shop_name || matchedProd?.seller_name || rawSid).trim();
+
   try {
-    const res = await fetch(`/api/seller?seller_id=${encodeURIComponent(sid)}`);
+    const res = await fetch(`/api/seller/profile?seller_id=${encodeURIComponent(rawSid)}`);
     if (res.ok) {
       const json = await res.json();
-      const row = Array.isArray(json.data) ? json.data[0] : json.data;
-      if (row) {
-        sellerProfileCache[sid] = row;
-        cacheMap[sid] = { data: row, _ts: Date.now() };
-        safeStorageSet('rorraxy_seller_cache_v1', cacheMap);
-        return row;
+      const data = json?.data || json;
+      if (data && (data.brand_name || data.business_name || data.shop_name)) {
+        return sellerProfileCache[cleanSid] = {
+          seller_id: rawSid,
+          brand_name: String(data.brand_name || data.business_name || data.shop_name).trim(),
+          business_desc: String(data.business_desc || data.description || `Official collection by ${fallbackName}.`).trim(),
+          logo_url: getValidLogoUrl(data, matchedProd)
+        };
       }
     }
-  } catch (e) {}
-  return { seller_id: sid, brand_name: sid.replace(/[-_]+/g, ' ').replace(/\d+/g, '').trim().toUpperCase() || 'RORRAXY STUDIO', business_desc: 'Hand-picked, high-quality, and luxury products.' };
+  } catch (_) {}
+
+  return sellerProfileCache[cleanSid] = {
+    seller_id: rawSid,
+    brand_name: fallbackName,
+    business_desc: String(matchedProd?.business_desc || `Official collection by ${fallbackName}.`).trim(),
+    logo_url: getValidLogoUrl(null, matchedProd)
+  };
 }
 
 async function syncRightSellerAvatar(prod) {
   if (!prod) return;
-  const sid = prod.seller_id || 'rorraxy-store';
-  const info = await fetchSellerInfo(sid);
+  const isAdminItem = Boolean(
+    prod?.is_admin ||
+    prod?.uploaded_by_admin ||
+    String(prod?.source || prod?.upload_source || '').toLowerCase() === 'admin' ||
+    String(prod?.seller_id || '').trim().toLowerCase() === OFFICIAL_BRAND_ID
+  );
+  const targetSid = isAdminItem ? OFFICIAL_BRAND_ID : (prod.seller_id || OFFICIAL_BRAND_ID);
+  const info = await fetchSellerInfo(targetSid);
   const name = getCleanSellerName(info, prod);
   const letter = getSellerInitial(name, 'R');
   const logo = getValidLogoUrl(info, prod);
   const subs = safeJsonParse('rorraxy_subs', []);
-  const isSub = Array.isArray(subs) && subs.includes(sid);
+  const sidKey = String(targetSid).trim().toLowerCase();
+  const isSub = Array.isArray(subs) && subs.some(s => String(s).trim().toLowerCase() === sidKey);
 
   document.querySelectorAll('.reel-card').forEach(card => {
     const cProd = activeProductList[Number(card.dataset.index)];
-    if (cProd && (cProd.seller_id || 'rorraxy-store') === sid) {
+    if (!cProd) return;
+    const cIsAdmin = Boolean(
+      cProd?.is_admin ||
+      cProd?.uploaded_by_admin ||
+      String(cProd?.source || cProd?.upload_source || '').toLowerCase() === 'admin' ||
+      String(cProd?.seller_id || '').trim().toLowerCase() === OFFICIAL_BRAND_ID
+    );
+    const cSid = (cIsAdmin ? OFFICIAL_BRAND_ID : (cProd.seller_id || OFFICIAL_BRAND_ID)).toString().trim().toLowerCase();
+    if (cSid === sidKey) {
       const miniName = card.querySelector('.reel-seller-mini-name');
       const miniAvatar = card.querySelector('.reel-seller-mini-avatar');
       const miniBar = card.querySelector('.reel-seller-subscribe-bar');
@@ -2598,14 +2646,20 @@ function subscribeFromBottomBar(e, idx) {
   if (e) e.stopPropagation();
   const prod = activeProductList[idx] || activeProductList[currentReelIndex] || globalMasterProductsList[0];
   if (!prod) return;
-  const sid = prod.seller_id || 'rorraxy-store';
+  const isAdminItem = Boolean(
+    prod?.is_admin ||
+    prod?.uploaded_by_admin ||
+    String(prod?.source || prod?.upload_source || '').toLowerCase() === 'admin' ||
+    String(prod?.seller_id || '').trim().toLowerCase() === OFFICIAL_BRAND_ID
+  );
+  const sid = isAdminItem ? OFFICIAL_BRAND_ID : (prod.seller_id || OFFICIAL_BRAND_ID);
   const subKey = localStorage.getItem('rorraxy_user_email') || localStorage.getItem('rorraxy_verified_phone') || 'guest_user';
   const subs = safeJsonParse('rorraxy_subs', []);
   if (!subs.includes(sid)) {
     subs.push(sid);
     safeStorageSet('rorraxy_subs', subs);
     triggerClickParticles(e, 'subscribe');
-    showSoftToast('Subscribed!');
+    showSoftToast(`Subscribed to ${getCleanSellerName(sellerProfileCache[String(sid).toLowerCase()], prod)}!`);
     syncSubscriptionUiForSeller(sid, true);
     fetch('/api/seller/subscribe', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -2615,15 +2669,28 @@ function subscribeFromBottomBar(e, idx) {
 }
 
 async function openSellerProfileById(sid, fallbackProd = null) {
-  const cleanSid = String(sid || 'rorraxy-store').trim();
+  const rawSid = String(sid || fallbackProd?.seller_id || OFFICIAL_BRAND_ID).trim() || OFFICIAL_BRAND_ID;
+  const isAdminItem = Boolean(
+    fallbackProd?.is_admin ||
+    fallbackProd?.uploaded_by_admin ||
+    String(fallbackProd?.source || fallbackProd?.upload_source || '').toLowerCase() === 'admin' ||
+    rawSid.toLowerCase() === OFFICIAL_BRAND_ID
+  );
+  const cleanSid = isAdminItem ? OFFICIAL_BRAND_ID : rawSid;
   const info = await fetchSellerInfo(cleanSid);
-  const sellerItems = globalMasterProductsList.filter(p => (p.seller_id || 'rorraxy-store') === cleanSid).slice(0, 60);
-  const refProd = fallbackProd || sellerItems[0] || globalMasterProductsList[0];
+  const sellerItems = cleanSid.toLowerCase() === OFFICIAL_BRAND_ID
+    ? globalMasterProductsList.filter(p => {
+        const pIsAdmin = Boolean(p?.is_admin || p?.uploaded_by_admin || String(p?.source || p?.upload_source || '').toLowerCase() === 'admin' || String(p?.seller_id || '').trim().toLowerCase() === OFFICIAL_BRAND_ID);
+        return pIsAdmin;
+      })
+    : globalMasterProductsList.filter(p => String(p.seller_id || '').trim().toLowerCase() === cleanSid.toLowerCase());
+  const displayItems = sellerItems.length ? sellerItems.slice(0, 60) : globalMasterProductsList.slice(0, 60);
+  const refProd = fallbackProd || displayItems[0] || globalMasterProductsList[0];
   const name = getCleanSellerName(info, refProd);
   const letter = getSellerInitial(name, 'R');
   const logo = getValidLogoUrl(info, refProd);
   const subs = safeJsonParse('rorraxy_subs', []);
-  const isSub = Array.isArray(subs) && subs.includes(cleanSid);
+  const isSub = Array.isArray(subs) && subs.some(s => String(s).trim().toLowerCase() === cleanSid.toLowerCase());
   const safeSid = escapeJsStr(cleanSid);
 
   const avatarHtml = logo
@@ -2639,11 +2706,11 @@ async function openSellerProfileById(sid, fallbackProd = null) {
       ${avatarHtml}
       <div class="profile-brand-row">
         <span class="profile-brand-title">${name}</span>
-        <button type="button" class="seller-home-shimmer-btn" onclick="openSellerPanelDirect('${safeSid}')" title="Seller Portal">
+        <button type="button" class="seller-home-shimmer-btn" onclick="openSellerPanelDirect('${safeSid}')" title="Brand Portal">
           <i class="fa-solid fa-house"></i>
         </button>
       </div>
-      <p style="font-size:0.74rem;color:var(--text-gray);line-height:1.4;max-width:340px;">${info.business_desc || 'Hand-picked, high-quality, and luxury products.'}</p>
+      <p style="font-size:0.74rem;color:var(--text-gray);line-height:1.4;max-width:340px;">${info.business_desc || OFFICIAL_BRAND_DESC}</p>
       ${subscribeActionHtml}
     </div>
     <div id="sellerViewTabs" class="seller-text-tabs-row">
@@ -2968,8 +3035,7 @@ async function executeSmartSearch(rawQuery, e) {
 
   const tokens = q.split(/\s+/).filter(Boolean);
   const subs = safeJsonParse('rorraxy_subs', []);
-  const uniqueSids = [...new Set(globalMasterProductsList.map(p => String(p.seller_id || 'rorraxy-store').trim()).filter(Boolean))];
-  await Promise.all(uniqueSids.slice(0, 25).map(sid => fetchSellerInfo(sid)));
+  await fetchSellerInfo(OFFICIAL_BRAND_ID);
 
   const scoredProducts = globalMasterProductsList.map(p => {
     const blob = buildSearchableProductBlob(p);
@@ -2984,51 +3050,36 @@ async function executeSmartSearch(rawQuery, e) {
   }).filter(x => x.score > 0).sort((a, b) => b.score - a.score);
 
   const matchedProducts = scoredProducts.map(x => x.item);
-  const sellerScores = {};
-  uniqueSids.forEach(sid => {
-    const info = sellerProfileCache[sid] || {};
-    const repProd = globalMasterProductsList.find(p => String(p.seller_id || 'rorraxy-store').trim() === sid);
-    const sBlob = `${getCleanSellerName(info, repProd).toLowerCase()} ${sid.toLowerCase()} ${String(info.business_desc || '').toLowerCase()}`;
-    let sScore = sBlob.includes(q) ? 15 : 0;
-    tokens.forEach(tok => { if (sBlob.includes(tok)) sScore += 6; });
-    if (subs.includes(sid) && sScore > 0) sScore += 4;
-    if (sScore > 0) sellerScores[sid] = sScore;
-  });
-  matchedProducts.forEach(p => { const sid = String(p.seller_id || 'rorraxy-store').trim(); sellerScores[sid] = (sellerScores[sid] || 0) + 3; });
+  const brandMatches = OFFICIAL_BRAND_NAME.toLowerCase().includes(q) || tokens.some(tok => OFFICIAL_BRAND_NAME.toLowerCase().includes(tok));
 
-  const rankedSellers = Object.entries(sellerScores).sort((a, b) => b[1] - a[1]).map(([sid]) => sid).slice(0, 15);
   prepareGalleryView();
   const container = $('appContainer');
   if (!container) return;
   container.innerHTML = '';
   gridRenderingActive = false;
 
-  if (rankedSellers.length) {
+  if (brandMatches || matchedProducts.length) {
     const profileHeader = document.createElement('div');
     profileHeader.className = 'search-section-header';
-    profileHeader.innerHTML = `<span class="search-section-title">SELLERS & RELATED PROFILES (${rankedSellers.length})</span>`;
+    profileHeader.innerHTML = `<span class="search-section-title">BRAND PROFILE (1)</span>`;
     container.appendChild(profileHeader);
 
     const strip = document.createElement('div');
     strip.className = 'search-profiles-strip';
-    rankedSellers.forEach(sid => {
-      const info = sellerProfileCache[sid] || {};
-      const repProd = globalMasterProductsList.find(p => String(p.seller_id || 'rorraxy-store').trim() === sid);
-      const name = getCleanSellerName(info, repProd);
-      const letter = getSellerInitial(name, 'R');
-      const logo = getValidLogoUrl(info, repProd);
-      const isSub = subs.includes(sid);
+    const info = sellerProfileCache[OFFICIAL_BRAND_ID] || {};
+    const repProd = matchedProducts[0] || globalMasterProductsList[0];
+    const logo = getValidLogoUrl(info, repProd);
+    const isSub = subs.includes(OFFICIAL_BRAND_ID);
 
-      const pCard = document.createElement('div');
-      pCard.className = 'search-profile-card';
-      pCard.innerHTML = `
-        <div class="search-profile-avatar"><div class="search-profile-avatar-inner">${logo ? `<img src="${logo}" onerror="this.parentElement.innerHTML='<span>${letter}</span>'">` : `<span>${letter}</span>`}</div></div>
-        <div class="search-profile-name">${name}</div>
-        <div class="search-profile-tag">${isSub ? 'SUBSCRIBED' : 'VIEW PROFILE'}</div>
-      `;
-      pCard.addEventListener('click', () => openSellerProfileById(sid, repProd));
-      strip.appendChild(pCard);
-    });
+    const pCard = document.createElement('div');
+    pCard.className = 'search-profile-card';
+    pCard.innerHTML = `
+      <div class="search-profile-avatar"><div class="search-profile-avatar-inner">${logo ? `<img src="${logo}" onerror="this.parentElement.innerHTML='<span>R</span>'">` : `<span>R</span>`}</div></div>
+      <div class="search-profile-name">${OFFICIAL_BRAND_NAME}</div>
+      <div class="search-profile-tag">${isSub ? 'SUBSCRIBED' : 'VIEW BRAND'}</div>
+    `;
+    pCard.addEventListener('click', () => openSellerProfileById(OFFICIAL_BRAND_ID, repProd));
+    strip.appendChild(pCard);
     container.appendChild(strip);
   }
 
