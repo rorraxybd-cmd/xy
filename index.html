@@ -1777,31 +1777,22 @@ function isAdminUploadedItem(prod) {
 
 function getEffectiveSellerId(prod) {
   if (isAdminUploadedItem(prod)) return OFFICIAL_BRAND_ID;
-  const rawSid = String((prod && (prod.seller_id || prod.brand_name || prod.business_name || prod.shop_name)) || '').trim();
-  return rawSid || OFFICIAL_BRAND_ID;
+  const rawBrandOrStore = String(
+    (prod && (prod.brand_name || prod.business_name || prod.shop_name || prod.store_name || prod.seller_id)) || ''
+  ).trim();
+  return rawBrandOrStore || OFFICIAL_BRAND_ID;
 }
 
 function getCleanSellerName(info, prod) {
   if (isAdminUploadedItem(prod)) return OFFICIAL_BRAND_NAME.toLowerCase();
 
-  // শুধুমাত্র ব্র্যান্ড নেম / বিজনেস নেম / শপ নেম নেওয়া হবে; seller_id কখনোই নাম হিসেবে দেখানো হবে না
+  // শুধুমাত্র সেলারের দেওয়া ব্র্যান্ড / বিজনেস / স্টোর নেম নেওয়া হবে; seller_id কখনোই দেখানো হবে না
   const rawBrand =
-    (info && (info.brand_name || info.business_name || info.shop_name)) ||
-    (prod && (prod.brand_name || prod.business_name || prod.shop_name)) ||
+    (info && (info.brand_name || info.business_name || info.shop_name || info.store_name)) ||
+    (prod && (prod.brand_name || prod.business_name || prod.shop_name || prod.store_name)) ||
     '';
 
-  let cleaned = String(rawBrand).trim();
-
-  // যদি ব্র্যান্ড নেম না থাকে, তাহলে seller_name-এ কোনো ID/slug থাকলে তা বাদ দিয়ে পরিষ্কার নাম নেওয়া হবে
-  if (!cleaned && prod && prod.seller_name) {
-    const candidate = String(prod.seller_name).trim();
-    const looksLikeId =
-      /^[a-z0-9_-]+-[a-z0-9_-]+$/i.test(candidate) ||
-      /^[a-z]+_[a-z0-9_]+$/i.test(candidate) ||
-      /^[a-f0-9]{8,}$/i.test(candidate);
-    if (!looksLikeId) cleaned = candidate;
-  }
-
+  const cleaned = String(rawBrand).trim();
   if (!cleaned || cleaned.toLowerCase() === 'admin' || cleaned.toLowerCase() === 'rorraxy') {
     return OFFICIAL_BRAND_NAME.toLowerCase();
   }
@@ -2274,14 +2265,16 @@ function triggerClickParticles(e, mode = 'subscribe') {
 }
 
 async function fetchSellerInfo(sellerId, fallbackProd = null) {
-  const rawSid = String(sellerId || (fallbackProd && getEffectiveSellerId(fallbackProd)) || OFFICIAL_BRAND_ID).trim() || OFFICIAL_BRAND_ID;
-  const isAdminSid = rawSid.toLowerCase() === OFFICIAL_BRAND_ID || rawSid.toLowerCase() === 'admin' || isAdminUploadedItem(fallbackProd);
-  const cleanSid = isAdminSid ? OFFICIAL_BRAND_ID : rawSid.toLowerCase();
+  const matchedProd = fallbackProd || globalMasterProductsList.find(p => {
+    if (isAdminUploadedItem(p)) return false;
+    const key = String(sellerId || '').trim().toLowerCase();
+    const pBrand = String(p.brand_name || p.business_name || p.shop_name || p.store_name || '').trim().toLowerCase();
+    const pSid = String(p.seller_id || '').trim().toLowerCase();
+    return Boolean(key && (pBrand === key || pSid === key));
+  });
 
-  if (sellerProfileCache[cleanSid]) return sellerProfileCache[cleanSid];
-
-  if (cleanSid === OFFICIAL_BRAND_ID) {
-    return sellerProfileCache[cleanSid] = {
+  if (isAdminUploadedItem(matchedProd) || String(sellerId || '').trim().toLowerCase() === OFFICIAL_BRAND_ID || String(sellerId || '').trim().toLowerCase() === 'admin') {
+    return sellerProfileCache[OFFICIAL_BRAND_ID] = {
       seller_id: OFFICIAL_BRAND_ID,
       brand_name: OFFICIAL_BRAND_NAME,
       business_desc: OFFICIAL_BRAND_DESC,
@@ -2289,50 +2282,57 @@ async function fetchSellerInfo(sellerId, fallbackProd = null) {
     };
   }
 
-  const matchedProd = fallbackProd || globalMasterProductsList.find(p => !isAdminUploadedItem(p) && String(p.seller_id || '').trim().toLowerCase() === cleanSid);
-  const fallbackName = String(matchedProd?.brand_name || matchedProd?.business_name || matchedProd?.shop_name || matchedProd?.seller_name || rawSid).trim();
+  const brandName = String(
+    (matchedProd && (matchedProd.brand_name || matchedProd.business_name || matchedProd.shop_name || matchedProd.store_name)) ||
+    sellerId ||
+    OFFICIAL_BRAND_NAME
+  ).trim();
+  const cacheKey = brandName.toLowerCase();
+  if (sellerProfileCache[cacheKey]) return sellerProfileCache[cacheKey];
+
+  const internalSid = String((matchedProd && matchedProd.seller_id) || sellerId || '').trim();
 
   try {
-    const res = await fetch(`/api/seller/profile?seller_id=${encodeURIComponent(rawSid)}`);
-    if (res.ok) {
-      const json = await res.json();
-      const data = json?.data || json;
-      if (data && (data.brand_name || data.business_name || data.shop_name)) {
-        const resolvedName = String(data.brand_name || data.business_name || data.shop_name).trim();
-        return sellerProfileCache[cleanSid] = {
-          seller_id: rawSid,
-          brand_name: resolvedName,
-          business_desc: String(data.business_desc || data.description || `Official collection by ${resolvedName}.`).trim(),
+    if (internalSid) {
+      const res = await fetch(`/api/seller/profile?seller_id=${encodeURIComponent(internalSid)}`);
+      if (res.ok) {
+        const json = await res.json();
+        const data = json?.data || json;
+        const resolvedBrand = String((data && (data.brand_name || data.business_name || data.shop_name || data.store_name)) || brandName).trim();
+        return sellerProfileCache[cacheKey] = {
+          seller_id: internalSid || resolvedBrand,
+          brand_name: resolvedBrand,
+          business_desc: String(data?.business_desc || data?.description || `Official collection by ${resolvedBrand}.`).trim(),
           logo_url: getValidLogoUrl(data, matchedProd)
         };
       }
     }
   } catch (_) {}
 
-  return sellerProfileCache[cleanSid] = {
-    seller_id: rawSid,
-    brand_name: fallbackName,
-    business_desc: String(matchedProd?.business_desc || `Official collection by ${fallbackName}.`).trim(),
+  return sellerProfileCache[cacheKey] = {
+    seller_id: internalSid || brandName,
+    brand_name: brandName,
+    business_desc: String(matchedProd?.business_desc || `Official collection by ${brandName}.`).trim(),
     logo_url: getValidLogoUrl(null, matchedProd)
   };
 }
 
 async function syncRightSellerAvatar(prod) {
   if (!prod) return;
-  const targetSid = getEffectiveSellerId(prod);
-  const info = await fetchSellerInfo(targetSid, prod);
+  const info = await fetchSellerInfo(getEffectiveSellerId(prod), prod);
   const name = getCleanSellerName(info, prod);
   const letter = getSellerInitial(name, 'R');
   const logo = getValidLogoUrl(info, prod);
   const subs = safeJsonParse('rorraxy_subs', []);
-  const sidKey = String(targetSid).trim().toLowerCase();
-  const isSub = Array.isArray(subs) && subs.some(s => String(s).trim().toLowerCase() === sidKey);
+  const nameKey = name.trim().toLowerCase();
+  const isSub = Array.isArray(subs) && subs.some(s => String(s).trim().toLowerCase() === nameKey);
 
   document.querySelectorAll('.reel-card').forEach(card => {
     const cProd = activeProductList[Number(card.dataset.index)];
     if (!cProd) return;
-    const cSid = getEffectiveSellerId(cProd).toString().trim().toLowerCase();
-    if (cSid === sidKey) {
+    const cInfo = sellerProfileCache[getCleanSellerName(null, cProd).toLowerCase()];
+    const cName = getCleanSellerName(cInfo, cProd).trim().toLowerCase();
+    if (cName === nameKey) {
       const miniName = card.querySelector('.reel-seller-mini-name');
       const miniAvatar = card.querySelector('.reel-seller-mini-avatar');
       const miniBar = card.querySelector('.reel-seller-subscribe-bar');
@@ -2667,31 +2667,37 @@ function subscribeFromBottomBar(e, idx) {
   if (e) e.stopPropagation();
   const prod = activeProductList[idx] || activeProductList[currentReelIndex] || globalMasterProductsList[0];
   if (!prod) return;
-  const sid = getEffectiveSellerId(prod);
+  const brandLabel = getCleanSellerName(sellerProfileCache[getCleanSellerName(null, prod).toLowerCase()], prod);
+  const sid = isAdminUploadedItem(prod) ? OFFICIAL_BRAND_ID : (prod.seller_id || brandLabel);
   const subKey = localStorage.getItem('rorraxy_user_email') || localStorage.getItem('rorraxy_verified_phone') || 'guest_user';
   const subs = safeJsonParse('rorraxy_subs', []);
-  if (!subs.includes(sid)) {
-    subs.push(sid);
+  if (!subs.includes(brandLabel)) {
+    subs.push(brandLabel);
     safeStorageSet('rorraxy_subs', subs);
     triggerClickParticles(e, 'subscribe');
-    showSoftToast(`Subscribed to ${getCleanSellerName(sellerProfileCache[String(sid).toLowerCase()], prod)}!`);
-    syncSubscriptionUiForSeller(sid, true);
+    showSoftToast(`Subscribed to ${brandLabel}!`);
+    syncSubscriptionUiForSeller(brandLabel, true);
     fetch('/api/seller/subscribe', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ seller_id: sid, subscriber_key: subKey, action: 'subscribe' })
+      body: JSON.stringify({ seller_id: sid, brand_name: brandLabel, subscriber_key: subKey, action: 'subscribe' })
     }).catch(() => {});
   }
 }
 
 async function openSellerProfileById(sid, fallbackProd = null) {
-  const rawSid = String(sid || (fallbackProd && getEffectiveSellerId(fallbackProd)) || OFFICIAL_BRAND_ID).trim() || OFFICIAL_BRAND_ID;
-  const isAdminBrand = rawSid.toLowerCase() === OFFICIAL_BRAND_ID || rawSid.toLowerCase() === 'admin' || isAdminUploadedItem(fallbackProd);
-  const cleanSid = isAdminBrand ? OFFICIAL_BRAND_ID : rawSid;
-  const info = await fetchSellerInfo(cleanSid, fallbackProd);
+  const isAdminBrand = String(sid || '').trim().toLowerCase() === OFFICIAL_BRAND_ID || String(sid || '').trim().toLowerCase() === 'admin' || isAdminUploadedItem(fallbackProd);
+  const info = await fetchSellerInfo(sid, fallbackProd);
 
   const sellerItems = isAdminBrand
     ? globalMasterProductsList.filter(p => isAdminUploadedItem(p))
-    : globalMasterProductsList.filter(p => !isAdminUploadedItem(p) && String(p.seller_id || '').trim().toLowerCase() === cleanSid.toLowerCase());
+    : globalMasterProductsList.filter(p => {
+        if (isAdminUploadedItem(p)) return false;
+        const pBrand = getCleanSellerName(null, p).toLowerCase();
+        const targetBrand = getCleanSellerName(info, fallbackProd).toLowerCase();
+        const pSid = String(p.seller_id || '').trim().toLowerCase();
+        const targetSid = String(sid || info.seller_id || '').trim().toLowerCase();
+        return (targetBrand && pBrand === targetBrand) || (targetSid && pSid === targetSid);
+      });
 
   const displayItems = sellerItems.length ? sellerItems.slice(0, 60) : (isAdminBrand ? globalMasterProductsList.slice(0, 60) : []);
   const refProd = fallbackProd || displayItems[0] || globalMasterProductsList[0];
@@ -2699,8 +2705,8 @@ async function openSellerProfileById(sid, fallbackProd = null) {
   const letter = getSellerInitial(name, 'R');
   const logo = getValidLogoUrl(info, refProd);
   const subs = safeJsonParse('rorraxy_subs', []);
-  const isSub = Array.isArray(subs) && subs.some(s => String(s).trim().toLowerCase() === cleanSid.toLowerCase());
-  const safeSid = escapeJsStr(cleanSid);
+  const isSub = Array.isArray(subs) && subs.some(s => String(s).trim().toLowerCase() === name.toLowerCase());
+  const safeBrandArg = escapeJsStr(name);
   const profileDesc = info.business_desc || (isAdminBrand ? OFFICIAL_BRAND_DESC : `Official collection by ${name}.`);
 
   const avatarHtml = logo
@@ -2708,7 +2714,7 @@ async function openSellerProfileById(sid, fallbackProd = null) {
     : `<div class="profile-avatar-ring"><div class="profile-avatar-inner"><span>${letter}</span></div></div>`;
 
   const subscribeActionHtml = !isSub
-    ? `<button type="button" class="sub-btn" onclick="subscribeFromProfile(event,'${safeSid}')"><i class="fa-solid fa-plus"></i> SUBSCRIBE</button>`
+    ? `<button type="button" class="sub-btn" onclick="subscribeFromProfile(event,'${safeBrandArg}')"><i class="fa-solid fa-plus"></i> SUBSCRIBE</button>`
     : '';
 
   $('sellerProfileModalContent').innerHTML = `
@@ -2716,7 +2722,7 @@ async function openSellerProfileById(sid, fallbackProd = null) {
       ${avatarHtml}
       <div class="profile-brand-row">
         <span class="profile-brand-title">${name}</span>
-        <button type="button" class="seller-home-shimmer-btn" onclick="openSellerPanelDirect('${safeSid}')" title="Brand Portal">
+        <button type="button" class="seller-home-shimmer-btn" onclick="openSellerPanelDirect('${safeBrandArg}')" title="Brand Portal">
           <i class="fa-solid fa-house"></i>
         </button>
       </div>
@@ -2724,11 +2730,11 @@ async function openSellerProfileById(sid, fallbackProd = null) {
       ${subscribeActionHtml}
     </div>
     <div id="sellerViewTabs" class="seller-text-tabs-row">
-      <button type="button" class="seller-text-tab active" data-tab="video" onclick="switchSellerTab(this,'${safeSid}','video')">VIDEO</button>
-      <button type="button" class="seller-text-tab" data-tab="image" onclick="switchSellerTab(this,'${safeSid}','image')">IMAGE</button>
-      <button type="button" class="seller-text-tab" data-tab="playlist" onclick="switchSellerTab(this,'${safeSid}','playlist')">PLAYLIST</button>
+      <button type="button" class="seller-text-tab active" data-tab="video" onclick="switchSellerTab(this,'${safeBrandArg}','video')">VIDEO</button>
+      <button type="button" class="seller-text-tab" data-tab="image" onclick="switchSellerTab(this,'${safeBrandArg}','image')">IMAGE</button>
+      <button type="button" class="seller-text-tab" data-tab="playlist" onclick="switchSellerTab(this,'${safeBrandArg}','playlist')">PLAYLIST</button>
     </div>
-    <div id="sellerMediaGrid">${buildSellerTabContent(displayItems, 'video', '', cleanSid)}</div>
+    <div id="sellerMediaGrid">${buildSellerTabContent(displayItems, 'video', '', name)}</div>
     <div style="text-align:center;margin-top:2px;">
       <button type="button" class="shimmer-back-home-btn" onclick="closeSellerProfileModal()"><i class="fa-solid fa-arrow-left"></i> BACK</button>
     </div>
