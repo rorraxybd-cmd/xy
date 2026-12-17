@@ -1782,14 +1782,16 @@ function getEffectiveSellerId(prod) {
 }
 
 function getCleanSellerName(info, prod) {
-  if (isAdminUploadedItem(prod)) return OFFICIAL_BRAND_NAME;
+  if (isAdminUploadedItem(prod)) return OFFICIAL_BRAND_NAME.toLowerCase();
 
   const raw = (info && (info.brand_name || info.business_name || info.shop_name)) ||
-    (prod && (prod.brand_name || prod.business_name || prod.shop_name || prod.seller_name || prod.seller_id)) ||
+    (prod && (prod.brand_name || prod.business_name || prod.shop_name || prod.seller_name)) ||
     OFFICIAL_BRAND_NAME;
   const cleaned = String(raw).trim();
-  if (!cleaned || cleaned.toLowerCase() === 'admin') return OFFICIAL_BRAND_NAME;
-  return cleaned.toUpperCase();
+  if (!cleaned || cleaned.toLowerCase() === 'admin' || cleaned.toLowerCase() === 'rorraxy') {
+    return OFFICIAL_BRAND_NAME.toLowerCase();
+  }
+  return cleaned.toLowerCase();
 }
 
 function getSellerInitial(nameOrId, fallback = 'R') {
