@@ -1694,7 +1694,12 @@ function getReelMediaFeedList(list) {
     if (p.videos_json) {
       try {
         const parsed = typeof p.videos_json === 'string' ? JSON.parse(p.videos_json) : p.videos_json;
-        if (Array.isArray(parsed)) parsed.forEach(pushUrl);
+        if (Array.isArray(parsed)) {
+          parsed.forEach(item => {
+            if (typeof item === 'string') pushUrl(item);
+            else if (item && typeof item === 'object' && item.url) pushUrl(item.url);
+          });
+        }
       } catch (e) {}
     }
     if (urls.length) {
@@ -1768,10 +1773,13 @@ function isAdminUploadedItem(prod) {
   const sellerTag = String(prod.seller_id || '').trim().toLowerCase();
   return Boolean(
     prod.is_admin ||
+    prod.is_admin_upload === 1 ||
+    prod.is_admin_upload === true ||
     prod.uploaded_by_admin ||
     sourceTag === 'admin' ||
     sellerTag === OFFICIAL_BRAND_ID ||
-    sellerTag === 'admin'
+    sellerTag === 'admin' ||
+    sellerTag === 'admin-official'
   );
 }
 
