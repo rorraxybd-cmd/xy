@@ -1778,15 +1778,17 @@ function isAdminUploadedItem(prod) {
 function getEffectiveSellerId(prod) {
   if (isAdminUploadedItem(prod)) return OFFICIAL_BRAND_ID;
   const rawBrandOrStore = String(
-    (prod && (prod.brand_name || prod.business_name || prod.shop_name || prod.store_name || prod.seller_id)) || ''
+    (prod && (prod.brand_name || prod.business_name || prod.shop_name || prod.store_name)) || ''
   ).trim();
-  return rawBrandOrStore || OFFICIAL_BRAND_ID;
+  if (rawBrandOrStore) return rawBrandOrStore;
+  const fallbackSid = String((prod && prod.seller_id) || '').trim();
+  return fallbackSid || OFFICIAL_BRAND_ID;
 }
 
 function getCleanSellerName(info, prod) {
   if (isAdminUploadedItem(prod)) return OFFICIAL_BRAND_NAME.toLowerCase();
 
-  // শুধুমাত্র সেলারের দেওয়া ব্র্যান্ড / বিজনেস / স্টোর নেম নেওয়া হবে; seller_id কখনোই দেখানো হবে না
+  // প্রতিটি সেলারের নিজস্ব ব্র্যান্ড / বিজনেস / স্টোর নেমই প্রোফাইল নাম হিসেবে আসবে; seller_id দেখানো হবে না
   const rawBrand =
     (info && (info.brand_name || info.business_name || info.shop_name || info.store_name)) ||
     (prod && (prod.brand_name || prod.business_name || prod.shop_name || prod.store_name)) ||
@@ -2265,15 +2267,15 @@ function triggerClickParticles(e, mode = 'subscribe') {
 }
 
 async function fetchSellerInfo(sellerId, fallbackProd = null) {
+  const targetKey = String(sellerId || '').trim().toLowerCase();
   const matchedProd = fallbackProd || globalMasterProductsList.find(p => {
     if (isAdminUploadedItem(p)) return false;
-    const key = String(sellerId || '').trim().toLowerCase();
     const pBrand = String(p.brand_name || p.business_name || p.shop_name || p.store_name || '').trim().toLowerCase();
     const pSid = String(p.seller_id || '').trim().toLowerCase();
-    return Boolean(key && (pBrand === key || pSid === key));
+    return Boolean(targetKey && (pBrand === targetKey || pSid === targetKey));
   });
 
-  if (isAdminUploadedItem(matchedProd) || String(sellerId || '').trim().toLowerCase() === OFFICIAL_BRAND_ID || String(sellerId || '').trim().toLowerCase() === 'admin') {
+  if (isAdminUploadedItem(matchedProd) || targetKey === OFFICIAL_BRAND_ID || targetKey === 'admin') {
     return sellerProfileCache[OFFICIAL_BRAND_ID] = {
       seller_id: OFFICIAL_BRAND_ID,
       brand_name: OFFICIAL_BRAND_NAME,
@@ -2299,22 +2301,28 @@ async function fetchSellerInfo(sellerId, fallbackProd = null) {
         const json = await res.json();
         const data = json?.data || json;
         const resolvedBrand = String((data && (data.brand_name || data.business_name || data.shop_name || data.store_name)) || brandName).trim();
-        return sellerProfileCache[cacheKey] = {
+        const profileObj = {
           seller_id: internalSid || resolvedBrand,
           brand_name: resolvedBrand,
           business_desc: String(data?.business_desc || data?.description || `Official collection by ${resolvedBrand}.`).trim(),
           logo_url: getValidLogoUrl(data, matchedProd)
         };
+        sellerProfileCache[cacheKey] = profileObj;
+        if (internalSid) sellerProfileCache[internalSid.toLowerCase()] = profileObj;
+        return profileObj;
       }
     }
   } catch (_) {}
 
-  return sellerProfileCache[cacheKey] = {
+  const fallbackProfile = {
     seller_id: internalSid || brandName,
     brand_name: brandName,
     business_desc: String(matchedProd?.business_desc || `Official collection by ${brandName}.`).trim(),
     logo_url: getValidLogoUrl(null, matchedProd)
   };
+  sellerProfileCache[cacheKey] = fallbackProfile;
+  if (internalSid) sellerProfileCache[internalSid.toLowerCase()] = fallbackProfile;
+  return fallbackProfile;
 }
 
 async function syncRightSellerAvatar(prod) {
@@ -2687,16 +2695,16 @@ function subscribeFromBottomBar(e, idx) {
 async function openSellerProfileById(sid, fallbackProd = null) {
   const isAdminBrand = String(sid || '').trim().toLowerCase() === OFFICIAL_BRAND_ID || String(sid || '').trim().toLowerCase() === 'admin' || isAdminUploadedItem(fallbackProd);
   const info = await fetchSellerInfo(sid, fallbackProd);
+  const targetBrandKey = getCleanSellerName(info, fallbackProd).toLowerCase();
+  const targetSidKey = String(sid || info.seller_id || '').trim().toLowerCase();
 
   const sellerItems = isAdminBrand
     ? globalMasterProductsList.filter(p => isAdminUploadedItem(p))
     : globalMasterProductsList.filter(p => {
         if (isAdminUploadedItem(p)) return false;
         const pBrand = getCleanSellerName(null, p).toLowerCase();
-        const targetBrand = getCleanSellerName(info, fallbackProd).toLowerCase();
         const pSid = String(p.seller_id || '').trim().toLowerCase();
-        const targetSid = String(sid || info.seller_id || '').trim().toLowerCase();
-        return (targetBrand && pBrand === targetBrand) || (targetSid && pSid === targetSid);
+        return (targetBrandKey && pBrand === targetBrandKey) || (targetSidKey && pSid === targetSidKey);
       });
 
   const displayItems = sellerItems.length ? sellerItems.slice(0, 60) : (isAdminBrand ? globalMasterProductsList.slice(0, 60) : []);
@@ -2796,10 +2804,16 @@ function buildSellerTabContent(items, tab, selectedCat, sid = '') {
 function switchSellerTab(btn, sid, tab) {
   document.querySelectorAll('#sellerViewTabs .seller-text-tab').forEach(b => b.classList.remove('active'));
   btn?.classList.add('active');
-  const isAdminBrand = String(sid || '').trim().toLowerCase() === OFFICIAL_BRAND_ID || String(sid || '').trim().toLowerCase() === 'admin';
+  const sidKey = String(sid || '').trim().toLowerCase();
+  const isAdminBrand = sidKey === OFFICIAL_BRAND_ID || sidKey === 'admin';
   const items = (isAdminBrand
     ? globalMasterProductsList.filter(p => isAdminUploadedItem(p))
-    : globalMasterProductsList.filter(p => !isAdminUploadedItem(p) && String(p.seller_id || '').trim().toLowerCase() === String(sid || '').trim().toLowerCase())
+    : globalMasterProductsList.filter(p => {
+        if (isAdminUploadedItem(p)) return false;
+        const pBrand = getCleanSellerName(null, p).toLowerCase();
+        const pSid = String(p.seller_id || '').trim().toLowerCase();
+        return pBrand === sidKey || pSid === sidKey;
+      })
   ).slice(0, 60);
   if ($('sellerMediaGrid')) $('sellerMediaGrid').innerHTML = buildSellerTabContent(items, tab, '', sid);
 }
@@ -2807,20 +2821,32 @@ function switchSellerTab(btn, sid, tab) {
 function selectSellerPlaylistCat(cat, sidParam = '') {
   const prod = activeProductList[currentReelIndex] || globalMasterProductsList[0];
   const sid = sidParam || getEffectiveSellerId(prod);
-  const isAdminBrand = String(sid || '').trim().toLowerCase() === OFFICIAL_BRAND_ID || String(sid || '').trim().toLowerCase() === 'admin';
+  const sidKey = String(sid || '').trim().toLowerCase();
+  const isAdminBrand = sidKey === OFFICIAL_BRAND_ID || sidKey === 'admin';
   const items = (isAdminBrand
     ? globalMasterProductsList.filter(p => isAdminUploadedItem(p))
-    : globalMasterProductsList.filter(p => !isAdminUploadedItem(p) && String(p.seller_id || '').trim().toLowerCase() === String(sid || '').trim().toLowerCase())
+    : globalMasterProductsList.filter(p => {
+        if (isAdminUploadedItem(p)) return false;
+        const pBrand = getCleanSellerName(null, p).toLowerCase();
+        const pSid = String(p.seller_id || '').trim().toLowerCase();
+        return pBrand === sidKey || pSid === sidKey;
+      })
   ).slice(0, 60);
   if ($('sellerMediaGrid')) $('sellerMediaGrid').innerHTML = buildSellerTabContent(items, 'playlist', cat, sid);
 }
 
 function openSellerPanelDirect(sid) {
   const cleanSid = String(sid || OFFICIAL_BRAND_ID).trim() || OFFICIAL_BRAND_ID;
-  const isAdminBrand = cleanSid.toLowerCase() === OFFICIAL_BRAND_ID || cleanSid.toLowerCase() === 'admin';
+  const sidKey = cleanSid.toLowerCase();
+  const isAdminBrand = sidKey === OFFICIAL_BRAND_ID || sidKey === 'admin';
   const filtered = isAdminBrand
     ? globalMasterProductsList.filter(p => isAdminUploadedItem(p))
-    : globalMasterProductsList.filter(p => !isAdminUploadedItem(p) && String(p.seller_id || '').trim().toLowerCase() === cleanSid.toLowerCase());
+    : globalMasterProductsList.filter(p => {
+        if (isAdminUploadedItem(p)) return false;
+        const pBrand = getCleanSellerName(null, p).toLowerCase();
+        const pSid = String(p.seller_id || '').trim().toLowerCase();
+        return pBrand === sidKey || pSid === sidKey;
+      });
   const listToUse = filtered.length ? filtered : globalMasterProductsList;
   closeSellerProfileModal();
   activeFeedContextList = [...listToUse];
