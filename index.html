@@ -1411,17 +1411,21 @@ function getRetailPriceStrings(p) {
 
 function priceBadgeHtml(p, compact = false) {
   const { usdText, unitBdt, shipColor, shippingText } = getRetailPriceStrings(p);
-  const bdtText = `৳${unitBdt.toLocaleString('en-US')}`;
+  const bdtText = `${unitBdt.toLocaleString('en-US')} TAKA`;
   const mainCls = compact ? 'price-usd' : 'price-usd-big';
   const subCls = compact ? 'price-local-compact' : 'price-local-sub';
+  const usdFontSize = compact ? '0.96rem' : '1.22rem';
+  const takaFontSize = compact ? '0.52rem' : '0.58rem';
+  const flagFontSize = compact ? '0.58rem' : '0.64rem';
+  const shipFontSize = compact ? '0.46rem' : '0.5rem';
 
   return `
     <div class="price-stack-left" style="justify-content:center;">
-      <span class="${mainCls}" style="font-size:${compact ? '0.88rem' : '1.12rem'};line-height:1;">${usdText}</span>
+      <span class="${mainCls}" style="font-size:${usdFontSize};line-height:1;">${usdText}</span>
     </div>
-    <div class="price-stack-right" style="align-items:flex-end;gap:2px;">
-      <span class="${subCls}" style="display:inline-flex;align-items:center;gap:4px;line-height:1.1;"><span class="disc-flag-emoji" style="font-size:${compact ? '0.72rem' : '0.84rem'};">🇧🇩</span>${bdtText}</span>
-      <span class="price-ship-tag" style="color:${shipColor};text-shadow:0 1px 3px rgba(0,0,0,0.98), 0 0 8px ${shipColor}55;line-height:1.1;">${shippingText}</span>
+    <div class="price-stack-right" style="align-items:flex-end;justify-content:center;gap:2px;max-width:92px;">
+      <span class="${subCls}" style="display:inline-flex;align-items:center;justify-content:flex-end;gap:3px;font-size:${takaFontSize};letter-spacing:0.25px;line-height:1.1;max-width:100%;"><span class="disc-flag-emoji" style="font-size:${flagFontSize};flex-shrink:0;">🇧🇩</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${bdtText}</span></span>
+      <span class="price-ship-tag" style="font-size:${shipFontSize};letter-spacing:0.2px;color:${shipColor};text-shadow:0 1px 3px rgba(0,0,0,0.98), 0 0 8px ${shipColor}55;line-height:1.05;">${shippingText}</span>
     </div>
   `;
 }
