@@ -1784,13 +1784,28 @@ function getEffectiveSellerId(prod) {
 function getCleanSellerName(info, prod) {
   if (isAdminUploadedItem(prod)) return OFFICIAL_BRAND_NAME.toLowerCase();
 
-  const raw = (info && (info.brand_name || info.business_name || info.shop_name)) ||
-    (prod && (prod.brand_name || prod.business_name || prod.shop_name || prod.seller_name)) ||
-    OFFICIAL_BRAND_NAME;
-  const cleaned = String(raw).trim();
+  // শুধুমাত্র ব্র্যান্ড নেম / বিজনেস নেম / শপ নেম নেওয়া হবে; seller_id কখনোই নাম হিসেবে দেখানো হবে না
+  const rawBrand =
+    (info && (info.brand_name || info.business_name || info.shop_name)) ||
+    (prod && (prod.brand_name || prod.business_name || prod.shop_name)) ||
+    '';
+
+  let cleaned = String(rawBrand).trim();
+
+  // যদি ব্র্যান্ড নেম না থাকে, তাহলে seller_name-এ কোনো ID/slug থাকলে তা বাদ দিয়ে পরিষ্কার নাম নেওয়া হবে
+  if (!cleaned && prod && prod.seller_name) {
+    const candidate = String(prod.seller_name).trim();
+    const looksLikeId =
+      /^[a-z0-9_-]+-[a-z0-9_-]+$/i.test(candidate) ||
+      /^[a-z]+_[a-z0-9_]+$/i.test(candidate) ||
+      /^[a-f0-9]{8,}$/i.test(candidate);
+    if (!looksLikeId) cleaned = candidate;
+  }
+
   if (!cleaned || cleaned.toLowerCase() === 'admin' || cleaned.toLowerCase() === 'rorraxy') {
     return OFFICIAL_BRAND_NAME.toLowerCase();
   }
+
   return cleaned.toLowerCase();
 }
 
