@@ -1759,7 +1759,7 @@ function getSku(p) { return String((p && (p.sku || p.product_code)) || '').trim(
 function fmtUSD(v) { return `$${(parseFloat(v) || 0).toFixed(2)}`; }
 
 /* ============================================================================
-   ADMIN VS SELLER PROFILE & BRAND RESOLUTION
+   ADMIN VS SELLER PROFILE & BRAND RESOLUTION (SELLER ID ALWAYS HIDDEN IN UI)
    ============================================================================ */
 
 function isAdminUploadedItem(prod) {
@@ -1786,9 +1786,10 @@ function getEffectiveSellerId(prod) {
 }
 
 function getCleanSellerName(info, prod) {
+  // অ্যাডমিন প্যানেল থেকে আপলোড হলে শুধুমাত্র আমাদের ব্র্যান্ডের নাম থাকবে
   if (isAdminUploadedItem(prod)) return OFFICIAL_BRAND_NAME.toLowerCase();
 
-  // প্রতিটি সেলারের নিজস্ব ব্র্যান্ড / বিজনেস / স্টোর নেমই প্রোফাইল নাম হিসেবে আসবে; seller_id দেখানো হবে না
+  // যেকোনো সেলারের ক্ষেত্রেই প্রোফাইলে শুধুমাত্র ব্র্যান্ড / স্টোর নেম দেখাবে (seller_id কখনোই আসবে না)
   const rawBrand =
     (info && (info.brand_name || info.business_name || info.shop_name || info.store_name)) ||
     (prod && (prod.brand_name || prod.business_name || prod.shop_name || prod.store_name)) ||
@@ -2286,7 +2287,6 @@ async function fetchSellerInfo(sellerId, fallbackProd = null) {
 
   const brandName = String(
     (matchedProd && (matchedProd.brand_name || matchedProd.business_name || matchedProd.shop_name || matchedProd.store_name)) ||
-    sellerId ||
     OFFICIAL_BRAND_NAME
   ).trim();
   const cacheKey = brandName.toLowerCase();
@@ -2308,6 +2308,7 @@ async function fetchSellerInfo(sellerId, fallbackProd = null) {
           logo_url: getValidLogoUrl(data, matchedProd)
         };
         sellerProfileCache[cacheKey] = profileObj;
+        sellerProfileCache[resolvedBrand.toLowerCase()] = profileObj;
         if (internalSid) sellerProfileCache[internalSid.toLowerCase()] = profileObj;
         return profileObj;
       }
@@ -2380,7 +2381,7 @@ function appendReelsBatch(count) {
     const sName = getCleanSellerName(cachedInfo, p);
     const sLetter = getSellerInitial(sName, 'R');
     const sLogo = getValidLogoUrl(cachedInfo, p);
-    const isSub = Array.isArray(subs) && subs.some(s => String(s).trim().toLowerCase() === String(sid).toLowerCase());
+    const isSub = Array.isArray(subs) && subs.some(s => String(s).trim().toLowerCase() === sName.toLowerCase());
     const slideTotalSec = Math.max(1, imgs.length) * (SLIDE_DURATION_MS / 1000);
     const safeAlt = String(p.title || 'Product').replace(/"/g, '&quot;');
 
@@ -2661,11 +2662,11 @@ function recordProductView(prod) {
   }).catch(() => {});
 }
 
-function syncSubscriptionUiForSeller(sid, isSubscribed) {
-  const targetKey = String(sid || '').trim().toLowerCase();
+function syncSubscriptionUiForSeller(brandName, isSubscribed) {
+  const targetKey = String(brandName || '').trim().toLowerCase();
   document.querySelectorAll('.reel-card').forEach(card => {
     const cProd = activeProductList[Number(card.dataset.index)];
-    if (cProd && getEffectiveSellerId(cProd).toLowerCase() === targetKey) {
+    if (cProd && getCleanSellerName(null, cProd).toLowerCase() === targetKey) {
       card.querySelector('.reel-seller-subscribe-bar')?.classList.toggle('is-subscribed', isSubscribed);
     }
   });
@@ -2750,22 +2751,22 @@ async function openSellerProfileById(sid, fallbackProd = null) {
   $('sellerProfileOverlay').style.display = 'flex';
 }
 
-function subscribeFromProfile(e, sid) {
+function subscribeFromProfile(e, brandName) {
   if (e) e.stopPropagation();
   const subKey = localStorage.getItem('rorraxy_user_email') || localStorage.getItem('rorraxy_verified_phone') || 'guest_user';
   const subs = safeJsonParse('rorraxy_subs', []);
-  if (!subs.includes(sid)) {
-    subs.push(sid);
+  if (!subs.includes(brandName)) {
+    subs.push(brandName);
     safeStorageSet('rorraxy_subs', subs);
     triggerClickParticles(e, 'subscribe');
     showSoftToast('Subscribed!');
-    syncSubscriptionUiForSeller(sid, true);
+    syncSubscriptionUiForSeller(brandName, true);
   }
   fetch('/api/seller/subscribe', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ seller_id: sid, subscriber_key: subKey, action: 'subscribe' })
+    body: JSON.stringify({ brand_name: brandName, subscriber_key: subKey, action: 'subscribe' })
   }).catch(() => {});
-  openSellerProfileById(sid);
+  openSellerProfileById(brandName);
 }
 
 function buildSellerTabContent(items, tab, selectedCat, sid = '') {
@@ -3077,7 +3078,7 @@ function buildSearchableProductBlob(p) {
   return [
     p.title, p.category, p.sub_category, p.description, p.material, p.materials,
     p.fabric, p.tags, p.keywords, p.color, p.brand_name, p.business_name,
-    p.shop_name, p.seller_name, effSid, getSku(p),
+    p.shop_name, p.store_name, p.seller_name, getSku(p),
     info.brand_name, info.business_name, info.shop_name, info.business_desc
   ].filter(Boolean).join(' ').toLowerCase();
 }
@@ -3108,13 +3109,11 @@ async function executeSmartSearch(rawQuery, e) {
 
   const brandMap = new Map();
   globalMasterProductsList.forEach(p => {
-    const effSid = getEffectiveSellerId(p);
-    const sidKey = effSid.toLowerCase();
-    const bName = getCleanSellerName(sellerProfileCache[sidKey], p);
-    const bBlob = `${bName.toLowerCase()} ${effSid.toLowerCase()}`;
-    const isMatch = bBlob.includes(q) || tokens.some(tok => bBlob.includes(tok)) || matchedProducts.includes(p);
-    if (isMatch && !brandMap.has(sidKey)) {
-      brandMap.set(sidKey, { sid: effSid, name: bName, prod: p });
+    const bName = getCleanSellerName(sellerProfileCache[getCleanSellerName(null, p).toLowerCase()], p);
+    const bKey = bName.toLowerCase();
+    const isMatch = bKey.includes(q) || tokens.some(tok => bKey.includes(tok)) || matchedProducts.includes(p);
+    if (isMatch && !brandMap.has(bKey)) {
+      brandMap.set(bKey, { sid: getEffectiveSellerId(p), name: bName, prod: p });
     }
   });
   if (OFFICIAL_BRAND_NAME.toLowerCase().includes(q) && !brandMap.has(OFFICIAL_BRAND_ID)) {
@@ -3136,12 +3135,12 @@ async function executeSmartSearch(rawQuery, e) {
     const strip = document.createElement('div');
     strip.className = 'search-profiles-strip';
 
-    for (const [sidKey, bObj] of brandMap.entries()) {
+    for (const [bKey, bObj] of brandMap.entries()) {
       const info = await fetchSellerInfo(bObj.sid, bObj.prod);
       const displayName = getCleanSellerName(info, bObj.prod);
       const letter = getSellerInitial(displayName, 'R');
       const logo = getValidLogoUrl(info, bObj.prod);
-      const isSub = subs.some(s => String(s).trim().toLowerCase() === sidKey);
+      const isSub = subs.some(s => String(s).trim().toLowerCase() === displayName.toLowerCase());
 
       const pCard = document.createElement('div');
       pCard.className = 'search-profile-card';
