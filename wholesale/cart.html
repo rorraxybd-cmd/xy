@@ -601,7 +601,6 @@ html, body {
   width: 100%;
 }
 
-/* Pure crisp white labels */
 .luxury-form-label {
   font-size: 0.76rem;
   color: #ffffff !important;
@@ -626,7 +625,6 @@ html, body {
   transition: box-shadow 0.25s ease, background 0.25s ease;
 }
 
-/* Soft & light placeholder text */
 .luxury-form-input::placeholder {
   color: rgba(212, 212, 226, 0.34) !important;
   font-weight: 400 !important;
@@ -1217,9 +1215,9 @@ function isStrictWholesaleItem(item) {
     plat === 'wholesale' ||
     (item.moq !== undefined && item.moq !== null && item.moq !== '') ||
     (item.MOQ !== undefined && item.MOQ !== null && item.MOQ !== '') ||
-    parseFloat(item.price_bulk || 0) > 0 ||
-    parseFloat(item.price_min_whole || 0) > 0 ||
-    parseFloat(item.price_sample || 0) > 0
+    parseFloat(item.wholesale_min_price || item.price_bulk || 0) > 0 ||
+    parseFloat(item.wholesale_max_price || item.price_min_whole || 0) > 0 ||
+    parseFloat(item.wholesale_sample_price || item.price_sample || 0) > 0
   );
 }
 
@@ -1260,13 +1258,14 @@ function syncIsolatedWholesalePayload() {
 
     if (wholesaleIncoming.length > 0) {
       wholesaleIncoming.forEach(inc => {
-        const incId = String(inc.productId || inc.product_id || inc.id || inc.sku || inc.title || '');
+        const incId = String(inc.productId || inc.product_id || inc.id || inc.sku || inc.title || '').replace(/_v\d+$/, '');
         const incNote = String(inc.note || inc.custom_note || inc.customNote || inc.size || '').trim();
-        const moq = parseInt(inc.moq || inc.MOQ || 1, 10) || 1;
+        const isSample = Boolean(inc.is_sample || inc.isSample || String(inc.tier_applied || '').toUpperCase().includes('SAMPLE'));
+        const moq = isSample ? 1 : (parseInt(inc.moq || inc.MOQ || 100, 10) || 100);
         const incQty = Math.max(parseInt(inc.qty || inc.quantity || moq, 10) || moq, moq);
 
         const existingIdx = cart.findIndex(c => {
-          const cId = String(c.productId || c.product_id || c.id || c.sku || c.title || '');
+          const cId = String(c.productId || c.product_id || c.id || c.sku || c.title || '').replace(/_v\d+$/, '');
           const cNote = String(c.note || c.custom_note || c.customNote || c.size || '').trim();
           return cId === incId && cNote === incNote;
         });
@@ -1292,18 +1291,36 @@ function syncIsolatedWholesalePayload() {
   }
 }
 
+// Aligned with Seller & products_2.js: Sample (1 pc), Tier 1 (100+ MOQ), Tier 2 (300+)
 function getTierPrice(item, qty) {
-  const sample = parseFloat(item.price_sample || 0);
-  const whole = parseFloat(item.price_min_whole || 0);
-  const bulk = parseFloat(item.price_bulk || 0);
-  const retail = parseFloat((item.price || "0").toString().replace(/[^0-9.]/g, '')) || 0;
-  const bulkMinQty = parseInt(item.bulk_min_qty || 50, 10);
-  const wholeMinQty = parseInt(item.whole_min_qty || 10, 10);
+  const bdtRate = parseFloat(item.bdt_rate) || 120;
+  const parseUsdOrBdt = (usdVal, bdtVal) => {
+    const u = parseFloat((usdVal ?? "0").toString().replace(/[^0-9.]/g, '')) || 0;
+    if (u > 0) return Number(u.toFixed(2));
+    const b = parseFloat((bdtVal ?? "0").toString().replace(/[^0-9.]/g, '')) || 0;
+    if (b > 0 && bdtRate > 0) return Number((b / bdtRate).toFixed(2));
+    return 0;
+  };
 
-  if (bulk > 0 && qty >= bulkMinQty) return { price: bulk, tier: 'BULK TIER', savings: Math.max(0, retail - bulk) };
-  if (whole > 0 && qty >= wholeMinQty) return { price: whole, tier: 'WHOLESALE TIER', savings: Math.max(0, retail - whole) };
-  if (sample > 0) return { price: sample, tier: 'SAMPLE RATE', savings: Math.max(0, retail - sample) };
-  return { price: retail, tier: 'B2B RATE', savings: 0 };
+  const sample = parseUsdOrBdt(item.wholesale_sample_price ?? item.price_sample ?? item.retail_min_price, item.wholesale_sample_price_bdt ?? item.retail_min_price_bdt);
+  const tier1 = parseUsdOrBdt(item.wholesale_min_price ?? item.price_min_whole, item.wholesale_min_price_bdt);
+  const tier2 = parseUsdOrBdt(item.wholesale_max_price ?? item.price_bulk, item.wholesale_max_price_bdt);
+  const baseRef = sample || parseUsdOrBdt(item.price, item.price_bdt) || tier1;
+
+  const tier1Qty = parseInt(item.moq || item.MOQ || item.whole_min_qty || 100, 10) || 100;
+  const tier2Qty = parseInt(item.wholesale_tier2_qty || item.bulk_min_qty || 300, 10) || 300;
+
+  if (tier2 > 0 && qty >= tier2Qty) {
+    return { price: tier2, tier: `BULK (${tier2Qty}+)`, savings: Math.max(0, Number((baseRef - tier2).toFixed(2))) };
+  }
+  if (tier1 > 0 && qty >= tier1Qty) {
+    return { price: tier1, tier: `WHOLESALE (${tier1Qty}+)`, savings: Math.max(0, Number((baseRef - tier1).toFixed(2))) };
+  }
+  if (sample > 0) {
+    return { price: sample, tier: 'SAMPLE (FREE SHIP)', savings: 0 };
+  }
+  const fallback = tier1 || tier2 || baseRef;
+  return { price: fallback, tier: 'B2B RATE', savings: 0 };
 }
 
 function toggleExpandAllCartItems() {
@@ -1357,7 +1374,8 @@ function renderCartList() {
   let html = '', totalAmt = 0, totalQty = 0, totalSavings = 0;
 
   let updatedCart = cart.map((item, index) => {
-    const moq = parseInt(item.moq || item.MOQ || 1, 10) || 1;
+    const isSample = Boolean(item.is_sample || item.isSample || String(item.tier_applied || '').toUpperCase().includes('SAMPLE'));
+    const moq = isSample ? 1 : (parseInt(item.moq || item.MOQ || 100, 10) || 100);
     let qtyNum = parseInt(item.qty, 10) || moq;
     if (qtyNum < moq) qtyNum = moq;
     item.qty = qtyNum;
@@ -1366,12 +1384,12 @@ function renderCartList() {
 
     const tierInfo = getTierPrice(item, qtyNum);
     const unitPrice = tierInfo.price;
-    const itemTotalUsd = unitPrice * qtyNum;
+    const itemTotalUsd = Number((unitPrice * qtyNum).toFixed(2));
     const itemTotalLocal = itemTotalUsd * currentExchangeRate;
 
-    totalAmt += itemTotalUsd;
+    totalAmt = Number((totalAmt + itemTotalUsd).toFixed(2));
     totalQty += qtyNum;
-    totalSavings += (tierInfo.savings * qtyNum);
+    totalSavings = Number((totalSavings + (tierInfo.savings * qtyNum)).toFixed(2));
 
     if (!item.orderId) item.orderId = generateUniqueId('ORD');
     if (!item.trackingId) item.trackingId = generateUniqueId('TRK');
@@ -1382,6 +1400,12 @@ function renderCartList() {
     const skuRaw = (item.sku || item.product_code || item.productCode || '').toString().trim();
     const safeSku = escapeHtml(skuRaw);
     const customNote = (item.note || item.custom_note || item.customNote || item.size || '').toString().trim();
+
+    const t1Qty = parseInt(item.moq || item.MOQ || 100, 10) || 100;
+    const t2Qty = parseInt(item.wholesale_tier2_qty || 300, 10) || 300;
+    const sampleP = parseFloat(item.wholesale_sample_price || item.price_sample || item.retail_min_price || 0);
+    const t1P = parseFloat(item.wholesale_min_price || item.price_min_whole || 0);
+    const t2P = parseFloat(item.wholesale_max_price || item.price_bulk || 0);
 
     let imgMarkup = itemImgUrl
       ? `<img src="${escapeHtml(itemImgUrl)}" alt="${itemTitleText}" class="cart-img" onerror="handleImgError(this)">
@@ -1438,9 +1462,9 @@ function renderCartList() {
           <div class="detail-kv"><strong>UNIT RATE:</strong> $${unitPrice.toFixed(2)}</div>
           <div class="detail-kv"><strong>QUANTITY:</strong> ${qtyNum} PCS (MOQ ${moq})</div>
           ${safeSku ? `<div class="detail-kv"><strong>SKU CODE:</strong> ${safeSku}</div>` : ''}
-          ${parseFloat(item.price_sample || 0) > 0 ? `<div class="detail-kv"><strong>SAMPLE:</strong> $${parseFloat(item.price_sample).toFixed(2)}</div>` : ''}
-          ${parseFloat(item.price_min_whole || 0) > 0 ? `<div class="detail-kv"><strong>WHOLESALE (≥${parseInt(item.whole_min_qty || 10)}):</strong> $${parseFloat(item.price_min_whole).toFixed(2)}</div>` : ''}
-          ${parseFloat(item.price_bulk || 0) > 0 ? `<div class="detail-kv"><strong>BULK (≥${parseInt(item.bulk_min_qty || 50)}):</strong> $${parseFloat(item.price_bulk).toFixed(2)}</div>` : ''}
+          ${sampleP > 0 ? `<div class="detail-kv"><strong>SAMPLE (1 PC):</strong> $${sampleP.toFixed(2)}</div>` : ''}
+          ${t1P > 0 ? `<div class="detail-kv"><strong>WHOLESALE (${t1Qty}+):</strong> $${t1P.toFixed(2)}</div>` : ''}
+          ${t2P > 0 ? `<div class="detail-kv"><strong>BULK (${t2Qty}+):</strong> $${t2P.toFixed(2)}</div>` : ''}
         </div>
         <div>${itemDescText}</div>
       </div>
@@ -1488,7 +1512,8 @@ function setDirectQty(index, rawVal) {
   const idx = parseInt(index, 10);
   let cart = getCleanWholesaleCart();
   if (isNaN(idx) || !cart[idx]) return;
-  const moq = parseInt(cart[idx].moq || cart[idx].MOQ || 1, 10) || 1;
+  const isSample = Boolean(cart[idx].is_sample || cart[idx].isSample || String(cart[idx].tier_applied || '').toUpperCase().includes('SAMPLE'));
+  const moq = isSample ? 1 : (parseInt(cart[idx].moq || cart[idx].MOQ || 100, 10) || 100);
   let parsed = parseInt(rawVal, 10);
   if (isNaN(parsed) || parsed < moq) {
     parsed = moq;
@@ -1503,7 +1528,8 @@ function changeQty(index, val) {
   const idx = parseInt(index, 10);
   let cart = getCleanWholesaleCart();
   if (isNaN(idx) || !cart[idx]) return;
-  const moq = parseInt(cart[idx].moq || cart[idx].MOQ || 1, 10) || 1;
+  const isSample = Boolean(cart[idx].is_sample || cart[idx].isSample || String(cart[idx].tier_applied || '').toUpperCase().includes('SAMPLE'));
+  const moq = isSample ? 1 : (parseInt(cart[idx].moq || cart[idx].MOQ || 100, 10) || 100);
   const nextQty = (parseInt(cart[idx].qty, 10) || moq) + val;
   if (nextQty < moq) {
     showToast(`Minimum order quantity (MOQ) is ${moq} units.`, true);
@@ -1533,7 +1559,8 @@ async function handleDirectCheckoutSubmission() {
   }
 
   for (const item of cart) {
-    const moq = parseInt(item.moq || item.MOQ || 1, 10) || 1;
+    const isSample = Boolean(item.is_sample || item.isSample || String(item.tier_applied || '').toUpperCase().includes('SAMPLE'));
+    const moq = isSample ? 1 : (parseInt(item.moq || item.MOQ || 100, 10) || 100);
     if (item.qty < moq) {
       showToast(`Minimum order quantity for "${item.title || 'Item'}" is ${moq} units.`, true);
       return;
@@ -1609,29 +1636,32 @@ async function handleDirectCheckoutSubmission() {
   const activeAffRef = getWholesaleAffiliateRef();
 
   const structuredItems = cart.map(it => {
-    const moq = parseInt(it.moq || it.MOQ || 1, 10) || 1;
+    const isSample = Boolean(it.is_sample || it.isSample || String(it.tier_applied || '').toUpperCase().includes('SAMPLE'));
+    const moq = isSample ? 1 : (parseInt(it.moq || it.MOQ || 100, 10) || 100);
     const tierInfo = getTierPrice(it, it.qty);
     const priceNum = tierInfo.price;
     const qtyNum = parseInt(it.qty, 10) || moq;
     const lineTotal = Number((priceNum * qtyNum).toFixed(2));
-    totalAmountVal += lineTotal;
-    totalSavingsVal += tierInfo.savings * qtyNum;
+    totalAmountVal = Number((totalAmountVal + lineTotal).toFixed(2));
+    totalSavingsVal = Number((totalSavingsVal + (tierInfo.savings * qtyNum)).toFixed(2));
     totalQtyVal += qtyNum;
 
     const customNote = (it.note || it.custom_note || it.customNote || it.size || '').toString().trim();
     const skuValue = String(it.sku || it.product_code || it.productCode || '').trim().toUpperCase();
     const affRef = (it.affiliateRef || it.affiliateId || activeAffRef || 'rorraxy-store').toString().trim();
-    const hasItemAff = Boolean(affRef && affRef !== 'rorraxy-store' && affRef !== 'null');
+    const hasItemAff = Boolean(affRef && affRef !== 'rorraxy-store' && affRef !== 'null' && affRef !== 'undefined');
     const commRate = hasItemAff ? WHOLESALE_AFFILIATE_RATE : 0;
     const platRate = hasItemAff ? (WHOLESALE_TOTAL_FEE_RATE - WHOLESALE_AFFILIATE_RATE) : WHOLESALE_TOTAL_FEE_RATE;
 
     return {
-      product_id: String(it.productId || it.product_id || it.id || ''),
+      product_id: String(it.productId || it.product_id || it.id || '').replace(/_v\d+$/, ''),
       sku: skuValue,
       title: it.title || it.product_title || '',
       qty: qtyNum,
       moq: moq,
+      is_sample: isSample,
       price: priceNum,
+      price_usd: priceNum,
       price_display: `$${priceNum.toFixed(2)}`,
       line_total: lineTotal,
       tier_applied: tierInfo.tier,
@@ -1640,7 +1670,7 @@ async function handleDirectCheckoutSubmission() {
       size: (it.size || '').toString().trim() || 'BULK',
       custom_note: customNote,
       custom_note_uppercase: customNote ? customNote.toUpperCase() : '',
-      seller_id: it.seller_id || it.sellerId || 'RRX-WHOLESALE-SELLER',
+      seller_id: it.real_seller_id || it.seller_id || it.sellerId || 'RRX-WHOLESALE-SELLER',
       affiliate_ref: hasItemAff ? affRef : 'rorraxy-store',
       commission_rate: commRate,
       platform_commission_rate: platRate,
