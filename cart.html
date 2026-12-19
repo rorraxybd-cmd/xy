@@ -1175,8 +1175,8 @@ html, body {
 <script>
 const API_BASE_URL = '';
 const RETAIL_CART_KEY = 'rorraxy_cart';
-const RETAIL_TOTAL_COMMISSION = 15; // মোট ১৫% কমিশন (সেলার সবসময় ৮৫% পাবে)
-const RETAIL_AFFILIATE_RATE = 7;    // অ্যাফিলিয়েট থাকলে ৭%, আর না থাকলে প্ল্যাটফর্ম ডাইরেক্ট ১৫% পাবে
+const RETAIL_TOTAL_COMMISSION = 25; // মোট ২৫% কমিশন (সেলার সবসময় ৭৫% পাবে)
+const RETAIL_AFFILIATE_RATE = 15;   // অ্যাফিলিয়েট থাকলে ১৫%, আর না থাকলে প্ল্যাটফর্ম ডাইরেক্ট ২৫% পাবে
 
 let iti = null;
 let currentExchangeRate = 120;
@@ -1209,6 +1209,18 @@ function safeRemoveStorage(key) {
   } catch (e) {
     delete memoryStore[key];
   }
+}
+
+function getItemUnitUsd(item) {
+  if (!item || typeof item !== 'object') return 0;
+  const directUsd = parseFloat((item.price_usd ?? item.price ?? "0").toString().replace(/[^0-9.]/g, '')) || 0;
+  if (directUsd > 0) return Number(directUsd.toFixed(2));
+  const bdtVal = parseFloat((item.price_bdt ?? "0").toString().replace(/[^0-9.]/g, '')) || 0;
+  const bdtRate = parseFloat(item.bdt_rate) || 120;
+  if (bdtVal > 0 && bdtRate > 0) {
+    return Number((bdtVal / bdtRate).toFixed(2));
+  }
+  return 0;
 }
 
 function getRetailCartItems() {
@@ -1246,6 +1258,12 @@ window.addEventListener('focus', () => {
 });
 
 window.addEventListener('DOMContentLoaded', () => {
+  const params = new URLSearchParams(window.location.search);
+  const urlRef = params.get('ref') || params.get('affiliate');
+  if (urlRef && urlRef !== 'null' && urlRef !== 'undefined') {
+    safeSetStorage('rorraxy_active_affiliate_ref', urlRef.trim());
+  }
+
   renderCartList();
   initIntlPhoneInput();
   detectUserLocationAndRealtimeCurrency();
@@ -1421,14 +1439,16 @@ function renderCartList() {
 
   let html = '', totalAmt = 0, totalQty = 0;
   let updatedCart = cart.map((item, index) => {
-    let priceNum = parseFloat((item.price || "0").toString().replace(/[^0-9.]/g, '')) || 0;
+    let priceNum = getItemUnitUsd(item);
     let qtyNum = parseInt(item.qty, 10) || 1;
-    let itemTotalUsd = priceNum * qtyNum;
+    let itemTotalUsd = Number((priceNum * qtyNum).toFixed(2));
     let itemTotalLocal = itemTotalUsd * currentExchangeRate;
 
-    totalAmt += itemTotalUsd;
+    totalAmt = Number((totalAmt + itemTotalUsd).toFixed(2));
     totalQty += qtyNum;
 
+    item.price_usd = priceNum;
+    item.price = `$${priceNum.toFixed(2)}`;
     item.platform = 'retail';
     if (!item.orderId) item.orderId = generateUniqueId('ORD');
     if (!item.trackingId) item.trackingId = generateUniqueId('TRK');
@@ -1638,7 +1658,7 @@ async function validateAndSubmitDirectCOD() {
 
 async function submitOrderDirectlyToCloudflare(orderPayload) {
   let totalAmountVal = orderPayload.items.reduce((sum, item) => {
-    let pNum = parseFloat((item.price || "0").toString().replace(/[^0-9.]/g, '')) || 0;
+    let pNum = getItemUnitUsd(item);
     return sum + (pNum * (parseInt(item.qty, 10) || 1));
   }, 0);
 
@@ -1651,27 +1671,32 @@ async function submitOrderDirectlyToCloudflare(orderPayload) {
 
   const structuredItems = orderPayload.items.map(it => {
     const customNote = (it.note || it.custom_note || it.customNote || '').toString().trim();
-    const priceNum = parseFloat((it.price || "0").toString().replace(/[^0-9.]/g, '')) || 0;
+    const priceNum = getItemUnitUsd(it);
     const qtyNum = parseInt(it.qty, 10) || 1;
     const skuValue = String(it.sku || it.product_code || it.productCode || '').trim().toUpperCase();
-    const affRef = (it.affiliateRef || it.affiliateId || storedAffRef || 'rorraxy-store').toString().trim();
-    const isAffActive = affRef && affRef !== 'rorraxy-store' && affRef !== 'null';
+    const rawRef = (storedAffRef && storedAffRef !== 'rorraxy-store' && storedAffRef !== 'null' && storedAffRef !== 'undefined')
+      ? storedAffRef
+      : (it.affiliateRef || it.affiliateId || 'rorraxy-store');
+    const affRef = rawRef.toString().trim();
+    const isAffActive = affRef && affRef !== 'rorraxy-store' && affRef !== 'null' && affRef !== 'undefined';
     const commRate = isAffActive ? RETAIL_AFFILIATE_RATE : 0;
     const platRate = isAffActive ? (RETAIL_TOTAL_COMMISSION - RETAIL_AFFILIATE_RATE) : RETAIL_TOTAL_COMMISSION;
 
     return {
-      product_id: String(it.productId || it.product_id || it.id || ''),
+      product_id: String(it.productId || it.product_id || it.id || '').replace(/_v\d+$/, ''),
       sku: skuValue,
       title: it.title || it.product_title || '',
       description: it.description || it.desc || '',
       qty: qtyNum,
       price: priceNum,
+      price_usd: priceNum,
+      price_bdt: parseFloat(it.price_bdt) || Math.round(priceNum * (parseFloat(it.bdt_rate) || 120)),
       line_total: Number((priceNum * qtyNum).toFixed(2)),
       price_display: `$${priceNum.toFixed(2)}`,
       image: resolveProductImage(it),
       size: (it.size || '').toString().trim() || 'STANDARD',
       custom_note: customNote,
-      seller_id: it.sellerId || it.seller_id || 'RRX-MAIN-SELLER',
+      seller_id: it.real_seller_id || it.sellerId || it.seller_id || 'RRX-MAIN-SELLER',
       affiliate_ref: affRef,
       commission_rate: commRate,
       platform_commission_rate: platRate,
@@ -1681,7 +1706,7 @@ async function submitOrderDirectlyToCloudflare(orderPayload) {
     };
   });
 
-  const firstAffItem = structuredItems.find(i => i.affiliate_ref && i.affiliate_ref !== 'rorraxy-store' && i.affiliate_ref !== 'null');
+  const firstAffItem = structuredItems.find(i => i.affiliate_ref && i.affiliate_ref !== 'rorraxy-store' && i.affiliate_ref !== 'null' && i.affiliate_ref !== 'undefined');
   const topLevelAffRef = firstAffItem ? firstAffItem.affiliate_ref : 'rorraxy-store';
   const hasValidAffiliate = Boolean(firstAffItem);
   const topLevelRate = hasValidAffiliate ? RETAIL_AFFILIATE_RATE : 0;
