@@ -7,7 +7,9 @@ export async function onRequestPost(context) {
   };
 
   // Wholesale Commission Policy:
-
+  // Total Seller Fee = 7% (Seller Net = 93%)
+  // With Affiliate = 2% Affiliate + 5% Platform
+  // Without Affiliate = 0% Affiliate + 7% Platform
   const WHOLESALE_TOTAL_FEE_RATE = 7;
   const WHOLESALE_AFFILIATE_RATE = 2;
 
@@ -62,10 +64,84 @@ export async function onRequestPost(context) {
       } catch (_) {}
     }
 
+    const BDT_RATE = parseFloat(env.BDT_RATE || "120");
+
+    // সার্ভার-সাইড থেকে প্রতিটি প্রোডাক্টের আসল হোলসেল টায়ার প্রাইস ও সেলার আইডি যাচাই
+    const verifiedItems = [];
+    for (const item of items) {
+      const cleanProdId = String(item.product_id || item.productId || item.id || '').replace(/_v\d+$/, '').trim();
+      const cleanSku = String(item.sku || item.product_code || '').trim().toUpperCase();
+
+      let dbProd = null;
+      try {
+        if (cleanProdId || cleanSku) {
+          dbProd = await db.prepare(
+            "SELECT * FROM products WHERE CAST(id AS TEXT) = ? OR product_code = ? OR UPPER(TRIM(sku)) = ? LIMIT 1"
+          ).bind(cleanProdId, cleanProdId, cleanSku).first();
+        }
+      } catch (_) {}
+
+      const qty = Math.max(1, parseInt(item.qty || item.quantity || 1, 10) || 1);
+      let resolvedUnitUsd = parseFloat((item.price_usd ?? item.price ?? item.unit_price ?? "0").toString().replace(/[^0-9.]/g, '')) || 0;
+      let resolvedTier = item.tier_applied || 'B2B RATE';
+      let resolvedMoq = parseInt(item.moq || 100, 10) || 100;
+
+      if (dbProd) {
+        const t1Qty = parseInt(dbProd.moq) || 100;
+        const t2Qty = parseInt(dbProd.wholesale_tier2_qty) || 300;
+        resolvedMoq = item.is_sample ? 1 : t1Qty;
+
+        let sampleUsd = parseFloat(dbProd.retail_min_price) || 0;
+        if (sampleUsd <= 0 && parseFloat(dbProd.retail_min_price_bdt) > 0) {
+          sampleUsd = Number((parseFloat(dbProd.retail_min_price_bdt) / BDT_RATE).toFixed(2));
+        }
+        let t1Usd = parseFloat(dbProd.wholesale_min_price) || 0;
+        if (t1Usd <= 0 && parseFloat(dbProd.wholesale_min_price_bdt) > 0) {
+          t1Usd = Number((parseFloat(dbProd.wholesale_min_price_bdt) / BDT_RATE).toFixed(2));
+        }
+        let t2Usd = parseFloat(dbProd.wholesale_max_price) || 0;
+        if (t2Usd <= 0 && parseFloat(dbProd.wholesale_max_price_bdt) > 0) {
+          t2Usd = Number((parseFloat(dbProd.wholesale_max_price_bdt) / BDT_RATE).toFixed(2));
+        }
+
+        if (t2Usd > 0 && qty >= t2Qty) {
+          resolvedUnitUsd = Number(t2Usd.toFixed(2));
+          resolvedTier = `BULK (${t2Qty}+)`;
+        } else if (t1Usd > 0 && qty >= t1Qty) {
+          resolvedUnitUsd = Number(t1Usd.toFixed(2));
+          resolvedTier = `WHOLESALE (${t1Qty}+)`;
+        } else if (sampleUsd > 0) {
+          resolvedUnitUsd = Number(sampleUsd.toFixed(2));
+          resolvedTier = 'SAMPLE (FREE SHIP)';
+        }
+      }
+
+      const resolvedSellerId = (
+        (dbProd && dbProd.seller_id) ||
+        item.seller_id ||
+        item.sellerId ||
+        'RRX-WHOLESALE-SELLER'
+      ).toString().trim();
+
+      verifiedItems.push({
+        ...item,
+        product_id: cleanProdId || String(dbProd?.id || ''),
+        sku: cleanSku || String(dbProd?.sku || '').toUpperCase(),
+        title: item.title || item.product_title || dbProd?.title || 'Wholesale Bulk Product',
+        image: item.image || item.img || item.image_url || dbProd?.image_url || '',
+        size: item.size || 'BULK',
+        moq: resolvedMoq,
+        qty,
+        unit_price: Number(resolvedUnitUsd.toFixed(2)),
+        tier_applied: resolvedTier,
+        seller_id: resolvedSellerId
+      });
+    }
+
     // সেলার অনুযায়ী প্রোডাক্ট গ্রুপিং
     const sellerGroups = {};
-    items.forEach(item => {
-      const sellerId = (item.seller_id || item.sellerId || 'RRX-WHOLESALE-SELLER').toString().trim();
+    verifiedItems.forEach(item => {
+      const sellerId = item.seller_id;
       if (!sellerGroups[sellerId]) {
         sellerGroups[sellerId] = [];
       }
@@ -75,8 +151,17 @@ export async function onRequestPost(context) {
     const insertedSubOrders = [];
     let totalAffiliateCommToCredit = 0;
 
-    const cleanAffRef = (affiliate_ref || '').trim();
-    const isValidAffiliate = Boolean(has_affiliate && cleanAffRef && cleanAffRef !== 'rorraxy-store' && cleanAffRef !== 'null' && cleanAffRef !== 'undefined');
+    const itemLevelAff = verifiedItems.find(
+      it => it.affiliate_ref && it.affiliate_ref !== 'rorraxy-store' && it.affiliate_ref !== 'null' && it.affiliate_ref !== 'undefined'
+    )?.affiliate_ref;
+
+    const cleanAffRef = (
+      (affiliate_ref && affiliate_ref !== 'rorraxy-store' && affiliate_ref !== 'null' && affiliate_ref !== 'undefined')
+        ? affiliate_ref
+        : (itemLevelAff || '')
+    ).trim();
+
+    const isValidAffiliate = Boolean(cleanAffRef && (has_affiliate !== false));
     const generatedCustomerId = customer_id || ('CUST-' + customer_phone.replace(/\D/g, '').slice(-8));
 
     for (const [sellerId, sellerItems] of Object.entries(sellerGroups)) {
@@ -86,27 +171,25 @@ export async function onRequestPost(context) {
       const itemNotes = [];
 
       const formattedSellerItems = sellerItems.map(item => {
-        const price = parseFloat((item.price || item.unit_price || "0").toString().replace(/[^0-9.]/g, '')) || 0;
-        const qty = parseInt(item.qty || item.quantity || 1, 10) || 1;
-        const lineTotal = Number((price * qty).toFixed(2));
-        subOrderTotal += lineTotal;
+        const lineTotal = Number((item.unit_price * item.qty).toFixed(2));
+        subOrderTotal = Number((subOrderTotal + lineTotal).toFixed(2));
 
         const note = (item.custom_note || item.size || '').toString().trim();
         if (note && note !== 'STANDARD BULK' && note !== 'STANDARD' && note !== 'BULK') {
-          itemNotes.push(sellerItems.length > 1 ? `[${item.title || 'Item'}]: ${note}` : note);
+          itemNotes.push(sellerItems.length > 1 ? `[${item.title}]: ${note}` : note);
         }
 
         return {
-          product_id: String(item.product_id || item.productId || item.id || ''),
-          sku: String(item.sku || item.product_code || '').toUpperCase(),
-          title: item.title || item.product_title || 'Wholesale Bulk Product',
-          image: item.image || item.img || item.image_url || '',
-          size: item.size || 'BULK',
-          moq: parseInt(item.moq || 1, 10) || 1,
-          qty: qty,
-          unit_price: price,
+          product_id: item.product_id,
+          sku: item.sku,
+          title: item.title,
+          image: item.image,
+          size: item.size,
+          moq: item.moq,
+          qty: item.qty,
+          unit_price: item.unit_price,
           line_total: lineTotal,
-          tier_applied: item.tier_applied || 'B2B RATE',
+          tier_applied: item.tier_applied,
           custom_note: note,
           seller_id: sellerId
         };
@@ -115,7 +198,6 @@ export async function onRequestPost(context) {
       const uniqueNotes = [...new Set(itemNotes)];
       const combinedCustomNote = uniqueNotes.length > 0 ? uniqueNotes.join(' | ') : 'STANDARD BULK';
 
-    
       const appliedAffiliateRate = isValidAffiliate ? WHOLESALE_AFFILIATE_RATE : 0;
       const appliedPlatformRate = isValidAffiliate
         ? (WHOLESALE_TOTAL_FEE_RATE - WHOLESALE_AFFILIATE_RATE) // 5%
@@ -126,7 +208,7 @@ export async function onRequestPost(context) {
       const sellerNetPayout = Number((subOrderTotal - calculatedAffiliateComm - calculatedPlatformComm).toFixed(4));
 
       if (isValidAffiliate && calculatedAffiliateComm > 0) {
-        totalAffiliateCommToCredit += calculatedAffiliateComm;
+        totalAffiliateCommToCredit = Number((totalAffiliateCommToCredit + calculatedAffiliateComm).toFixed(4));
       }
 
       const query = `
@@ -191,13 +273,13 @@ export async function onRequestPost(context) {
               available_balance = COALESCE(available_balance, 0) + ?,
               total_referrals = COALESCE(total_referrals, 0) + 1,
               updated_at = ?
-          WHERE unique_affiliate_id = ? OR LOWER(email) = ?
+          WHERE LOWER(TRIM(unique_affiliate_id)) = LOWER(TRIM(?)) OR LOWER(TRIM(email)) = LOWER(TRIM(?))
         `).bind(
-          Number(totalAffiliateCommToCredit.toFixed(4)),
-          Number(totalAffiliateCommToCredit.toFixed(4)),
+          totalAffiliateCommToCredit,
+          totalAffiliateCommToCredit,
           new Date().toISOString(),
           cleanAffRef,
-          cleanAffRef.toLowerCase()
+          cleanAffRef
         ).run();
       } catch (affErr) {
         console.error("Wholesale affiliate balance update warning:", affErr.message);
