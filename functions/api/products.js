@@ -50,8 +50,8 @@ export async function onRequest(context) {
 
   const BDT_RATE = parseFloat(env.BDT_RATE || "120");
   const MAX_PRODUCTS_PER_SELLER = 60;
-  const PLATFORM_FEE_RATE = 8;
-  const AFFILIATE_FEE_RATE = 7;
+  const PLATFORM_FEE_RATE = 10;
+  const AFFILIATE_FEE_RATE = 15;
   const TOTAL_COMMISSION_RATE = PLATFORM_FEE_RATE + AFFILIATE_FEE_RATE;
   const WHOLESALE_FEE_RATE = 7;
 
@@ -101,29 +101,35 @@ export async function onRequest(context) {
     const affMultiplier = affRate / 100;
     const platMultiplier = platRate / 100;
 
-    // Retail & Sample Price
-    const rMinUsd = Number(parseFloat(row.retail_min_price) || 0);
-    const rMaxUsd = Number(parseFloat(row.retail_max_price) || rMinUsd);
-    const rMinBdt =
-      row.retail_min_price_bdt != null && row.retail_min_price_bdt !== "" && Number(row.retail_min_price_bdt) > 0
-        ? Math.round(parseFloat(row.retail_min_price_bdt))
-        : Math.round(rMinUsd * BDT_RATE);
-    const rMaxBdt =
-      row.retail_max_price_bdt != null && row.retail_max_price_bdt !== "" && Number(row.retail_max_price_bdt) > 0
-        ? Math.round(parseFloat(row.retail_max_price_bdt))
-        : Math.round(rMaxUsd * BDT_RATE);
+    // Retail & Sample Price (Fallback to BDT -> USD if USD is 0)
+    const rawRMinBdt = parseFloat(row.retail_min_price_bdt) || 0;
+    const rawRMaxBdt = parseFloat(row.retail_max_price_bdt) || rawRMinBdt;
+    let rMinUsd = Number(parseFloat(row.retail_min_price) || 0);
+    if (rMinUsd <= 0 && rawRMinBdt > 0) {
+      rMinUsd = Number((rawRMinBdt / BDT_RATE).toFixed(2));
+    }
+    let rMaxUsd = Number(parseFloat(row.retail_max_price) || 0);
+    if (rMaxUsd <= 0) {
+      rMaxUsd = rawRMaxBdt > 0 ? Number((rawRMaxBdt / BDT_RATE).toFixed(2)) : rMinUsd;
+    }
+
+    const rMinBdt = rawRMinBdt > 0 ? Math.round(rawRMinBdt) : Math.round(rMinUsd * BDT_RATE);
+    const rMaxBdt = rawRMaxBdt > 0 ? Math.round(rawRMaxBdt) : Math.round(rMaxUsd * BDT_RATE);
 
     // Wholesale Tier 1 (100+) & Tier 2 (300+) exact preservation
-    const wMinUsd = Number(parseFloat(row.wholesale_min_price) || 0);
-    const wMaxUsd = Number(parseFloat(row.wholesale_max_price) || 0);
-    const wMinBdt =
-      row.wholesale_min_price_bdt != null && row.wholesale_min_price_bdt !== "" && Number(row.wholesale_min_price_bdt) > 0
-        ? Math.round(parseFloat(row.wholesale_min_price_bdt))
-        : Math.round(wMinUsd * BDT_RATE);
-    const wMaxBdt =
-      row.wholesale_max_price_bdt != null && row.wholesale_max_price_bdt !== "" && Number(row.wholesale_max_price_bdt) > 0
-        ? Math.round(parseFloat(row.wholesale_max_price_bdt))
-        : Math.round(wMaxUsd * BDT_RATE);
+    const rawWMinBdt = parseFloat(row.wholesale_min_price_bdt) || 0;
+    const rawWMaxBdt = parseFloat(row.wholesale_max_price_bdt) || 0;
+    let wMinUsd = Number(parseFloat(row.wholesale_min_price) || 0);
+    if (wMinUsd <= 0 && rawWMinBdt > 0) {
+      wMinUsd = Number((rawWMinBdt / BDT_RATE).toFixed(2));
+    }
+    let wMaxUsd = Number(parseFloat(row.wholesale_max_price) || 0);
+    if (wMaxUsd <= 0 && rawWMaxBdt > 0) {
+      wMaxUsd = Number((rawWMaxBdt / BDT_RATE).toFixed(2));
+    }
+
+    const wMinBdt = rawWMinBdt > 0 ? Math.round(rawWMinBdt) : Math.round(wMinUsd * BDT_RATE);
+    const wMaxBdt = rawWMaxBdt > 0 ? Math.round(rawWMaxBdt) : Math.round(wMaxUsd * BDT_RATE);
 
     const tier1Qty = parseInt(row.moq) || 100;
     const tier2Qty = parseInt(row.wholesale_tier2_qty) || 300;
@@ -314,29 +320,33 @@ export async function onRequest(context) {
         return json({ success: false, error: "SKU already exists. Use a unique SKU." }, 409);
       }
 
-      // Exact Retail & Wholesale Price Parsing (supports both USD and direct BDT Maker tiers)
-      const rMin = Number(parseFloat(body.retail_min_price) || 0);
-      const rMax = Number(parseFloat(body.retail_max_price) || rMin);
-      const wMin = Number(parseFloat(body.wholesale_min_price) || 0);
-      const wMax = Number(parseFloat(body.wholesale_max_price) || 0);
-
+      // Exact Retail & Wholesale Price Parsing (Auto-sync USD <-> BDT so neither is ever 0)
       const rawRetailBdtInput =
         body.retail_price_bdt !== undefined && body.retail_price_bdt !== null && body.retail_price_bdt !== ""
           ? body.retail_price_bdt
           : body.retail_min_price_bdt;
 
-      const rMinBdt = rawRetailBdtInput != null && rawRetailBdtInput !== "" && Number(rawRetailBdtInput) > 0
-        ? Math.round(parseFloat(rawRetailBdtInput))
-        : Math.round(rMin * BDT_RATE);
-      const rMaxBdt = body.retail_max_price_bdt != null && body.retail_max_price_bdt !== "" && Number(body.retail_max_price_bdt) > 0
-        ? Math.round(parseFloat(body.retail_max_price_bdt))
-        : rMinBdt;
-      const wMinBdt = body.wholesale_min_price_bdt != null && body.wholesale_min_price_bdt !== "" && Number(body.wholesale_min_price_bdt) > 0
-        ? Math.round(parseFloat(body.wholesale_min_price_bdt))
-        : Math.round(wMin * BDT_RATE);
-      const wMaxBdt = body.wholesale_max_price_bdt != null && body.wholesale_max_price_bdt !== "" && Number(body.wholesale_max_price_bdt) > 0
-        ? Math.round(parseFloat(body.wholesale_max_price_bdt))
-        : Math.round(wMax * BDT_RATE);
+      const parsedRMinBdt = rawRetailBdtInput != null && rawRetailBdtInput !== "" ? parseFloat(rawRetailBdtInput) || 0 : 0;
+      const parsedRMaxBdt = body.retail_max_price_bdt != null && body.retail_max_price_bdt !== "" ? parseFloat(body.retail_max_price_bdt) || 0 : 0;
+      const parsedWMinBdt = body.wholesale_min_price_bdt != null && body.wholesale_min_price_bdt !== "" ? parseFloat(body.wholesale_min_price_bdt) || 0 : 0;
+      const parsedWMaxBdt = body.wholesale_max_price_bdt != null && body.wholesale_max_price_bdt !== "" ? parseFloat(body.wholesale_max_price_bdt) || 0 : 0;
+
+      let rMin = Number(parseFloat(body.retail_min_price) || 0);
+      if (rMin <= 0 && parsedRMinBdt > 0) rMin = Number((parsedRMinBdt / BDT_RATE).toFixed(2));
+
+      let rMax = Number(parseFloat(body.retail_max_price) || 0);
+      if (rMax <= 0) rMax = parsedRMaxBdt > 0 ? Number((parsedRMaxBdt / BDT_RATE).toFixed(2)) : rMin;
+
+      let wMin = Number(parseFloat(body.wholesale_min_price) || 0);
+      if (wMin <= 0 && parsedWMinBdt > 0) wMin = Number((parsedWMinBdt / BDT_RATE).toFixed(2));
+
+      let wMax = Number(parseFloat(body.wholesale_max_price) || 0);
+      if (wMax <= 0 && parsedWMaxBdt > 0) wMax = Number((parsedWMaxBdt / BDT_RATE).toFixed(2));
+
+      const rMinBdt = parsedRMinBdt > 0 ? Math.round(parsedRMinBdt) : Math.round(rMin * BDT_RATE);
+      const rMaxBdt = parsedRMaxBdt > 0 ? Math.round(parsedRMaxBdt) : Math.round(rMax * BDT_RATE);
+      const wMinBdt = parsedWMinBdt > 0 ? Math.round(parsedWMinBdt) : Math.round(wMin * BDT_RATE);
+      const wMaxBdt = parsedWMaxBdt > 0 ? Math.round(parsedWMaxBdt) : Math.round(wMax * BDT_RATE);
 
       const videosArr = Array.isArray(body.videos_json)
         ? body.videos_json
@@ -450,29 +460,29 @@ export async function onRequest(context) {
         if (dup) return json({ success: false, error: "SKU already exists." }, 409);
       }
 
-      // Direct numeric conversion for Retail & Wholesale prices (preserves explicit BDT values when USD is 0)
-      if (body.retail_min_price !== undefined) {
-        const rVal = Number(parseFloat(body.retail_min_price) || 0);
+      // Direct numeric conversion for Retail & Wholesale prices (keeps USD & BDT synchronized)
+      if (body.retail_min_price !== undefined || body.retail_min_price_bdt !== undefined) {
+        const bdtIn = body.retail_min_price_bdt !== undefined ? parseFloat(body.retail_min_price_bdt) || 0 : 0;
+        let rVal = body.retail_min_price !== undefined ? Number(parseFloat(body.retail_min_price) || 0) : Number(parseFloat(target.retail_min_price) || 0);
+        if (rVal <= 0 && bdtIn > 0) rVal = Number((bdtIn / BDT_RATE).toFixed(2));
         body.retail_min_price = rVal;
         body.retail_max_price = rVal;
-        if (rVal > 0 || body.retail_min_price_bdt === undefined) {
-          body.retail_min_price_bdt = Math.round(rVal * BDT_RATE);
-          body.retail_max_price_bdt = Math.round(rVal * BDT_RATE);
-        }
+        body.retail_min_price_bdt = bdtIn > 0 ? Math.round(bdtIn) : Math.round(rVal * BDT_RATE);
+        body.retail_max_price_bdt = body.retail_min_price_bdt;
       }
-      if (body.wholesale_min_price !== undefined) {
-        const w1Val = Number(parseFloat(body.wholesale_min_price) || 0);
+      if (body.wholesale_min_price !== undefined || body.wholesale_min_price_bdt !== undefined) {
+        const bdtIn = body.wholesale_min_price_bdt !== undefined ? parseFloat(body.wholesale_min_price_bdt) || 0 : 0;
+        let w1Val = body.wholesale_min_price !== undefined ? Number(parseFloat(body.wholesale_min_price) || 0) : Number(parseFloat(target.wholesale_min_price) || 0);
+        if (w1Val <= 0 && bdtIn > 0) w1Val = Number((bdtIn / BDT_RATE).toFixed(2));
         body.wholesale_min_price = w1Val;
-        if (w1Val > 0 || body.wholesale_min_price_bdt === undefined) {
-          body.wholesale_min_price_bdt = Math.round(w1Val * BDT_RATE);
-        }
+        body.wholesale_min_price_bdt = bdtIn > 0 ? Math.round(bdtIn) : Math.round(w1Val * BDT_RATE);
       }
-      if (body.wholesale_max_price !== undefined) {
-        const w2Val = Number(parseFloat(body.wholesale_max_price) || 0);
+      if (body.wholesale_max_price !== undefined || body.wholesale_max_price_bdt !== undefined) {
+        const bdtIn = body.wholesale_max_price_bdt !== undefined ? parseFloat(body.wholesale_max_price_bdt) || 0 : 0;
+        let w2Val = body.wholesale_max_price !== undefined ? Number(parseFloat(body.wholesale_max_price) || 0) : Number(parseFloat(target.wholesale_max_price) || 0);
+        if (w2Val <= 0 && bdtIn > 0) w2Val = Number((bdtIn / BDT_RATE).toFixed(2));
         body.wholesale_max_price = w2Val;
-        if (w2Val > 0 || body.wholesale_max_price_bdt === undefined) {
-          body.wholesale_max_price_bdt = Math.round(w2Val * BDT_RATE);
-        }
+        body.wholesale_max_price_bdt = bdtIn > 0 ? Math.round(bdtIn) : Math.round(w2Val * BDT_RATE);
       }
 
       const allowedFields = [
