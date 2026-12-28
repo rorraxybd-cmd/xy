@@ -294,7 +294,27 @@ header.app-header {
 .buy-preview-modal {
   width: 100%; max-width: 440px; background: rgba(13, 13, 21, 0.98); border-radius: 18px;
   padding: 12px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 16px 40px rgba(0,0,0,0.85);
+  max-height: calc(100dvh - var(--header-h) - var(--nav-h) - 16px); overflow-y: auto;
 }
+.buy-order-header-row { position: relative; display: flex; align-items: center; justify-content: center; min-height: 22px; }
+.buy-order-header-title { font-size: 0.84rem; font-weight: 800; letter-spacing: 0.7px; background: var(--gold); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.buy-order-close-btn { position: absolute; right: 0; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.1); color: #fff; width: 26px; height: 26px; border-radius: 50%; font-size: 1.05rem; cursor: pointer; }
+.retail-order-top-summary { background: var(--surface); padding: 8px 10px; border-radius: 12px; display: flex; flex-direction: column; gap: 6px; }
+.retail-order-meta-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.retail-qty-stepper-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.08); }
+.retail-qty-label { font-size: 0.62rem; font-weight: 800; color: #ffffff; }
+.retail-qty-controls { display: inline-flex; align-items: center; gap: 8px; }
+.retail-qty-btn { width: 24px; height: 24px; border-radius: 7px; background: rgba(255, 42, 133, 0.18); color: var(--pink); font-weight: 800; font-size: 0.72rem; cursor: pointer; }
+.retail-qty-value { min-width: 46px; text-align: center; font-size: 0.68rem; font-weight: 800; color: #fcf6ba; }
+.product-details-toggle-btn { display: inline-flex; align-items: center; gap: 5px; background: rgba(212, 175, 55, 0.16); color: #fcf6ba; padding: 5px 10px; border-radius: 999px; font-size: 0.62rem; font-weight: 800; cursor: pointer; }
+.preview-horizontal-scroll { display: flex; flex-direction: row; gap: 7px; overflow-x: auto; padding: 4px; background: rgba(255,255,255,0.03); border-radius: 12px; }
+.preview-img-item { position: relative; flex: 0 0 70px; height: 70px; border-radius: 9px; overflow: hidden; background: #07070d; cursor: pointer; border: 1.5px solid transparent; }
+.preview-img-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.preview-img-item.selected { border-color: var(--pink); box-shadow: 0 0 12px rgba(255,42,133,0.35); }
+.variant-check-badge { position: absolute; bottom: 3px; right: 3px; width: 15px; height: 15px; border-radius: 50%; background: rgba(0,0,0,0.75); color: #fff; font-size: 0.48rem; display: flex; align-items: center; justify-content: center; }
+.preview-img-item.selected .variant-check-badge { background: var(--pink); }
+.soft-textarea { width: 100%; background: var(--surface); border-radius: 10px; padding: 7px 10px; color: #ffffff; font-size: 0.74rem; resize: vertical; min-height: 36px; max-height: 84px; }
+.retail-order-summary-caption { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 0.7rem; font-weight: 800; color: #fcf6ba; }
 .confirm-order-shimmer-btn { background: var(--gold); color: #000; padding: 9px 16px; border-radius: 11px; font-weight: 800; font-size: 0.78rem; cursor: pointer; }
 .customize-direct-btn {
   width: 100%; background: linear-gradient(135deg, #ff2a85 0%, #e11d74 100%); color: #fff;
@@ -302,6 +322,8 @@ header.app-header {
 }
 .inbox-hub-overlay { display: none; position: fixed; top: var(--header-h); left: 0; right: 0; bottom: var(--nav-h); background: #000; z-index: 6600; }
 .inbox-iframe-panel { width: 100%; height: 100%; border: 0; }
+#productDetailsPopupOverlay { display: none; position: fixed; top: var(--header-h); left: 0; right: 0; bottom: var(--nav-h); background: rgba(0,0,0,0.86); backdrop-filter: blur(8px); z-index: 6450; align-items: center; justify-content: center; padding: 14px; }
+.soft-details-popup-card { width: 100%; max-width: 420px; max-height: calc(100dvh - 130px); background: #0d0d16; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; box-shadow: 0 18px 46px rgba(0,0,0,0.9); }
 </style>
 </head>
 <body>
@@ -367,6 +389,10 @@ header.app-header {
 
 <div id="buyPreviewOverlay" class="overlay-sheet" onclick="if(event.target===this) closeBuyPreview()">
   <div class="buy-preview-modal" id="buyPreviewModalContent"></div>
+</div>
+
+<div id="productDetailsPopupOverlay" onclick="if(event.target===this) closeProductDetailsPopup()">
+  <div class="soft-details-popup-card" id="productDetailsPopupContent"></div>
 </div>
 
 <div id="categoryTransparentOverlay" onclick="if(event.target===this){this.style.display='none';updateBottomNavActiveState();}">
@@ -445,6 +471,10 @@ let isAudioUnlocked = false;
 let isGlobalMuted = false;
 let globalVolumeLevel = 0.65;
 let slideTimer = null;
+let currentModalProduct = null;
+let selectedRetailQty = 1;
+let selectedVariantsList = [];
+let persistentCustomNote = '';
 
 const $ = id => document.getElementById(id);
 
@@ -654,10 +684,25 @@ function openGridView(list, titleText, extraHtml = '') {
     const card = document.createElement('div');
     card.className = 'product-card';
     card.innerHTML = `<div class="product-media-box"><img src="${extractImages(item)[0]}" loading="lazy" onerror="this.src='${FALLBACK_LOGO}'"></div><div class="card-bottom-price-strip">${priceBadgeHtml(item, true)}</div>`;
-    card.onclick = () => openBuyPreview(item);
+    card.onclick = () => openProductInReels(item.id || item.product_id, gridSourceList);
     app.appendChild(card);
   });
   updateBottomNavActiveState();
+}
+
+function openProductInReels(pid, contextList = null) {
+  const pool = (Array.isArray(contextList) && contextList.length) ? contextList : globalMasterProductsList;
+  const targetId = String(pid || '').trim();
+  const target = pool.find(p => String(p.id || p.product_id || '').trim() === targetId) || pool[0];
+  if (!target) { renderReels(); return; }
+  const sameCat = pool.filter(p => p !== target && String(p.category || '') === String(target.category || ''));
+  const others = pool.filter(p => p !== target && String(p.category || '') !== String(target.category || ''));
+  activeProductList = [target, ...shuffleArray(sameCat), ...shuffleArray(others)];
+  $('categoryTransparentOverlay').style.display = 'none';
+  closeBuyPreview();
+  renderReels();
+  $('reelModalWrapperBody')?.scrollTo({ top: 0, behavior: 'instant' });
+  showSoftToast(target.title || 'Opening in Reels...');
 }
 
 function openTrendingGallery() {
@@ -742,25 +787,121 @@ function toggleCategoryModal(e) {
 
 function openBuyPreview(p) {
   if (!p) return;
+  currentModalProduct = p;
+  selectedRetailQty = 1;
   const imgs = extractImages(p);
+  selectedVariantsList = [imgs[0]];
   const { text } = getPriceData(p);
-  $('buyPreviewModalContent').innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;">
-      <span style="font-size:0.86rem;font-weight:800;color:#fcf6ba;">ORDER NOW</span>
-      <button type="button" onclick="closeBuyPreview()" style="background:rgba(255,255,255,0.1);color:#fff;width:28px;height:28px;border-radius:50%;font-size:1.1rem;cursor:pointer;">×</button>
+  const sku = String(p.sku || p.product_code || `RRX-${p.id || '101'}`).toUpperCase();
+  const imgsHtml = imgs.map((img, i) => `
+    <div class="preview-img-item ${i === 0 ? 'selected' : ''}" onclick="toggleVariant(this,'${escapeJsStr(img)}')">
+      <img src="${img}" loading="lazy" onerror="this.src='${FALLBACK_LOGO}'">
+      <div class="variant-check-badge"><i class="fa-solid fa-check"></i></div>
     </div>
-    <div style="display:flex;gap:10px;align-items:center;background:var(--surface);padding:8px;border-radius:12px;">
-      <img src="${imgs[0]}" style="width:56px;height:56px;border-radius:8px;object-fit:cover;" onerror="this.src='${FALLBACK_LOGO}'">
-      <div>
-        <div style="font-size:0.78rem;font-weight:700;color:#fff;">${p.title || 'Product'}</div>
-        <div style="font-size:0.92rem;font-weight:800;color:#fcf6ba;">${text}</div>
+  `).join('');
+
+  $('buyPreviewModalContent').innerHTML = `
+    <div class="buy-order-header-row">
+      <span class="buy-order-header-title">ORDER NOW</span>
+      <button type="button" class="buy-order-close-btn" onclick="closeBuyPreview()">×</button>
+    </div>
+    <div class="retail-order-top-summary">
+      <div class="retail-order-meta-row">
+        <div style="display:flex;align-items:center;gap:8px;flex:1;">${priceBadgeHtml(p, false)}</div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+          <span style="font-size:0.62rem;font-weight:800;color:#fff;">SKU: ${sku}</span>
+          <button type="button" class="product-details-toggle-btn" onclick="openProductDetailsPopup(event)">
+            <i class="fa-solid fa-circle-info"></i><span>PRODUCT DETAILS</span>
+          </button>
+        </div>
+      </div>
+      <div class="retail-qty-stepper-row">
+        <span class="retail-qty-label">QUANTITY</span>
+        <div class="retail-qty-controls">
+          <button type="button" class="retail-qty-btn" onclick="stepRetailQuantity(-1)">-</button>
+          <span class="retail-qty-value" id="retailQtyValue">1 PCS</span>
+          <button type="button" class="retail-qty-btn" onclick="stepRetailQuantity(1)">+</button>
+        </div>
       </div>
     </div>
-    <button type="button" class="confirm-order-shimmer-btn" onclick="addToCart(event, '${escapeJsStr(p.id)}', '${escapeJsStr(p.title)}', '${escapeJsStr(imgs[0])}')">SELECT TO CART</button>
-    <button type="button" class="customize-direct-btn" onclick="window.location.href='/cart.html?direct=1'">BUY NOW</button>
+    <div class="preview-horizontal-scroll" id="variantGrid">${imgsHtml}</div>
+    <textarea id="orderCustomNoteInput" class="soft-textarea" rows="1" oninput="persistentCustomNote=this.value" placeholder="Enter color, size, or custom note...">${persistentCustomNote}</textarea>
+    <div id="retailOrderSummaryCaption" class="retail-order-summary-caption">
+      <span>1 PCS</span><span>•</span><span>${text}</span>
+    </div>
+    <button type="button" class="confirm-order-shimmer-btn" onclick="addToCart(event, '${escapeJsStr(p.id)}', '${escapeJsStr(p.title)}', '${escapeJsStr(selectedVariantsList[0] || imgs[0])}')">SELECT TO CART</button>
+    <button type="button" class="customize-direct-btn" onclick="buyNowDirect()">BUY NOW</button>
   `;
   $('buyPreviewOverlay').style.display = 'flex';
   updateBottomNavActiveState();
+}
+
+function stepRetailQuantity(delta) {
+  selectedRetailQty = Math.max(1, selectedRetailQty + (delta > 0 ? 1 : -1));
+  const { finalPrice } = getPriceData(currentModalProduct || {});
+  const total = Math.max(0, finalPrice) * selectedRetailQty;
+  if ($('retailQtyValue')) $('retailQtyValue').textContent = `${selectedRetailQty} PCS`;
+  if ($('retailOrderSummaryCaption')) $('retailOrderSummaryCaption').innerHTML = `<span>${selectedRetailQty} PCS</span><span>•</span><span>৳${total.toLocaleString('en-US')}</span>`;
+}
+
+function toggleVariant(el, url) {
+  const active = !el.classList.contains('selected');
+  el.classList.toggle('selected', active);
+  if (active && !selectedVariantsList.includes(url)) selectedVariantsList.push(url);
+  else if (!active && selectedVariantsList.length > 1) selectedVariantsList = selectedVariantsList.filter(u => u !== url);
+}
+
+function openProductDetailsPopup(e) {
+  if (e) e.stopPropagation();
+  if (!currentModalProduct) return;
+  $('productDetailsPopupContent').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:0.78rem;font-weight:800;color:#fcf6ba;">PRODUCT DETAILS</span>
+      <button type="button" onclick="closeProductDetailsPopup()" style="background:rgba(255,255,255,0.1);color:#fff;width:28px;height:28px;border-radius:50%;font-size:1.1rem;cursor:pointer;">×</button>
+    </div>
+    <div style="font-size:0.92rem;font-weight:800;color:#fcf6ba;">${currentModalProduct.title || 'Luxury Retail Item'}</div>
+    <div style="font-size:0.78rem;line-height:1.6;color:#e4e4e7;white-space:pre-line;">${currentModalProduct.description || 'Hand-picked, high-quality, and luxury product by RORRAXY.'}</div>
+  `;
+  $('productDetailsPopupOverlay').style.display = 'flex';
+}
+
+function closeProductDetailsPopup() {
+  if ($('productDetailsPopupOverlay')) $('productDetailsPopupOverlay').style.display = 'none';
+}
+
+function buyNowDirect() {
+  if (!currentModalProduct) return;
+  const note = ($('orderCustomNoteInput')?.value || persistentCustomNote || '').trim();
+  const item = {
+    id: currentModalProduct.id,
+    title: currentModalProduct.title,
+    qty: selectedRetailQty,
+    variants: selectedVariantsList,
+    img: selectedVariantsList[0] || extractImages(currentModalProduct)[0],
+    note,
+    direct_buy_now: true
+  };
+  safeStorageSet('rorraxy_direct_checkout', [item]);
+  const cart = safeJsonParse(RETAIL_CART_KEY, []);
+  cart.push(item);
+  safeStorageSet(RETAIL_CART_KEY, cart);
+  syncCartBadges();
+  window.location.href = '/cart.html?direct=1';
+}
+
+function closeBuyPreview() {
+  closeProductDetailsPopup();
+  $('buyPreviewOverlay').style.display = 'none';
+  updateBottomNavActiveState();
+}
+
+function addToCart(e, id, title, img) {
+  const cart = safeJsonParse(RETAIL_CART_KEY, []);
+  const note = ($('orderCustomNoteInput')?.value || persistentCustomNote || '').trim();
+  cart.push({ id, title, qty: selectedRetailQty || 1, variants: selectedVariantsList, img, note });
+  safeStorageSet(RETAIL_CART_KEY, cart);
+  syncCartBadges(); closeBuyPreview();
+  showSoftToast(`Added ${selectedRetailQty || 1} PCS to Cart!`);
 }
 function closeBuyPreview() { $('buyPreviewOverlay').style.display = 'none'; updateBottomNavActiveState(); }
 
