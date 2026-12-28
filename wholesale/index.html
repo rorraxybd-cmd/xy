@@ -69,9 +69,7 @@ header.app-header {
   background: transparent; padding: 6px 8px; display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
   filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.98));
 }
-.mode-dropdown-trigger .mode-label-gold {
-  font-size: 0.72rem; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase;
-}
+.mode-dropdown-trigger .mode-label-gold { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; }
 .mode-dropdown-trigger i { font-size: 0.65rem; color: #fcf6ba; }
 .mode-dropdown-menu {
   position: absolute; top: calc(100% + 2px); right: 0; min-width: 112px;
@@ -181,7 +179,7 @@ header.app-header {
 .bottom-nav-item.order-cta-pill span { background: none !important; -webkit-text-fill-color: #fff !important; color: #fff !important; font-size: 0.64rem; font-weight: 800; letter-spacing: 0.6px; }
 .bottom-nav-item.order-cta-pill.nav-active { box-shadow: 0 0 26px rgba(255, 42, 133, 0.85), 0 0 14px rgba(252, 246, 186, 0.35); }
 
-/* Pinterest Home Grid (Clean, Direct Products) */
+/* Pinterest Home Grid */
 .pinterest-feed-container {
   padding: calc(var(--header-h) + 8px) 8px 84px 8px;
   display: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-width: 1280px; margin: 0 auto;
@@ -204,7 +202,6 @@ header.app-header {
   background: rgba(0,0,0,0.72); color: #fcf6ba; font-size: 0.54rem; display: flex; align-items: center; justify-content: center;
 }
 
-/* Soft Borderless Grid Card Similar Button with Shimmer */
 .card-similar-btn {
   position: absolute; bottom: 8px; right: 8px; z-index: 5;
   background: rgba(10, 10, 18, 0.78); backdrop-filter: blur(10px);
@@ -336,6 +333,8 @@ header.app-header {
 .soft-textarea { width: 100%; background: var(--surface); border-radius: 10px; padding: 7px 10px; color: #fff; font-size: 0.74rem; resize: none; height: 34px; min-height: 34px; max-height: 84px; }
 .custom-note-guard-msg { font-size: 0.62rem; font-weight: 700; color: var(--pink); margin-top: 2px; }
 .bulk-order-summary-caption { display: flex; align-items: center; justify-content: center; font-size: 0.92rem; font-weight: 800; color: #fcf6ba; padding: 2px 0; }
+.modal-meta-pill-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 0.54rem; font-weight: 700; color: #a1a1aa; padding: 0 2px; }
+.modal-meta-pill-row span strong { color: #fcf6ba; }
 
 .wholesale-modal-actions-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .confirm-order-shimmer-btn { color: #000; padding: 10px 12px; border-radius: 11px; font-weight: 800; font-size: 0.74rem; cursor: pointer; }
@@ -349,7 +348,7 @@ header.app-header {
 .product-details-gold-title { font-size: 1.02rem; font-weight: 800; }
 .product-details-white-desc { font-size: 0.82rem; line-height: 1.65; color: #fff; white-space: pre-line; }
 
-/* Categories Overlay (Full 11 Categories + Subcategories) */
+/* Categories Overlay */
 #categoryTransparentOverlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: var(--nav-h); background: rgba(0,0,0,0.94); backdrop-filter: blur(12px); z-index: 6500; overflow-y: auto; padding: 18px 12px 26px; align-items: center; justify-content: center; }
 .cat-inner-wrap { max-width: 860px; width: 100%; margin: auto; display: flex; flex-direction: column; animation: overlaySlideUp 0.22s ease; }
 .direct-cat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -504,9 +503,12 @@ header.app-header {
 const FALLBACK_LOGO = 'https://pub-508ef1e45bab487aadde85a1dba202c4.r2.dev/rorraxyfree/rorraxy.png';
 const DEMO_VIDEO = 'https://pub-508ef1e45bab487aadde85a1dba202c4.r2.dev/rorraxyfree/sample.mp4';
 const USD_TO_BDT_RATE = 120;
+const MIN_AFFILIATE_PCT = 1;
+const PLATFORM_FEE_PCT = 2;
 const CACHE_KEY = 'rorraxy_wholesale_feed_cache_v3';
 const WHOLESALE_CART_KEY = 'rorraxy_wholesale_cart';
 const WHOLESALE_SAVED_KEY = 'rorraxy_wholesale_saved_items';
+const AFFILIATE_REF_KEY = 'rorraxy_active_affiliate_ref';
 const REELS_BATCH_SIZE = 18;
 const GRID_CHUNK_SIZE = 20;
 
@@ -592,10 +594,10 @@ const CATEGORY_MATCH_RULES = {
 };
 
 let globalMasterProductsList = [
-  { id: '201', seller_id: 'mahmud-factory', brand_name: 'Mahmud Factory', village: 'Boalia', upazila_thana: 'Rajshahi Sadar', district: 'Rajshahi', sku: 'WS-201', title: 'Wholesale Brass Watch & Bracelet Lot', category: 'watch-bracelet', moq: 100, wholesale_tier2_qty: 300, retail_min_price: 42.00, wholesale_min_price: 33.60, wholesale_max_price: 29.00, image_url: FALLBACK_LOGO, video_url: DEMO_VIDEO, description: 'Factory direct wholesale brass watches & bracelets with custom OEM logo engraving.' },
-  { id: '202', seller_id: 'noor-atelier', brand_name: 'Noor Export House', village: 'Zindabazar', upazila_thana: 'Sylhet Sadar', district: 'Sylhet', sku: 'WS-202', title: 'Bulk Artisan Carved Lamps', category: 'wall-art', moq: 100, wholesale_tier2_qty: 300, retail_min_price: 28.50, wholesale_min_price: 21.80, wholesale_max_price: 18.50, image_url: FALLBACK_LOGO, video_url: DEMO_VIDEO, description: 'Export quality handcrafted wooden lamps available in bulk wholesale lots.' },
-  { id: '203', seller_id: 'dhaka-craft', brand_name: 'Padma Craft Co.', village: 'Motijheel', upazila_thana: 'Motijheel', district: 'Dhaka', sku: 'WS-203', title: 'Resin & Teak Wall Clock Lot', category: 'wall-art', moq: 100, wholesale_tier2_qty: 300, retail_min_price: 36.00, wholesale_min_price: 27.50, wholesale_max_price: 23.00, image_url: FALLBACK_LOGO, video_url: DEMO_VIDEO, description: 'Premium resin and wood clocks for showroom & corporate bulk orders.' },
-  { id: '204', seller_id: 'chittagong-oem', brand_name: 'Portside OEM', village: 'Agrabad', upazila_thana: 'Double Mooring', district: 'Chattogram', sku: 'WS-204', title: 'Executive Gift Box Set', category: 'luxury-gifts', moq: 100, wholesale_tier2_qty: 300, retail_min_price: 32.00, wholesale_min_price: 24.00, wholesale_max_price: 20.50, image_url: FALLBACK_LOGO, video_url: DEMO_VIDEO, description: 'Ready-to-ship luxury gift packaging sets in wholesale tiers.' }
+  { id: '201', seller_id: 'mahmud-factory', brand_name: 'Mahmud Factory', village: 'Boalia', upazila_thana: 'Rajshahi Sadar', district: 'Rajshahi', sku: 'WS-201', title: 'Wholesale Brass Watch & Bracelet Lot', category: 'watch-bracelet', moq: 100, wholesale_tier2_qty: 300, currency: 'BDT', retail_min_price: 5040, wholesale_min_price: 4032, wholesale_max_price: 3480, affiliate_commission_pct: 3, image_url: FALLBACK_LOGO, video_url: DEMO_VIDEO, description: 'Factory direct wholesale brass watches & bracelets with custom OEM logo engraving.' },
+  { id: '202', seller_id: 'noor-atelier', brand_name: 'Noor Export House', village: 'Zindabazar', upazila_thana: 'Sylhet Sadar', district: 'Sylhet', sku: 'WS-202', title: 'Bulk Artisan Carved Lamps', category: 'wall-art', moq: 100, wholesale_tier2_qty: 300, currency: 'USD', legacy_usd: true, retail_min_price: 28.50, wholesale_min_price: 21.80, wholesale_max_price: 18.50, affiliate_commission_pct: 2, image_url: FALLBACK_LOGO, video_url: DEMO_VIDEO, description: 'Export quality handcrafted wooden lamps available in bulk wholesale lots.' },
+  { id: '203', seller_id: 'dhaka-craft', brand_name: 'Padma Craft Co.', village: 'Motijheel', upazila_thana: 'Motijheel', district: 'Dhaka', sku: 'WS-203', title: 'Resin & Teak Wall Clock Lot', category: 'wall-art', moq: 100, wholesale_tier2_qty: 300, currency: 'BDT', retail_min_price: 4320, wholesale_min_price: 3300, wholesale_max_price: 2760, affiliate_commission_pct: 5, image_url: FALLBACK_LOGO, video_url: DEMO_VIDEO, description: 'Premium resin and wood clocks for showroom & corporate bulk orders.' },
+  { id: '204', seller_id: 'chittagong-oem', brand_name: 'Portside OEM', village: 'Agrabad', upazila_thana: 'Double Mooring', district: 'Chattogram', sku: 'WS-204', title: 'Executive Gift Box Set', category: 'luxury-gifts', moq: 100, wholesale_tier2_qty: 300, currency: 'BDT', retail_min_price: 3840, wholesale_min_price: 2880, wholesale_max_price: 2460, affiliate_commission_pct: 1, image_url: FALLBACK_LOGO, video_url: DEMO_VIDEO, description: 'Ready-to-ship luxury gift packaging sets in wholesale tiers.' }
 ];
 
 let activeProductList = [];
@@ -616,13 +618,81 @@ const $ = id => document.getElementById(id);
 function safeJsonParse(key, fallback) { try { const r = localStorage.getItem(key); return r ? JSON.parse(r) : fallback; } catch (_) { return fallback; } }
 function safeStorageSet(key, val) { try { localStorage.setItem(key, typeof val === 'string' ? val : JSON.stringify(val)); } catch (_) {} }
 function escapeJsStr(str) { return String(str ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
+function escapeHtml(str) { return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 function normalizeProductId(p) { return String((p && (p.id || p.product_id || p.sku || p.product_code)) || '').trim(); }
 function normalizeCatToken(str) { return String(str || '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }
 function getSku(p) { return String((p && (p.sku || p.product_code)) || '').trim().toUpperCase(); }
-function fmtBDT(v) { const num = parseFloat(v) || 0; const bdt = num > 500 ? num : num * USD_TO_BDT_RATE; return `৳${Math.round(bdt).toLocaleString('en-US')}`; }
 function showSoftToast(msg) { const el = $('softToast'); if (!el || !msg) return; el.textContent = msg; el.classList.add('show'); clearTimeout(window._toastTimer); window._toastTimer = setTimeout(() => el.classList.remove('show'), 2100); }
 function hideLoader() { const l = $('rorraxyLoaderOverlay'); if (l && l.style.display !== 'none') { l.style.opacity = '0'; setTimeout(() => { if (l) l.style.display = 'none'; }, 140); } }
 function shuffleArray(arr) { const c = [...arr]; for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; } return c; }
+
+/* Currency Detection & Legacy USD -> BDT Conversion */
+function resolvePriceInBDT(product, rawVal) {
+  const num = parseFloat(rawVal);
+  if (!Number.isFinite(num) || num <= 0) return 0;
+  const explicitCurrency = String(product?.price_currency || product?.currency || product?.input_currency || '').trim().toUpperCase();
+  const isExplicitBDT = explicitCurrency === 'BDT' || explicitCurrency === 'TK' || product?.is_bdt === true || product?.price_in_bdt === true;
+  const isExplicitUSD = explicitCurrency === 'USD' || product?.legacy_usd === true || product?.is_usd === true;
+
+  if (isExplicitBDT) return Math.round(num);
+  if (isExplicitUSD) return Math.round(num * USD_TO_BDT_RATE);
+
+  // Legacy fallback if backend omitted currency metadata
+  return num <= 500 ? Math.round(num * USD_TO_BDT_RATE) : Math.round(num);
+}
+
+function fmtBDTFromResolved(bdtAmount) {
+  return `৳${Math.max(0, Math.round(Number(bdtAmount) || 0)).toLocaleString('en-US')}`;
+}
+
+/* Affiliate (min 1%, seller-adjustable up) & Platform Fee (2%) */
+function getAffiliateCommissionPct(product) {
+  const raw = parseFloat(
+    product?.affiliate_commission_pct ??
+    product?.affiliate_rate_pct ??
+    product?.affiliate_rate ??
+    product?.commission_pct ??
+    product?.affiliate_pct ??
+    MIN_AFFILIATE_PCT
+  );
+  if (!Number.isFinite(raw)) return MIN_AFFILIATE_PCT;
+  return Math.max(MIN_AFFILIATE_PCT, Math.min(80, raw));
+}
+
+function computeWholesaleBreakdown(product, mode, qty) {
+  const pricing = getWholesalePricing(product);
+  const safeQty = Math.max(1, parseInt(qty, 10) || 1);
+  let unitPriceBDT = pricing.samplePriceBDT;
+  if (mode === 'sample' && safeQty === 1) unitPriceBDT = pricing.samplePriceBDT;
+  else if (safeQty >= pricing.tier2Qty) unitPriceBDT = pricing.tier300PriceBDT;
+  else if (safeQty >= pricing.tier1Qty) unitPriceBDT = pricing.tier100PriceBDT;
+  else unitPriceBDT = mode === 'sample' ? pricing.samplePriceBDT : pricing.tier100PriceBDT;
+
+  const subtotalBDT = Math.round(unitPriceBDT * safeQty);
+  const affiliatePct = getAffiliateCommissionPct(product);
+  const platformFeePct = PLATFORM_FEE_PCT;
+  const affiliateAmountBDT = Math.round((subtotalBDT * affiliatePct) / 100);
+  const platformFeeBDT = Math.round((subtotalBDT * platformFeePct) / 100);
+  const sellerNetBDT = Math.max(0, subtotalBDT - affiliateAmountBDT - platformFeeBDT);
+
+  return {
+    unitPriceBDT,
+    subtotalBDT,
+    affiliatePct,
+    affiliateAmountBDT,
+    platformFeePct,
+    platformFeeBDT,
+    sellerNetBDT
+  };
+}
+
+function captureAffiliateRefFromUrl() {
+  try {
+    const params = new URLSearchParams(window.location.search || '');
+    const ref = String(params.get('ref') || params.get('aff') || params.get('affiliate') || '').trim();
+    if (ref) safeStorageSet(AFFILIATE_REF_KEY, ref);
+  } catch (_) {}
+}
 
 function playCartSound() {
   try {
@@ -680,16 +750,19 @@ function extractImages(p) {
   return [FALLBACK_LOGO];
 }
 function getWholesalePricing(p) {
-  const samplePrice = parseFloat(p.retail_min_price ?? p.price) || 25;
-  const tier100Price = parseFloat(p.wholesale_min_price) || samplePrice * 0.8;
-  const tier300Price = parseFloat(p.wholesale_max_price) || tier100Price * 0.88;
+  const sampleRaw = p.retail_min_price ?? p.price_bdt ?? p.price ?? 3000;
+  const tier1Raw = p.wholesale_min_price ?? (sampleRaw * 0.8);
+  const tier2Raw = p.wholesale_max_price ?? (tier1Raw * 0.88);
+  const samplePriceBDT = resolvePriceInBDT(p, sampleRaw) || 3000;
+  const tier100PriceBDT = resolvePriceInBDT(p, tier1Raw) || Math.round(samplePriceBDT * 0.8);
+  const tier300PriceBDT = resolvePriceInBDT(p, tier2Raw) || Math.round(tier100PriceBDT * 0.88);
   const tier1Qty = parseInt(p.moq || 100, 10) || 100;
   const tier2Qty = parseInt(p.wholesale_tier2_qty || 300, 10) || 300;
-  return { samplePrice, tier1Qty, tier100Price, tier2Qty, tier300Price };
+  return { samplePriceBDT, tier1Qty, tier100PriceBDT, tier2Qty, tier300PriceBDT };
 }
 function wholesaleTiersHtml(p) {
-  const { samplePrice, tier1Qty, tier100Price, tier2Qty, tier300Price } = getWholesalePricing(p);
-  return `<div class="wholesale-tiers-line"><span class="tier-item"><span class="tier-q">1:</span><span class="tier-p shimmer-gold-text">${fmtBDT(samplePrice)}</span></span><span class="tier-sep">|</span><span class="tier-item"><span class="tier-q">${tier1Qty}:</span><span class="tier-p shimmer-gold-text">${fmtBDT(tier100Price)}</span></span><span class="tier-sep">|</span><span class="tier-item"><span class="tier-q">${tier2Qty}:</span><span class="tier-p shimmer-gold-text">${fmtBDT(tier300Price)}</span></span></div>`;
+  const { samplePriceBDT, tier1Qty, tier100PriceBDT, tier2Qty, tier300PriceBDT } = getWholesalePricing(p);
+  return `<div class="wholesale-tiers-line"><span class="tier-item"><span class="tier-q">1:</span><span class="tier-p shimmer-gold-text">${fmtBDTFromResolved(samplePriceBDT)}</span></span><span class="tier-sep">|</span><span class="tier-item"><span class="tier-q">${tier1Qty}:</span><span class="tier-p shimmer-gold-text">${fmtBDTFromResolved(tier100PriceBDT)}</span></span><span class="tier-sep">|</span><span class="tier-item"><span class="tier-q">${tier2Qty}:</span><span class="tier-p shimmer-gold-text">${fmtBDTFromResolved(tier300PriceBDT)}</span></span></div>`;
 }
 
 function filterProductsByCategoryKey(key, label = '') {
@@ -790,10 +863,10 @@ function appendReelsBatch(count) {
             <div class="reel-similar-popup" onclick="event.stopPropagation();openSimilarGallery(${idx})"><span class="ai-golden-icon"><i class="fa-solid fa-wand-magic-sparkles shimmer-gold-text"></i></span><span class="reel-similar-label">SIMILAR</span></div>
           </div>
           <div class="reel-seller-subscribe-bar ${isSub ? 'is-subscribed' : ''}" onclick="event.stopPropagation();openSellerProfileById('${escapeJsStr(sid)}')">
-            <div class="reel-seller-mini-avatar"><span>${sName[0] || 'W'}</span></div>
+            <div class="reel-seller-mini-avatar"><span>${escapeHtml(sName[0] || 'W')}</span></div>
             <div class="reel-seller-identity-col">
-              <span class="reel-seller-mini-name">${sName}</span>
-              ${sAddr ? `<span class="reel-seller-addr-line"><i class="fa-solid fa-location-dot"></i><span>${sAddr}</span></span>` : ''}
+              <span class="reel-seller-mini-name">${escapeHtml(sName)}</span>
+              ${sAddr ? `<span class="reel-seller-addr-line"><i class="fa-solid fa-location-dot"></i><span>${escapeHtml(sAddr)}</span></span>` : ''}
             </div>
             <button type="button" class="reel-bottom-sub-btn" onclick="event.stopPropagation();subscribeFromBottomBar(event,${idx})">SUBSCRIBE</button>
           </div>
@@ -843,14 +916,6 @@ function toggleReelPlayPause(box) {
 
 function openBuyPreviewByIndex(idx) { if (activeProductList[idx]) openBuyPreviewModal(activeProductList[idx]); }
 
-function getUnitPriceForQty(product, mode, qty) {
-  const { samplePrice, tier1Qty, tier100Price, tier2Qty, tier300Price } = getWholesalePricing(product);
-  if (mode === 'sample' && qty === 1) return samplePrice;
-  if (qty >= tier2Qty) return tier300Price;
-  if (qty >= tier1Qty) return tier100Price;
-  return mode === 'sample' ? samplePrice : tier100Price;
-}
-
 function syncOrderQtyDisplay() {
   if (!currentModalProduct) return;
   const { tier1Qty, tier2Qty } = getWholesalePricing(currentModalProduct);
@@ -860,9 +925,9 @@ function syncOrderQtyDisplay() {
     const active = (m === 'sample' && selectedOrderQty === 1) || (m === 'tier1' && selectedOrderQty >= tier1Qty && selectedOrderQty < tier2Qty) || (m === 'tier2' && selectedOrderQty >= tier2Qty);
     el.classList.toggle('active', active);
   });
-  const unitP = getUnitPriceForQty(currentModalProduct, selectedOrderTierMode, selectedOrderQty);
+  const breakdown = computeWholesaleBreakdown(currentModalProduct, selectedOrderTierMode, selectedOrderQty);
   if ($('bulkOrderSummaryCaption')) {
-    $('bulkOrderSummaryCaption').innerHTML = `<span class="shimmer-gold-text">${fmtBDT(unitP * selectedOrderQty)}</span>`;
+    $('bulkOrderSummaryCaption').innerHTML = `<span class="shimmer-gold-text">${fmtBDTFromResolved(breakdown.subtotalBDT)}</span>`;
   }
 }
 
@@ -887,7 +952,8 @@ function openBuyPreviewModal(product) {
   const imgs = extractImages(product); selectedVariantsList = [imgs[0]];
   const sku = getSku(product);
   const addr = getSellerAddressShort(product);
-  const { samplePrice, tier1Qty, tier100Price, tier2Qty, tier300Price } = getWholesalePricing(product);
+  const { samplePriceBDT, tier1Qty, tier100PriceBDT, tier2Qty, tier300PriceBDT } = getWholesalePricing(product);
+  const affPct = getAffiliateCommissionPct(product);
 
   $('buyPreviewModalContent').innerHTML = `
     <div class="buy-order-header-row">
@@ -896,15 +962,15 @@ function openBuyPreviewModal(product) {
     </div>
     <div style="background:var(--surface);padding:6px 10px;border-radius:11px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
       <div style="display:flex;flex-direction:column;gap:2px;min-width:0;">
-        ${sku ? `<span style="font-size:0.62rem;font-weight:800;color:#fff;">SKU: ${sku}</span>` : ''}
-        ${addr ? `<span style="font-size:0.54rem;font-weight:700;color:#10b981;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><i class="fa-solid fa-location-dot" style="color:#fcf6ba;margin-right:3px;"></i>${addr}</span>` : ''}
+        ${sku ? `<span style="font-size:0.62rem;font-weight:800;color:#fff;">SKU: ${escapeHtml(sku)}</span>` : ''}
+        ${addr ? `<span style="font-size:0.54rem;font-weight:700;color:#10b981;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><i class="fa-solid fa-location-dot" style="color:#fcf6ba;margin-right:3px;"></i>${escapeHtml(addr)}</span>` : ''}
       </div>
       <button type="button" class="product-details-toggle-btn" onclick="openProductDetailsPopup(event)"><i class="fa-solid fa-circle-info"></i><span>PRODUCT DETAILS</span></button>
     </div>
     <div class="order-mode-selector">
-      <div class="order-mode-pill active" data-tier-mode="sample" onclick="setOrderTierMode('sample')"><span class="tier-pill-head">SAMPLE / 1</span><span class="tier-pill-price shimmer-gold-text">${fmtBDT(samplePrice)}</span><span class="tier-pill-sub">SINGLE PIECE</span></div>
-      <div class="order-mode-pill" data-tier-mode="tier1" onclick="setOrderTierMode('tier1')"><span class="tier-pill-head">${tier1Qty} / PCS</span><span class="tier-pill-price shimmer-gold-text">${fmtBDT(tier100Price)}</span><span class="tier-pill-sub">WHOLESALE TIER</span></div>
-      <div class="order-mode-pill" data-tier-mode="tier2" onclick="setOrderTierMode('tier2')"><span class="tier-pill-head">${tier2Qty} / PCS</span><span class="tier-pill-price shimmer-gold-text">${fmtBDT(tier300Price)}</span><span class="tier-pill-sub">FACTORY TIER</span></div>
+      <div class="order-mode-pill active" data-tier-mode="sample" onclick="setOrderTierMode('sample')"><span class="tier-pill-head">SAMPLE / 1</span><span class="tier-pill-price shimmer-gold-text">${fmtBDTFromResolved(samplePriceBDT)}</span><span class="tier-pill-sub">SINGLE PIECE</span></div>
+      <div class="order-mode-pill" data-tier-mode="tier1" onclick="setOrderTierMode('tier1')"><span class="tier-pill-head">${tier1Qty} / PCS</span><span class="tier-pill-price shimmer-gold-text">${fmtBDTFromResolved(tier100PriceBDT)}</span><span class="tier-pill-sub">WHOLESALE TIER</span></div>
+      <div class="order-mode-pill" data-tier-mode="tier2" onclick="setOrderTierMode('tier2')"><span class="tier-pill-head">${tier2Qty} / PCS</span><span class="tier-pill-price shimmer-gold-text">${fmtBDTFromResolved(tier300PriceBDT)}</span><span class="tier-pill-sub">FACTORY TIER</span></div>
     </div>
     <div class="order-qty-stepper-bar">
       <span class="order-qty-label">QUANTITY</span>
@@ -919,11 +985,15 @@ function openBuyPreviewModal(product) {
       <button type="button" class="variant-mini-btn" onclick="toggleExpandVariantsGrid()">EXPAND</button>
     </div>
     <div class="preview-horizontal-scroll" id="variantGrid">
-      ${imgs.map((img, i) => `<div class="preview-img-item ${i === 0 ? 'selected' : ''}" onclick="toggleVariant(this,'${escapeJsStr(img)}')"><img src="${img}" onerror="this.src='${FALLBACK_LOGO}'"><div class="variant-check-badge"><i class="fa-solid fa-check"></i></div></div>`).join('')}
+      ${imgs.map((img, i) => `<div class="preview-img-item ${i === 0 ? 'selected' : ''}" onclick="toggleVariant(this,'${escapeJsStr(img)}')"><img src="${escapeHtml(img)}" onerror="this.src='${FALLBACK_LOGO}'"><div class="variant-check-badge"><i class="fa-solid fa-check"></i></div></div>`).join('')}
     </div>
     <div>
-      <textarea id="orderCustomNoteInput" class="soft-textarea" rows="1" placeholder="Enter size or note...">${persistentCustomNote}</textarea>
+      <textarea id="orderCustomNoteInput" class="soft-textarea" rows="1" placeholder="Enter size or note...">${escapeHtml(persistentCustomNote)}</textarea>
       <div id="customNoteGuardMsg" class="custom-note-guard-msg"></div>
+    </div>
+    <div class="modal-meta-pill-row">
+      <span>AFFILIATE: <strong>${affPct}%</strong> (MIN ${MIN_AFFILIATE_PCT}%)</span>
+      <span>PLATFORM FEE: <strong>${PLATFORM_FEE_PCT}%</strong></span>
     </div>
     <div id="bulkOrderSummaryCaption" class="bulk-order-summary-caption"></div>
     <div class="wholesale-modal-actions-row">
@@ -951,15 +1021,17 @@ function openProductDetailsPopup(e) {
   e?.stopPropagation();
   if (!currentModalProduct) return;
   const addr = getSellerAddressShort(currentModalProduct);
+  const affPct = getAffiliateCommissionPct(currentModalProduct);
   $('productDetailsPopupContent').innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;">
       <span class="shimmer-gold-text" style="font-size:0.72rem;font-weight:800;">WHOLESALE DETAILS</span>
       <button type="button" onclick="closeProductDetailsPopup()" style="background:rgba(255,255,255,0.09);color:#fff;width:30px;height:30px;border-radius:50%;font-size:1.2rem;cursor:pointer;">×</button>
     </div>
     <div class="soft-details-scroll-body">
-      <div class="product-details-gold-title shimmer-gold-text">${currentModalProduct.title || 'Wholesale Bulk Lot'}</div>
-      ${addr ? `<div style="font-size:0.72rem;font-weight:700;color:#10b981;"><i class="fa-solid fa-location-dot" style="color:#fcf6ba;margin-right:4px;"></i>${addr}</div>` : ''}
-      <div class="product-details-white-desc">${currentModalProduct.description || 'Factory direct wholesale lot.'}</div>
+      <div class="product-details-gold-title shimmer-gold-text">${escapeHtml(currentModalProduct.title || 'Wholesale Bulk Lot')}</div>
+      ${addr ? `<div style="font-size:0.72rem;font-weight:700;color:#10b981;"><i class="fa-solid fa-location-dot" style="color:#fcf6ba;margin-right:4px;"></i>${escapeHtml(addr)}</div>` : ''}
+      <div style="font-size:0.7rem;font-weight:700;color:#fcf6ba;">Affiliate Commission: ${affPct}% (Min ${MIN_AFFILIATE_PCT}%) • Platform Fee: ${PLATFORM_FEE_PCT}%</div>
+      <div class="product-details-white-desc">${escapeHtml(currentModalProduct.description || 'Factory direct wholesale lot.')}</div>
     </div>`;
   $('productDetailsPopupOverlay').style.display = 'flex';
 }
@@ -974,13 +1046,28 @@ function selectToWholesaleCart(e, goCheckout = false) {
   }
   persistentCustomNote = note;
   const addQty = Math.max(1, selectedOrderQty || 1);
-  const unitPrice = getUnitPriceForQty(prod, selectedOrderTierMode, addQty);
+  const breakdown = computeWholesaleBreakdown(prod, selectedOrderTierMode, addQty);
+  const activeRef = String(safeStorageSet ? (localStorage.getItem(AFFILIATE_REF_KEY) || '') : '');
   const cart = safeJsonParse(WHOLESALE_CART_KEY, []);
   const item = {
-    productId: String(prod.id || '201'), sellerId: prod.seller_id || 'rorraxy-wholesale', sku: getSku(prod),
-    platform: 'wholesale', title: prod.title, price_usd: unitPrice,
-    price_bdt: Math.round(unitPrice > 500 ? unitPrice : unitPrice * USD_TO_BDT_RATE),
-    qty: addQty, img: selectedVariantsList[0] || extractImages(prod)[0], note, direct_buy_now: goCheckout
+    productId: String(prod.id || '201'),
+    sellerId: prod.seller_id || 'rorraxy-wholesale',
+    sku: getSku(prod),
+    platform: 'wholesale',
+    currency: 'BDT',
+    title: prod.title,
+    price_bdt: breakdown.unitPriceBDT,
+    subtotal_bdt: breakdown.subtotalBDT,
+    affiliate_pct: breakdown.affiliatePct,
+    affiliate_amount_bdt: breakdown.affiliateAmountBDT,
+    platform_fee_pct: breakdown.platformFeePct,
+    platform_fee_bdt: breakdown.platformFeeBDT,
+    seller_net_bdt: breakdown.sellerNetBDT,
+    affiliate_ref: activeRef,
+    qty: addQty,
+    img: selectedVariantsList[0] || extractImages(prod)[0],
+    note,
+    direct_buy_now: goCheckout
   };
   cart.push(item);
   safeStorageSet(WHOLESALE_CART_KEY, cart);
@@ -1045,10 +1132,10 @@ function buildCategoriesGrid() {
   const box = $('categoryMainListView'); if (!box) return;
   const activeCat = window._activeWsCatKey ? WHOLESALE_CATEGORIES.find(c => c.key === window._activeWsCatKey) : null;
   if (activeCat) {
-    box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;"><button type="button" class="shimmer-back-home-btn" onclick="window._activeWsCatKey=null;buildCategoriesGrid()"><i class="fa-solid fa-arrow-left"></i> ALL CATEGORIES</button><span class="shimmer-gold-text" style="font-size:0.82rem;font-weight:800;">${activeCat.title}</span><button type="button" onclick="handleHomeToggle()" style="background:rgba(255,255,255,0.08);color:#fff;width:30px;height:30px;border-radius:50%;font-size:1.2rem;cursor:pointer;">×</button></div><div class="subcat-retail-grid">${(activeCat.subs || []).map(sub => `<button type="button" class="subcat-retail-btn" onclick="selectWholesaleCategory('${escapeJsStr(sub.key)}','${escapeJsStr(sub.label.toUpperCase())}',event)"><strong class="shimmer-gold-text">${sub.label}</strong><small>${sub.desc}</small></button>`).join('')}</div>`;
+    box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;"><button type="button" class="shimmer-back-home-btn" onclick="window._activeWsCatKey=null;buildCategoriesGrid()"><i class="fa-solid fa-arrow-left"></i> ALL CATEGORIES</button><span class="shimmer-gold-text" style="font-size:0.82rem;font-weight:800;">${activeCat.title}</span><button type="button" onclick="handleHomeToggle()" style="background:rgba(255,255,255,0.08);color:#fff;width:30px;height:30px;border-radius:50%;font-size:1.2rem;cursor:pointer;">×</button></div><div class="subcat-retail-grid">${(activeCat.subs || []).map(sub => `<button type="button" class="subcat-retail-btn" onclick="selectWholesaleCategory('${escapeJsStr(sub.key)}','${escapeJsStr(sub.label.toUpperCase())}',event)"><strong class="shimmer-gold-text">${escapeHtml(sub.label)}</strong><small>${escapeHtml(sub.desc)}</small></button>`).join('')}</div>`;
     return;
   }
-  box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;"><button type="button" class="shimmer-back-home-btn" onclick="handleHomeToggle()"><i class="fa-solid fa-arrow-left"></i> HOME</button><span class="shimmer-gold-text" style="font-size:0.92rem;font-weight:800;">WHOLESALE CATEGORIES</span><button type="button" onclick="handleHomeToggle()" style="background:rgba(255,255,255,0.08);color:#fff;width:30px;height:30px;border-radius:50%;font-size:1.2rem;cursor:pointer;">×</button></div><div class="direct-cat-grid">${WHOLESALE_CATEGORIES.map(c => `<div class="direct-cat-card" onclick="window._activeWsCatKey='${escapeJsStr(c.key)}';buildCategoriesGrid()"><i class="${c.icon} shimmer-gold-text"></i><span>${c.title}</span></div>`).join('')}</div>`;
+  box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;"><button type="button" class="shimmer-back-home-btn" onclick="handleHomeToggle()"><i class="fa-solid fa-arrow-left"></i> HOME</button><span class="shimmer-gold-text" style="font-size:0.92rem;font-weight:800;">WHOLESALE CATEGORIES</span><button type="button" onclick="handleHomeToggle()" style="background:rgba(255,255,255,0.08);color:#fff;width:30px;height:30px;border-radius:50%;font-size:1.2rem;cursor:pointer;">×</button></div><div class="direct-cat-grid">${WHOLESALE_CATEGORIES.map(c => `<div class="direct-cat-card" onclick="window._activeWsCatKey='${escapeJsStr(c.key)}';buildCategoriesGrid()"><i class="${c.icon} shimmer-gold-text"></i><span>${escapeHtml(c.title)}</span></div>`).join('')}</div>`;
 }
 
 function toggleCategoryModal(e) {
@@ -1065,8 +1152,8 @@ function selectWholesaleCategory(key, label, e) {
   const matched = filterProductsByCategoryKey(key, label);
   const parentCat = WHOLESALE_CATEGORIES.find(c => c.key === key || (c.subs || []).some(s => s.key === key));
   activeCategoryFilterState = { key, label };
-  const subChips = parentCat?.subs?.length ? `<div class="cat-active-substrip"><button type="button" class="cat-sub-chip ${parentCat.key === key ? 'active' : ''}" onclick="selectWholesaleCategory('${escapeJsStr(parentCat.key)}','${escapeJsStr(parentCat.title)}',event)">ALL ${escapeJsStr(parentCat.title)}</button>${parentCat.subs.map(s => `<button type="button" class="cat-sub-chip ${s.key === key ? 'active' : ''}" onclick="selectWholesaleCategory('${escapeJsStr(s.key)}','${escapeJsStr(s.label.toUpperCase())}',event)">${s.label}</button>`).join('')}</div>` : '';
-  const headerHtml = `<div class="search-section-header"><span class="search-section-title shimmer-gold-text">${label} (${matched.length})</span><button type="button" class="variant-mini-btn" onclick="toggleCategoryModal(event)">CATEGORIES</button></div>${subChips}${matched.length ? '' : `<div class="cat-empty-notice">No wholesale products in ${label} yet.</div>`}`;
+  const subChips = parentCat?.subs?.length ? `<div class="cat-active-substrip"><button type="button" class="cat-sub-chip ${parentCat.key === key ? 'active' : ''}" onclick="selectWholesaleCategory('${escapeJsStr(parentCat.key)}','${escapeJsStr(parentCat.title)}',event)">ALL ${escapeHtml(parentCat.title)}</button>${parentCat.subs.map(s => `<button type="button" class="cat-sub-chip ${s.key === key ? 'active' : ''}" onclick="selectWholesaleCategory('${escapeJsStr(s.key)}','${escapeJsStr(s.label.toUpperCase())}',event)">${escapeHtml(s.label)}</button>`).join('')}</div>` : '';
+  const headerHtml = `<div class="search-section-header"><span class="search-section-title shimmer-gold-text">${escapeHtml(label)} (${matched.length})</span><button type="button" class="variant-mini-btn" onclick="toggleCategoryModal(event)">CATEGORIES</button></div>${subChips}${matched.length ? '' : `<div class="cat-empty-notice">No wholesale products in ${escapeHtml(label)} yet.</div>`}`;
   renderPinterestHomeGrid(matched, headerHtml);
 }
 
@@ -1097,15 +1184,16 @@ function handleWholesaleAction(e, kind) {
   } else if (kind === 'like') {
     $('sideLoveActionBtn')?.classList.add('liked-active'); playCartSound(); showSoftToast('Liked!');
   } else if (kind === 'share') {
+    const affPct = getAffiliateCommissionPct(p);
     const url = `${window.location.origin}/wholesale/index.html?product=${encodeURIComponent(id)}`;
-    navigator.clipboard?.writeText(url).catch(() => {}); showSoftToast('Wholesale Link Copied!');
+    navigator.clipboard?.writeText(url).catch(() => {}); showSoftToast(`Link Copied (${affPct}% Affiliate)!`);
   }
 }
 
 function openSavedGalleryModal() {
   const saved = safeJsonParse(WHOLESALE_SAVED_KEY, []);
   $('savedSubText').textContent = `${saved.length} SAVED WHOLESALE ITEMS`;
-  $('savedGrid').innerHTML = saved.map(item => `<div class="product-card" onclick="closeSavedGalleryModal();activeProductList=[item,...globalMasterProductsList];openReelsModal(0)"><div class="product-media-box"><img src="${extractImages(item)[0]}"></div><div class="card-bottom-price-strip">${wholesaleTiersHtml(item)}</div></div>`).join('');
+  $('savedGrid').innerHTML = saved.map(item => `<div class="product-card" onclick="closeSavedGalleryModal();activeProductList=[item,...globalMasterProductsList];openReelsModal(0)"><div class="product-media-box"><img src="${escapeHtml(extractImages(item)[0])}"></div><div class="card-bottom-price-strip">${wholesaleTiersHtml(item)}</div></div>`).join('');
   $('savedGalleryOverlay').style.display = 'flex';
 }
 function closeSavedGalleryModal() { $('savedGalleryOverlay').style.display = 'none'; }
@@ -1117,7 +1205,7 @@ function subscribeFromBottomBar(e, idx) {
 }
 function openSellerProfileById(sid) {
   const items = globalMasterProductsList.filter(p => (p.seller_id || 'rorraxy-wholesale') === sid);
-  $('sellerProfileModalContent').innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;gap:6px;"><div class="profile-avatar-ring"><div class="profile-avatar-inner">${(sid[0] || 'W').toUpperCase()}</div></div><div class="profile-brand-title shimmer-gold-text">${sid}</div></div><div class="seller-compact-grid">${items.map(it => `<div class="seller-mini-thumb" onclick="closeSellerProfileModal();activeProductList=[it,...globalMasterProductsList];openReelsModal(0)"><img src="${extractImages(it)[0]}"></div>`).join('')}</div><button type="button" class="shimmer-back-home-btn" style="align-self:center;" onclick="closeSellerProfileModal()">BACK</button>`;
+  $('sellerProfileModalContent').innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;gap:6px;"><div class="profile-avatar-ring"><div class="profile-avatar-inner">${escapeHtml((sid[0] || 'W').toUpperCase())}</div></div><div class="profile-brand-title shimmer-gold-text">${escapeHtml(sid)}</div></div><div class="seller-compact-grid">${items.map(it => `<div class="seller-mini-thumb" onclick="closeSellerProfileModal();activeProductList=[it,...globalMasterProductsList];openReelsModal(0)"><img src="${escapeHtml(extractImages(it)[0])}"></div>`).join('')}</div><button type="button" class="shimmer-back-home-btn" style="align-self:center;" onclick="closeSellerProfileModal()">BACK</button>`;
   $('sellerProfileOverlay').style.display = 'flex';
 }
 function closeSellerProfileModal() { $('sellerProfileOverlay').style.display = 'none'; }
@@ -1155,6 +1243,7 @@ async function loadWholesaleProducts() {
 }
 
 window.addEventListener('DOMContentLoaded', () => {
+  captureAffiliateRefFromUrl();
   syncCartBadges();
   loadWholesaleProducts();
   $('floatingSearchBtn')?.addEventListener('click', () => {
