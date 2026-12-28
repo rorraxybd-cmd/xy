@@ -19,6 +19,7 @@
             --gold-gradient: linear-gradient(135deg, #bf953f 0%, #fcf6ba 35%, #b38728 65%, #fbf5b7 100%);
             --gold-solid: #d4af37;
             --gold-bright: #fcf6ba;
+            --pink-accent: #ff2a85;
             --text-white: #ffffff;
             --text-muted: #b0b0bc;
             --font-luxury: 'Cinzel', serif;
@@ -26,7 +27,7 @@
         }
         *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         html, body { width: 100%; max-width: 100%; background-color: var(--bg-black); color: var(--text-white); font-family: var(--font-body); overflow-x: hidden; -webkit-font-smoothing: antialiased; scroll-behavior: smooth; word-wrap: break-word; }
-        body { padding: 58px 0 90px 0; }
+        body { padding: 58px 0 92px 0; }
         h1, h2, h3, h4 { font-family: var(--font-luxury); }
 
         @keyframes goldTextShimmer { 0% { background-position: 0% center; } 100% { background-position: 200% center; } }
@@ -39,8 +40,7 @@
         @keyframes fastSlideBar { 0% { width: 32%; } 100% { width: 92%; } }
         @keyframes fastBeamRight { 0% { left: -40%; } 100% { left: 105%; } }
         @keyframes fastBeamLeft { 0% { right: -40%; } 100% { right: 105%; } }
-        @keyframes fastScanAlt { 0% { left: 2%; } 100% { left: 56%; } }
-        @keyframes fastNodePulse { 0% { transform: scale(0.82); opacity: 0.75; } 100% { transform: scale(1.18); opacity: 1; } }
+        @keyframes fastNodePulse { 0% { transform: scale(0.75); opacity: 0.55; } 100% { transform: scale(1.3); opacity: 1; } }
         @keyframes fastWaveDraw { 0% { stroke-dashoffset: 320; } 100% { stroke-dashoffset: 0; } }
         @keyframes fastDiamondFlip { 0% { transform: rotate(45deg) scale(0.82); } 100% { transform: rotate(225deg) scale(1.04); } }
         @keyframes fastPulseScale { 0% { transform: scale(0.9); } 100% { transform: scale(1.1); } }
@@ -50,6 +50,40 @@
         @keyframes cellPulseFast { 0% { transform: scale(0.6); opacity: 0.4; } 100% { transform: scale(1.15); opacity: 1; } }
         @keyframes streamShiftFast { 0% { opacity: 0.3; transform: translateX(-5px); } 50% { opacity: 1; transform: translateX(0); } 100% { opacity: 0.3; transform: translateX(5px); } }
         @keyframes radialCubeFast { 0% { transform: scale(0.84) rotate(0deg); } 100% { transform: scale(1.12) rotate(45deg); } }
+
+        /* SELF-DRAWING VECTOR LOOP & PRECISION MOTION KEYFRAMES */
+        @keyframes selfDrawLoop {
+            0% { stroke-dashoffset: 100; opacity: 0.25; }
+            42% { stroke-dashoffset: 0; opacity: 1; }
+            78% { stroke-dashoffset: 0; opacity: 1; }
+            94% { stroke-dashoffset: -100; opacity: 0.35; }
+            100% { stroke-dashoffset: -100; opacity: 0.25; }
+        }
+        @keyframes selfDrawSecondary {
+            0%, 16% { stroke-dashoffset: 100; opacity: 0; }
+            54% { stroke-dashoffset: 0; opacity: 1; }
+            82% { stroke-dashoffset: 0; opacity: 1; }
+            96%, 100% { stroke-dashoffset: -100; opacity: 0; }
+        }
+        @keyframes fillGlowReveal {
+            0%, 28% { fill-opacity: 0; }
+            52%, 78% { fill-opacity: 0.14; }
+            95%, 100% { fill-opacity: 0; }
+        }
+        @keyframes laserTraceLoop {
+            0% { stroke-dashoffset: 100; }
+            100% { stroke-dashoffset: 0; }
+        }
+        @keyframes sceneFloat { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-3.5px); } }
+        @keyframes dotHop { 0%, 100% { transform: translateY(0px) scale(0.85); opacity: 0.45; } 50% { transform: translateY(-4px) scale(1.25); opacity: 1; } }
+        @keyframes ringRadar { 0% { transform: scale(0.68); opacity: 0.85; } 100% { transform: scale(1.52); opacity: 0; } }
+        @keyframes steamRise {
+            0%, 25% { transform: translateY(5px); opacity: 0; stroke-dashoffset: 100; }
+            55% { opacity: 1; stroke-dashoffset: 0; }
+            88% { transform: translateY(-9px); opacity: 0.9; stroke-dashoffset: 0; }
+            100% { transform: translateY(-12px); opacity: 0; }
+        }
+        @keyframes beamSweep { 0% { transform: translateX(-150px); opacity: 0; } 35% { opacity: 0.85; } 70% { opacity: 0.85; } 100% { transform: translateX(150px); opacity: 0; } }
 
         .top-minimal-bar { position: fixed; top: 0; left: 0; width: 100%; background: rgba(3, 3, 4, 0.88); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); z-index: 10000; padding: 12px 16px; border: none !important; box-shadow: none !important; }
         .top-bar-inner { max-width: 1160px; margin: 0 auto; display: flex; align-items: center; justify-content: center; }
@@ -77,6 +111,185 @@
         .sec-title { font-size: clamp(1rem, 3vw, 1.38rem); font-weight: 900; background: var(--gold-gradient); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px; animation: goldTextShimmer 4.8s ease-in-out infinite; }
         .sec-sub { font-size: clamp(0.72rem, 1.85vw, 0.8rem); color: var(--text-muted); max-width: 680px; margin: 0 auto; line-height: 1.45; }
 
+        /* ================= STANDALONE ENTERPRISE CORE SUITE BANNER (MOBILE & DESKTOP RESPONSIVE) ================= */
+        .enterprise-banner {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(145deg, #16130a 0%, #09090d 55%, #120d16 100%);
+            border: none !important;
+            border-radius: 22px;
+            padding: 24px 20px;
+            box-shadow: 0 20px 48px rgba(0, 0, 0, 0.88);
+            display: grid;
+            grid-template-columns: 1.12fr 0.88fr;
+            gap: 20px;
+            align-items: center;
+            animation: coolCardGlide 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        @media(max-width: 820px) {
+            .enterprise-banner { grid-template-columns: 1fr; padding: 20px 16px; gap: 16px; }
+            .ent-stage { order: -1; height: 164px; }
+        }
+        .enterprise-banner::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 24%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(252, 246, 186, 0.055), transparent);
+            animation: softGoldSweep 5.8s ease-in-out infinite;
+            pointer-events: none;
+        }
+        .ent-kicker { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-luxury); font-size: 0.66rem; font-weight: 800; color: #030304; background: var(--gold-gradient); padding: 5px 13px; border-radius: 99px; letter-spacing: 0.8px; text-transform: uppercase; margin-bottom: 10px; }
+        .ent-title { font-size: clamp(1.22rem, 3.4vw, 1.85rem); font-weight: 900; background: var(--gold-gradient); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1.2; margin-bottom: 8px; animation: goldTextShimmer 4.5s ease-in-out infinite; }
+        .ent-desc { font-size: 0.79rem; color: var(--text-muted); line-height: 1.55; margin-bottom: 14px; max-width: 580px; }
+        .ent-meta-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+        @media(max-width: 500px) {
+            .ent-meta-row { flex-direction: column; align-items: stretch; }
+            .ent-badge-pink { text-align: center; }
+            .ent-meta-row .svc-action-btn { width: 100% !important; justify-content: center; }
+        }
+        .ent-badge-pink { background: linear-gradient(135deg, #ff2a85 0%, #ff63a6 100%); color: #fff; font-size: 0.72rem; font-weight: 800; padding: 10px 14px; border-radius: 12px; }
+        .ent-stage {
+            height: 176px;
+            width: 100%;
+            background: var(--graph-well);
+            border-radius: 18px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 2px 16px rgba(0, 0, 0, 0.92);
+        }
+        .ent-stage svg { width: 100%; height: 100%; max-width: 390px; }
+
+        /* ================= 12 BORDERLESS LUXURY SECTOR PLATES (3x4 GRID) ================= */
+        .services-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: stretch; }
+        @media(max-width: 960px) { .services-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media(max-width: 600px) { .services-grid { grid-template-columns: 1fr; } }
+
+        .service-plate {
+            position: relative;
+            overflow: hidden;
+            background: var(--card-soft);
+            border: none !important;
+            border-radius: 18px;
+            padding: 18px 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 13px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.72);
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
+            animation: coolCardGlide 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .service-plate::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 24%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(252, 246, 186, 0.045), transparent);
+            animation: softGoldSweep 6.8s ease-in-out infinite;
+            pointer-events: none;
+        }
+        .service-plate:hover { transform: translateY(-4px); background: #13131d; }
+
+        .svc-head-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+        .svc-title { font-size: 0.94rem; font-weight: 900; background: var(--gold-gradient); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1.28; animation: goldTextShimmer 5s ease-in-out infinite; }
+        .svc-pill { flex-shrink: 0; font-family: var(--font-body); font-size: 0.68rem; font-weight: 800; color: #ffffff; background: linear-gradient(135deg, #ff2a85 0%, #ff5fa2 100%); padding: 4px 10px; border-radius: 99px; white-space: nowrap; }
+
+        .svc-stage {
+            width: 100%;
+            height: 138px;
+            background: var(--graph-well);
+            border-radius: 14px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.9);
+        }
+        .svc-stage svg { width: 100%; height: 100%; max-width: 295px; }
+
+        /* SELF-DRAWING VECTOR UTILITY CLASSES */
+        .draw-main {
+            stroke-dasharray: 100;
+            stroke-dashoffset: 100;
+            animation: selfDrawLoop 4.6s cubic-bezier(0.45, 0, 0.25, 1) infinite, fillGlowReveal 4.6s ease-in-out infinite;
+        }
+        .draw-sub {
+            stroke-dasharray: 100;
+            stroke-dashoffset: 100;
+            animation: selfDrawSecondary 4.6s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+        }
+        .draw-trace {
+            stroke-dasharray: 22 78;
+            animation: laserTraceLoop 2.4s linear infinite;
+        }
+        .anim-float { animation: sceneFloat 3.8s ease-in-out infinite; }
+        .anim-dot { transform-box: fill-box; transform-origin: center; animation: dotHop 1.4s ease-in-out infinite; }
+        .anim-pulse { transform-box: fill-box; transform-origin: center; animation: fastNodePulse 1.3s ease-in-out infinite alternate; }
+        .anim-radar { transform-box: fill-box; transform-origin: center; animation: ringRadar 2.2s ease-out infinite; }
+        .anim-spin { transform-box: fill-box; transform-origin: center; animation: fastSpin 8s linear infinite; }
+        .anim-steam { stroke-dasharray: 100; animation: steamRise 3.2s ease-in-out infinite; }
+        .anim-beam { animation: beamSweep 3.4s ease-in-out infinite; }
+
+        .svc-bullets { list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 0.72rem; color: var(--text-muted); line-height: 1.42; }
+        .svc-bullets li { display: flex; align-items: flex-start; gap: 7px; }
+        .svc-bullets li::before { content: '✦'; color: var(--gold-bright); font-size: 0.62rem; margin-top: 2px; flex-shrink: 0; }
+
+        .svc-action-btn {
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+            background: var(--gold-gradient);
+            color: #030304;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-family: var(--font-luxury);
+            font-size: 0.76rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: transform 0.18s ease;
+        }
+        .svc-action-btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 26%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            animation: softGoldSweep 4.4s ease-in-out infinite;
+            pointer-events: none;
+        }
+        .svc-action-btn:hover { transform: translateY(-2px); }
+
+        /* CLEAN SETUP FORM MODAL */
+        .setup-modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.88); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 99998; align-items: center; justify-content: center; padding: 14px; overflow-y: auto; }
+        .setup-modal-overlay.active { display: flex; }
+        .setup-modal-card { position: relative; width: 100%; max-width: 640px; max-height: 92vh; overflow-y: auto; background: var(--surface-soft); border: none !important; border-radius: 22px; padding: 22px 18px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.95); }
+        .setup-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+        .setup-modal-title { font-size: 0.96rem; font-weight: 900; background: var(--gold-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-transform: uppercase; }
+        .setup-close-btn { background: rgba(255, 255, 255, 0.09); color: #fff; border: none; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-size: 0.9rem; display: inline-flex; align-items: center; justify-content: center; }
+        .selected-plate-banner { background: var(--graph-well); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+        .selected-plate-name { font-family: var(--font-luxury); font-size: 0.85rem; font-weight: 800; color: var(--gold-bright); }
+        .selected-plate-price { font-size: 0.74rem; font-weight: 800; color: #fff; background: var(--pink-accent); padding: 3px 10px; border-radius: 99px; }
+        .selected-plate-price.custom-quote { background: var(--gold-gradient); color: #030304; }
+
+        /* ================= ORIGINAL MODULAR LOGIC & ACCOUNTING GRAPHS ================= */
         .logic-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
         @media(max-width: 920px) { .logic-grid { grid-template-columns: repeat(2, 1fr); } }
         @media(max-width: 520px) { .logic-grid { grid-template-columns: 1fr; } }
@@ -154,15 +367,10 @@
         .eq-bars { display: flex; align-items: flex-end; gap: 4px; height: 34px; width: 100%; }
         .eq-col { flex: 1; background: var(--gold-gradient); border-radius: 4px; animation: fastBarDance 0.95s ease-in-out infinite alternate; transform-origin: bottom; }
 
-        .scan-beam { position: absolute; height: 100%; width: 42%; background: var(--gold-gradient); border-radius: 99px; animation: fastScanAlt 1.35s ease-in-out infinite alternate; }
-
         .orbit-box { position: relative; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; margin: 0 auto; }
         .orb-ring-1 { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, transparent 0%, var(--gold-solid) 60%, var(--gold-bright) 100%); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #fff 0); mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #fff 0); animation: fastSpin 1.5s linear infinite; }
         .orb-ring-2 { position: absolute; inset: 6px; border-radius: 50%; background: conic-gradient(from 180deg, transparent 0%, var(--gold-bright) 75%, transparent 100%); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #fff 0); mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #fff 0); animation: fastReverseSpin 1.2s linear infinite; }
         .orb-center { width: 8px; height: 8px; background: var(--gold-bright); border-radius: 50%; animation: fastPulseScale 1s ease-in-out infinite alternate; }
-
-        .hex-cluster { display: flex; gap: 8px; align-items: center; justify-content: center; }
-        .hex-gem { width: 11px; height: 11px; background: var(--gold-gradient); clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%); animation: fastNodePulse 0.95s infinite alternate; }
 
         .diamond-spinner { width: 18px; height: 18px; background: var(--gold-gradient); border-radius: 3px; margin: 4px auto; animation: fastDiamondFlip 1.6s ease-in-out infinite alternate; }
 
@@ -171,10 +379,6 @@
         @media(max-width: 540px) { .tools-grid { grid-template-columns: 1fr; } }
         .tool-tag { font-size: 0.6rem; font-weight: 700; color: var(--gold-solid); letter-spacing: 0.8px; text-transform: uppercase; }
 
-        .contact-well { background: var(--card-soft); border-radius: 18px; padding: 20px 16px; max-width: 800px; margin: 14px auto 0 auto; display: flex; flex-direction: column; gap: 12px; }
-        .email-link { font-size: 0.82rem; font-weight: 700; background: var(--gold-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-decoration: none; display: inline-block; margin-top: 4px; }
-        .loc-pill { display: inline-flex; align-items: center; gap: 8px; font-size: 0.76rem; background: rgba(212, 175, 55, 0.12); padding: 6px 16px; border-radius: 99px; color: var(--gold-bright); font-weight: 700; margin: 0 auto; }
-        .loc-pill img { width: 20px; height: 14px; object-fit: cover; border-radius: 2px; }
         .form-2col { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
         @media(max-width: 600px) { .form-2col { grid-template-columns: 1fr; } }
         .f-group { display: flex; flex-direction: column; gap: 5px; text-align: left; }
@@ -196,16 +400,14 @@
         .submit-gold-btn:hover { transform: translateY(-2px); }
         .submit-gold-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
-        .turnstile-wrap { width: 100%; display: flex; justify-content: center; margin-top: 4px; }
-        .turnstile-clip { width: 298px; height: 63px; border-radius: 10px; overflow: hidden; display: flex; justify-content: center; align-items: center; }
-
         .success-stage { display: none; flex-direction: column; align-items: center; text-align: center; padding: 32px 16px; gap: 14px; }
         .success-stage.active { display: flex; }
         .check-orb { width: 80px; height: 80px; border-radius: 50%; background: var(--gold-gradient); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 28px rgba(212, 175, 55, 0.5); }
         .check-orb i { font-size: 2.2rem; color: #030304; }
         .thank-title { font-size: 1.45rem; font-weight: 900; background: var(--gold-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-transform: uppercase; }
+        .gold-burst { position: fixed; pointer-events: none; z-index: 999999; font-weight: 900; }
 
-        /* ================= LUXURY FLOATING SHARE BUTTON (BRAND GOLD THEME) ================= */
+        /* ================= LUXURY FLOATING SHARE BUTTON ================= */
         @keyframes shareGoldPulse {
             0% { box-shadow: 0 8px 22px rgba(0, 0, 0, 0.85), 0 0 10px rgba(212, 175, 55, 0.25), inset 0 0 0 1.5px rgba(212, 175, 55, 0.45); }
             100% { box-shadow: 0 10px 28px rgba(0, 0, 0, 0.9), 0 0 20px rgba(252, 246, 186, 0.5), inset 0 0 0 1.5px rgba(252, 246, 186, 0.8); }
@@ -250,17 +452,9 @@
             animation: goldTextShimmer 4s ease-in-out infinite;
             transition: transform 0.25s ease;
         }
-        .floating-share-btn:hover {
-            transform: translateY(-3px) scale(1.06);
-        }
-        .floating-share-btn:hover i {
-            transform: scale(1.08);
-        }
-        .floating-share-btn:active {
-            transform: scale(0.95);
-        }
+        .floating-share-btn:hover { transform: translateY(-3px) scale(1.06); }
 
-        /* ================= BOTTOM 5 MENUS (SOFT & CLEAN WITHOUT TOP LINE) ================= */
+        /* ================= BOTTOM 5 MENUS ================= */
         .bottom-nav-bar {
             position: fixed;
             bottom: 0;
@@ -290,9 +484,7 @@
             gap: 3px;
             transition: transform 0.2s ease;
         }
-        .bottom-nav-item:hover {
-            transform: translateY(-2px);
-        }
+        .bottom-nav-item:hover { transform: translateY(-2px); }
         .bottom-nav-item i {
             font-size: 1.25rem;
             line-height: 1;
@@ -301,8 +493,6 @@
             background-clip: text;
             -webkit-text-fill-color: transparent;
             color: #fff6c2;
-            text-shadow: none !important;
-            filter: none !important;
         }
         .bottom-nav-item span {
             font-family: var(--font-body);
@@ -316,8 +506,6 @@
             -webkit-text-fill-color: transparent;
             color: #fff6c2;
             display: inline-block;
-            text-shadow: none !important;
-            filter: none !important;
         }
 
         .share-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.88); z-index: 99999; align-items: center; justify-content: center; padding: 16px; }
@@ -351,9 +539,65 @@
             <div class="hero-live-visual" id="heroLiveVisual"></div>
         </section>
 
+        <!-- STANDALONE ENTERPRISE CORE SUITE BANNER (SELF-DRAWING + MOBILE & DESKTOP RESPONSIVE) -->
+        <section class="enterprise-banner" id="enterprise-suite">
+            <div>
+                <div class="ent-kicker"><i class="fa-solid fa-crown"></i> Standalone Flagship Architecture</div>
+                <h2 class="ent-title">Enterprise Core Suite</h2>
+                <p class="ent-desc">Designed for large corporate offices, garments, multi-branch groups, and custom operational scales—unifying ledgers, payroll, departments, and automated VAT under one roof.</p>
+                <div class="ent-meta-row">
+                    <span class="ent-badge-pink">Custom Quote · Discussion Based</span>
+                    <button type="button" class="svc-action-btn" style="width:auto;padding:11px 22px;" onclick="openSectorSetupModal('SYS_00_ENTERPRISE_CORE')">
+                        <i class="fa-solid fa-pen-to-square"></i> Get Setup Form
+                    </button>
+                </div>
+            </div>
+            <div class="ent-stage">
+                <svg viewBox="0 0 360 166" fill="none" preserveAspectRatio="xMidYMid meet">
+                    <defs>
+                        <linearGradient id="entGold" x1="0" y1="0" x2="360" y2="166" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#bf953f"/>
+                            <stop offset="50%" stop-color="#fcf6ba"/>
+                            <stop offset="100%" stop-color="#aa771c"/>
+                        </linearGradient>
+                    </defs>
+                    <rect x="0" y="0" width="90" height="166" fill="url(#entGold)" opacity="0.07" class="anim-beam"/>
+                    <!-- Outer self-drawing architectural frame -->
+                    <path pathLength="100" d="M64 83 C112 22, 248 22, 296 83 C248 144, 112 144, 64 83 Z" stroke="url(#entGold)" stroke-width="2" fill="#d4af37" class="draw-main"/>
+                    <!-- Inner laser loop trace -->
+                    <path pathLength="100" d="M64 83 C112 22, 248 22, 296 83 C248 144, 112 144, 64 83 Z" stroke="#fcf6ba" stroke-width="2.4" stroke-linecap="round" class="draw-trace"/>
+                    <!-- Cross-sync lines drawing themselves -->
+                    <line pathLength="100" x1="64" y1="83" x2="296" y2="83" stroke="#fcf6ba" stroke-width="1.6" class="draw-sub"/>
+                    <line pathLength="100" x1="180" y1="30" x2="180" y2="136" stroke="#d4af37" stroke-width="1.6" class="draw-sub"/>
+                    <!-- Center Core -->
+                    <circle cx="180" cy="83" r="36" stroke="url(#entGold)" stroke-width="1.4" opacity="0.45" class="anim-radar"/>
+                    <circle pathLength="100" cx="180" cy="83" r="24" fill="#d4af37" stroke="url(#entGold)" stroke-width="2.2" class="draw-main"/>
+                    <circle cx="180" cy="83" r="8" fill="#ff2a85" class="anim-pulse"/>
+                    <!-- 4 Corner Nodes -->
+                    <circle cx="64" cy="83" r="9" fill="#09090d" stroke="#fcf6ba" stroke-width="2"/>
+                    <circle cx="64" cy="83" r="3.5" fill="#fcf6ba" class="anim-dot"/>
+                    <circle cx="296" cy="83" r="9" fill="#09090d" stroke="#fcf6ba" stroke-width="2"/>
+                    <circle cx="296" cy="83" r="3.5" fill="#fcf6ba" class="anim-dot" style="animation-delay:0.35s;"/>
+                    <circle cx="180" cy="30" r="8" fill="#09090d" stroke="#d4af37" stroke-width="1.8"/>
+                    <circle cx="180" cy="30" r="3.5" fill="#ff2a85" class="anim-dot" style="animation-delay:0.2s;"/>
+                    <circle cx="180" cy="136" r="8" fill="#09090d" stroke="#d4af37" stroke-width="1.8"/>
+                    <circle cx="180" cy="136" r="3.5" fill="#fcf6ba" class="anim-dot" style="animation-delay:0.55s;"/>
+                </svg>
+            </div>
+        </section>
+
+        <!-- 12 BORDERLESS LUXURY SECTOR PLATES (SELF-DRAWING VECTOR LOOP ILLUSTRATIONS) -->
+        <section class="soft-section" id="services-section">
+            <div class="sec-header">
+                <h2 class="sec-title">12 Sector Solutions</h2>
+                <p class="sec-sub">Self-drawing precision vector visuals in continuous luxury loop—click any plate to open its setup form</p>
+            </div>
+            <div class="services-grid" id="servicesGrid"></div>
+        </section>
+
         <section class="soft-section">
             <div class="sec-header">
-                <h2 class="sec-title">Modular Logic & Unified Delivery</h2>
+                <h2 class="sec-title">Modular Logic &amp; Unified Delivery</h2>
                 <p class="sec-sub">Dividing large operations into fast secure modules, unifying the core, and delivering everywhere</p>
             </div>
             <div class="logic-grid">
@@ -412,10 +656,10 @@
             <div class="accounting-grid">
                 <div class="soft-card">
                     <div>
-                        <div class="acc-head"><i class="fa-solid fa-vault"></i> 1. Capital & Infrastructure</div>
+                        <div class="acc-head"><i class="fa-solid fa-vault"></i> 1. Capital &amp; Infrastructure</div>
                         <div class="acc-list">
-                            <div class="acc-item"><strong>Seed & Owner Equity</strong><span>Recording initial capital and working funds cleanly.</span></div>
-                            <div class="acc-item"><strong>Setup & CapEx Ledger</strong><span>Tracking platform setup, licensing, and infrastructure costs.</span></div>
+                            <div class="acc-item"><strong>Seed &amp; Owner Equity</strong><span>Recording initial capital and working funds cleanly.</span></div>
+                            <div class="acc-item"><strong>Setup &amp; CapEx Ledger</strong><span>Tracking platform setup, licensing, and infrastructure costs.</span></div>
                         </div>
                     </div>
                     <div class="graph-well">
@@ -429,9 +673,9 @@
 
                 <div class="soft-card">
                     <div>
-                        <div class="acc-head"><i class="fa-solid fa-boxes-stacked"></i> 2. Procurement & Stock</div>
+                        <div class="acc-head"><i class="fa-solid fa-boxes-stacked"></i> 2. Procurement &amp; Stock</div>
                         <div class="acc-list">
-                            <div class="acc-item"><strong>COGS & Supplier Spend</strong><span>Tracking raw materials, suppliers, and wholesale purchases.</span></div>
+                            <div class="acc-item"><strong>COGS &amp; Supplier Spend</strong><span>Tracking raw materials, suppliers, and wholesale purchases.</span></div>
                             <div class="acc-item"><strong>Live Stock Valuation</strong><span>Real-time inventory tracking with low-stock alerts.</span></div>
                         </div>
                     </div>
@@ -443,10 +687,10 @@
 
                 <div class="soft-card">
                     <div>
-                        <div class="acc-head"><i class="fa-solid fa-chart-line"></i> 3. Marketing & Overheads</div>
+                        <div class="acc-head"><i class="fa-solid fa-chart-line"></i> 3. Marketing &amp; Overheads</div>
                         <div class="acc-list">
-                            <div class="acc-item"><strong>Ad-Spend & ROI</strong><span>Dynamic campaign tracking across global ad channels.</span></div>
-                            <div class="acc-item"><strong>Payroll & Overheads</strong><span>Categorizing salaries, maintenance, and recurring costs.</span></div>
+                            <div class="acc-item"><strong>Ad-Spend &amp; ROI</strong><span>Dynamic campaign tracking across global ad channels.</span></div>
+                            <div class="acc-item"><strong>Payroll &amp; Overheads</strong><span>Categorizing salaries, maintenance, and recurring costs.</span></div>
                         </div>
                     </div>
                     <div class="graph-well">
@@ -460,10 +704,10 @@
 
                 <div class="soft-card">
                     <div>
-                        <div class="acc-head"><i class="fa-solid fa-globe"></i> 4. Sales & Billing</div>
+                        <div class="acc-head"><i class="fa-solid fa-globe"></i> 4. Sales &amp; Billing</div>
                         <div class="acc-list">
                             <div class="acc-item"><strong>Gateway Revenue Inflow</strong><span>Instant capture of B2B, B2C, and service payments.</span></div>
-                            <div class="acc-item"><strong>Vendor & Service Splits</strong><span>Automated commission routing and milestone billing.</span></div>
+                            <div class="acc-item"><strong>Vendor &amp; Service Splits</strong><span>Automated commission routing and milestone billing.</span></div>
                         </div>
                     </div>
                     <div class="graph-well">
@@ -488,9 +732,9 @@
 
                 <div class="soft-card">
                     <div>
-                        <div class="acc-head"><i class="fa-solid fa-rotate-left"></i> 6. Returns & Logistics</div>
+                        <div class="acc-head"><i class="fa-solid fa-rotate-left"></i> 6. Returns &amp; Logistics</div>
                         <div class="acc-list">
-                            <div class="acc-item"><strong>Courier & Tariff Sync</strong><span>Automated shipping rates, booking, and return freight.</span></div>
+                            <div class="acc-item"><strong>Courier &amp; Tariff Sync</strong><span>Automated shipping rates, booking, and return freight.</span></div>
                             <div class="acc-item"><strong>Refund Reversal</strong><span>Instant revenue reversal and stock restocking on returns.</span></div>
                         </div>
                     </div>
@@ -502,24 +746,24 @@
 
                 <div class="soft-card">
                     <div>
-                        <div class="acc-head"><i class="fa-solid fa-chart-pie"></i> 7. Cash Flow & Profit</div>
+                        <div class="acc-head"><i class="fa-solid fa-chart-pie"></i> 7. Cash Flow &amp; Profit</div>
                         <div class="acc-list">
                             <div class="acc-item"><strong>True Net Profit</strong><span>Deducting COGS, ads, payouts, and overheads automatically.</span></div>
                             <div class="acc-item"><strong>Live Cash Ledger</strong><span>Transparent tracking of inflows and outflows.</span></div>
                         </div>
                     </div>
                     <div class="graph-well">
-                        <div class="graph-top-row"><span>Profit & Cash Index</span><span class="graph-pill">Healthy</span></div>
+                        <div class="graph-top-row"><span>Profit &amp; Cash Index</span><span class="graph-pill">Healthy</span></div>
                         <div class="eq-bars" id="profitEqGraph"></div>
                     </div>
                 </div>
 
                 <div class="soft-card">
                     <div>
-                        <div class="acc-head"><i class="fa-solid fa-file-invoice-dollar"></i> 8. VAT & Audit Reports</div>
+                        <div class="acc-head"><i class="fa-solid fa-file-invoice-dollar"></i> 8. VAT &amp; Audit Reports</div>
                         <div class="acc-list">
-                            <div class="acc-item"><strong>Auto-Invoice & VAT/GST</strong><span>Digital tax invoices and regional VAT compliance.</span></div>
-                            <div class="acc-item"><strong>Balance Sheet & Closing</strong><span>Audit-ready statements and financial summaries.</span></div>
+                            <div class="acc-item"><strong>Auto-Invoice &amp; VAT/GST</strong><span>Digital tax invoices and regional VAT compliance.</span></div>
+                            <div class="acc-item"><strong>Balance Sheet &amp; Closing</strong><span>Audit-ready statements and financial summaries.</span></div>
                         </div>
                     </div>
                     <div class="graph-well">
@@ -538,74 +782,82 @@
             <div class="tools-grid" id="toolsSuiteGrid"></div>
         </section>
 
-        <section class="soft-section" style="text-align:center;">
-            <div class="sec-header" style="margin-bottom:8px;">
-                <h2 class="sec-title">Start Your Enterprise Setup</h2>
-                <p class="sec-sub">Direct Corporate Inquiry & Proposal</p>
-                <a href="mailto:official@rorraxy.com" class="email-link">official@rorraxy.com</a>
+    </div>
+
+    <!-- SECTOR & ENTERPRISE SETUP FORM MODAL (CLEAN & BLANK ON OPEN) -->
+    <div id="sectorSetupModal" class="setup-modal-overlay" onclick="if(event.target===this) closeSectorSetupModal()">
+        <div class="setup-modal-card">
+            <div class="setup-modal-head">
+                <div class="setup-modal-title"><i class="fa-solid fa-file-signature"></i> Setup &amp; Inquiry Form</div>
+                <button type="button" class="setup-close-btn" onclick="closeSectorSetupModal()" aria-label="Close Form"><i class="fa-solid fa-xmark"></i></button>
             </div>
 
-            <div class="contact-well">
-                <div class="loc-pill" id="detectedLocationBadge">
-                    <span id="locText"><img src="https://flagcdn.com/w40/bd.png" alt="BD"> Bangladesh</span>
+            <div class="selected-plate-banner">
+                <div>
+                    <div class="selected-plate-name" id="modalPlateName">Enterprise Core Suite</div>
+                    <div style="font-size:0.7rem;color:var(--text-muted);" id="modalPlateCode">Code: SYS_00_ENTERPRISE_CORE</div>
                 </div>
+                <div class="selected-plate-price custom-quote" id="modalPlatePrice">Custom Quote</div>
+            </div>
 
-                <form id="ecosystemContactForm" style="display:flex;flex-direction:column;gap:12px;" novalidate>
-                    <div class="form-2col">
-                        <div class="f-group">
-                            <label for="fullName" class="f-label">Full Name / Business Name</label>
-                            <input type="text" id="fullName" class="f-input" placeholder="Enter your name..." required autocomplete="name">
-                        </div>
-                        <div class="f-group">
-                            <label for="email" class="f-label">Email Address</label>
-                            <input type="email" id="email" class="f-input" placeholder="Enter business email..." required autocomplete="email">
-                        </div>
-                    </div>
+            <form id="modalSectorForm" style="display:flex;flex-direction:column;gap:12px;" novalidate>
+                <input type="hidden" id="modalServiceSector" value="Enterprise Core Suite">
+                <input type="hidden" id="modalServiceCode" value="SYS_00_ENTERPRISE_CORE">
+                <input type="hidden" id="modalServiceMonthlyBDT" value="0">
+                <input type="hidden" id="modalPricingMode" value="custom_quote">
 
-                    <div class="form-2col">
-                        <div class="f-group">
-                            <label for="whatsapp" class="f-label">WhatsApp Number</label>
-                            <div class="phone-wrap">
-                                <select class="dial-select" id="bsCountryDialCode" aria-label="Country Dial Code">
-                                    <option value="+880" data-country="BD" selected>🇧🇩 +880</option>
-                                </select>
-                                <input type="tel" id="whatsapp" class="f-input phone-field" placeholder="Number..." pattern="[0-9]*" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '')" required>
-                            </div>
-                        </div>
-                        <div class="f-group">
-                            <label for="budget" class="f-label">Estimated Budget (USD)</label>
-                            <input type="number" id="budget" class="f-input" min="1" step="any" placeholder="Amount in USD..." required>
-                        </div>
-                    </div>
-
+                <div class="form-2col">
                     <div class="f-group">
-                        <label for="businessPlan" class="f-label">Business Type & Requirements</label>
-                        <textarea id="businessPlan" class="f-textarea" placeholder="Describe your business and requirements..." required></textarea>
+                        <label for="mFullName" class="f-label">Full Name / Business Name</label>
+                        <input type="text" id="mFullName" class="f-input" placeholder="Enter your name..." required autocomplete="name">
                     </div>
+                    <div class="f-group">
+                        <label for="mEmail" class="f-label">Email Address</label>
+                        <input type="email" id="mEmail" class="f-input" placeholder="Enter business email..." required autocomplete="email">
+                    </div>
+                </div>
 
-                    <div id="bsFormStatus" class="status-box"></div>
-                    <button type="submit" id="submitProposalBtn" class="submit-gold-btn">SUBMIT PROPOSAL</button>
-
-                    <div class="turnstile-wrap">
-                        <div class="turnstile-clip">
-                            <div class="cf-turnstile" data-sitekey="0x4AAAAAAGYVWyF9x23SfIId" data-theme="dark"></div>
+                <div class="form-2col">
+                    <div class="f-group">
+                        <label for="mWhatsapp" class="f-label">WhatsApp Number</label>
+                        <div class="phone-wrap">
+                            <select class="dial-select" id="mCountryDialCode" aria-label="Country Dial Code">
+                                <option value="+880" data-country="BD" selected>🇧🇩 +880</option>
+                            </select>
+                            <input type="tel" id="mWhatsapp" class="f-input phone-field" placeholder="Number..." pattern="[0-9]*" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '')" required>
                         </div>
                     </div>
-                </form>
-
-                <div id="submissionSuccessStage" class="success-stage">
-                    <div class="check-orb" id="successCheckCircle"><i class="fa-solid fa-check"></i></div>
-                    <h2 class="thank-title">Thank You</h2>
-                    <p class="thank-sub">Your inquiry has been securely received. Our executive team will connect with you shortly.</p>
+                    <div class="f-group">
+                        <label for="mBudget" class="f-label">Estimated Budget (USD)</label>
+                        <input type="number" id="mBudget" class="f-input" min="1" step="any" placeholder="Amount in USD..." required>
+                    </div>
                 </div>
-            </div>
-        </section>
 
+                <div class="f-group">
+                    <label for="mBusinessPlan" class="f-label">Business Type &amp; Requirements</label>
+                    <textarea id="mBusinessPlan" class="f-textarea" placeholder="Write your team size, workflow, or notes..." required></textarea>
+                </div>
+
+                <div class="turnstile-wrap" style="display:flex;justify-content:center;">
+                    <div class="cf-turnstile" data-sitekey="0x4AAAAAAGYVWyF9x23SfIId" data-theme="dark"></div>
+                </div>
+
+                <div id="mFormStatus" class="status-box"></div>
+                <button type="submit" id="mSubmitBtn" class="submit-gold-btn">SUBMIT SETUP FORM</button>
+            </form>
+
+            <div id="mSuccessStage" class="success-stage">
+                <div class="check-orb" id="mSuccessCircle"><i class="fa-solid fa-check"></i></div>
+                <h2 class="thank-title">Thank You</h2>
+                <p class="thank-sub">Your setup form has been securely queued for Cloudflare sync. Our team will connect shortly.</p>
+                <button type="button" class="close-soft-btn" onclick="closeSectorSetupModal()" style="padding:10px 22px;">DONE</button>
+            </div>
+        </div>
     </div>
 
     <button type="button" class="floating-share-btn" onclick="openShareModal()" aria-label="Share"><i class="fa-solid fa-share-nodes"></i></button>
 
-    <!-- BOTTOM 5 MENUS (WORLD IN CENTER, HOME LINKS TO THIS PAGE) -->
+    <!-- BOTTOM 5 MENUS -->
     <nav class="bottom-nav-bar">
         <a href="news.html" target="_self" class="bottom-nav-item" id="nav-news">
             <i class="fa-solid fa-newspaper"></i>
@@ -641,6 +893,135 @@
     </div>
 
     <script>
+        const ENTERPRISE_SUITE_META = {
+            code: "SYS_00_ENTERPRISE_CORE",
+            name: "Enterprise Core Suite",
+            badge: "Custom Quote",
+            isCustomQuote: true,
+            priceBDT: 0
+        };
+
+        const ECOSYSTEM_SERVICE_PLATES = [
+            {
+                code: "SVC_01_SCHOOL",
+                name: "School",
+                badge: "BDT 1,199",
+                priceBDT: 1199,
+                points: ["Brand promotion & identity", "Standalone accounting & fee flow", "Batch, quiz & guardian notice"],
+                scene: `<svg viewBox="0 0 280 138" fill="none"><defs><linearGradient id="g1" x1="0" y1="0" x2="280" y2="138" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#bf953f"/><stop offset="50%" stop-color="#fcf6ba"/><stop offset="100%" stop-color="#aa771c"/></linearGradient></defs><g class="anim-float"><polygon pathLength="100" points="140,22 206,50 140,78 74,50" stroke="url(#g1)" stroke-width="2.4" stroke-linejoin="round" fill="#d4af37" class="draw-main"/><polygon pathLength="100" points="140,22 206,50 140,78 74,50" stroke="#fcf6ba" stroke-width="2.8" stroke-linecap="round" class="draw-trace"/><path pathLength="100" d="M98 62V90C98 102 182 102 182 90V62" stroke="#fcf6ba" stroke-width="2.1" stroke-linecap="round" class="draw-sub"/><path pathLength="100" d="M196 55V86" stroke="#d4af37" stroke-width="2.2" stroke-linecap="round" class="draw-sub"/></g><circle cx="140" cy="50" r="6" fill="#ff2a85" class="anim-pulse"/><circle cx="196" cy="89" r="3.5" fill="#fcf6ba" class="anim-dot"/></svg>`
+            },
+            {
+                code: "SVC_02_MADRASAH",
+                name: "Madrasah",
+                badge: "BDT 1,150",
+                priceBDT: 1150,
+                points: ["Institution brand showcase", "Ledger & fee structure", "Jammat, sabaq & notice flow"],
+                scene: `<svg viewBox="0 0 280 138" fill="none"><defs><linearGradient id="g2" x1="0" y1="0" x2="280" y2="138" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#bf953f"/><stop offset="50%" stop-color="#fcf6ba"/><stop offset="100%" stop-color="#aa771c"/></linearGradient></defs><g class="anim-float"><path pathLength="100" d="M84 108V64C84 36 140 20 140 20C140 20 196 36 196 64V108H84Z" stroke="url(#g2)" stroke-width="2.4" stroke-linejoin="round" fill="#d4af37" class="draw-main"/><path pathLength="100" d="M84 108V64C84 36 140 20 140 20C140 20 196 36 196 64V108H84Z" stroke="#fcf6ba" stroke-width="2.8" stroke-linecap="round" class="draw-trace"/><path pathLength="100" d="M122 108V78C122 66 158 66 158 78V108" stroke="#fcf6ba" stroke-width="2" stroke-linecap="round" class="draw-sub"/></g><circle cx="140" cy="44" r="6" fill="#ff2a85" class="anim-pulse"/></svg>`
+            },
+            {
+                code: "SVC_03_COLLEGE",
+                name: "College",
+                badge: "BDT 1,199",
+                priceBDT: 1199,
+                points: ["Campus brand promotion", "Department & section view", "Exam, result & attendance alert"],
+                scene: `<svg viewBox="0 0 280 138" fill="none"><defs><linearGradient id="g3" x1="0" y1="0" x2="280" y2="138" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#bf953f"/><stop offset="50%" stop-color="#fcf6ba"/><stop offset="100%" stop-color="#aa771c"/></linearGradient></defs><g class="anim-float"><polygon pathLength="100" points="140,20 214,50 66,50" stroke="url(#g3)" stroke-width="2.3" stroke-linejoin="round" fill="#d4af37" class="draw-main"/><rect pathLength="100" x="82" y="50" width="116" height="56" rx="5" stroke="#fcf6ba" stroke-width="2" fill="#d4af37" class="draw-main"/><line pathLength="100" x1="108" y1="52" x2="108" y2="104" stroke="url(#g3)" stroke-width="2.2" class="draw-sub"/><line pathLength="100" x1="140" y1="52" x2="140" y2="104" stroke="url(#g3)" stroke-width="2.2" class="draw-sub"/><line pathLength="100" x1="172" y1="52" x2="172" y2="104" stroke="url(#g3)" stroke-width="2.2" class="draw-sub"/></g><circle cx="140" cy="36" r="5.5" fill="#ff2a85" class="anim-pulse"/></svg>`
+            },
+            {
+                code: "SVC_04_UNIVERSITY",
+                name: "University",
+                badge: "BDT 1,299",
+                priceBDT: 1299,
+                points: ["Faculty & credit structure", "Semester portal & billing", "Campus notice automation"],
+                scene: `<svg viewBox="0 0 280 138" fill="none"><defs><linearGradient id="g4" x1="0" y1="0" x2="280" y2="138" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#bf953f"/><stop offset="50%" stop-color="#fcf6ba"/><stop offset="100%" stop-color="#aa771c"/></linearGradient></defs><circle cx="140" cy="69" r="46" stroke="url(#g4)" stroke-width="1.3" opacity="0.4" class="anim-radar"/><circle pathLength="100" cx="140" cy="69" r="35" stroke="url(#g4)" stroke-width="2.4" fill="#d4af37" class="draw-main"/><circle pathLength="100" cx="140" cy="69" r="35" stroke="#fcf6ba" stroke-width="2.8" stroke-linecap="round" class="draw-trace"/><ellipse pathLength="100" cx="140" cy="69" rx="16" ry="35" stroke="#fcf6ba" stroke-width="1.7" class="draw-sub"/><line pathLength="100" x1="105" y1="69" x2="175" y2="69" stroke="#fcf6ba" stroke-width="1.7" class="draw-sub"/><circle cx="140" cy="69" r="7" fill="#ff2a85" class="anim-pulse"/></svg>`
+            },
+            {
+                code: "SVC_05_COACHING",
+                name: "Coaching",
+                badge: "BDT 1,099",
+                priceBDT: 1099,
+                points: ["Batch & mentor control", "Mock test & sheet workflow", "Enrollment & follow-up alerts"],
+                scene: `<svg viewBox="0 0 280 138" fill="none"><defs><linearGradient id="g5" x1="0" y1="0" x2="280" y2="138" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#bf953f"/><stop offset="50%" stop-color="#fcf6ba"/><stop offset="100%" stop-color="#aa771c"/></linearGradient></defs><g class="anim-float"><rect pathLength="100" x="72" y="26" width="136" height="82" rx="12" stroke="url(#g5)" stroke-width="2.4" fill="#d4af37" class="draw-main"/><rect pathLength="100" x="72" y="26" width="136" height="82" rx="12" stroke="#fcf6ba" stroke-width="2.8" stroke-linecap="round" class="draw-trace"/><path pathLength="100" d="M96 86L122 64L146 78L182 46" stroke="#fcf6ba" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class="draw-sub"/></g><circle cx="182" cy="46" r="6.5" fill="#ff2a85" class="anim-pulse"/></svg>`
+            },
+            {
+                code: "SVC_06_RETAIL_ECOMMERCE",
+                name: "Retail & E-Commerce",
+                badge: "BDT 1,099",
+                priceBDT: 1099,
+                points: ["Storefront, local shop & tool SKUs", "Order, dispatch & return flow", "Catalog & offer automation"],
+                scene: `<svg viewBox="0 0 280 138" fill="none"><defs><linearGradient id="g6" x1="0" y1="0" x2="280" y2="138" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#bf953f"/><stop offset="50%" stop-color="#fcf6ba"/><stop offset="100%" stop-color="#aa771c"/></linearGradient></defs><g class="anim-float"><path pathLength="100" d="M88 48H192L204 108H76L88 48Z" stroke="url(#g6)" stroke-width="2.4" stroke-linejoin="round" fill="#d4af37" class="draw-main"/><path pathLength="100" d="M88 48H192L204 108H76L88 48Z" stroke="#fcf6ba" stroke-width="2.8" stroke-linecap="round" class="draw-trace"/><path pathLength="100" d="M114 48C114 24 166 24 166 48" stroke="#fcf6ba" stroke-width="2.4" stroke-linecap="round" class="draw-sub"/></g><circle cx="140" cy="78" r="7.5" fill="#ff2a85" class="anim-pulse"/></svg>`
+            },
+            {
+                code: "SVC_07_INTERIOR_LIFESTYLE",
+                name: "Interior & Lifestyle",
+                badge: "BDT 1,050",
+                priceBDT: 1050,
+                points: ["Lifestyle brand showcase", "Collection & room view", "Inquiry, quote & client sync"],
+                scene: `<svg viewBox="0 0 280 138" fill="none"><defs><linearGradient id="g7" x1="0" y1="0" x2="280" y2="138" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#bf953f"/><stop offset="50%" stop-color="#fcf6ba"/><stop offset="100%" stop-color="#aa771c"/></linearGradient></defs><g class="anim-float"><rect pathLength="100" x="78" y="24" width="124" height="88" rx="14" stroke="url(#g7)" stroke-width="2.4" fill="#d4af37" class="draw-main"/><rect pathLength="100" x="78" y="24" width="124" height="88" rx="14" stroke="#fcf6ba" stroke-width="2.8" stroke-linecap="round" class="draw-trace"/><path pathLength="100" d="M106 112V68C106 46 174 46 174 68V112" stroke="#fcf6ba" stroke-width="2.1" stroke-linecap="round" class="draw-sub"/></g><circle cx="140" cy="48" r="6" fill="#ff2a85" class="anim-pulse"/></svg>`
+            },
+            {
+                code: "SVC_08_DOCTORS_SMART_RX",
+                name: "Doctors & Smart Rx",
+                badge: "BDT 1,199",
+                priceBDT: 1199,
+                points: ["Zero-handwriting template Rx", "Visit history, dose & test presets", "Instant print & refill sharing"],
+                scene: `<svg viewBox="0 0 280 138" fill="none"><defs><linearGradient id="g8" x1="0" y1="0" x2="280" y2="138" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#bf953f"/><stop offset="50%" stop-color="#fcf6ba"/><stop offset="100%" stop-color="#aa771c"/></linearGradient></defs><g class="anim-float"><rect pathLength="100" x="86" y="22" width="108" height="94" rx="12" stroke="url(#g8)" stroke-width="2.4" fill="#d4af37" class="draw-main"/><rect pathLength="100" x="86" y="22" width="108" height="94" rx="12" stroke="#fcf6ba" stroke-width="2.8" stroke-linecap="round" class="draw-trace"/><line pathLength="100" x1="104" y1="48" x2="176" y2="48" stroke="#fcf6ba" stroke-width="2.2" stroke-linecap="round" class="draw-sub"/><line pathLength="100" x1="104" y1="68" x2="162" y2="68" stroke="#fcf6ba" stroke-width="2.2" stroke-linecap="round" class="draw-sub"/><line pathLength="100" x1="104" y1="88" x2="144" y2="88" stroke="#d4af37" stroke-width="2.2" stroke-linecap="round" class="draw-sub"/></g><circle cx="170" cy="88" r="7" fill="#ff2a85" class="anim-pulse"/></svg>`
+            },
+            {
+                code: "SVC_09_CLINIC_PHARMACY",
+                name: "Clinic & Pharmacy",
+                badge: "BDT 1,150",
+                priceBDT: 1150,
+                points: ["Chamber queue & slot schedule", "Medicine stock & refill ledger", "Patient reminder automation"],
+                scene: `<svg viewBox="0 0 280 138" fill="none"><defs><linearGradient id="g9" x1="0" y1="0" x2="280" y2="138" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#bf953f"/><stop offset="50%" stop-color="#fcf6ba"/><stop offset="100%" stop-color="#aa771c"/></linearGradient></defs><circle cx="140" cy="69" r="44" stroke="url(#g9)" stroke-width="1.4" opacity="0.45" class="anim-radar"/><g class="anim-float"><rect pathLength="100" x="88" y="24" width="104" height="90" rx="15" stroke="url(#g9)" stroke-width="2.4" fill="#d4af37" class="draw-main"/><rect pathLength="100" x="88" y="24" width="104" height="90" rx="15" stroke="#fcf6ba" stroke-width="2.8" stroke-linecap="round" class="draw-trace"/><path pathLength="100" d="M140 44V94M115 69H165" stroke="#ff2a85" stroke-width="4.4" stroke-linecap="round" class="draw-sub"/></g></svg>`
+            },
+            {
+                code: "SVC_10_RESTAURANT_CAFE",
+                name: "Restaurant & Cafe",
+                badge: "BDT 1,050",
+                priceBDT: 1050,
+                points: ["Dining promotion & menu app", "Table, order & delivery flow", "Promo & feedback loop"],
+                scene: `<svg viewBox="0 0 280 138" fill="none"><defs><linearGradient id="g10" x1="0" y1="0" x2="280" y2="138" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#bf953f"/><stop offset="50%" stop-color="#fcf6ba"/><stop offset="100%" stop-color="#aa771c"/></linearGradient></defs><g class="anim-float"><!-- Self-drawing cup bowl & rim --><path pathLength="100" d="M84 56H178V84C178 99 166 108 148 108H114C96 108 84 99 84 84V56Z" stroke="url(#g10)" stroke-width="2.5" stroke-linejoin="round" fill="#d4af37" class="draw-main"/><!-- Continuous laser loop tracing the cup border --><path pathLength="100" d="M84 56H178V84C178 99 166 108 148 108H114C96 108 84 99 84 84V56Z" stroke="#fcf6ba" stroke-width="3" stroke-linecap="round" class="draw-trace"/><!-- Self-drawing cup handle --><path pathLength="100" d="M178 65H194C202 65 202 88 194 88H178" stroke="#fcf6ba" stroke-width="2.3" stroke-linecap="round" class="draw-sub"/></g><!-- Rising pink aroma steam strokes --><path pathLength="100" d="M112 45C112 36 119 36 119 25" stroke="#ff2a85" stroke-width="2.4" stroke-linecap="round" class="anim-steam"/><path pathLength="100" d="M131 45C131 36 138 36 138 25" stroke="#ff2a85" stroke-width="2.4" stroke-linecap="round" class="anim-steam" style="animation-delay:0.25s;"/><path pathLength="100" d="M150 45C150 36 157 36 157 25" stroke="#ff2a85" stroke-width="2.4" stroke-linecap="round" class="anim-steam" style="animation-delay:0.5s;"/></svg>`
+            },
+            {
+                code: "SVC_11_LOGISTICS_SUPPLY",
+                name: "Logistics & Supply Chain",
+                badge: "BDT 1,150",
+                priceBDT: 1150,
+                points: ["Hub-to-hub dispatch & routing", "Courier tariff & return sync", "Live shipment & stock ledger"],
+                scene: `<svg viewBox="0 0 280 138" fill="none"><defs><linearGradient id="g11" x1="0" y1="0" x2="280" y2="138" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#bf953f"/><stop offset="50%" stop-color="#fcf6ba"/><stop offset="100%" stop-color="#aa771c"/></linearGradient></defs><g class="anim-float"><rect pathLength="100" x="72" y="42" width="70" height="48" rx="8" stroke="url(#g11)" stroke-width="2.4" fill="#d4af37" class="draw-main"/><path pathLength="100" d="M142 54H188L208 74V90H142V54Z" stroke="#fcf6ba" stroke-width="2.2" stroke-linejoin="round" fill="#d4af37" class="draw-main"/><line pathLength="100" x1="56" y1="104" x2="224" y2="104" stroke="#fcf6ba" stroke-width="2" stroke-linecap="round" class="draw-trace"/></g><circle cx="102" cy="92" r="7" fill="#09090d" stroke="#fcf6ba" stroke-width="2.2"/><circle cx="184" cy="92" r="7" fill="#ff2a85" class="anim-pulse"/></svg>`
+            },
+            {
+                code: "SVC_12_CLINIC_DIAGNOSTICS",
+                name: "Hospital & Diagnostics",
+                badge: "BDT 1,250",
+                priceBDT: 1250,
+                points: ["Lab report, ward & billing flow", "Department ledger & revenue", "Patient SMS & invoice sync"],
+                scene: `<svg viewBox="0 0 280 138" fill="none"><defs><linearGradient id="g12" x1="0" y1="0" x2="280" y2="138" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#bf953f"/><stop offset="50%" stop-color="#fcf6ba"/><stop offset="100%" stop-color="#aa771c"/></linearGradient></defs><rect pathLength="100" x="56" y="24" width="168" height="90" rx="14" stroke="url(#g12)" stroke-width="2" fill="#d4af37" class="draw-main"/><path pathLength="100" d="M68 74H98L116 40L138 98L160 52L178 74H212" stroke="#fcf6ba" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="draw-sub"/><path pathLength="100" d="M68 74H98L116 40L138 98L160 52L178 74H212" stroke="#ff2a85" stroke-width="3" stroke-linecap="round" class="draw-trace"/><circle cx="138" cy="98" r="5.5" fill="#ff2a85" class="anim-pulse"/></svg>`
+            }
+        ];
+
+        function renderServicePlates() {
+            const grid = document.getElementById('servicesGrid');
+            if (!grid) return;
+            grid.innerHTML = ECOSYSTEM_SERVICE_PLATES.map((svc, idx) => `
+                <article class="service-plate">
+                    <div>
+                        <div class="svc-head-row">
+                            <h3 class="svc-title">${idx + 1}. ${svc.name}</h3>
+                            <span class="svc-pill">${svc.badge}</span>
+                        </div>
+                        <div class="svc-stage" style="margin-top:12px;">${svc.scene}</div>
+                        <ul class="svc-bullets" style="margin-top:12px;">
+                            ${svc.points.map(pt => `<li><span>${pt}</span></li>`).join('')}
+                        </ul>
+                    </div>
+                    <button type="button" class="svc-action-btn" onclick="openSectorSetupModal('${svc.code}')">
+                        <i class="fa-solid fa-pen-to-square"></i> Get Setup Form
+                    </button>
+                </article>
+            `).join('');
+        }
+
         function renderVisualGraphs() {
             const heroVis = document.getElementById('heroLiveVisual');
             if (heroVis) {
@@ -690,13 +1071,43 @@
             }
         }
 
-        window.addEventListener('DOMContentLoaded', renderVisualGraphs);
+        function openSectorSetupModal(serviceCode) {
+            const svc = serviceCode === ENTERPRISE_SUITE_META.code
+                ? ENTERPRISE_SUITE_META
+                : (ECOSYSTEM_SERVICE_PLATES.find(item => item.code === serviceCode) || ENTERPRISE_SUITE_META);
+
+            document.getElementById('modalServiceSector').value = svc.name;
+            document.getElementById('modalServiceCode').value = svc.code;
+            document.getElementById('modalServiceMonthlyBDT').value = svc.priceBDT;
+            document.getElementById('modalPricingMode').value = svc.isCustomQuote ? 'custom_quote' : 'monthly_bdt';
+
+            document.getElementById('modalPlateName').innerText = svc.name;
+            document.getElementById('modalPlateCode').innerText = `Code: ${svc.code}`;
+            const priceBadge = document.getElementById('modalPlatePrice');
+            priceBadge.innerText = svc.isCustomQuote ? 'Custom Quote' : `${svc.badge} / mo`;
+            priceBadge.classList.toggle('custom-quote', Boolean(svc.isCustomQuote));
+
+            const mStatus = document.getElementById('mFormStatus');
+            if (mStatus) mStatus.style.display = 'none';
+            document.getElementById('mSuccessStage').classList.remove('active');
+            document.getElementById('modalSectorForm').style.display = 'flex';
+            document.getElementById('sectorSetupModal').classList.add('active');
+        }
+
+        function closeSectorSetupModal() {
+            document.getElementById('sectorSetupModal').classList.remove('active');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderServicePlates();
+            renderVisualGraphs();
+        });
 
         const urlParams = new URLSearchParams(window.location.search);
         const refParam = urlParams.get('ref') || urlParams.get('aff') || urlParams.get('affiliate');
         if (refParam) {
             localStorage.setItem('rorraxy_active_affiliate_ref', refParam);
-            localStorage.setItem('rorraxy_active_commission_rate', urlParams.get('rate') || '20');
+            localStorage.setItem('rorraxy_active_commission_rate', urlParams.get('rate') || '15');
             localStorage.setItem('rorraxy_active_platform', urlParams.get('platform') || 'business');
         }
         function getActiveAffiliateId() { return localStorage.getItem('rorraxy_active_affiliate_ref') || 'Direct/None'; }
@@ -704,7 +1115,7 @@
             const affId = localStorage.getItem('rorraxy_active_affiliate_ref');
             const baseUrl = window.location.origin + window.location.pathname;
             if (!affId) return baseUrl;
-            return `${baseUrl}?ref=${encodeURIComponent(affId)}&rate=${localStorage.getItem('rorraxy_active_commission_rate') || '20'}&platform=${localStorage.getItem('rorraxy_active_platform') || 'business'}`;
+            return `${baseUrl}?ref=${encodeURIComponent(affId)}&rate=${localStorage.getItem('rorraxy_active_commission_rate') || '15'}&platform=${localStorage.getItem('rorraxy_active_platform') || 'business'}`;
         }
         async function copyTextToClipboard(text) {
             try {
@@ -745,38 +1156,28 @@
         ];
         function countryCodeToFlag(code) { if (!code || code.length !== 2) return "🌍"; return code.toUpperCase().replace(/./g, c => String.fromCodePoint(127397 + c.charCodeAt(0))); }
 
-        const ecosystemContactForm = document.getElementById('ecosystemContactForm');
-        const submitProposalBtn = document.getElementById('submitProposalBtn');
-        const locText = document.getElementById('locText');
-        const countryDialSelect = document.getElementById('bsCountryDialCode');
-        const formStatusEl = document.getElementById('bsFormStatus');
-        const submissionSuccessStage = document.getElementById('submissionSuccessStage');
-        const successCheckCircle = document.getElementById('successCheckCircle');
+        const mCountryDialSelect = document.getElementById('mCountryDialCode');
         let userCountryInfo = { country: "Bangladesh", countryCode: "bd", ip: "", dialCode: "+880" };
 
-        function showBsFormStatus(msg, isError = false) {
-            if (!formStatusEl) return;
-            formStatusEl.innerText = msg; formStatusEl.className = 'status-box ' + (isError ? 'error' : 'success'); formStatusEl.style.display = 'block';
-        }
         function setSelectedCountryUI(cCodeUpper, cName, ip = "") {
             const codeUpper = (cCodeUpper || 'BD').toUpperCase(); const codeLower = codeUpper.toLowerCase();
             const matched = BS_COUNTRIES.find(item => item.code === codeUpper) || BS_COUNTRIES[0];
-            const finalName = cName || matched.name;
-            userCountryInfo = { country: finalName, countryCode: codeLower, ip: ip || userCountryInfo.ip, dialCode: matched.dial };
-            if (locText) locText.innerHTML = `<img src="https://flagcdn.com/w40/${codeLower}.png" alt="${codeUpper}" onerror="this.src='https://flagcdn.com/w40/bd.png'"> ${finalName}`;
-            if (countryDialSelect) { for (let opt of countryDialSelect.options) { if (opt.dataset.country === codeUpper) { countryDialSelect.value = opt.value; break; } } }
+            userCountryInfo = { country: cName || matched.name, countryCode: codeLower, ip: ip || userCountryInfo.ip, dialCode: matched.dial };
+            if (mCountryDialSelect) {
+                for (let opt of mCountryDialSelect.options) { if (opt.dataset.country === codeUpper) { mCountryDialSelect.value = opt.value; break; } }
+            }
         }
         function initCountryDropdown() {
-            if (!countryDialSelect) return;
-            countryDialSelect.innerHTML = '';
+            if (!mCountryDialSelect) return;
+            mCountryDialSelect.innerHTML = '';
             BS_COUNTRIES.forEach(c => {
                 const opt = document.createElement('option');
                 opt.value = c.dial; opt.dataset.country = c.code; opt.dataset.name = c.name;
                 opt.textContent = `${countryCodeToFlag(c.code)} ${c.dial}`;
                 if (c.code === 'BD') opt.selected = true;
-                countryDialSelect.appendChild(opt);
+                mCountryDialSelect.appendChild(opt);
             });
-            countryDialSelect.addEventListener('change', () => { const sel = countryDialSelect.options[countryDialSelect.selectedIndex]; if (sel) setSelectedCountryUI(sel.dataset.country, sel.dataset.name); });
+            mCountryDialSelect.addEventListener('change', () => { const sel = mCountryDialSelect.options[mCountryDialSelect.selectedIndex]; if (sel) setSelectedCountryUI(sel.dataset.country, sel.dataset.name); });
         }
         async function detectGeoLocation() {
             try { const res = await fetch('https://ipapi.co/json/'); const data = await res.json(); if (data && data.country_code) { setSelectedCountryUI(data.country_code, data.country_name, data.ip || ''); return; } } catch (e) {}
@@ -802,41 +1203,74 @@
             }
         }
 
-        ecosystemContactForm.addEventListener('submit', async (e) => {
+        const modalSectorForm = document.getElementById('modalSectorForm');
+        modalSectorForm.addEventListener('submit', async (e) => {
             e.preventDefault();
-            if (formStatusEl) formStatusEl.style.display = 'none';
-            const fullName = document.getElementById('fullName').value.trim();
-            const email = document.getElementById('email').value.trim();
-            const rawWhatsapp = document.getElementById('whatsapp').value.trim();
-            const selectedDial = countryDialSelect ? countryDialSelect.value : '+880';
-            const budget = document.getElementById('budget').value;
-            const businessPlan = document.getElementById('businessPlan').value.trim();
-            if (!fullName || !email || !rawWhatsapp || !budget || Number(budget) <= 0 || !businessPlan) { showBsFormStatus('Please fill in all required fields with a valid budget.', true); return; }
-            const turnstileInput = document.querySelector('#ecosystemContactForm [name="cf-turnstile-response"]');
-            const turnstileToken = turnstileInput ? turnstileInput.value : '';
-            if (!turnstileToken) { showBsFormStatus('Please complete the Cloudflare security verification first.', true); return; }
+            const mStatus = document.getElementById('mFormStatus');
+            const mBtn = document.getElementById('mSubmitBtn');
+            if (mStatus) mStatus.style.display = 'none';
 
-            submitProposalBtn.disabled = true; submitProposalBtn.innerText = 'SENDING...';
+            const fullName = document.getElementById('mFullName').value.trim();
+            const email = document.getElementById('mEmail').value.trim();
+            const rawWhatsapp = document.getElementById('mWhatsapp').value.trim();
+            const selectedDial = mCountryDialSelect ? mCountryDialSelect.value : '+880';
+            const budget = document.getElementById('mBudget').value;
+            const businessPlan = document.getElementById('mBusinessPlan').value.trim();
+            const serviceSector = document.getElementById('modalServiceSector').value;
+            const serviceCode = document.getElementById('modalServiceCode').value;
+            const monthlyPriceBDT = Number(document.getElementById('modalServiceMonthlyBDT').value || 0);
+            const pricingMode = document.getElementById('modalPricingMode').value;
+
+            if (!fullName || !email || !rawWhatsapp || !budget || Number(budget) <= 0 || !businessPlan) {
+                mStatus.innerText = 'Please fill in all required fields with a valid budget.';
+                mStatus.className = 'status-box error';
+                mStatus.style.display = 'block';
+                return;
+            }
+
+            const turnstileInput = document.querySelector('#modalSectorForm [name="cf-turnstile-response"]');
+            const turnstileToken = turnstileInput ? turnstileInput.value : '';
+
+            mBtn.disabled = true; mBtn.innerText = 'SENDING...';
             try {
-                const payload = { fullName, email, whatsapp: `${selectedDial}${rawWhatsapp}`, budget: Number(budget), projectDetails: businessPlan, country: userCountryInfo.country, countryCode: userCountryInfo.countryCode, dialCode: selectedDial, ipAddress: userCountryInfo.ip, affiliateRef: getActiveAffiliateId(), turnstileToken };
+                const payload = {
+                    serviceSector,
+                    serviceCode,
+                    pricingMode,
+                    monthlyPriceBDT,
+                    affiliateCommissionRate: 15,
+                    fullName,
+                    email,
+                    whatsapp: `${selectedDial}${rawWhatsapp}`,
+                    budget: Number(budget),
+                    projectDetails: businessPlan,
+                    country: userCountryInfo.country,
+                    countryCode: userCountryInfo.countryCode,
+                    dialCode: selectedDial,
+                    ipAddress: userCountryInfo.ip,
+                    affiliateRef: getActiveAffiliateId(),
+                    turnstileToken
+                };
                 const response = await fetch('/api/business', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
                 const resData = await response.json().catch(() => ({}));
                 if (response.ok && resData.success) {
-                    ecosystemContactForm.reset();
+                    modalSectorForm.reset();
                     if (window.turnstile) { try { window.turnstile.reset(); } catch (_) {} }
-                    ecosystemContactForm.style.display = 'none';
-                    submissionSuccessStage.classList.add('active');
-                    requestAnimationFrame(() => launchGoldCelebration(successCheckCircle));
+                    modalSectorForm.style.display = 'none';
+                    document.getElementById('mSuccessStage').classList.add('active');
+                    requestAnimationFrame(() => launchGoldCelebration(document.getElementById('mSuccessCircle')));
                 } else {
-                    showBsFormStatus(resData.error || 'Submission failed. Please verify and try again.', true);
-                    if (window.turnstile) { try { window.turnstile.reset(); } catch (_) {} }
-                    submitProposalBtn.innerText = 'SUBMIT PROPOSAL';
+                    mStatus.innerText = resData.error || 'Submission failed. Please verify and try again.';
+                    mStatus.className = 'status-box error';
+                    mStatus.style.display = 'block';
+                    mBtn.innerText = 'SUBMIT SETUP FORM';
                 }
-            } catch (error) {
-                showBsFormStatus('Network error. Please try again.', true);
-                if (window.turnstile) { try { window.turnstile.reset(); } catch (_) {} }
-                submitProposalBtn.innerText = 'SUBMIT PROPOSAL';
-            } finally { submitProposalBtn.disabled = false; }
+            } catch (err) {
+                mStatus.innerText = 'Network error. Please try again.';
+                mStatus.className = 'status-box error';
+                mStatus.style.display = 'block';
+                mBtn.innerText = 'SUBMIT SETUP FORM';
+            } finally { mBtn.disabled = false; }
         });
     </script>
 </body>
