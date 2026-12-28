@@ -13,6 +13,7 @@
         }, true);
     </script>
     <script src="/ecosystem-core.js" onerror="this.remove()"></script>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
     <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/1PD_g_agcbmm7bbJTHoOWss8YtQ17LNsb=s400">
     <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/1qyOXxZ8s2cJMEo66NDE4BdoxiC4hy_sG">
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -50,6 +51,20 @@
         @keyframes fastNodePulse { 0% { transform: scale(0.75); opacity: 0.55; } 100% { transform: scale(1.3); opacity: 1; } }
         @keyframes fastWaveDraw { 0% { stroke-dashoffset: 320; } 100% { stroke-dashoffset: 0; } }
         @keyframes fastDiamondFlip { 0% { transform: rotate(45deg) scale(0.82); } 100% { transform: rotate(225deg) scale(1.04); } }
+        @keyframes fastPulseScale { 0% { transform: scale(0.9); } 100% { transform: scale(1.1); } }
+        @keyframes hexPulseFast { 0% { transform: scale(0.68) rotate(0deg); opacity: 0.55; } 100% { transform: scale(1.18) rotate(30deg); opacity: 1; } }
+        @keyframes prismGlowFast { 0% { transform: scale(0.8); } 100% { transform: scale(1.14); } }
+        @keyframes twinShiftFast { 0% { transform: translateY(-4px) scaleY(0.85); } 100% { transform: translateY(4px) scaleY(1.08); } }
+        @keyframes cellPulseFast { 0% { transform: scale(0.6); opacity: 0.4; } 100% { transform: scale(1.15); opacity: 1; } }
+        @keyframes streamShiftFast { 0% { opacity: 0.3; transform: translateX(-5px); } 50% { opacity: 1; transform: translateX(0); } 100% { opacity: 0.3; transform: translateX(5px); } }
+        @keyframes radialCubeFast { 0% { transform: scale(0.84) rotate(0deg); } 100% { transform: scale(1.12) rotate(45deg); } }
+
+        @keyframes sceneFloat { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-4px); } }
+        @keyframes dashLoopFlow { 0% { stroke-dashoffset: 180; } 100% { stroke-dashoffset: 0; } }
+        @keyframes dotHop { 0%, 100% { transform: translateY(0px) scale(0.85); opacity: 0.45; } 50% { transform: translateY(-5px) scale(1.25); opacity: 1; } }
+        @keyframes ringRadar { 0% { transform: scale(0.7); opacity: 0.85; } 100% { transform: scale(1.55); opacity: 0; } }
+        @keyframes steamRise { 0% { transform: translateY(4px); opacity: 0; } 50% { opacity: 1; } 100% { transform: translateY(-10px); opacity: 0; } }
+        @keyframes beamSweep { 0% { transform: translateX(-140px); opacity: 0; } 35% { opacity: 0.9; } 70% { opacity: 0.9; } 100% { transform: translateX(140px); opacity: 0; } }
         @keyframes handDrawLoop {
             0% { stroke-dashoffset: 100; fill-opacity: 0.0; }
             55% { stroke-dashoffset: 0; fill-opacity: 0.14; }
@@ -66,6 +81,11 @@
             0%, 100% { filter: drop-shadow(0 0 4px rgba(212, 175, 55, 0.25)); }
             50% { filter: drop-shadow(0 0 12px rgba(252, 246, 186, 0.6)); }
         }
+        @keyframes cupSparkLoop {
+            0%, 100% { transform: scale(0.75); opacity: 0.4; }
+            50% { transform: scale(1.25); opacity: 1; }
+        }
+
         .top-minimal-bar { position: fixed; top: 0; left: 0; width: 100%; background: rgba(3, 3, 4, 0.88); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); z-index: 10000; padding: 12px 16px; border: none !important; box-shadow: none !important; }
         .top-bar-inner { max-width: 1160px; margin: 0 auto; display: flex; align-items: center; justify-content: center; }
         .top-brand-tag { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; }
@@ -79,7 +99,7 @@
         .brand-logo-img { width: 68px; height: 68px; object-fit: contain; margin: 0 auto 12px auto; display: block; animation: logoGlossPulse 2.8s ease-in-out infinite alternate; }
         .hero-title { font-size: clamp(0.84rem, 3.35vw, 1.85rem); font-weight: 900; background: var(--gold-gradient); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-transform: uppercase; letter-spacing: clamp(0px, 0.15vw, 1px); margin-bottom: 6px; white-space: nowrap; max-width: 100%; animation: goldTextShimmer 4.5s ease-in-out infinite; }
         @media (min-width: 769px) { .hero-showcase { padding: 30px 24px 26px 24px; } .brand-logo-img { width: 76px; height: 76px; } .hero-title { font-size: clamp(1.45rem, 2.2vw, 1.9rem); letter-spacing: 1px; } }
-        .hero-tagline { font-size: clamp(0.75rem, 1.9vw, 0.85rem); color: var(--text-muted); max-width: 640px; margin: 0 auto 16px auto; line-height: 1.5; }
+        .hero-tagline { font-size: clamp(0.75rem, 1.9vw, 0.85rem); color: var(--text-muted); max-width: 660px; margin: 0 auto 16px auto; line-height: 1.5; }
 
         .hero-live-visual { background: var(--graph-well); border-radius: 16px; padding: 14px 16px; max-width: 780px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; align-items: center; }
         @media(max-width: 620px) { .hero-live-visual { grid-template-columns: 1fr; gap: 12px; } }
@@ -92,6 +112,7 @@
         .sec-title { font-size: clamp(1rem, 3vw, 1.38rem); font-weight: 900; background: var(--gold-gradient); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px; animation: goldTextShimmer 4.8s ease-in-out infinite; }
         .sec-sub { font-size: clamp(0.72rem, 1.85vw, 0.8rem); color: var(--text-muted); max-width: 680px; margin: 0 auto; line-height: 1.45; }
 
+        /* STANDALONE ENTERPRISE CORE SUITE BANNER */
         .enterprise-banner {
             position: relative;
             overflow: hidden;
@@ -177,7 +198,11 @@
 
         .svc-head-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
         .svc-title { font-size: 0.94rem; font-weight: 900; background: var(--gold-gradient); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1.28; animation: goldTextShimmer 5s ease-in-out infinite; }
-        .svc-pill { flex-shrink: 0; font-family: var(--font-body); font-size: 0.68rem; font-weight: 800; color: #ffffff; background: linear-gradient(135deg, #ff2a85 0%, #ff5fa2 100%); padding: 4px 10px; border-radius: 99px; white-space: nowrap; }
+        .svc-pill { flex-shrink: 0; font-family: var(--font-body); font-size: 0.7rem; font-weight: 800; color: #ffffff; background: linear-gradient(135deg, #ff2a85 0%, #ff5fa2 100%); padding: 4px 11px; border-radius: 99px; white-space: nowrap; }
+
+        .currency-switch-bar { display: inline-flex; align-items: center; gap: 4px; background: var(--graph-well); padding: 4px; border-radius: 99px; margin-top: 12px; box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.85); }
+        .curr-btn { border: none; background: transparent; color: var(--text-muted); font-family: var(--font-luxury); font-size: 0.68rem; font-weight: 800; padding: 6px 14px; border-radius: 99px; cursor: pointer; letter-spacing: 0.6px; transition: all 0.2s ease; }
+        .curr-btn.active { background: var(--gold-gradient); color: #030304; box-shadow: 0 4px 12px rgba(212, 175, 55, 0.35); }
 
         .svc-stage {
             width: 100%;
@@ -200,9 +225,11 @@
         .anim-radar { transform-box: fill-box; transform-origin: center; animation: ringRadar 2.1s ease-out infinite; }
         .anim-spin { transform-box: fill-box; transform-origin: center; animation: fastSpin 7.5s linear infinite; }
         .anim-steam { animation: steamRise 2.3s ease-in-out infinite; }
+        .anim-beam { animation: beamSweep 3.2s ease-in-out infinite; }
         .anim-cup-draw { stroke-dasharray: 100; stroke-dashoffset: 100; animation: handDrawLoop 5.2s cubic-bezier(0.32, 0.72, 0, 1) infinite, inkGlowPulse 5.2s ease-in-out infinite; }
         .anim-cup-detail { stroke-dasharray: 100; stroke-dashoffset: 100; animation: handDetailDraw 5.2s cubic-bezier(0.32, 0.72, 0, 1) infinite; }
         .anim-cup-spark { transform-box: fill-box; transform-origin: center; animation: cupSparkLoop 2.4s ease-in-out infinite; }
+
         .svc-bullets { list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 0.72rem; color: var(--text-muted); line-height: 1.42; }
         .svc-bullets li { display: flex; align-items: flex-start; gap: 7px; }
         .svc-bullets li::before { content: '✦'; color: var(--gold-bright); font-size: 0.62rem; margin-top: 2px; flex-shrink: 0; }
@@ -496,15 +523,16 @@
         <section class="hero-showcase">
             <img src="https://lh3.googleusercontent.com/d/1qyOXxZ8s2cJMEo66NDE4BdoxiC4hy_sG" alt="rorraxy Logo" class="brand-logo-img" onerror="this.src='https://placehold.co/76x76/09090d/fcf6ba?text=RX'">
             <h1 class="hero-title">All-In-One Business Ecosystem</h1>
-            <p class="hero-tagline">Unlimited domains, high-quality brand, super-fast web/app, strict privacy &amp; sector-smart accounting.</p>
+            <p class="hero-tagline">Modular architecture, 100% security, unlimited domains, super-fast web &amp; app, and automated accounting for startups, institutions, and enterprises.</p>
             <div class="hero-live-visual" id="heroLiveVisual"></div>
         </section>
 
+        <!-- STANDALONE ENTERPRISE CORE SUITE BANNER -->
         <section class="enterprise-banner" id="enterprise-suite">
             <div>
                 <div class="ent-kicker"><i class="fa-solid fa-crown"></i> Standalone Flagship Architecture</div>
                 <h2 class="ent-title">Enterprise Core Suite</h2>
-                <p class="ent-desc">Unified ecosystem: unlimited domains, high-quality brand, super-fast web/app, strict privacy &amp; accounting.</p>
+                <p class="ent-desc">Designed for large corporate offices, garments, multi-branch groups, and global scales—unifying unlimited domains, high-quality brand identity, privacy, ledgers, payroll, and automated VAT under one smooth core.</p>
                 <div class="ent-graph-chips">
                     <div class="ent-chip"><div class="ent-chip-top"><span>∞ Domains</span><i class="fa-solid fa-globe"></i></div><div class="ent-chip-bar"><div class="ent-chip-fill" style="width:94%;"></div></div></div>
                     <div class="ent-chip"><div class="ent-chip-top"><span>Ultra Speed</span><i class="fa-solid fa-bolt"></i></div><div class="ent-chip-bar"><div class="ent-chip-fill" style="width:98%;animation-delay:0.2s;"></div></div></div>
@@ -546,14 +574,20 @@
             </div>
         </section>
 
+        <!-- 12 SECTOR SOLUTIONS (TAILORED BDT FOR BANGLADESH & HIGHER GLOBAL SaaS USD FOR US/UK/INTERNATIONAL) -->
         <section class="soft-section" id="services-section">
             <div class="sec-header">
                 <h2 class="sec-title">12 Sector Solutions</h2>
-                <p class="sec-sub">Super-fast web &amp; app, unlimited scale, and sector-appropriate accounting</p>
+                <p class="sec-sub">Super-fast web &amp; app, unlimited scale, and sector-appropriate accounting—click any plate to open its setup form</p>
+                <div class="currency-switch-bar" role="group" aria-label="Currency Switch">
+                    <button type="button" class="curr-btn active" id="btnCurrBDT" onclick="setDisplayCurrency('BDT')">🇧🇩 Bangladesh BDT (৳)</button>
+                    <button type="button" class="curr-btn" id="btnCurrUSD" onclick="setDisplayCurrency('USD')">🌐 US / UK / Global USD ($)</button>
+                </div>
             </div>
             <div class="services-grid" id="servicesGrid"></div>
         </section>
 
+        <!-- MODULAR LOGIC & UNIFIED DELIVERY -->
         <section class="soft-section">
             <div class="sec-header">
                 <h2 class="sec-title">Modular Logic &amp; Unified Delivery</h2>
@@ -564,7 +598,7 @@
                     <div>
                         <div class="step-top"><span class="step-pill">STEP 01</span><i class="fa-solid fa-cubes" style="color:var(--gold-solid);"></i></div>
                         <h3>Micro-Segmentation</h3>
-                        <p>Unlimited sub-modules &amp; fast app routes split cleanly.</p>
+                        <p>Large business tasks split into fast independent modules and unlimited sub-domains.</p>
                     </div>
                     <div class="graph-well" style="min-height:52px;">
                         <div class="graph-top-row"><span>Module Split</span><span class="graph-pill">Agile</span></div>
@@ -575,7 +609,7 @@
                     <div>
                         <div class="step-top"><span class="step-pill">STEP 02</span><i class="fa-solid fa-shield-halved" style="color:var(--gold-solid);"></i></div>
                         <h3>100% Security Lock</h3>
-                        <p>Zero-trust privacy, passkey roles &amp; cloud snapshots.</p>
+                        <p>Zero-trust privacy, passkey role access, firewall protection, and cloud snapshots.</p>
                     </div>
                     <div class="graph-well" style="min-height:52px;">
                         <div class="graph-top-row"><span>Shield Layer</span><span class="graph-pill">100% Safe</span></div>
@@ -586,7 +620,7 @@
                     <div>
                         <div class="step-top"><span class="step-pill">STEP 03</span><i class="fa-solid fa-atom" style="color:var(--gold-solid);"></i></div>
                         <h3>Central Unification</h3>
-                        <p>One smooth core syncing ledgers, teams &amp; APIs.</p>
+                        <p>Departments, APIs, gateways, and ledgers synchronize smoothly into one unified brain.</p>
                     </div>
                     <div class="graph-well" style="min-height:52px;">
                         <div class="graph-top-row"><span>Core Sync</span><span class="graph-pill">Unified</span></div>
@@ -597,7 +631,7 @@
                     <div>
                         <div class="step-top"><span class="step-pill">STEP 04</span><i class="fa-solid fa-paper-plane" style="color:var(--gold-solid);"></i></div>
                         <h3>Global Dispatch</h3>
-                        <p>Instant receipts, statements &amp; live notifications.</p>
+                        <p>Invoices, receipts, statements, and live reports sent cleanly to clients and teams.</p>
                     </div>
                     <div class="graph-well" style="min-height:52px;">
                         <div class="graph-top-row"><span>Delivery Stream</span><span class="graph-pill">Live</span></div>
@@ -607,18 +641,19 @@
             </div>
         </section>
 
+        <!-- END-TO-END ACCOUNTING LIFECYCLE -->
         <section class="soft-section">
             <div class="sec-header">
                 <h2 class="sec-title">End-To-End Accounting Lifecycle</h2>
-                <p class="sec-sub">Adaptive ledgers, grants/fees, invoices &amp; VAT where applicable</p>
+                <p class="sec-sub">Adaptive ledgers, fees &amp; grants, inventory, payouts, and optional VAT/tax compliance per sector</p>
             </div>
             <div class="accounting-grid">
                 <div class="soft-card">
                     <div>
-                        <div class="acc-head"><i class="fa-solid fa-vault"></i> 1. Capital &amp; Funds</div>
+                        <div class="acc-head"><i class="fa-solid fa-vault"></i> 1. Capital &amp; Infrastructure</div>
                         <div class="acc-list">
-                            <div class="acc-item"><strong>Equity, Grants &amp; Funds</strong><span>Capital, endowments &amp; reserve tracking.</span></div>
-                            <div class="acc-item"><strong>Setup &amp; CapEx Ledger</strong><span>Domains, servers &amp; launch costs.</span></div>
+                            <div class="acc-item"><strong>Seed, Grants &amp; Equity</strong><span>Recording initial capital, institutional endowments, and working funds cleanly.</span></div>
+                            <div class="acc-item"><strong>Setup &amp; CapEx Ledger</strong><span>Tracking platform domains, servers, licensing, and infrastructure costs.</span></div>
                         </div>
                     </div>
                     <div class="graph-well">
@@ -634,8 +669,8 @@
                     <div>
                         <div class="acc-head"><i class="fa-solid fa-boxes-stacked"></i> 2. Procurement &amp; Stock</div>
                         <div class="acc-list">
-                            <div class="acc-item"><strong>Suppliers &amp; COGS</strong><span>Unlimited SKUs, batches &amp; reorder alerts.</span></div>
-                            <div class="acc-item"><strong>Stock Valuation</strong><span>Live inventory &amp; expiry visibility.</span></div>
+                            <div class="acc-item"><strong>COGS &amp; Supplier Spend</strong><span>Tracking raw materials, suppliers, and wholesale purchases.</span></div>
+                            <div class="acc-item"><strong>Live Stock Valuation</strong><span>Real-time unlimited SKU inventory with low-stock and expiry alerts.</span></div>
                         </div>
                     </div>
                     <div class="graph-well">
@@ -646,10 +681,10 @@
 
                 <div class="soft-card">
                     <div>
-                        <div class="acc-head"><i class="fa-solid fa-chart-line"></i> 3. Growth &amp; Overheads</div>
+                        <div class="acc-head"><i class="fa-solid fa-chart-line"></i> 3. Marketing &amp; Overheads</div>
                         <div class="acc-list">
-                            <div class="acc-item"><strong>Campaign &amp; Outreach ROI</strong><span>Brand reach &amp; acquisition metrics.</span></div>
-                            <div class="acc-item"><strong>Payroll &amp; Utilities</strong><span>Salaries, stipends &amp; recurring bills.</span></div>
+                            <div class="acc-item"><strong>Ad-Spend &amp; Campaign ROI</strong><span>Dynamic brand outreach tracking across global and local channels.</span></div>
+                            <div class="acc-item"><strong>Payroll &amp; Overheads</strong><span>Categorizing salaries, stipends, maintenance, and recurring costs.</span></div>
                         </div>
                     </div>
                     <div class="graph-well">
@@ -665,8 +700,8 @@
                     <div>
                         <div class="acc-head"><i class="fa-solid fa-globe"></i> 4. Collections &amp; Billing</div>
                         <div class="acc-list">
-                            <div class="acc-item"><strong>Fees, Chambers &amp; Sales</strong><span>Receipts, invoices &amp; gateway inflows.</span></div>
-                            <div class="acc-item"><strong>Partner &amp; Doctor Splits</strong><span>Transparent revenue sharing.</span></div>
+                            <div class="acc-item"><strong>Gateway &amp; Fee Inflow</strong><span>Instant capture of tuition fees, chamber visits, B2B, and B2C payments.</span></div>
+                            <div class="acc-item"><strong>Partner &amp; Doctor Splits</strong><span>Automated revenue sharing, commission routing, and milestone billing.</span></div>
                         </div>
                     </div>
                     <div class="graph-well">
@@ -679,8 +714,8 @@
                     <div>
                         <div class="acc-head"><i class="fa-solid fa-handshake"></i> 5. Affiliate Ledger</div>
                         <div class="acc-list">
-                            <div class="acc-item"><strong>Referral Attribution</strong><span>Verified partner &amp; ambassador links.</span></div>
-                            <div class="acc-item"><strong>Automated Payouts</strong><span>Multi-currency settlement tracking.</span></div>
+                            <div class="acc-item"><strong>Referral Attribution</strong><span>Accurate conversion tracking via verified partner referral links.</span></div>
+                            <div class="acc-item"><strong>Automated Commissions</strong><span>Real-time partner payouts and multi-currency balances.</span></div>
                         </div>
                     </div>
                     <div class="graph-well">
@@ -693,8 +728,8 @@
                     <div>
                         <div class="acc-head"><i class="fa-solid fa-rotate-left"></i> 6. Returns &amp; Logistics</div>
                         <div class="acc-list">
-                            <div class="acc-item"><strong>Courier &amp; Tariff Sync</strong><span>Dispatch rates &amp; return freight.</span></div>
-                            <div class="acc-item"><strong>Refund Reversal</strong><span>Instant ledger &amp; stock reconciliation.</span></div>
+                            <div class="acc-item"><strong>Courier &amp; Tariff Sync</strong><span>Automated shipping rates, hub booking, and return freight.</span></div>
+                            <div class="acc-item"><strong>Refund Reversal</strong><span>Instant revenue reversal and stock restocking on returns.</span></div>
                         </div>
                     </div>
                     <div class="graph-well">
@@ -707,8 +742,8 @@
                     <div>
                         <div class="acc-head"><i class="fa-solid fa-chart-pie"></i> 7. Cash Flow &amp; Surplus</div>
                         <div class="acc-list">
-                            <div class="acc-item"><strong>Net Margin &amp; Surplus</strong><span>True bottom-line after all deductions.</span></div>
-                            <div class="acc-item"><strong>Live Cash Ledger</strong><span>Bank, mobile wallet &amp; vault balance.</span></div>
+                            <div class="acc-item"><strong>True Net Profit &amp; Surplus</strong><span>Deducting COGS, ads, payouts, and overheads automatically.</span></div>
+                            <div class="acc-item"><strong>Live Cash Ledger</strong><span>Transparent tracking of bank, mobile wallet, and cash inflows.</span></div>
                         </div>
                     </div>
                     <div class="graph-well">
@@ -721,8 +756,8 @@
                     <div>
                         <div class="acc-head"><i class="fa-solid fa-file-invoice-dollar"></i> 8. Compliance &amp; Audit</div>
                         <div class="acc-list">
-                            <div class="acc-item"><strong>Optional VAT / Tax Rules</strong><span>Enabled only for taxable commerce.</span></div>
-                            <div class="acc-item"><strong>Audit-Ready Statements</strong><span>Balance sheet &amp; fund closing reports.</span></div>
+                            <div class="acc-item"><strong>Sector-Smart VAT / Tax</strong><span>Automated tax invoices for retail/corporate; clean fee receipts for clinics &amp; schools.</span></div>
+                            <div class="acc-item"><strong>Balance Sheet &amp; Closing</strong><span>Audit-ready statements and financial summaries.</span></div>
                         </div>
                     </div>
                     <div class="graph-well">
@@ -733,6 +768,7 @@
             </div>
         </section>
 
+        <!-- IN-HOUSE PROPRIETARY SOFTWARE SUITE -->
         <section class="soft-section">
             <div class="sec-header">
                 <h2 class="sec-title">In-House Proprietary Software Suite</h2>
@@ -742,6 +778,7 @@
         </section>
     </div>
 
+    <!-- SETUP & INQUIRY MODAL FORM -->
     <div id="sectorSetupModal" class="setup-modal-overlay" onclick="if(event.target===this) closeSectorSetupModal()">
         <div class="setup-modal-card">
             <div class="setup-modal-head">
@@ -761,11 +798,13 @@
                 <input type="hidden" id="modalServiceSector" value="Enterprise Core Suite">
                 <input type="hidden" id="modalServiceCode" value="SYS_00_ENTERPRISE_CORE">
                 <input type="hidden" id="modalServiceMonthlyBDT" value="0">
+                <input type="hidden" id="modalServiceMonthlyUSD" value="0">
+                <input type="hidden" id="modalSelectedCurrency" value="BDT">
                 <input type="hidden" id="modalPricingMode" value="custom_quote">
 
                 <div class="form-2col">
                     <div class="f-group">
-                        <label for="mFullName" class="f-label">Full Name / Business Name</label>
+                        <label for="mFullName" class="f-label">Full Name / Institution Name</label>
                         <input type="text" id="mFullName" class="f-input" placeholder="Enter your name..." required autocomplete="name">
                     </div>
                     <div class="f-group">
@@ -785,14 +824,18 @@
                         </div>
                     </div>
                     <div class="f-group">
-                        <label for="mBudget" class="f-label">Estimated Budget (USD)</label>
-                        <input type="number" id="mBudget" class="f-input" min="1" step="any" placeholder="Amount in USD..." required>
+                        <label for="mBudget" class="f-label" id="mBudgetLabel">Estimated Budget (BDT ৳)</label>
+                        <input type="number" id="mBudget" class="f-input" min="1" step="any" placeholder="Amount..." required>
                     </div>
                 </div>
 
                 <div class="f-group">
                     <label for="mBusinessPlan" class="f-label">Business Type &amp; Requirements</label>
-                    <textarea id="mBusinessPlan" class="f-textarea" placeholder="Write your team size, workflow, or notes..." required></textarea>
+                    <textarea id="mBusinessPlan" class="f-textarea" placeholder="Write your team size, workflow, custom domain, or notes..." required></textarea>
+                </div>
+
+                <div class="turnstile-wrap" style="display:flex;justify-content:center;">
+                    <div class="cf-turnstile" data-sitekey="0x4AAAAAAGYVWyF9x23SfIId" data-theme="dark"></div>
                 </div>
 
                 <div id="mFormStatus" class="status-box"></div>
@@ -802,7 +845,7 @@
             <div id="mSuccessStage" class="success-stage">
                 <div class="check-orb" id="mSuccessCircle"><i class="fa-solid fa-check"></i></div>
                 <h2 class="thank-title">Thank You</h2>
-                <p class="thank-sub">Your setup form has been securely queued for Cloudflare sync. Our team will connect shortly.</p>
+                <p class="thank-sub">Your setup form has been securely submitted. Our team will connect with you shortly.</p>
                 <button type="button" class="close-soft-btn" onclick="closeSectorSetupModal()" style="padding:10px 22px;">DONE</button>
             </div>
         </div>
@@ -830,122 +873,162 @@
     </div>
 
     <script>
+        let activeDisplayCurrency = 'BDT';
+
         const ENTERPRISE_SUITE_META = {
             code: "SYS_00_ENTERPRISE_CORE",
             name: "Enterprise Core Suite",
-            badge: "Custom Quote",
+            badgeBDT: "Custom Quote",
+            badgeUSD: "Custom Quote",
             isCustomQuote: true,
-            priceBDT: 0
+            priceBDT: 0,
+            priceUSD: 0
         };
 
+        // Tailored Bangladesh local BDT pricing vs Standard International SaaS USD pricing ($49-$79/mo) for US/UK/Global trust & value perception
         const ECOSYSTEM_SERVICE_PLATES = [
             {
                 code: "SVC_01_SCHOOL",
                 name: "School",
-                badge: "BDT 1,199",
+                badgeBDT: "৳1,199/mo",
+                badgeUSD: "$59/mo",
                 priceBDT: 1199,
+                priceUSD: 59,
                 points: ["Super-fast web & app", "Unlimited students & fee ledger", "Class, exam & guardian alerts"],
                 scene: `<svg viewBox="0 0 280 132" fill="none"><defs><linearGradient id="g1" x1="0" y1="0" x2="280" y2="132" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#bf953f"/><stop offset="50%" stop-color="#fcf6ba"/><stop offset="100%" stop-color="#aa771c"/></linearGradient></defs><rect x="0" y="0" width="76" height="132" fill="url(#g1)" opacity="0.1" class="anim-beam"/><path d="M36 96 C90 22, 190 22, 244 96" stroke="url(#g1)" stroke-width="1.4" stroke-dasharray="5 6" class="anim-dash"/><g class="anim-float"><polygon points="140,22 204,50 140,78 76,50" stroke="url(#g1)" stroke-width="2.2" fill="rgba(212,175,55,0.12)" pathLength="100" class="anim-cup-draw"/><path d="M98 62V89C98 101 182 101 182 89V62" stroke="#fcf6ba" stroke-width="2" pathLength="100" class="anim-cup-detail"/></g><circle cx="64" cy="76" r="4" fill="#fcf6ba" class="anim-cup-spark"/><circle cx="140" cy="50" r="6" fill="#ff2a85" class="anim-pulse"/><circle cx="216" cy="76" r="4" fill="#fcf6ba" class="anim-cup-spark" style="animation-delay:0.5s;"/></svg>`
             },
             {
                 code: "SVC_02_MADRASAH",
                 name: "Madrasah (Ebtedayee · Dakhil · Alim)",
-                badge: "BDT 1,150",
+                badgeBDT: "৳1,150/mo",
+                badgeUSD: "$55/mo",
                 priceBDT: 1150,
+                priceUSD: 55,
                 points: ["Super-fast web & app", "Unlimited rolls & fund accounting", "Board results & notice flow"],
                 scene: `<svg viewBox="0 0 280 132" fill="none"><defs><linearGradient id="g2" x1="0" y1="0" x2="280" y2="132" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#bf953f"/><stop offset="50%" stop-color="#fcf6ba"/><stop offset="100%" stop-color="#aa771c"/></linearGradient></defs><circle cx="140" cy="64" r="46" stroke="url(#g2)" stroke-width="1.4" stroke-dasharray="4 7" class="anim-spin"/><g class="anim-float"><path d="M84 104V62C84 36 140 20 140 20C140 20 196 36 196 62V104H84Z" stroke="url(#g2)" stroke-width="2.2" fill="rgba(212,175,55,0.1)" pathLength="100" class="anim-cup-draw"/><path d="M122 104V76C122 65 158 65 158 76V104" stroke="#fcf6ba" stroke-width="1.8" pathLength="100" class="anim-cup-detail"/></g><circle cx="140" cy="44" r="6" fill="#ff2a85" class="anim-pulse"/><circle cx="72" cy="86" r="3.5" fill="#fcf6ba" class="anim-cup-spark"/><circle cx="208" cy="86" r="3.5" fill="#fcf6ba" class="anim-cup-spark" style="animation-delay:0.5s;"/></svg>`
             },
             {
                 code: "SVC_03_COLLEGE",
                 name: "College",
-                badge: "BDT 1,199",
+                badgeBDT: "৳1,199/mo",
+                badgeUSD: "$59/mo",
                 priceBDT: 1199,
+                priceUSD: 59,
                 points: ["Super-fast web & app", "Unlimited batches & fee ledger", "HSC/degree notices & IDs"],
                 scene: `<svg viewBox="0 0 280 132" fill="none"><defs><linearGradient id="g3" x1="0" y1="0" x2="280" y2="132" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#bf953f"/><stop offset="50%" stop-color="#fcf6ba"/><stop offset="100%" stop-color="#aa771c"/></linearGradient></defs><line x1="42" y1="106" x2="238" y2="106" stroke="url(#g3)" stroke-width="1.5" stroke-dasharray="6 6" class="anim-dash"/><g class="anim-float"><polygon points="140,22 212,50 68,50" stroke="url(#g3)" stroke-width="2" fill="rgba(212,175,55,0.12)" pathLength="100" class="anim-cup-draw"/><rect x="82" y="50" width="116" height="52" rx="6" stroke="#fcf6ba" stroke-width="1.8" fill="rgba(212,175,55,0.06)" pathLength="100" class="anim-cup-detail"/><line x1="108" y1="52" x2="108" y2="100" stroke="url(#g3)" stroke-width="2"/><line x1="140" y1="52" x2="140" y2="100" stroke="url(#g3)" stroke-width="2"/><line x1="172" y1="52" x2="172" y2="100" stroke="url(#g3)" stroke-width="2"/></g><circle cx="140" cy="36" r="5.5" fill="#ff2a85" class="anim-pulse"/><circle cx="54" cy="106" r="3.5" fill="#fcf6ba" class="anim-cup-spark"/><circle cx="226" cy="106" r="3.5" fill="#fcf6ba" class="anim-cup-spark" style="animation-delay:0.4s;"/></svg>`
             },
             {
                 code: "SVC_04_UNIVERSITY",
                 name: "University",
-                badge: "BDT 1,299",
+                badgeBDT: "৳1,299/mo",
+                badgeUSD: "$79/mo",
                 priceBDT: 1299,
+                priceUSD: 79,
                 points: ["Super-fast web & app", "Unlimited credits & billing", "Faculty portals & alerts"],
                 scene: `<svg viewBox="0 0 280 132" fill="none"><defs><linearGradient id="g4" x1="0" y1="0" x2="280" y2="132" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#bf953f"/><stop offset="50%" stop-color="#fcf6ba"/><stop offset="100%" stop-color="#aa771c"/></linearGradient></defs><circle cx="140" cy="66" r="46" stroke="url(#g4)" stroke-width="1.3" opacity="0.4" class="anim-radar"/><circle cx="140" cy="66" r="34" stroke="url(#g4)" stroke-width="2.2" pathLength="100" class="anim-cup-draw"/><ellipse cx="140" cy="66" rx="16" ry="34" stroke="#fcf6ba" stroke-width="1.5" pathLength="100" class="anim-cup-detail"/><line x1="94" y1="66" x2="186" y2="66" stroke="#fcf6ba" stroke-width="1.4" stroke-dasharray="4 4" class="anim-dash"/><circle cx="140" cy="66" r="7" fill="#ff2a85" class="anim-pulse"/></svg>`
             },
             {
                 code: "SVC_05_COACHING",
                 name: "Coaching",
-                badge: "BDT 1,099",
+                badgeBDT: "৳1,099/mo",
+                badgeUSD: "$49/mo",
                 priceBDT: 1099,
+                priceUSD: 49,
                 points: ["Super-fast web & app", "Unlimited batches & fee ledger", "Mock exams & rank sheets"],
                 scene: `<svg viewBox="0 0 280 132" fill="none"><defs><linearGradient id="g5" x1="0" y1="0" x2="280" y2="132" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#bf953f"/><stop offset="50%" stop-color="#fcf6ba"/><stop offset="100%" stop-color="#aa771c"/></linearGradient></defs><g class="anim-float"><rect x="74" y="26" width="132" height="74" rx="11" stroke="url(#g5)" stroke-width="2.2" fill="rgba(212,175,55,0.09)" pathLength="100" class="anim-cup-draw"/><path d="M96 80L122 60L146 74L180 44" stroke="#fcf6ba" stroke-width="2.4" stroke-linecap="round" pathLength="100" class="anim-cup-detail"/></g><circle cx="96" cy="80" r="3.5" fill="#fcf6ba" class="anim-cup-spark"/><circle cx="146" cy="74" r="3.5" fill="#fcf6ba" class="anim-cup-spark" style="animation-delay:0.25s;"/><circle cx="180" cy="44" r="6" fill="#ff2a85" class="anim-pulse"/></svg>`
             },
             {
                 code: "SVC_06_RETAIL_ECOMMERCE",
                 name: "Retail & E-Commerce",
-                badge: "BDT 1,099",
+                badgeBDT: "৳1,099/mo",
+                badgeUSD: "$55/mo",
                 priceBDT: 1099,
+                priceUSD: 55,
                 points: ["Super-fast web & app", "Unlimited SKUs & accounting", "VAT/tax invoices & returns"],
                 scene: `<svg viewBox="0 0 280 132" fill="none"><defs><linearGradient id="g6" x1="0" y1="0" x2="280" y2="132" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#bf953f"/><stop offset="50%" stop-color="#fcf6ba"/><stop offset="100%" stop-color="#aa771c"/></linearGradient></defs><path d="M52 104H228" stroke="url(#g6)" stroke-width="1.5" stroke-dasharray="6 6" class="anim-dash"/><g class="anim-float"><path d="M90 46H190L202 100H78L90 46Z" stroke="url(#g6)" stroke-width="2.2" fill="rgba(212,175,55,0.1)" pathLength="100" class="anim-cup-draw"/><path d="M114 46C114 24 166 24 166 46" stroke="#fcf6ba" stroke-width="2.2" pathLength="100" class="anim-cup-detail"/></g><circle cx="140" cy="74" r="7.5" fill="#ff2a85" class="anim-pulse"/><circle cx="68" cy="104" r="3.5" fill="#fcf6ba" class="anim-cup-spark"/><circle cx="212" cy="104" r="3.5" fill="#fcf6ba" class="anim-cup-spark" style="animation-delay:0.4s;"/></svg>`
             },
             {
                 code: "SVC_07_INTERIOR_LIFESTYLE",
                 name: "Interior & Lifestyle",
-                badge: "BDT 1,050",
+                badgeBDT: "৳1,050/mo",
+                badgeUSD: "$49/mo",
                 priceBDT: 1050,
+                priceUSD: 49,
                 points: ["Super-fast web & app", "Unlimited projects & billing", "Quotes, milestones & brand"],
                 scene: `<svg viewBox="0 0 280 132" fill="none"><defs><linearGradient id="g7" x1="0" y1="0" x2="280" y2="132" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#bf953f"/><stop offset="50%" stop-color="#fcf6ba"/><stop offset="100%" stop-color="#aa771c"/></linearGradient></defs><rect x="54" y="22" width="172" height="88" rx="18" stroke="url(#g7)" stroke-width="1.2" stroke-dasharray="5 6" class="anim-dash"/><g class="anim-float"><rect x="80" y="28" width="120" height="76" rx="12" stroke="url(#g7)" stroke-width="2.2" fill="rgba(212,175,55,0.08)" pathLength="100" class="anim-cup-draw"/><path d="M106 104V66C106 46 174 46 174 66V104" stroke="#fcf6ba" stroke-width="2" pathLength="100" class="anim-cup-detail"/></g><circle cx="140" cy="48" r="6" fill="#ff2a85" class="anim-pulse"/></svg>`
             },
             {
                 code: "SVC_08_DOCTORS_SMART_RX",
                 name: "Doctors & Smart Rx",
-                badge: "BDT 1,199",
+                badgeBDT: "৳1,199/mo",
+                badgeUSD: "$65/mo",
                 priceBDT: 1199,
-                points: ["Super-fast web & app", "Unlimited Rx & chamber ledger", "No tax clutter—fee receipts"],
+                priceUSD: 65,
+                points: ["Super-fast web & app", "Unlimited Rx & chamber ledger", "Clean fee receipts—no tax clutter"],
                 scene: `<svg viewBox="0 0 280 132" fill="none"><defs><linearGradient id="g8" x1="0" y1="0" x2="280" y2="132" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#bf953f"/><stop offset="50%" stop-color="#fcf6ba"/><stop offset="100%" stop-color="#aa771c"/></linearGradient></defs><g class="anim-float"><rect x="86" y="22" width="108" height="88" rx="12" stroke="url(#g8)" stroke-width="2.2" fill="rgba(212,175,55,0.09)" pathLength="100" class="anim-cup-draw"/><path d="M104 48H176" stroke="#fcf6ba" stroke-width="2.2" stroke-linecap="round" pathLength="100" class="anim-cup-detail"/><path d="M104 66H160" stroke="#fcf6ba" stroke-width="2.2" stroke-linecap="round" pathLength="100" class="anim-cup-detail"/><path d="M104 84H142" stroke="#d4af37" stroke-width="2.2" stroke-linecap="round" pathLength="100" class="anim-cup-detail"/></g><circle cx="168" cy="84" r="7" fill="#ff2a85" class="anim-pulse"/><circle cx="64" cy="66" r="3.5" fill="#fcf6ba" class="anim-cup-spark"/><circle cx="216" cy="66" r="3.5" fill="#fcf6ba" class="anim-cup-spark" style="animation-delay:0.4s;"/></svg>`
             },
             {
                 code: "SVC_09_CLINIC_PHARMACY",
                 name: "Clinic & Pharmacy",
-                badge: "BDT 1,150",
+                badgeBDT: "৳1,150/mo",
+                badgeUSD: "$59/mo",
                 priceBDT: 1150,
+                priceUSD: 59,
                 points: ["Super-fast web & app", "Unlimited stock & ledger", "Queues, refills & alerts"],
                 scene: `<svg viewBox="0 0 280 132" fill="none"><defs><linearGradient id="g9" x1="0" y1="0" x2="280" y2="132" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#bf953f"/><stop offset="50%" stop-color="#fcf6ba"/><stop offset="100%" stop-color="#aa771c"/></linearGradient></defs><circle cx="140" cy="66" r="42" stroke="url(#g9)" stroke-width="1.4" opacity="0.45" class="anim-radar"/><g class="anim-float"><rect x="88" y="24" width="104" height="84" rx="14" stroke="url(#g9)" stroke-width="2.2" fill="rgba(212,175,55,0.09)" pathLength="100" class="anim-cup-draw"/><path d="M140 42V90M116 66H164" stroke="#ff2a85" stroke-width="4.2" stroke-linecap="round" pathLength="100" class="anim-cup-detail"/></g></svg>`
             },
             {
                 code: "SVC_10_RESTAURANT_CAFE",
                 name: "Restaurant & Cafe",
-                badge: "BDT 1,050",
+                badgeBDT: "৳1,050/mo",
+                badgeUSD: "$49/mo",
                 priceBDT: 1050,
+                priceUSD: 49,
                 points: ["Super-fast web & app", "Unlimited menu & accounting", "Tables, KOT & VAT summary"],
                 scene: `<svg viewBox="0 0 280 132" fill="none"><defs><linearGradient id="g10" x1="0" y1="0" x2="280" y2="132" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#bf953f"/><stop offset="50%" stop-color="#fcf6ba"/><stop offset="100%" stop-color="#aa771c"/></linearGradient></defs><g class="anim-float"><path d="M84 58H176V82C176 95 165 104 148 104H112C95 104 84 95 84 82V58Z" stroke="url(#g10)" stroke-width="2.2" fill="rgba(212,175,55,0.12)" pathLength="100" class="anim-cup-draw"/><path d="M176 66H192C200 66 200 86 192 86H176" stroke="#fcf6ba" stroke-width="2.2" pathLength="100" class="anim-cup-detail"/></g><path d="M112 44C112 35 119 35 119 25M130 44C130 35 137 35 137 25M148 44C148 35 155 35 155 25" stroke="#ff2a85" stroke-width="2.2" stroke-linecap="round" class="anim-steam"/></svg>`
             },
             {
                 code: "SVC_11_LOGISTICS_SUPPLY",
                 name: "Logistics & Supply Chain",
-                badge: "BDT 1,150",
+                badgeBDT: "৳1,150/mo",
+                badgeUSD: "$65/mo",
                 priceBDT: 1150,
+                priceUSD: 65,
                 points: ["Super-fast web & app", "Unlimited hubs & billing", "Dispatch, tariffs & returns"],
                 scene: `<svg viewBox="0 0 280 132" fill="none"><defs><linearGradient id="g11" x1="0" y1="0" x2="280" y2="132" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#bf953f"/><stop offset="50%" stop-color="#fcf6ba"/><stop offset="100%" stop-color="#aa771c"/></linearGradient></defs><path d="M48 66H232" stroke="url(#g11)" stroke-width="1.8" stroke-dasharray="7 6" class="anim-dash"/><g class="anim-float"><rect x="74" y="42" width="68" height="44" rx="8" stroke="url(#g11)" stroke-width="2.2" fill="rgba(212,175,55,0.1)" pathLength="100" class="anim-cup-draw"/><path d="M142 54H188L206 72V86H142V54Z" stroke="#fcf6ba" stroke-width="2" fill="rgba(252,246,186,0.06)" pathLength="100" class="anim-cup-detail"/></g><circle cx="62" cy="66" r="4" fill="#fcf6ba" class="anim-cup-spark"/><circle cx="192" cy="78" r="6" fill="#ff2a85" class="anim-pulse"/><circle cx="224" cy="66" r="4" fill="#fcf6ba" class="anim-cup-spark" style="animation-delay:0.4s;"/></svg>`
             },
             {
                 code: "SVC_12_CLINIC_DIAGNOSTICS",
                 name: "Hospital & Diagnostics",
-                badge: "BDT 1,250",
+                badgeBDT: "৳1,250/mo",
+                badgeUSD: "$75/mo",
                 priceBDT: 1250,
+                priceUSD: 75,
                 points: ["Super-fast web & app", "Unlimited labs & ledger", "Wards, invoices & alerts"],
                 scene: `<svg viewBox="0 0 280 132" fill="none"><defs><linearGradient id="g12" x1="0" y1="0" x2="280" y2="132" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#bf953f"/><stop offset="50%" stop-color="#fcf6ba"/><stop offset="100%" stop-color="#aa771c"/></linearGradient></defs><path d="M44 82H92L112 42L134 98L158 54L178 82H236" stroke="url(#g12)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" pathLength="100" class="anim-cup-draw"/><circle cx="134" cy="98" r="5" fill="#ff2a85" class="anim-pulse"/><circle cx="58" cy="82" r="3.5" fill="#fcf6ba" class="anim-cup-spark"/><circle cx="222" cy="82" r="3.5" fill="#fcf6ba" class="anim-cup-spark" style="animation-delay:0.35s;"/></svg>`
             }
         ];
 
+        function setDisplayCurrency(curr) {
+            activeDisplayCurrency = curr === 'USD' ? 'USD' : 'BDT';
+            const btnBDT = document.getElementById('btnCurrBDT');
+            const btnUSD = document.getElementById('btnCurrUSD');
+            if (btnBDT) btnBDT.classList.toggle('active', activeDisplayCurrency === 'BDT');
+            if (btnUSD) btnUSD.classList.toggle('active', activeDisplayCurrency === 'USD');
+            renderServicePlates();
+        }
+
         function renderServicePlates() {
             const grid = document.getElementById('servicesGrid');
             if (!grid) return;
-            grid.innerHTML = ECOSYSTEM_SERVICE_PLATES.map((svc, idx) => `
+            grid.innerHTML = ECOSYSTEM_SERVICE_PLATES.map((svc, idx) => {
+                const badgeText = activeDisplayCurrency === 'USD' ? svc.badgeUSD : svc.badgeBDT;
+                return `
                 <article class="service-plate">
                     <div>
                         <div class="svc-head-row">
                             <h3 class="svc-title">${idx + 1}. ${svc.name}</h3>
-                            <span class="svc-pill">${svc.badge}</span>
+                            <span class="svc-pill">${badgeText}</span>
                         </div>
                         <div class="svc-stage" style="margin-top:12px;">${svc.scene}</div>
                         <ul class="svc-bullets" style="margin-top:12px;">
@@ -956,7 +1039,8 @@
                         <i class="fa-solid fa-pen-to-square"></i> Get Setup Form
                     </button>
                 </article>
-            `).join('');
+            `;
+            }).join('');
         }
 
         function renderVisualGraphs() {
@@ -1013,16 +1097,29 @@
                 ? ENTERPRISE_SUITE_META
                 : (ECOSYSTEM_SERVICE_PLATES.find(item => item.code === serviceCode) || ENTERPRISE_SUITE_META);
 
+            const isUSD = activeDisplayCurrency === 'USD';
             document.getElementById('modalServiceSector').value = svc.name;
             document.getElementById('modalServiceCode').value = svc.code;
             document.getElementById('modalServiceMonthlyBDT').value = svc.priceBDT;
-            document.getElementById('modalPricingMode').value = svc.isCustomQuote ? 'custom_quote' : 'monthly_bdt';
+            document.getElementById('modalServiceMonthlyUSD').value = svc.priceUSD;
+            document.getElementById('modalSelectedCurrency').value = activeDisplayCurrency;
+            document.getElementById('modalPricingMode').value = svc.isCustomQuote ? 'custom_quote' : (isUSD ? 'monthly_usd' : 'monthly_bdt');
 
             document.getElementById('modalPlateName').innerText = svc.name;
-            document.getElementById('modalPlateCode').innerText = `Code: ${svc.code}`;
+            document.getElementById('modalPlateCode').innerText = svc.isCustomQuote
+                ? `Code: ${svc.code} · Custom Global Architecture`
+                : `Code: ${svc.code} · BD: ${svc.badgeBDT} | Global: ${svc.badgeUSD}`;
             const priceBadge = document.getElementById('modalPlatePrice');
-            priceBadge.innerText = svc.isCustomQuote ? 'Custom Quote' : `${svc.badge} / mo`;
+            priceBadge.innerText = svc.isCustomQuote ? 'Custom Quote' : (isUSD ? svc.badgeUSD : svc.badgeBDT);
             priceBadge.classList.toggle('custom-quote', Boolean(svc.isCustomQuote));
+
+            const budgetLabel = document.getElementById('mBudgetLabel');
+            const budgetInput = document.getElementById('mBudget');
+            if (budgetLabel) budgetLabel.innerText = isUSD ? 'Estimated Budget (USD $)' : 'Estimated Budget (BDT ৳)';
+            if (budgetInput) {
+                budgetInput.placeholder = isUSD ? 'Amount in USD ($)...' : 'Amount in BDT (৳)...';
+                budgetInput.value = svc.isCustomQuote ? '' : (isUSD ? svc.priceUSD : svc.priceBDT);
+            }
 
             const mStatus = document.getElementById('mFormStatus');
             const mBtn = document.getElementById('mSubmitBtn');
@@ -1105,6 +1202,7 @@
             if (mCountryDialSelect) {
                 for (let opt of mCountryDialSelect.options) { if (opt.dataset.country === codeUpper) { mCountryDialSelect.value = opt.value; break; } }
             }
+            setDisplayCurrency(codeUpper === 'BD' ? 'BDT' : 'USD');
         }
         function initCountryDropdown() {
             if (!mCountryDialSelect) return;
@@ -1159,6 +1257,8 @@
                 const serviceSector = document.getElementById('modalServiceSector').value;
                 const serviceCode = document.getElementById('modalServiceCode').value;
                 const monthlyPriceBDT = Number(document.getElementById('modalServiceMonthlyBDT').value || 0);
+                const monthlyPriceUSD = Number(document.getElementById('modalServiceMonthlyUSD').value || 0);
+                const selectedCurrency = document.getElementById('modalSelectedCurrency').value || activeDisplayCurrency;
                 const pricingMode = document.getElementById('modalPricingMode').value;
 
                 if (!fullName || !email || !rawWhatsapp || !budget || Number(budget) <= 0 || !businessPlan) {
@@ -1177,12 +1277,15 @@
                         serviceSector,
                         serviceCode,
                         pricingMode,
+                        selectedCurrency,
                         monthlyPriceBDT,
+                        monthlyPriceUSD,
                         affiliateCommissionRate: 15,
                         fullName,
                         email,
                         whatsapp: `${selectedDial}${rawWhatsapp}`,
                         budget: Number(budget),
+                        budgetCurrency: selectedCurrency,
                         projectDetails: businessPlan,
                         country: userCountryInfo.country,
                         countryCode: userCountryInfo.countryCode,
@@ -1205,7 +1308,6 @@
                         if (response.ok) {
                             resData = await response.json().catch(() => ({ success: true }));
                         } else {
-                            // In preview/static hosting without /api/business, keep UX smooth
                             resData = { success: true, previewFallback: true };
                             response = { ok: true };
                         }
@@ -1217,6 +1319,7 @@
                     }
                     if (response && response.ok && (resData.success !== false)) {
                         modalSectorForm.reset();
+                        if (window.turnstile) { try { window.turnstile.reset(); } catch (_) {} }
                         modalSectorForm.style.display = 'none';
                         document.getElementById('mSuccessStage').classList.add('active');
                         requestAnimationFrame(() => launchGoldCelebration(document.getElementById('mSuccessCircle')));
