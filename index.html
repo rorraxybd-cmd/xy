@@ -2791,6 +2791,28 @@ function handleHomeToggle() {
   openReelsModal(0);
 }
 
+function toggleInboxHub(e) {
+  if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
+  const hub = $('inboxHubOverlay');
+  const frame = $('inboxAccountIframe');
+  if (!hub || !frame) return;
+  if (hub.style.display === 'flex') {
+    hub.style.display = 'none';
+    updateBottomNavActiveState();
+    return;
+  }
+  closeBuyPreview();
+  closeSellerProfileModal();
+  closeSavedGalleryModal();
+  if ($('cartDrawerOverlay')) $('cartDrawerOverlay').style.display = 'none';
+  if ($('categoryTransparentOverlay')) $('categoryTransparentOverlay').style.display = 'none';
+  if (!frame.getAttribute('src')) {
+    frame.src = '/inbox.html?t=' + Date.now();
+  }
+  hub.style.display = 'flex';
+  updateBottomNavActiveState();
+}
+
 function navigateReelStep(dir) {
   const next = Math.max(0, currentReelIndex + dir);
   if (next >= renderedReelsCount - 6) appendReelsBatch(REELS_BATCH_SIZE);
@@ -2883,8 +2905,10 @@ async function loadRetailProducts(isManualRefresh = false, isSilentBackground = 
     const json = await res.json();
     const list = (json && json.success && Array.isArray(json.data)) ? json.data : (Array.isArray(json) ? json : []);
     if (list.length) {
+      const prevIds = globalMasterProductsList.map(x => String(x?.id || '')).join(',');
+      const nextIds = list.map(x => String(x?.id || '')).join(',');
       globalMasterProductsList = list;
-      if (!isSilentBackground) {
+      if (!isSilentBackground && prevIds !== nextIds) {
         if (targetProductKey) {
           activeProductList = prioritizeTargetProductInFeed(list, targetProductKey);
           openReelsModal(0);
