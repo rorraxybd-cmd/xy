@@ -23,34 +23,53 @@ export async function onRequest(context) {
     return json({ success: false, error: "Database binding (retail/DB) not found" }, 500);
   }
 
-  // Ensure sellers table & required columns always exist in D1
+  // Ensure sellers table & required columns (including BD structured address) always exist in D1
   async function ensureSellersSchema() {
     await db.prepare(`
       CREATE TABLE IF NOT EXISTS sellers (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
-        seller_id TEXT,
-        email TEXT UNIQUE,
+        seller_id TEXT UNIQUE NOT NULL,
+        email TEXT UNIQUE NOT NULL,
         mobile_number TEXT,
+        is_verified INTEGER DEFAULT 0,
+        verification_token TEXT,
+        token_expires_at INTEGER,
+        verified_at TEXT,
         brand_name TEXT,
         full_name TEXT,
         business_desc TEXT,
         whatsapp TEXT,
         emergency_phone TEXT,
-        country TEXT,
+        country TEXT DEFAULT 'Bangladesh',
+        division TEXT,
+        district TEXT,
+        upazila_thana TEXT,
+        union_ward TEXT,
+        village TEXT,
+        postal_code TEXT,
         full_address TEXT,
-        doc_type TEXT,
+        doc_type TEXT DEFAULT 'NID',
         doc_number TEXT,
         trade_license TEXT,
         logo_url TEXT,
-        verification_token TEXT,
-        token_expires_at INTEGER,
-        is_verified INTEGER DEFAULT 0,
-        verified_at TEXT,
+        total_orders INTEGER DEFAULT 0,
+        pending_shipments INTEGER DEFAULT 0,
+        completed_shipments INTEGER DEFAULT 0,
+        cancelled_shipments INTEGER DEFAULT 0,
+        last_shipment_status TEXT DEFAULT 'New Order Pending Shipment',
+        shipment_updated_at TEXT,
+        total_revenue REAL DEFAULT 0,
+        total_balance REAL DEFAULT 0,
+        payout_amount REAL DEFAULT 0,
+        payout_method TEXT,
+        payout_account_details TEXT,
+        payout_status TEXT DEFAULT 'Unpaid',
+        payout_requested_at TEXT,
         admin_approval_status TEXT DEFAULT 'pending',
         last_ip TEXT,
         ip_country TEXT,
         user_agent TEXT,
-        created_at TEXT DEFAULT (datetime('now'))
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
       )
     `).run();
 
@@ -62,9 +81,15 @@ export async function onRequest(context) {
       "business_desc TEXT",
       "whatsapp TEXT",
       "emergency_phone TEXT",
-      "country TEXT",
+      "country TEXT DEFAULT 'Bangladesh'",
+      "division TEXT",
+      "district TEXT",
+      "upazila_thana TEXT",
+      "union_ward TEXT",
+      "village TEXT",
+      "postal_code TEXT",
       "full_address TEXT",
-      "doc_type TEXT",
+      "doc_type TEXT DEFAULT 'NID'",
       "doc_number TEXT",
       "trade_license TEXT",
       "logo_url TEXT",
@@ -72,11 +97,24 @@ export async function onRequest(context) {
       "token_expires_at INTEGER",
       "is_verified INTEGER DEFAULT 0",
       "verified_at TEXT",
+      "total_orders INTEGER DEFAULT 0",
+      "pending_shipments INTEGER DEFAULT 0",
+      "completed_shipments INTEGER DEFAULT 0",
+      "cancelled_shipments INTEGER DEFAULT 0",
+      "last_shipment_status TEXT DEFAULT 'New Order Pending Shipment'",
+      "shipment_updated_at TEXT",
+      "total_revenue REAL DEFAULT 0",
+      "total_balance REAL DEFAULT 0",
+      "payout_amount REAL DEFAULT 0",
+      "payout_method TEXT",
+      "payout_account_details TEXT",
+      "payout_status TEXT DEFAULT 'Unpaid'",
+      "payout_requested_at TEXT",
       "admin_approval_status TEXT DEFAULT 'pending'",
       "last_ip TEXT",
       "ip_country TEXT",
       "user_agent TEXT",
-      "created_at TEXT"
+      "created_at DATETIME"
     ];
 
     for (const colDef of optionalCols) {
@@ -86,6 +124,31 @@ export async function onRequest(context) {
         // Column already exists
       }
     }
+  }
+
+  // Helper: Build formatted full_address from structured BD address fields
+  function buildFormattedAddress(data, existing = {}) {
+    const village = (data.village ?? existing.village ?? "").trim();
+    const unionWard = (data.union_ward ?? existing.union_ward ?? "").trim();
+    const upazilaThana = (data.upazila_thana ?? existing.upazila_thana ?? "").trim();
+    const district = (data.district ?? existing.district ?? "").trim();
+    const division = (data.division ?? existing.division ?? "").trim();
+    const postalCode = (data.postal_code ?? existing.postal_code ?? "").trim();
+    const country = (data.country ?? existing.country ?? "Bangladesh").trim();
+
+    const parts = [];
+    if (village) parts.push(`Village/Area: ${village}`);
+    if (unionWard) parts.push(`Union/Ward: ${unionWard}`);
+    if (upazilaThana) parts.push(`Upazila/Thana: ${upazilaThana}`);
+    if (district) parts.push(`District: ${district}`);
+    if (division) parts.push(`Division: ${division}`);
+    if (postalCode) parts.push(`Postal Code: ${postalCode}`);
+    if (country) parts.push(country);
+
+    if (parts.length > 1) {
+      return parts.join(", ");
+    }
+    return (data.full_address ?? existing.full_address ?? "").trim();
   }
 
   try {
@@ -200,7 +263,7 @@ export async function onRequest(context) {
       });
     };
 
-    // 1. Legacy sub-path support if catch-all route is used
+    // 1. Legacy sub-path support
     if (pathname.includes("/send-magic-link")) {
       if (request.method !== "POST") return json({ success: false, error: "Method not allowed" }, 405);
       const bodyData = await request.json().catch(() => ({}));
@@ -228,7 +291,7 @@ export async function onRequest(context) {
       return handleAdminStatusUpdate(bodyData);
     }
 
-    // 2. Main POST Handler (Magic Link, Admin Status Update, or Save/Update Seller Profile)
+    // 2. Main POST / PUT Handler
     if (request.method === "POST" || request.method === "PUT") {
       const data = await request.json().catch(() => ({}));
 
@@ -250,7 +313,8 @@ export async function onRequest(context) {
       const sellerId = (data.seller_id || "").trim();
       const mobileNumber = (data.mobile_number || data.phone || "").trim();
       const clientIp = request.headers.get("cf-connecting-ip") || "Unknown";
-      const country = data.country || request.headers.get("cf-ipcountry") || "Bangladesh";
+      const country = (data.country || "Bangladesh").trim();
+      const ipCountry = request.headers.get("cf-ipcountry") || "BD";
       const userAgent = request.headers.get("user-agent") || "Unknown";
 
       if (!email) {
@@ -267,9 +331,28 @@ export async function onRequest(context) {
       const finalSellerId =
         existing?.seller_id || (sellerId && sellerId.startsWith("rorraxy-") ? sellerId : fallbackSellerId);
 
-      // Keep approved status if already approved by admin; otherwise pending
       const preservedStatus =
         (existing?.admin_approval_status || "").toLowerCase() === "approved" ? "approved" : "pending";
+
+      const divisionVal = (data.division ?? existing?.division ?? "").trim();
+      const districtVal = (data.district ?? existing?.district ?? "").trim();
+      const upazilaThanaVal = (data.upazila_thana ?? existing?.upazila_thana ?? "").trim();
+      const unionWardVal = (data.union_ward ?? existing?.union_ward ?? "").trim();
+      const villageVal = (data.village ?? existing?.village ?? "").trim();
+      const postalCodeVal = (data.postal_code ?? existing?.postal_code ?? "").trim();
+      const computedFullAddress = buildFormattedAddress(
+        {
+          country,
+          division: divisionVal,
+          district: districtVal,
+          upazila_thana: upazilaThanaVal,
+          union_ward: unionWardVal,
+          village: villageVal,
+          postal_code: postalCodeVal,
+          full_address: data.full_address,
+        },
+        existing || {}
+      );
 
       if (existing) {
         await db
@@ -283,6 +366,12 @@ export async function onRequest(context) {
               whatsapp = ?,
               emergency_phone = ?,
               country = ?,
+              division = ?,
+              district = ?,
+              upazila_thana = ?,
+              union_ward = ?,
+              village = ?,
+              postal_code = ?,
               full_address = ?,
               doc_type = ?,
               doc_number = ?,
@@ -304,14 +393,20 @@ export async function onRequest(context) {
             data.whatsapp || existing.whatsapp || "",
             data.emergency_phone || existing.emergency_phone || "",
             country,
-            data.full_address || existing.full_address || "",
+            divisionVal,
+            districtVal,
+            upazilaThanaVal,
+            unionWardVal,
+            villageVal,
+            postalCodeVal,
+            computedFullAddress,
             data.doc_type || existing.doc_type || "NID",
             data.doc_number || existing.doc_number || "",
             data.trade_license || existing.trade_license || "N/A",
             data.logo_url || "",
             preservedStatus,
             clientIp,
-            country,
+            ipCountry,
             userAgent,
             existing.id
           )
@@ -321,10 +416,11 @@ export async function onRequest(context) {
           .prepare(`
             INSERT INTO sellers (
               seller_id, email, mobile_number, brand_name, full_name, business_desc,
-              whatsapp, emergency_phone, country, full_address, doc_type, doc_number,
+              whatsapp, emergency_phone, country, division, district, upazila_thana,
+              union_ward, village, postal_code, full_address, doc_type, doc_number,
               trade_license, logo_url, is_verified, admin_approval_status,
               last_ip, ip_country, user_agent, created_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, datetime('now'))
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, datetime('now'))
           `)
           .bind(
             finalSellerId,
@@ -336,14 +432,20 @@ export async function onRequest(context) {
             data.whatsapp || "",
             data.emergency_phone || "",
             country,
-            data.full_address || "",
+            divisionVal,
+            districtVal,
+            upazilaThanaVal,
+            unionWardVal,
+            villageVal,
+            postalCodeVal,
+            computedFullAddress,
             data.doc_type || "NID",
             data.doc_number || "",
             data.trade_license || "N/A",
             data.logo_url || "",
             preservedStatus,
             clientIp,
-            country,
+            ipCountry,
             userAgent
           )
           .run();
