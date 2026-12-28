@@ -19,7 +19,8 @@
   --bg-wholesale: #000000;
   --card-wholesale: #0b0b12;
   --surface: #141420;
-  --gold: linear-gradient(135deg, #bf953f 0%, #fcf6ba 35%, #b38728 65%, #aa771c 100%);
+  --gold: linear-gradient(135deg, #bf953f 0%, #fcf6ba 28%, #b38728 52%, #fbf5b7 78%, #aa771c 100%);
+  --gold-shimmer: linear-gradient(110deg, #aa771c 0%, #bf953f 22%, #fcf6ba 46%, #BE7522 68%, #fbf5b7 84%, #b38728 100%);
   --gold-solid: #d4af37;
   --pink: #ff2a85;
   --text-white: #ffffff;
@@ -37,6 +38,27 @@ html, body {
 }
 button, input, textarea, select { font-family: var(--font-main); border: none; outline: none; }
 
+/* Luxury Gold Shimmer */
+@keyframes goldShimmerSweep {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+.shimmer-gold-text {
+  background: var(--gold-shimmer);
+  background-size: 240% 240%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: goldShimmerSweep 4.2s ease-in-out infinite;
+}
+.shimmer-gold-btn {
+  background: var(--gold-shimmer);
+  background-size: 240% 240%;
+  animation: goldShimmerSweep 4.2s ease-in-out infinite;
+  box-shadow: 0 8px 22px rgba(190, 117, 34, 0.28);
+}
+
 /* Top Header */
 header.app-header {
   position: fixed; top: 0; left: 0; width: 100%; height: var(--header-h); z-index: 6000;
@@ -49,17 +71,17 @@ header.app-header {
 }
 .mode-dropdown-trigger .mode-label-gold {
   font-size: 0.72rem; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase;
-  background: var(--gold); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
 }
 .mode-dropdown-trigger i { font-size: 0.65rem; color: #fcf6ba; }
 .mode-dropdown-menu {
   position: absolute; top: calc(100% + 2px); right: 0; min-width: 112px;
-  background: rgba(10, 10, 16, 0.92); backdrop-filter: blur(14px); border-radius: 10px; padding: 4px;
+  background: rgba(10, 10, 16, 0.94); backdrop-filter: blur(14px); border-radius: 12px; padding: 4px;
   display: none; flex-direction: column; gap: 2px; z-index: 6200;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.85);
 }
 .mode-selector-wrapper.open .mode-dropdown-menu { display: flex; }
 .mode-dropdown-option {
-  width: 100%; background: transparent; padding: 6px 10px; border-radius: 7px;
+  width: 100%; background: transparent; padding: 6px 10px; border-radius: 8px;
   display: flex; align-items: center; justify-content: space-between; cursor: pointer; text-align: left;
 }
 .mode-dropdown-option span { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.7px; color: #e4e4e7; }
@@ -70,9 +92,9 @@ header.app-header {
 /* Toast & Loader */
 .soft-toast {
   position: fixed; top: calc(var(--header-h) + 12px); left: 50%; transform: translate3d(-50%, -120px, 0); z-index: 99999;
-  background: rgba(14, 14, 22, 0.96); backdrop-filter: blur(8px); color: #fcf6ba;
+  background: rgba(14, 14, 22, 0.96); backdrop-filter: blur(10px); color: #fcf6ba;
   padding: 9px 18px; border-radius: 999px; font-size: 0.76rem; font-weight: 700;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(252, 246, 186, 0.25);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.88);
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1); pointer-events: none; white-space: nowrap; opacity: 0; visibility: hidden;
 }
 .soft-toast.show { transform: translate3d(-50%, 0, 0); opacity: 1; visibility: visible; }
@@ -80,7 +102,7 @@ header.app-header {
   position: fixed; inset: 0; background: #000000; z-index: 9999; display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: 10px; transition: opacity 0.18s ease; pointer-events: none;
 }
-.loader-brand-name { font-size: 1.45rem; font-weight: 800; letter-spacing: 3.5px; background: var(--gold); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.loader-brand-name { font-size: 1.45rem; font-weight: 800; letter-spacing: 3.5px; }
 .loader-sub-tag { font-size: 0.66rem; font-weight: 800; letter-spacing: 2.6px; color: var(--gold-solid); }
 
 /* Animations */
@@ -98,25 +120,27 @@ header.app-header {
 .cart-bounce-anim { animation: cartBouncePop 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
 .flying-gold-coin {
   position: fixed; top: 0; left: 0; z-index: 99999; width: 32px; height: 32px; border-radius: 50%;
-  background: var(--gold); color: #000; display: flex; align-items: center; justify-content: center;
-  pointer-events: none; box-shadow: 0 0 18px rgba(252, 246, 186, 0.8);
+  background: var(--gold-shimmer); background-size: 220% 220%; animation: goldShimmerSweep 2s linear infinite;
+  color: #000; display: flex; align-items: center; justify-content: center;
+  pointer-events: none; box-shadow: 0 0 18px rgba(252, 246, 186, 0.72);
   transition: transform 0.62s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.62s ease;
 }
 
 /* Search Bar */
 .top-floating-search-bar {
   position: fixed; top: calc(var(--header-h) + 10px); left: 50%; transform: translate3d(-50%, 0, 0); width: 92%; max-width: 420px;
-  z-index: 5500; display: flex; align-items: center; background: rgba(14, 14, 22, 0.94); border-radius: 999px; padding: 5px 6px 5px 16px;
+  z-index: 5500; display: flex; align-items: center; background: rgba(14, 14, 22, 0.94); backdrop-filter: blur(12px);
+  border-radius: 999px; padding: 5px 6px 5px 16px; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.78);
   transition: transform 0.2s ease, opacity 0.2s ease;
 }
 .top-floating-search-bar.search-hidden { transform: translate3d(-50%, -115px, 0); opacity: 0; pointer-events: none; }
 .floating-search-input { flex: 1; background: transparent; color: #ffffff; font-size: 0.85rem; }
-.floating-search-btn-circle { width: 34px; height: 34px; border-radius: 50%; background: var(--gold); color: #000000; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.floating-search-btn-circle { width: 34px; height: 34px; border-radius: 50%; color: #000000; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 
 /* Right Actions */
 .desktop-reel-nav { position: fixed; right: 74px; top: 50%; transform: translateY(-50%); z-index: 4600; display: flex; flex-direction: column; gap: 14px; }
 @media (max-width: 768px) { .desktop-reel-nav { display: none !important; } }
-.desktop-nav-circle { width: 42px; height: 42px; border-radius: 50%; background: rgba(16, 16, 24, 0.9); color: #fcf6ba; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.desktop-nav-circle { width: 42px; height: 42px; border-radius: 50%; background: rgba(16, 16, 24, 0.9); color: #fcf6ba; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.72); }
 
 .right-vertical-actions {
   position: fixed; right: 10px; bottom: 76px; z-index: 4500;
@@ -130,31 +154,32 @@ header.app-header {
   position: absolute; top: -4px; right: -5px; background: var(--pink); color: #fff;
   font-size: 0.56rem; font-weight: 800; min-width: 17px; height: 17px; padding: 0 4px;
   border-radius: 999px; display: none; align-items: center; justify-content: center;
-  box-shadow: 0 2px 8px rgba(255, 42, 133, 0.75); border: 1.5px solid #000;
+  box-shadow: 0 4px 12px rgba(255, 42, 133, 0.72);
 }
 .side-cart-badge.pink-pop { display: flex !important; }
-.action-pure-icon { font-size: 1.32rem; background: var(--gold); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.action-pure-icon { font-size: 1.32rem; }
 .side-count-text { font-size: 0.54rem; font-weight: 800; color: #fff; }
-.love-action-btn.liked-active .action-pure-icon, .save-action-btn.active .action-pure-icon { background: none; -webkit-text-fill-color: initial; color: var(--pink); }
+.love-action-btn.liked-active .action-pure-icon, .save-action-btn.active .action-pure-icon { background: none; -webkit-text-fill-color: initial; animation: none; color: var(--pink); }
 
-/* Bottom Nav Bar (Fixed 5 Menus) */
+/* Bottom Nav Bar (Soft Borderless) */
 .bottom-nav-bar {
   position: fixed; bottom: 0; left: 0; width: 100%; height: var(--nav-h);
-  background: #000000; display: flex; justify-content: space-around; align-items: center; z-index: 9500; padding: 0 6px;
-  border-top: 1px solid rgba(255,255,255,0.06);
+  background: rgba(6, 6, 10, 0.96); backdrop-filter: blur(12px);
+  display: flex; justify-content: space-around; align-items: center; z-index: 9500; padding: 0 6px;
+  box-shadow: 0 -8px 26px rgba(0, 0, 0, 0.85);
 }
 @media (min-width: 768px) { .bottom-nav-bar { justify-content: center; gap: 52px; } .bottom-nav-item { width: auto !important; min-width: 78px; } }
 .bottom-nav-item { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; gap: 3px; flex: 1; max-width: 96px; height: 100%; }
-.bottom-nav-item i { font-size: 1.08rem; background: var(--gold); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-.bottom-nav-item span { font-size: 0.56rem; font-weight: 800; background: var(--gold); -webkit-background-clip: text; -webkit-text-fill-color: transparent; white-space: nowrap; }
-.bottom-nav-item.nav-active i, .bottom-nav-item.nav-active span { background: none; -webkit-text-fill-color: initial; color: var(--pink); }
+.bottom-nav-item i { font-size: 1.08rem; }
+.bottom-nav-item span { font-size: 0.56rem; font-weight: 800; white-space: nowrap; }
+.bottom-nav-item.nav-active i, .bottom-nav-item.nav-active span { background: none; -webkit-text-fill-color: initial; animation: none; color: var(--pink); }
 .bottom-nav-item.order-cta-pill {
   position: relative; flex: 0 0 auto; max-width: none; min-width: 104px; height: 36px; padding: 0 16px;
   border-radius: 999px; background: linear-gradient(135deg, #ff348a 0%, #f01b74 100%);
-  box-shadow: 0 0 18px rgba(255, 42, 133, 0.52), 0 4px 12px rgba(0, 0, 0, 0.65); gap: 0;
+  box-shadow: 0 0 20px rgba(255, 42, 133, 0.48), 0 6px 14px rgba(0, 0, 0, 0.65); gap: 0;
 }
 .bottom-nav-item.order-cta-pill span { background: none !important; -webkit-text-fill-color: #fff !important; color: #fff !important; font-size: 0.64rem; font-weight: 800; letter-spacing: 0.6px; }
-.bottom-nav-item.order-cta-pill.nav-active { box-shadow: 0 0 0 2px #fcf6ba, 0 0 22px rgba(255, 42, 133, 0.85); }
+.bottom-nav-item.order-cta-pill.nav-active { box-shadow: 0 0 26px rgba(255, 42, 133, 0.85), 0 0 14px rgba(252, 246, 186, 0.35); }
 
 /* Pinterest Home Grid (Clean, Direct Products) */
 .pinterest-feed-container {
@@ -169,6 +194,7 @@ header.app-header {
 .product-card {
   background: var(--card-wholesale); border-radius: 14px; overflow: hidden;
   display: flex; flex-direction: column; cursor: pointer; transition: transform 0.16s ease;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
 }
 .product-card:active { transform: scale(0.97); }
 .product-media-box { position: relative; width: 100%; aspect-ratio: 4 / 5; overflow: hidden; background: #07070d; }
@@ -178,19 +204,20 @@ header.app-header {
   background: rgba(0,0,0,0.72); color: #fcf6ba; font-size: 0.54rem; display: flex; align-items: center; justify-content: center;
 }
 
-/* Grid Card Similar Button (Bottom-Right Corner of Media) */
+/* Soft Borderless Grid Card Similar Button with Shimmer */
 .card-similar-btn {
   position: absolute; bottom: 8px; right: 8px; z-index: 5;
-  background: rgba(8, 8, 14, 0.82); backdrop-filter: blur(8px);
-  padding: 4px 8px; border-radius: 999px;
+  background: rgba(10, 10, 18, 0.78); backdrop-filter: blur(10px);
+  padding: 5px 9px; border-radius: 999px;
   display: inline-flex; align-items: center; gap: 4px; cursor: pointer;
-  box-shadow: 0 3px 10px rgba(0,0,0,0.65); border: 1px solid rgba(252,246,186,0.22);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.72), 0 0 12px rgba(252, 246, 186, 0.16);
+  transition: transform 0.16s ease, box-shadow 0.2s ease;
 }
-.card-similar-btn i { font-size: 0.68rem; background: var(--gold); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-.card-similar-btn span { font-size: 0.52rem; font-weight: 800; color: var(--pink); letter-spacing: 0.3px; }
+.card-similar-btn i { font-size: 0.68rem; }
+.card-similar-btn span { font-size: 0.52rem; font-weight: 800; color: var(--pink); letter-spacing: 0.35px; }
 .card-similar-btn:active { transform: scale(0.92); }
 
-/* Responsive Wholesale Price Strip (Never Breaks on Mobile or Desktop) */
+/* Responsive Wholesale Price Strip */
 .wholesale-tiers-line {
   display: flex; align-items: baseline; justify-content: space-between; gap: 4px;
   font-family: var(--font-price); white-space: nowrap; overflow: hidden; width: 100%;
@@ -198,7 +225,7 @@ header.app-header {
 .tier-item { display: inline-flex; align-items: baseline; line-height: 1; white-space: nowrap; flex-shrink: 0; }
 .tier-sep { color: rgba(252, 246, 186, 0.42); font-size: clamp(0.6rem, 1.8vw, 0.8rem); font-weight: 700; flex-shrink: 0; }
 .tier-q { font-size: clamp(0.58rem, 1.8vw, 0.78rem); font-weight: 700; color: #fff; margin-right: 1px; }
-.tier-p { font-size: clamp(0.72rem, 2.2vw, 0.96rem); font-weight: 800; background: var(--gold); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.tier-p { font-size: clamp(0.72rem, 2.2vw, 0.96rem); font-weight: 800; }
 
 .card-bottom-price-strip {
   min-height: 30px; padding: 6px 6px;
@@ -236,7 +263,7 @@ header.app-header {
   width: 58px; height: 58px; border-radius: 50%; background: rgba(8, 8, 14, 0.72);
   display: flex; align-items: center; justify-content: center; z-index: 40; pointer-events: none; opacity: 0;
 }
-.reel-center-play-state i { font-size: 1.35rem; background: var(--gold); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.reel-center-play-state i { font-size: 1.35rem; }
 .reel-media-box.is-paused .reel-center-play-state { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 
 /* Reel Bottom Dock */
@@ -251,43 +278,43 @@ header.app-header {
 .reel-similar-popup {
   pointer-events: auto; background: rgba(8, 8, 14, 0.84); backdrop-filter: blur(8px);
   padding: 6px 11px; border-radius: 12px; cursor: pointer; display: inline-flex; flex-direction: column; align-items: center; gap: 2px; flex-shrink: 0;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.72);
 }
-.ai-golden-icon i { background: var(--gold); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-size: 1.16rem; }
+.ai-golden-icon i { font-size: 1.16rem; }
 .reel-similar-label { font-size: 0.56rem; font-weight: 800; color: var(--pink); }
 
 .reel-seller-subscribe-bar { pointer-events: auto; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; width: 100%; min-width: 0; }
-.reel-seller-mini-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--gold); color: #000; font-size: 0.84rem; font-weight: 800; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
-.reel-seller-mini-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.reel-seller-mini-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--gold-shimmer); background-size: 220% 220%; animation: goldShimmerSweep 4s ease-in-out infinite; color: #000; font-size: 0.84rem; font-weight: 800; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
 .reel-seller-identity-col { display: flex; flex-direction: column; gap: 1px; min-width: 0; max-width: 210px; }
 .reel-seller-mini-name { font-size: 0.76rem; font-weight: 800; color: #fff; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .reel-seller-addr-line { display: inline-flex; align-items: center; gap: 3px; font-size: 0.52rem; font-weight: 700; color: #10b981; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .reel-seller-addr-line i { color: #fcf6ba; }
-.reel-bottom-sub-btn { background: var(--pink); color: #fff; border-radius: 999px; padding: 5px 12px; font-size: 0.6rem; font-weight: 800; cursor: pointer; flex-shrink: 0; }
+.reel-bottom-sub-btn { background: var(--pink); color: #fff; border-radius: 999px; padding: 5px 12px; font-size: 0.6rem; font-weight: 800; cursor: pointer; flex-shrink: 0; box-shadow: 0 4px 12px rgba(255, 42, 133, 0.45); }
 .reel-seller-subscribe-bar.is-subscribed .reel-bottom-sub-btn { display: none !important; }
 
 /* Category Sub-Chips & Header */
 .search-section-header { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 2px; }
-.search-section-title { font-size: 0.82rem; font-weight: 800; text-transform: uppercase; background: var(--gold); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.search-section-title { font-size: 0.82rem; font-weight: 800; text-transform: uppercase; }
 .cat-active-substrip { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 7px; padding: 4px 2px 8px; }
 .cat-sub-chip { background: rgba(255,255,255,0.08); color: #fff; border-radius: 999px; padding: 6px 13px; font-size: 0.66rem; font-weight: 700; cursor: pointer; }
-.cat-sub-chip.active { background: var(--gold); color: #000; font-weight: 800; }
+.cat-sub-chip.active { background: var(--gold-shimmer); background-size: 220% 220%; animation: goldShimmerSweep 4s ease-in-out infinite; color: #000; font-weight: 800; }
 .cat-empty-notice { grid-column: 1 / -1; text-align: center; padding: 28px 14px; color: #fff; opacity: 0.82; font-size: 0.78rem; }
 .variant-mini-btn { background: rgba(255,255,255,0.08); color: #e4e4ec; font-size: 0.6rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; cursor: pointer; }
-.shimmer-back-home-btn { background: rgba(18,18,28,0.92); color: #fcf6ba; padding: 7px 16px; border-radius: 999px; font-size: 0.7rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: inset 0 0 0 1px rgba(252,246,186,0.18); }
+.shimmer-back-home-btn { background: rgba(18,18,28,0.92); color: #fcf6ba; padding: 7px 16px; border-radius: 999px; font-size: 0.7rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 6px 18px rgba(0,0,0,0.65), 0 0 14px rgba(252,246,186,0.14); }
 
 /* Overlays & Modals */
 .overlay-sheet { display: none; position: fixed; top: var(--header-h); left: 0; right: 0; bottom: var(--nav-h); background: rgba(0,0,0,0.84); backdrop-filter: blur(10px); z-index: 6200; overflow-y: auto; align-items: center; justify-content: center; padding: 12px; }
-.buy-preview-modal { width: 100%; max-width: 440px; max-height: calc(100dvh - var(--header-h) - var(--nav-h) - 10px); background: rgba(13,13,21,0.97); border-radius: 18px; padding: 12px 13px; margin: auto; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; animation: overlaySlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+.buy-preview-modal { width: 100%; max-width: 440px; max-height: calc(100dvh - var(--header-h) - var(--nav-h) - 10px); background: rgba(13,13,21,0.97); border-radius: 18px; padding: 12px 13px; margin: auto; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; animation: overlaySlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1); box-shadow: 0 18px 46px rgba(0,0,0,0.85); }
 .buy-order-header-row { position: relative; display: flex; align-items: center; justify-content: center; min-height: 24px; }
-.buy-order-header-shimmer { padding: 2px 12px; border-radius: 999px; background: rgba(212,175,55,0.1); }
-.buy-order-header-title { font-size: 0.84rem; font-weight: 800; letter-spacing: 0.7px; background: var(--gold); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.buy-order-header-shimmer { padding: 3px 14px; border-radius: 999px; background: rgba(212,175,55,0.12); box-shadow: 0 0 16px rgba(252,246,186,0.14); }
+.buy-order-header-title { font-size: 0.84rem; font-weight: 800; letter-spacing: 0.7px; }
 .buy-order-close-btn { position: absolute; right: 0; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.1); color: #fff; width: 25px; height: 25px; border-radius: 50%; font-size: 1rem; cursor: pointer; }
 
 .order-mode-selector { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
-.order-mode-pill { background: var(--surface); border-radius: 10px; padding: 6px 5px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 1.5px; text-align: center; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08); }
-.order-mode-pill.active { background: linear-gradient(135deg, rgba(255,42,133,0.28) 0%, rgba(214,18,104,0.22) 100%); box-shadow: inset 0 0 0 1.5px var(--pink); }
+.order-mode-pill { background: var(--surface); border-radius: 10px; padding: 6px 5px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 1.5px; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.45); transition: transform 0.14s ease, box-shadow 0.18s ease; }
+.order-mode-pill.active { background: linear-gradient(135deg, rgba(255,42,133,0.28) 0%, rgba(214,18,104,0.22) 100%); box-shadow: 0 0 16px rgba(255,42,133,0.32); }
 .order-mode-pill .tier-pill-head { font-size: 0.62rem; font-weight: 800; color: #fff; }
-.order-mode-pill .tier-pill-price { font-size: 0.76rem; font-weight: 800; background: var(--gold); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.order-mode-pill .tier-pill-price { font-size: 0.76rem; font-weight: 800; }
 .order-mode-pill .tier-pill-sub { font-size: 0.46rem; font-weight: 700; color: #fff; opacity: 0.88; }
 
 .order-qty-stepper-bar, .variant-selection-bar { display: flex; align-items: center; justify-content: space-between; padding: 6px 10px; border-radius: 10px; background: var(--surface); }
@@ -295,33 +322,31 @@ header.app-header {
 .order-qty-controls { display: inline-flex; align-items: center; gap: 7px; }
 .qty-step-btn { width: 24px; height: 24px; border-radius: 7px; background: rgba(255,255,255,0.09); color: #fff; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
 .qty-value-readout { min-width: 50px; text-align: center; font-size: 0.72rem; font-weight: 800; color: #fcf6ba; }
-.num-badge { background: var(--gold); color: #000; font-size: 0.66rem; font-weight: 800; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; }
+.num-badge { color: #000; font-size: 0.66rem; font-weight: 800; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; }
 
 .preview-horizontal-scroll { display: flex; gap: 7px; overflow-x: auto; padding: 4px; border-radius: 12px; background: rgba(255,255,255,0.02); }
 .preview-horizontal-scroll.expanded-variants { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-height: 138px; overflow-y: auto; }
 .preview-img-item { position: relative; flex: 0 0 calc((100% - 21px) / 4); height: 74px; border-radius: 9px; overflow: hidden; background: #07070d; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 .preview-horizontal-scroll.expanded-variants .preview-img-item { flex: none; width: 100%; height: 64px; }
 .preview-img-item img { width: 100%; height: 100%; object-fit: contain; }
-.preview-img-item.selected { padding: 2px; box-shadow: inset 0 0 0 1.5px var(--pink); }
+.preview-img-item.selected { padding: 2px; box-shadow: 0 0 14px rgba(255,42,133,0.45); }
 .variant-check-badge { position: absolute; bottom: 3px; right: 3px; width: 14px; height: 14px; border-radius: 50%; background: rgba(10,10,16,0.82); color: #a1a1aa; font-size: 0.45rem; display: flex; align-items: center; justify-content: center; }
 .preview-img-item.selected .variant-check-badge { background: var(--pink); color: #fff; }
 
 .soft-textarea { width: 100%; background: var(--surface); border-radius: 10px; padding: 7px 10px; color: #fff; font-size: 0.74rem; resize: none; height: 34px; min-height: 34px; max-height: 84px; }
 .custom-note-guard-msg { font-size: 0.62rem; font-weight: 700; color: var(--pink); margin-top: 2px; }
-.bulk-order-summary-caption { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 0.68rem; font-weight: 800; color: #fff; }
-.bulk-order-summary-sep { color: var(--pink); }
-.bulk-order-summary-total { color: #fcf6ba; }
+.bulk-order-summary-caption { display: flex; align-items: center; justify-content: center; font-size: 0.92rem; font-weight: 800; color: #fcf6ba; padding: 2px 0; }
 
 .wholesale-modal-actions-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.confirm-order-shimmer-btn { background: var(--gold); color: #000; padding: 10px 12px; border-radius: 11px; font-weight: 800; font-size: 0.74rem; cursor: pointer; }
-.buy-now-direct-btn { background: linear-gradient(135deg, #ff2a85 0%, #e11d74 100%); color: #fff; padding: 10px 12px; border-radius: 11px; font-weight: 800; font-size: 0.74rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.confirm-order-shimmer-btn { color: #000; padding: 10px 12px; border-radius: 11px; font-weight: 800; font-size: 0.74rem; cursor: pointer; }
+.buy-now-direct-btn { background: linear-gradient(135deg, #ff2a85 0%, #e11d74 100%); color: #fff; padding: 10px 12px; border-radius: 11px; font-weight: 800; font-size: 0.74rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 8px 20px rgba(255, 42, 133, 0.35); }
 .plain-home-text-link { align-self: center; background: transparent; padding: 3px 12px; font-size: 0.7rem; font-weight: 800; color: #fff; cursor: pointer; }
 
 .product-details-toggle-btn { display: inline-flex; align-items: center; gap: 5px; background: rgba(212,175,55,0.14); padding: 4.5px 10px; border-radius: 999px; font-size: 0.62rem; font-weight: 800; color: #fcf6ba; cursor: pointer; }
 #productDetailsPopupOverlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: var(--nav-h); background: rgba(0,0,0,0.82); backdrop-filter: blur(10px); z-index: 6450; align-items: center; justify-content: center; padding: 14px; }
-.soft-details-popup-card { width: 100%; max-width: 420px; max-height: calc(100dvh - 100px); background: rgba(12,12,20,0.98); border-radius: 22px; padding: 18px 16px 20px; display: flex; flex-direction: column; gap: 12px; overflow: hidden; }
+.soft-details-popup-card { width: 100%; max-width: 420px; max-height: calc(100dvh - 100px); background: rgba(12,12,20,0.98); border-radius: 22px; padding: 18px 16px 20px; display: flex; flex-direction: column; gap: 12px; overflow: hidden; box-shadow: 0 18px 46px rgba(0,0,0,0.85); }
 .soft-details-scroll-body { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
-.product-details-gold-title { font-size: 1.02rem; font-weight: 800; background: var(--gold); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.product-details-gold-title { font-size: 1.02rem; font-weight: 800; }
 .product-details-white-desc { font-size: 0.82rem; line-height: 1.65; color: #fff; white-space: pre-line; }
 
 /* Categories Overlay (Full 11 Categories + Subcategories) */
@@ -330,13 +355,13 @@ header.app-header {
 .direct-cat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 @media (min-width: 640px) { .direct-cat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; } }
 @media (min-width: 900px) { .direct-cat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; } }
-.direct-cat-card { background: linear-gradient(145deg, #161622 0%, #0d0d15 100%); border-radius: 14px; padding: 15px 10px; display: flex; flex-direction: column; align-items: center; gap: 7px; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,0.65); }
-.direct-cat-card i { font-size: 1.24rem; background: var(--gold); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.direct-cat-card { background: linear-gradient(145deg, #161622 0%, #0d0d15 100%); border-radius: 14px; padding: 15px 10px; display: flex; flex-direction: column; align-items: center; gap: 7px; cursor: pointer; box-shadow: 0 8px 20px rgba(0,0,0,0.68); }
+.direct-cat-card i { font-size: 1.24rem; }
 .direct-cat-card span { font-size: 0.66rem; font-weight: 800; color: #fff; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .subcat-retail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 @media (min-width: 640px) { .subcat-retail-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; } }
-.subcat-retail-btn { background: linear-gradient(145deg, #161622 0%, #0d0d15 100%); border-radius: 14px; padding: 14px 12px; text-align: left; display: flex; flex-direction: column; gap: 5px; cursor: pointer; }
-.subcat-retail-btn strong { font-size: 0.76rem; font-weight: 800; background: var(--gold); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.subcat-retail-btn { background: linear-gradient(145deg, #161622 0%, #0d0d15 100%); border-radius: 14px; padding: 14px 12px; text-align: left; display: flex; flex-direction: column; gap: 5px; cursor: pointer; box-shadow: 0 8px 20px rgba(0,0,0,0.65); }
+.subcat-retail-btn strong { font-size: 0.76rem; font-weight: 800; }
 .subcat-retail-btn small { font-size: 0.62rem; color: #fff; opacity: 0.9; line-height: 1.4; }
 
 /* Full-Viewport Embedded Page Overlays */
@@ -349,22 +374,21 @@ header.app-header {
 .floating-page-back-btn {
   position: fixed; bottom: calc(var(--nav-h) + 14px); left: 12px; z-index: 6700;
   width: 34px; height: 34px; border-radius: 50%;
-  background: rgba(12, 12, 20, 0.82); backdrop-filter: blur(8px);
-  color: #fcf6ba; border: 1px solid rgba(252, 246, 186, 0.28);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.75);
+  background: rgba(12, 12, 20, 0.86); backdrop-filter: blur(8px);
+  color: #fcf6ba; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.82), 0 0 14px rgba(252, 246, 186, 0.18);
   display: inline-flex; align-items: center; justify-content: center;
   font-size: 0.78rem; cursor: pointer; transition: transform 0.15s ease;
 }
 .floating-page-back-btn:active { transform: scale(0.9); }
 
 /* Saved & Seller Profile */
-.similar-modal-content { width: 98%; max-width: 1060px; height: 100%; max-height: calc(100dvh - 96px); background: #08080e; border-radius: 18px; padding: 14px; margin: auto; display: flex; flex-direction: column; gap: 12px; overflow: hidden; }
+.similar-modal-content { width: 98%; max-width: 1060px; height: 100%; max-height: calc(100dvh - 96px); background: #08080e; border-radius: 18px; padding: 14px; margin: auto; display: flex; flex-direction: column; gap: 12px; overflow: hidden; box-shadow: 0 18px 46px rgba(0,0,0,0.88); }
 .similar-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; overflow-y: auto; flex: 1; }
 @media (min-width: 640px) { .similar-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 920px) { .similar-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.profile-avatar-ring { width: 68px; height: 68px; border-radius: 50%; padding: 2.5px; background: var(--gold); display: flex; align-items: center; justify-content: center; }
+.profile-avatar-ring { width: 68px; height: 68px; border-radius: 50%; padding: 2.5px; background: var(--gold-shimmer); background-size: 220% 220%; animation: goldShimmerSweep 4s ease-in-out infinite; display: flex; align-items: center; justify-content: center; }
 .profile-avatar-inner { width: 100%; height: 100%; border-radius: 50%; background: #0b0b12; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 1.6rem; font-weight: 800; color: #fcf6ba; }
-.profile-brand-title { font-size: 1.02rem; font-weight: 800; text-transform: uppercase; background: var(--gold); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.profile-brand-title { font-size: 1.02rem; font-weight: 800; text-transform: uppercase; }
 .seller-compact-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; max-height: 280px; overflow-y: auto; }
 .seller-mini-thumb { position: relative; aspect-ratio: 1 / 1; border-radius: 10px; overflow: hidden; background: var(--surface); cursor: pointer; }
 .seller-mini-thumb img { width: 100%; height: 100%; object-fit: cover; }
@@ -375,7 +399,7 @@ header.app-header {
 <header class="app-header" id="mainHeader">
   <div class="mode-selector-wrapper" id="modeDropdownWrapper">
     <button type="button" class="mode-dropdown-trigger" id="modeDropdownTrigger" aria-haspopup="listbox" aria-expanded="false" onclick="toggleModeDropdown(event)">
-      <span class="mode-label-gold" id="activeModeLabel">WHOLESALE</span>
+      <span class="mode-label-gold shimmer-gold-text" id="activeModeLabel">WHOLESALE</span>
       <i class="fa-solid fa-caret-down"></i>
     </button>
     <div class="mode-dropdown-menu" id="modeDropdownMenu" role="listbox">
@@ -387,13 +411,13 @@ header.app-header {
 
 <div id="softToast" class="soft-toast"></div>
 <div id="rorraxyLoaderOverlay">
-  <div class="loader-brand-name">rorraxy</div>
+  <div class="loader-brand-name shimmer-gold-text">rorraxy</div>
   <div class="loader-sub-tag">WHOLESALE STORE</div>
 </div>
 
 <div id="floatingSearchContainer" class="top-floating-search-bar search-hidden">
   <input type="text" id="floatingSearchInput" class="floating-search-input" placeholder="SEARCH WHOLESALE PRODUCTS, FACTORIES OR SKU...">
-  <button id="floatingSearchBtn" class="floating-search-btn-circle" type="button"><i class="fa-solid fa-magnifying-glass"></i></button>
+  <button id="floatingSearchBtn" class="floating-search-btn-circle shimmer-gold-btn" type="button"><i class="fa-solid fa-magnifying-glass"></i></button>
 </div>
 
 <div id="desktopReelNav" class="desktop-reel-nav" style="display:none;">
@@ -404,31 +428,31 @@ header.app-header {
 <div id="fixedGlobalActionsBar" class="right-vertical-actions clean-hidden">
   <div class="side-action-item" id="sideCartActionBtn" onclick="openCartDrawerModal(event)" title="Wholesale Cart">
     <div class="side-cart-icon-wrap">
-      <i class="fa-solid fa-cart-shopping action-pure-icon"></i>
+      <i class="fa-solid fa-cart-shopping action-pure-icon shimmer-gold-text"></i>
       <span class="side-cart-badge" id="sideCartCountBadge">0</span>
     </div>
   </div>
   <div class="side-action-item" onclick="handleWholesaleAction(event,'share')" title="Share">
-    <i class="fa-solid fa-reply action-pure-icon" style="transform:scaleX(-1)"></i>
+    <i class="fa-solid fa-reply action-pure-icon shimmer-gold-text" style="transform:scaleX(-1)"></i>
   </div>
   <div class="side-action-item love-action-btn" id="sideLoveActionBtn" onclick="handleWholesaleAction(event,'like')" title="Like">
-    <i class="fa-solid fa-heart action-pure-icon"></i>
+    <i class="fa-solid fa-heart action-pure-icon shimmer-gold-text"></i>
     <span class="side-count-text" id="sideLoveCountText">12.4K</span>
   </div>
   <div class="side-action-item" onclick="toggleReelSearchBox(event)" title="Search">
-    <i class="fa-solid fa-magnifying-glass action-pure-icon"></i>
+    <i class="fa-solid fa-magnifying-glass action-pure-icon shimmer-gold-text"></i>
   </div>
   <div class="side-action-item save-action-btn" id="sideSaveActionBtn" onclick="handleWholesaleAction(event,'save')" title="Save">
-    <i class="fa-solid fa-bookmark action-pure-icon"></i>
+    <i class="fa-solid fa-bookmark action-pure-icon shimmer-gold-text"></i>
   </div>
 </div>
 
 <nav class="bottom-nav-bar">
-  <div id="bottomWorldBtn" class="bottom-nav-item" onclick="toggleWorldPortal()"><i class="fa-solid fa-globe"></i><span>MORE</span></div>
-  <div id="bottomCategoryBtn" class="bottom-nav-item" onclick="toggleCategoryModal(event)"><i class="fa-solid fa-list-check"></i><span>CATEGORY</span></div>
+  <div id="bottomWorldBtn" class="bottom-nav-item" onclick="toggleWorldPortal()"><i class="fa-solid fa-globe shimmer-gold-text"></i><span class="shimmer-gold-text">MORE</span></div>
+  <div id="bottomCategoryBtn" class="bottom-nav-item" onclick="toggleCategoryModal(event)"><i class="fa-solid fa-list-check shimmer-gold-text"></i><span class="shimmer-gold-text">CATEGORY</span></div>
   <div id="bottomBuyBtn" class="bottom-nav-item order-cta-pill" onclick="handleBottomBuy(event)"><span>BULK ORDER</span></div>
-  <div id="bottomInboxBtn" class="bottom-nav-item" onclick="toggleInboxHub()"><i class="fa-solid fa-inbox"></i><span>INBOX</span></div>
-  <div id="bottomHomeToggleBtn" class="bottom-nav-item nav-active" onclick="handleHomeToggle()"><i class="fa-solid fa-house"></i><span>HOME</span></div>
+  <div id="bottomInboxBtn" class="bottom-nav-item" onclick="toggleInboxHub()"><i class="fa-solid fa-inbox shimmer-gold-text"></i><span class="shimmer-gold-text">INBOX</span></div>
+  <div id="bottomHomeToggleBtn" class="bottom-nav-item nav-active" onclick="handleHomeToggle()"><i class="fa-solid fa-house shimmer-gold-text"></i><span class="shimmer-gold-text">HOME</span></div>
 </nav>
 
 <div id="inboxHubOverlay" class="inbox-hub-overlay">
@@ -461,7 +485,7 @@ header.app-header {
   <div class="similar-modal-content">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
       <div>
-        <h3 style="font-size:0.95rem;font-weight:800;background:var(--gold);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">SAVED WHOLESALE ITEMS</h3>
+        <h3 class="shimmer-gold-text" style="font-size:0.95rem;font-weight:800;">SAVED WHOLESALE ITEMS</h3>
         <span id="savedSubText" style="font-size:0.68rem;color:var(--text-gray);font-weight:600;">YOUR SAVED WHOLESALE COLLECTION</span>
       </div>
       <button type="button" onclick="closeSavedGalleryModal()" style="background:rgba(255,42,133,0.18);color:var(--pink);width:32px;height:32px;border-radius:10px;font-size:1.2rem;font-weight:800;cursor:pointer;">×</button>
@@ -665,7 +689,7 @@ function getWholesalePricing(p) {
 }
 function wholesaleTiersHtml(p) {
   const { samplePrice, tier1Qty, tier100Price, tier2Qty, tier300Price } = getWholesalePricing(p);
-  return `<div class="wholesale-tiers-line"><span class="tier-item"><span class="tier-q">1:</span><span class="tier-p">${fmtBDT(samplePrice)}</span></span><span class="tier-sep">|</span><span class="tier-item"><span class="tier-q">${tier1Qty}:</span><span class="tier-p">${fmtBDT(tier100Price)}</span></span><span class="tier-sep">|</span><span class="tier-item"><span class="tier-q">${tier2Qty}:</span><span class="tier-p">${fmtBDT(tier300Price)}</span></span></div>`;
+  return `<div class="wholesale-tiers-line"><span class="tier-item"><span class="tier-q">1:</span><span class="tier-p shimmer-gold-text">${fmtBDT(samplePrice)}</span></span><span class="tier-sep">|</span><span class="tier-item"><span class="tier-q">${tier1Qty}:</span><span class="tier-p shimmer-gold-text">${fmtBDT(tier100Price)}</span></span><span class="tier-sep">|</span><span class="tier-item"><span class="tier-q">${tier2Qty}:</span><span class="tier-p shimmer-gold-text">${fmtBDT(tier300Price)}</span></span></div>`;
 }
 
 function filterProductsByCategoryKey(key, label = '') {
@@ -696,7 +720,6 @@ function selectStoreMode(mode, e) {
   }
 }
 
-/* Pinterest Home Grid (No NEW/TRENDING Header or Tags — Direct Products + SIMILAR Button) */
 function renderPinterestHomeGrid(list, headerHtml = '') {
   const container = $('appContainer'); if (!container) return;
   gridRenderingActive = true;
@@ -724,7 +747,7 @@ function appendGridChunk() {
         <img src="${extractImages(item)[0]}" onerror="this.src='${FALLBACK_LOGO}'" loading="lazy">
         ${item.video_url ? '<span class="search-card-video-badge"><i class="fa-solid fa-play"></i></span>' : ''}
         <button type="button" class="card-similar-btn" onclick="event.stopPropagation();selectWholesaleCategory('${escapeJsStr(item.category || 'luxury-gifts')}','SIMILAR ITEMS',event)">
-          <i class="fa-solid fa-wand-magic-sparkles"></i><span>SIMILAR</span>
+          <i class="fa-solid fa-wand-magic-sparkles shimmer-gold-text"></i><span>SIMILAR</span>
         </button>
       </div>
       <div class="card-bottom-price-strip">${wholesaleTiersHtml(item)}</div>`;
@@ -738,7 +761,6 @@ function appendGridChunk() {
   container.appendChild(frag); gridRenderedCount = end;
 }
 
-/* Reels View */
 function appendReelsBatch(count) {
   const wrapper = $('reelModalWrapperBody'); if (!wrapper || !activeProductList.length) return;
   if (renderedReelsCount >= activeProductList.length) {
@@ -760,12 +782,12 @@ function appendReelsBatch(count) {
     card.innerHTML = `
       <div class="reel-media-box" onclick="toggleReelPlayPause(this)">
         <div class="reel-circular-loader"></div>
-        <div class="reel-center-play-state"><i class="fa-solid fa-pause"></i></div>
+        <div class="reel-center-play-state"><i class="fa-solid fa-pause shimmer-gold-text"></i></div>
         ${vidUrl ? `<video src="${vidUrl}" poster="${imgs[0]}" ${idx === 0 ? 'autoplay preload="auto"' : 'preload="metadata"'} muted loop playsinline></video>` : `<img src="${imgs[0]}" style="width:100%;height:100%;object-fit:contain;">`}
         <div class="reel-bottom-dock">
           <div class="reel-middle-controls-row">
             <div class="reel-bottom-price-overlay" onclick="event.stopPropagation();openBuyPreviewByIndex(${idx},event)">${wholesaleTiersHtml(p)}</div>
-            <div class="reel-similar-popup" onclick="event.stopPropagation();openSimilarGallery(${idx})"><span class="ai-golden-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></span><span class="reel-similar-label">SIMILAR</span></div>
+            <div class="reel-similar-popup" onclick="event.stopPropagation();openSimilarGallery(${idx})"><span class="ai-golden-icon"><i class="fa-solid fa-wand-magic-sparkles shimmer-gold-text"></i></span><span class="reel-similar-label">SIMILAR</span></div>
           </div>
           <div class="reel-seller-subscribe-bar ${isSub ? 'is-subscribed' : ''}" onclick="event.stopPropagation();openSellerProfileById('${escapeJsStr(sid)}')">
             <div class="reel-seller-mini-avatar"><span>${sName[0] || 'W'}</span></div>
@@ -840,7 +862,7 @@ function syncOrderQtyDisplay() {
   });
   const unitP = getUnitPriceForQty(currentModalProduct, selectedOrderTierMode, selectedOrderQty);
   if ($('bulkOrderSummaryCaption')) {
-    $('bulkOrderSummaryCaption').innerHTML = `<span>${selectedOrderQty} PCS</span><span class="bulk-order-summary-sep">•</span><span class="bulk-order-summary-total">${fmtBDT(unitP * selectedOrderQty)}</span><span class="bulk-order-summary-sep">•</span><span>${fmtBDT(unitP)} / PC</span>`;
+    $('bulkOrderSummaryCaption').innerHTML = `<span class="shimmer-gold-text">${fmtBDT(unitP * selectedOrderQty)}</span>`;
   }
 }
 
@@ -869,7 +891,7 @@ function openBuyPreviewModal(product) {
 
   $('buyPreviewModalContent').innerHTML = `
     <div class="buy-order-header-row">
-      <div class="buy-order-header-shimmer"><span class="buy-order-header-title">BULK ORDER</span></div>
+      <div class="buy-order-header-shimmer"><span class="buy-order-header-title shimmer-gold-text">BULK ORDER</span></div>
       <button type="button" class="buy-order-close-btn" onclick="closeBuyPreview()">×</button>
     </div>
     <div style="background:var(--surface);padding:6px 10px;border-radius:11px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
@@ -880,9 +902,9 @@ function openBuyPreviewModal(product) {
       <button type="button" class="product-details-toggle-btn" onclick="openProductDetailsPopup(event)"><i class="fa-solid fa-circle-info"></i><span>PRODUCT DETAILS</span></button>
     </div>
     <div class="order-mode-selector">
-      <div class="order-mode-pill active" data-tier-mode="sample" onclick="setOrderTierMode('sample')"><span class="tier-pill-head">SAMPLE / 1</span><span class="tier-pill-price">${fmtBDT(samplePrice)}</span><span class="tier-pill-sub">SINGLE PIECE</span></div>
-      <div class="order-mode-pill" data-tier-mode="tier1" onclick="setOrderTierMode('tier1')"><span class="tier-pill-head">${tier1Qty} / PCS</span><span class="tier-pill-price">${fmtBDT(tier100Price)}</span><span class="tier-pill-sub">WHOLESALE TIER</span></div>
-      <div class="order-mode-pill" data-tier-mode="tier2" onclick="setOrderTierMode('tier2')"><span class="tier-pill-head">${tier2Qty} / PCS</span><span class="tier-pill-price">${fmtBDT(tier300Price)}</span><span class="tier-pill-sub">FACTORY TIER</span></div>
+      <div class="order-mode-pill active" data-tier-mode="sample" onclick="setOrderTierMode('sample')"><span class="tier-pill-head">SAMPLE / 1</span><span class="tier-pill-price shimmer-gold-text">${fmtBDT(samplePrice)}</span><span class="tier-pill-sub">SINGLE PIECE</span></div>
+      <div class="order-mode-pill" data-tier-mode="tier1" onclick="setOrderTierMode('tier1')"><span class="tier-pill-head">${tier1Qty} / PCS</span><span class="tier-pill-price shimmer-gold-text">${fmtBDT(tier100Price)}</span><span class="tier-pill-sub">WHOLESALE TIER</span></div>
+      <div class="order-mode-pill" data-tier-mode="tier2" onclick="setOrderTierMode('tier2')"><span class="tier-pill-head">${tier2Qty} / PCS</span><span class="tier-pill-price shimmer-gold-text">${fmtBDT(tier300Price)}</span><span class="tier-pill-sub">FACTORY TIER</span></div>
     </div>
     <div class="order-qty-stepper-bar">
       <span class="order-qty-label">QUANTITY</span>
@@ -893,7 +915,7 @@ function openBuyPreviewModal(product) {
       </div>
     </div>
     <div class="variant-selection-bar">
-      <div style="display:flex;align-items:center;gap:6px;font-size:0.65rem;font-weight:800;"><span class="num-badge" id="variantCountBadge">1</span><span>VARIANTS / COLORS</span></div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:0.65rem;font-weight:800;"><span class="num-badge shimmer-gold-btn" id="variantCountBadge">1</span><span>VARIANTS / COLORS</span></div>
       <button type="button" class="variant-mini-btn" onclick="toggleExpandVariantsGrid()">EXPAND</button>
     </div>
     <div class="preview-horizontal-scroll" id="variantGrid">
@@ -905,7 +927,7 @@ function openBuyPreviewModal(product) {
     </div>
     <div id="bulkOrderSummaryCaption" class="bulk-order-summary-caption"></div>
     <div class="wholesale-modal-actions-row">
-      <button type="button" class="confirm-order-shimmer-btn" onclick="selectToWholesaleCart(event,false)">ADD TO CART</button>
+      <button type="button" class="confirm-order-shimmer-btn shimmer-gold-btn" onclick="selectToWholesaleCart(event,false)">ADD TO CART</button>
       <button type="button" class="buy-now-direct-btn" onclick="selectToWholesaleCart(event,true)"><span>BUY NOW</span><i class="fa-solid fa-arrow-right"></i></button>
     </div>
     <button type="button" class="plain-home-text-link" onclick="handleHomeToggle()">HOME</button>
@@ -931,11 +953,11 @@ function openProductDetailsPopup(e) {
   const addr = getSellerAddressShort(currentModalProduct);
   $('productDetailsPopupContent').innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;">
-      <span style="font-size:0.72rem;font-weight:800;color:#fcf6ba;">WHOLESALE DETAILS</span>
+      <span class="shimmer-gold-text" style="font-size:0.72rem;font-weight:800;">WHOLESALE DETAILS</span>
       <button type="button" onclick="closeProductDetailsPopup()" style="background:rgba(255,255,255,0.09);color:#fff;width:30px;height:30px;border-radius:50%;font-size:1.2rem;cursor:pointer;">×</button>
     </div>
     <div class="soft-details-scroll-body">
-      <div class="product-details-gold-title">${currentModalProduct.title || 'Wholesale Bulk Lot'}</div>
+      <div class="product-details-gold-title shimmer-gold-text">${currentModalProduct.title || 'Wholesale Bulk Lot'}</div>
       ${addr ? `<div style="font-size:0.72rem;font-weight:700;color:#10b981;"><i class="fa-solid fa-location-dot" style="color:#fcf6ba;margin-right:4px;"></i>${addr}</div>` : ''}
       <div class="product-details-white-desc">${currentModalProduct.description || 'Factory direct wholesale lot.'}</div>
     </div>`;
@@ -1023,10 +1045,10 @@ function buildCategoriesGrid() {
   const box = $('categoryMainListView'); if (!box) return;
   const activeCat = window._activeWsCatKey ? WHOLESALE_CATEGORIES.find(c => c.key === window._activeWsCatKey) : null;
   if (activeCat) {
-    box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;"><button type="button" class="shimmer-back-home-btn" onclick="window._activeWsCatKey=null;buildCategoriesGrid()"><i class="fa-solid fa-arrow-left"></i> ALL CATEGORIES</button><span style="font-size:0.82rem;font-weight:800;background:var(--gold);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">${activeCat.title}</span><button type="button" onclick="handleHomeToggle()" style="background:rgba(255,255,255,0.08);color:#fff;width:30px;height:30px;border-radius:50%;font-size:1.2rem;cursor:pointer;">×</button></div><div class="subcat-retail-grid">${(activeCat.subs || []).map(sub => `<button type="button" class="subcat-retail-btn" onclick="selectWholesaleCategory('${escapeJsStr(sub.key)}','${escapeJsStr(sub.label.toUpperCase())}',event)"><strong>${sub.label}</strong><small>${sub.desc}</small></button>`).join('')}</div>`;
+    box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;"><button type="button" class="shimmer-back-home-btn" onclick="window._activeWsCatKey=null;buildCategoriesGrid()"><i class="fa-solid fa-arrow-left"></i> ALL CATEGORIES</button><span class="shimmer-gold-text" style="font-size:0.82rem;font-weight:800;">${activeCat.title}</span><button type="button" onclick="handleHomeToggle()" style="background:rgba(255,255,255,0.08);color:#fff;width:30px;height:30px;border-radius:50%;font-size:1.2rem;cursor:pointer;">×</button></div><div class="subcat-retail-grid">${(activeCat.subs || []).map(sub => `<button type="button" class="subcat-retail-btn" onclick="selectWholesaleCategory('${escapeJsStr(sub.key)}','${escapeJsStr(sub.label.toUpperCase())}',event)"><strong class="shimmer-gold-text">${sub.label}</strong><small>${sub.desc}</small></button>`).join('')}</div>`;
     return;
   }
-  box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;"><button type="button" class="shimmer-back-home-btn" onclick="handleHomeToggle()"><i class="fa-solid fa-arrow-left"></i> HOME</button><span style="font-size:0.92rem;font-weight:800;background:var(--gold);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">WHOLESALE CATEGORIES</span><button type="button" onclick="handleHomeToggle()" style="background:rgba(255,255,255,0.08);color:#fff;width:30px;height:30px;border-radius:50%;font-size:1.2rem;cursor:pointer;">×</button></div><div class="direct-cat-grid">${WHOLESALE_CATEGORIES.map(c => `<div class="direct-cat-card" onclick="window._activeWsCatKey='${escapeJsStr(c.key)}';buildCategoriesGrid()"><i class="${c.icon}"></i><span>${c.title}</span></div>`).join('')}</div>`;
+  box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;"><button type="button" class="shimmer-back-home-btn" onclick="handleHomeToggle()"><i class="fa-solid fa-arrow-left"></i> HOME</button><span class="shimmer-gold-text" style="font-size:0.92rem;font-weight:800;">WHOLESALE CATEGORIES</span><button type="button" onclick="handleHomeToggle()" style="background:rgba(255,255,255,0.08);color:#fff;width:30px;height:30px;border-radius:50%;font-size:1.2rem;cursor:pointer;">×</button></div><div class="direct-cat-grid">${WHOLESALE_CATEGORIES.map(c => `<div class="direct-cat-card" onclick="window._activeWsCatKey='${escapeJsStr(c.key)}';buildCategoriesGrid()"><i class="${c.icon} shimmer-gold-text"></i><span>${c.title}</span></div>`).join('')}</div>`;
 }
 
 function toggleCategoryModal(e) {
@@ -1044,7 +1066,7 @@ function selectWholesaleCategory(key, label, e) {
   const parentCat = WHOLESALE_CATEGORIES.find(c => c.key === key || (c.subs || []).some(s => s.key === key));
   activeCategoryFilterState = { key, label };
   const subChips = parentCat?.subs?.length ? `<div class="cat-active-substrip"><button type="button" class="cat-sub-chip ${parentCat.key === key ? 'active' : ''}" onclick="selectWholesaleCategory('${escapeJsStr(parentCat.key)}','${escapeJsStr(parentCat.title)}',event)">ALL ${escapeJsStr(parentCat.title)}</button>${parentCat.subs.map(s => `<button type="button" class="cat-sub-chip ${s.key === key ? 'active' : ''}" onclick="selectWholesaleCategory('${escapeJsStr(s.key)}','${escapeJsStr(s.label.toUpperCase())}',event)">${s.label}</button>`).join('')}</div>` : '';
-  const headerHtml = `<div class="search-section-header"><span class="search-section-title">${label} (${matched.length})</span><button type="button" class="variant-mini-btn" onclick="toggleCategoryModal(event)">CATEGORIES</button></div>${subChips}${matched.length ? '' : `<div class="cat-empty-notice">No wholesale products in ${label} yet.</div>`}`;
+  const headerHtml = `<div class="search-section-header"><span class="search-section-title shimmer-gold-text">${label} (${matched.length})</span><button type="button" class="variant-mini-btn" onclick="toggleCategoryModal(event)">CATEGORIES</button></div>${subChips}${matched.length ? '' : `<div class="cat-empty-notice">No wholesale products in ${label} yet.</div>`}`;
   renderPinterestHomeGrid(matched, headerHtml);
 }
 
@@ -1095,7 +1117,7 @@ function subscribeFromBottomBar(e, idx) {
 }
 function openSellerProfileById(sid) {
   const items = globalMasterProductsList.filter(p => (p.seller_id || 'rorraxy-wholesale') === sid);
-  $('sellerProfileModalContent').innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;gap:6px;"><div class="profile-avatar-ring"><div class="profile-avatar-inner">${(sid[0] || 'W').toUpperCase()}</div></div><div class="profile-brand-title">${sid}</div></div><div class="seller-compact-grid">${items.map(it => `<div class="seller-mini-thumb" onclick="closeSellerProfileModal();activeProductList=[it,...globalMasterProductsList];openReelsModal(0)"><img src="${extractImages(it)[0]}"></div>`).join('')}</div><button type="button" class="shimmer-back-home-btn" style="align-self:center;" onclick="closeSellerProfileModal()">BACK</button>`;
+  $('sellerProfileModalContent').innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;gap:6px;"><div class="profile-avatar-ring"><div class="profile-avatar-inner">${(sid[0] || 'W').toUpperCase()}</div></div><div class="profile-brand-title shimmer-gold-text">${sid}</div></div><div class="seller-compact-grid">${items.map(it => `<div class="seller-mini-thumb" onclick="closeSellerProfileModal();activeProductList=[it,...globalMasterProductsList];openReelsModal(0)"><img src="${extractImages(it)[0]}"></div>`).join('')}</div><button type="button" class="shimmer-back-home-btn" style="align-self:center;" onclick="closeSellerProfileModal()">BACK</button>`;
   $('sellerProfileOverlay').style.display = 'flex';
 }
 function closeSellerProfileModal() { $('sellerProfileOverlay').style.display = 'none'; }
@@ -1139,7 +1161,7 @@ window.addEventListener('DOMContentLoaded', () => {
     const q = ($('floatingSearchInput')?.value || '').trim().toLowerCase();
     if (!q) { handleHomeToggle(); return; }
     const matched = globalMasterProductsList.filter(p => `${p.title} ${p.category} ${p.sku} ${p.district}`.toLowerCase().includes(q));
-    renderPinterestHomeGrid(matched, `<div class="search-section-header"><span class="search-section-title">SEARCH (${matched.length})</span><button type="button" class="variant-mini-btn" onclick="handleHomeToggle()">CLEAR</button></div>`);
+    renderPinterestHomeGrid(matched, `<div class="search-section-header"><span class="search-section-title shimmer-gold-text">SEARCH (${matched.length})</span><button type="button" class="variant-mini-btn" onclick="handleHomeToggle()">CLEAR</button></div>`);
   });
 });
 </script>
