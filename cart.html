@@ -1,1019 +1,2000 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
-    <title>rorraxy - Customer Account & Dashboard</title>
-    <link rel="icon" type="image/png" href="https://pub-508ef1e45bab487aadde85a1dba202c4.r2.dev/rorraxyfree/rorraxy.png">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.19/css/intlTelInput.css"/>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+<title>rorraxy - Retail Cart & Checkout</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.19/css/intlTelInput.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.19/js/intlTelInput.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.19/js/utils.js"></script>
+<style>
+:root {
+  --bg-retail: #000000;
+  --glass-bg: rgba(16, 16, 24, 0.82);
+  --glass-bg-elevated: rgba(24, 24, 36, 0.92);
+  --glass-input: rgba(8, 8, 14, 0.9);
+  --royal-gold: #e5c158;
+  --royal-gold-light: #fff3c4;
+  --royal-gold-deep: #b88c24;
+  --signature-pink: #ff2a85;
+  --signature-pink-soft: rgba(255, 42, 133, 0.14);
+  --whatsapp-green: #25D366;
+  --gold-gradient: linear-gradient(135deg, #d4af37 0%, #fff2b2 35%, #e5c158 65%, #b38728 100%);
+  --luxury-accent-gradient: linear-gradient(135deg, #e5c158 0%, #ff2a85 100%);
+  --danger-red: #ff3b5c;
+  --text-white: #ffffff;
+  --text-silver: #d4d4e2;
+  --text-muted: #9898b0;
+  --font-main: 'Plus Jakarta Sans', 'Poppins', sans-serif;
+}
 
-    <style>
-        :root {
-            --bg-retail: #050508;
-            --glass-bg: rgba(18, 18, 28, 0.82);
-            --glass-card-inner: rgba(26, 26, 40, 0.78);
-            --glass-input: rgba(12, 12, 20, 0.92);
-            --royal-gold: #e5c158;
-            --royal-gold-light: #fff0b3;
-            --signature-pink: #ff2a85;
-            --gold-gradient: linear-gradient(135deg, #d4af37 0%, #fff2b2 35%, #e5c158 65%, #b38728 100%);
-            --text-white: #ffffff;
-            --text-silver: #d4d4e2;
-            --text-muted: #9898b0;
-            --font-main: 'Plus Jakarta Sans', 'Poppins', sans-serif;
-            --accent-green: #34d399;
-        }
+* {
+  box-sizing: border-box !important;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  word-break: break-word;
+}
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box !important;
-            -webkit-tap-highlight-color: transparent;
-        }
+html, body {
+  width: 100%;
+  max-width: 100%;
+  background: var(--bg-retail) !important;
+  background-image: 
+    radial-gradient(circle at 12% 6%, rgba(255, 42, 133, 0.08) 0%, transparent 40%),
+    radial-gradient(circle at 88% 16%, rgba(229, 193, 88, 0.09) 0%, transparent 44%) !important;
+  background-attachment: fixed !important;
+  color: var(--text-white);
+  font-family: var(--font-main);
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden !important;
+  min-height: 100vh;
+}
 
-        html, body {
-            width: 100%;
-            max-width: 100%;
-            overflow-x: hidden !important;
-            background: var(--bg-retail) !important;
-            background-image:
-                radial-gradient(circle at 14% 10%, rgba(255, 42, 133, 0.08) 0%, transparent 45%),
-                radial-gradient(circle at 86% 20%, rgba(229, 193, 88, 0.09) 0%, transparent 48%) !important;
-            background-attachment: fixed !important;
-            color: var(--text-white);
-            font-family: var(--font-main);
-            min-height: 100vh;
-            font-size: 16px;
-            -webkit-font-smoothing: antialiased;
-        }
+@keyframes goldenSurfaceSweep {
+  0% { transform: translateX(-160%) skewX(-22deg); opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translateX(320%) skewX(-22deg); opacity: 0; }
+}
 
-        body {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 24px 14px 40px 14px;
-        }
+@keyframes pinkButtonShimmer {
+  0% { transform: translateX(-160%) skewX(-24deg); }
+  55%, 100% { transform: translateX(340%) skewX(-24deg); }
+}
 
-        @keyframes luxuryShimmer {
-            0% { transform: translateX(-140%) skewX(-20deg); }
-            100% { transform: translateX(260%) skewX(-20deg); }
-        }
+@keyframes popScaleIn {
+  0% { transform: scale(0.88); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
 
-        .shimmer-surface {
-            position: relative;
-            overflow: visible;
-        }
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.45); }
+  50% { box-shadow: 0 0 0 12px rgba(37, 211, 102, 0); }
+}
 
-        .portal-wrapper {
-            width: 100%;
-            max-width: 680px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 18px;
-        }
+@keyframes arrowSlideLoop {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(6px); }
+}
 
-        .portal-card {
-            background: var(--glass-bg);
-            backdrop-filter: blur(20px) saturate(140%);
-            -webkit-backdrop-filter: blur(20px) saturate(140%);
-            border: none !important;
-            border-radius: 26px;
-            width: 100%;
-            padding: 30px 22px;
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-            text-align: center;
-            box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.09);
-        }
+.shimmer-surface {
+  position: relative;
+  overflow: hidden;
+}
 
-        .portal-logo {
-            width: 112px;
-            height: auto;
-            object-fit: contain;
-            margin: 0 auto;
-            display: block;
-        }
+.shimmer-surface::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 40%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    rgba(212, 175, 55, 0) 0%,
+    rgba(229, 193, 88, 0.04) 28%,
+    rgba(255, 242, 178, 0.09) 50%,
+    rgba(212, 175, 55, 0.04) 72%,
+    rgba(212, 175, 55, 0) 100%
+  );
+  animation: goldenSurfaceSweep 7.5s infinite cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: none;
+}
 
-        .section-title-centered {
-            font-size: 1.15rem;
-            font-weight: 800;
-            background: var(--gold-gradient);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            letter-spacing: 1.8px;
-            text-align: center;
-            margin: 0 auto;
-            width: 100%;
-            display: block;
-            white-space: nowrap;
-        }
+.checkout-container {
+  max-width: 1120px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 16px 14px 104px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
 
-        .portal-btn-gold {
-            position: relative;
-            overflow: hidden;
-            width: 100%;
-            background: var(--gold-gradient);
-            border: none !important;
-            border-radius: 999px;
-            padding: 15px 22px;
-            color: #09090d;
-            font-weight: 800;
-            font-size: 0.92rem;
-            cursor: pointer;
-            letter-spacing: 0.8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            box-shadow: 0 8px 24px rgba(212, 175, 55, 0.3);
-            transition: transform 0.18s ease, filter 0.2s ease;
-            white-space: nowrap;
-        }
+.brand-header-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  width: 100%;
+  padding-top: 2px;
+}
 
-        .portal-btn-gold::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 40%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 242, 178, 0.45), rgba(255, 255, 255, 0.6), rgba(255, 242, 178, 0.45), transparent);
-            animation: luxuryShimmer 4.5s infinite ease-in-out;
-        }
+.page-main-title {
+  font-size: 0.88rem;
+  font-weight: 800;
+  letter-spacing: 2.2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  border: none !important;
+  background: rgba(255, 42, 133, 0.09);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
 
-        .portal-btn-gold:active {
-            transform: scale(0.98);
-        }
+.address-form-section,
+.summary-card-box,
+.cart-items-box {
+  display: flex;
+  flex-direction: column;
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border-radius: 22px;
+  padding: 18px 16px;
+  gap: 14px;
+  border: none !important;
+  box-shadow: 
+    0 14px 36px rgba(0, 0, 0, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  width: 100%;
+}
 
-        #verificationSection {
-            display: flex;
-            flex-direction: column;
-            gap: 18px;
-            text-align: left;
-            max-width: 440px;
-            margin: 0 auto;
-            width: 100%;
-        }
+.section-center-header {
+  text-align: center;
+  padding-bottom: 2px;
+  width: 100%;
+}
 
-        .form-group {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
+.section-center-header h2 {
+  font-size: 0.9rem;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
 
-        .form-group label {
-            font-size: 0.78rem;
-            font-weight: 700;
-            color: var(--royal-gold-light);
-            letter-spacing: 0.6px;
-            white-space: nowrap;
-        }
+.cart-items-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding-bottom: 2px;
+}
 
-        /* Soft borderless intl-tel-input styling */
-        .iti {
-            width: 100% !important;
-            display: block;
-            position: relative;
-        }
+.cart-items-header-title {
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 1.1px;
+  color: var(--royal-gold-light);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
 
-        .iti__flag-container {
-            padding: 0 !important;
-            z-index: 10;
-        }
+.cart-count-pill {
+  background: rgba(255, 42, 133, 0.16);
+  color: var(--signature-pink);
+  border: none !important;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 4px 11px;
+  border-radius: 999px;
+  letter-spacing: 0.6px;
+}
 
-        .iti__selected-flag {
-            background-color: rgba(255, 255, 255, 0.03) !important;
-            border-radius: 16px 0 0 16px !important;
-            border: none !important;
-            padding: 0 12px 0 14px !important;
-            min-width: 98px !important;
-            height: 100% !important;
-            display: flex !important;
-            align-items: center !important;
-            justify-content: center !important;
-        }
+.cart-items-scroll-area {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  width: 100%;
+  max-height: 360px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
 
-        .iti__selected-flag:hover,
-        .iti__selected-flag:focus {
-            background-color: rgba(255, 255, 255, 0.06) !important;
-        }
+.cart-items-scroll-area.expanded-all {
+  max-height: none;
+}
 
-        .iti__selected-dial-code {
-            color: #fff0b3 !important;
-            -webkit-text-fill-color: #fff0b3 !important;
-            font-weight: 800 !important;
-            font-size: 0.92rem !important;
-            margin-left: 6px !important;
-            opacity: 1 !important;
-            visibility: visible !important;
-        }
+.cart-items-scroll-area::-webkit-scrollbar {
+  width: 4px;
+}
 
-        .iti__arrow {
-            border-top-color: #e5c158 !important;
-            margin-left: 6px !important;
-        }
+.cart-items-scroll-area::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: 10px;
+}
 
-        .iti__arrow--up {
-            border-bottom-color: #e5c158 !important;
-        }
+.cart-items-scroll-area::-webkit-scrollbar-thumb {
+  background: rgba(229, 193, 88, 0.35);
+  border-radius: 10px;
+}
 
-        .iti__country-list {
-            background-color: rgba(18, 18, 28, 0.98) !important;
-            backdrop-filter: blur(18px) !important;
-            color: #ffffff !important;
-            border: none !important;
-            box-shadow: 0 18px 44px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
-            border-radius: 16px !important;
-            max-height: 240px !important;
-            width: 290px !important;
-            font-size: 0.88rem !important;
-            z-index: 99999 !important;
-            margin-top: 6px !important;
-        }
+.toggle-expand-cart-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px;
+  border-radius: 14px;
+  border: none !important;
+  background: rgba(229, 193, 88, 0.1);
+  color: var(--royal-gold-light);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
 
-        .iti__country {
-            padding: 10px 12px !important;
-            color: #ffffff !important;
-            background-color: transparent !important;
-            display: flex !important;
-            align-items: center !important;
-            gap: 8px !important;
-        }
+.toggle-expand-cart-btn:hover {
+  background: rgba(229, 193, 88, 0.18);
+}
 
-        .iti__country-name {
-            color: #f4f4f8 !important;
-            font-weight: 600 !important;
-            white-space: nowrap !important;
-            overflow: hidden !important;
-            text-overflow: ellipsis !important;
-        }
+.cart-row-item {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  background: rgba(22, 22, 34, 0.85);
+  padding: 12px;
+  border-radius: 18px;
+  gap: 11px;
+  width: 100%;
+  border: none !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
 
-        .iti__dial-code {
-            color: #e5c158 !important;
-            font-weight: 700 !important;
-            margin-left: auto !important;
-        }
+.btn-corner-remove {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: none !important;
+  background: rgba(255, 42, 133, 0.16);
+  color: var(--signature-pink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 0.74rem;
+  z-index: 5;
+  transition: all 0.2s ease;
+}
 
-        .iti__country:hover,
-        .iti__country.iti__highlight {
-            background-color: rgba(255, 42, 133, 0.2) !important;
-        }
+.btn-corner-remove:hover {
+  background: var(--signature-pink);
+  color: #ffffff;
+  transform: scale(1.06);
+}
 
-        .form-control {
-            width: 100% !important;
-            height: 52px !important;
-            background-color: var(--glass-input) !important;
-            border: none !important;
-            border-radius: 16px !important;
-            padding: 14px 16px !important;
-            color: #ffffff !important;
-            -webkit-text-fill-color: #ffffff !important;
-            caret-color: #e5c158 !important;
-            font-weight: 700 !important;
-            font-size: 0.98rem !important;
-            outline: none !important;
-            font-family: var(--font-main) !important;
-            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.65);
-            transition: box-shadow 0.22s ease, background-color 0.22s ease;
-        }
+.btn-corner-remove:active {
+  transform: scale(0.92);
+}
 
-        .form-control:focus {
-            background-color: rgba(16, 16, 27, 0.98) !important;
-            box-shadow: 0 0 0 2px rgba(229, 193, 88, 0.28), inset 0 2px 5px rgba(0, 0, 0, 0.5) !important;
-        }
+.cart-img-wrapper {
+  width: 68px;
+  height: 68px;
+  border-radius: 14px;
+  background: #0d0d14;
+  flex-shrink: 0;
+  overflow: hidden;
+  position: relative;
+  border: none !important;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+}
 
-        input.form-control:-webkit-autofill,
-        input.form-control:-webkit-autofill:hover,
-        input.form-control:-webkit-autofill:focus {
-            -webkit-box-shadow: 0 0 0 1000px #0c0c14 inset !important;
-            -webkit-text-fill-color: #ffffff !important;
-            transition: background-color 5000s ease-in-out 0s;
-        }
+.cart-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
 
-        .iti input.form-control,
-        #customerPhone.form-control {
-            padding-left: 112px !important;
-            padding-right: 16px !important;
-            text-align: left !important;
-        }
+.cart-img-fallback {
+  display: none;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(229, 193, 88, 0.15), rgba(255, 42, 133, 0.15));
+  color: var(--royal-gold);
+  font-size: 1.35rem;
+}
 
-        .iti input.form-control::placeholder,
-        #customerPhone.form-control::placeholder {
-            color: rgba(255, 255, 255, 0.36) !important;
-            -webkit-text-fill-color: rgba(255, 255, 255, 0.36) !important;
-            opacity: 1 !important;
-        }
+.cart-item-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding-right: 22px;
+}
 
-        .status-msg {
-            font-size: 0.84rem;
-            font-weight: 600;
-            display: none;
-            text-align: center;
-            padding: 10px 14px;
-            border-radius: 12px;
-        }
+.cart-top-controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
 
-        .status-msg.error { color: #ff7eb3; background: rgba(255, 42, 133, 0.14); }
-        .status-msg.success { color: var(--accent-green); background: rgba(52, 211, 153, 0.14); }
+.details-toggle-btn {
+  background: rgba(229, 193, 88, 0.13);
+  border: none !important;
+  color: var(--royal-gold-light);
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 0.71rem;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: background 0.2s ease;
+  white-space: nowrap;
+}
 
-        #accountDashboardSection {
-            display: none;
-            width: 100%;
-            flex-direction: column;
-            gap: 16px;
-            text-align: left;
-        }
+.details-toggle-btn:hover {
+  background: rgba(229, 193, 88, 0.22);
+}
 
-        .user-welcome-box {
-            background: rgba(26, 24, 38, 0.82);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-            border-radius: 18px;
-            padding: 14px 16px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            flex-wrap: nowrap;
-        }
+.qty-stepper-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(11, 11, 18, 0.92);
+  border: none !important;
+  border-radius: 999px;
+  padding: 2px;
+  gap: 3px;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.65);
+  flex-shrink: 0;
+}
 
-        .verified-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            font-size: 0.72rem;
-            font-weight: 800;
-            color: #ff7eb3;
-            letter-spacing: 0.5px;
-            margin-bottom: 2px;
-            white-space: nowrap;
-        }
+.qty-circle-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: none !important;
+  background: var(--gold-gradient);
+  color: #09090d !important;
+  font-size: 0.92rem;
+  font-weight: 800;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.15s ease, filter 0.15s ease;
+  user-select: none;
+  flex-shrink: 0;
+}
 
-        .user-phone-title {
-            font-size: 0.98rem;
-            font-weight: 800;
-            color: #fff;
-            letter-spacing: 0.4px;
-            white-space: nowrap;
-        }
+.qty-circle-btn:hover {
+  filter: brightness(1.08);
+}
 
-        .logout-btn {
-            background: rgba(255, 42, 133, 0.16);
-            color: #ff7eb3;
-            border: none;
-            border-radius: 999px;
-            padding: 8px 14px;
-            font-size: 0.74rem;
-            font-weight: 800;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            white-space: nowrap;
-            flex-shrink: 0;
-        }
+.qty-circle-btn:active {
+  transform: scale(0.9);
+}
 
-        .search-tracking-box {
-            width: 100%;
-            background: var(--glass-input);
-            border: none;
-            border-radius: 16px;
-            padding: 5px 5px 5px 14px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.65);
-        }
+.qty-value-text {
+  min-width: 22px;
+  text-align: center;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
 
-        .search-input-field {
-            flex: 1;
-            background: transparent;
-            border: none;
-            color: #fff;
-            font-size: 0.88rem;
-            font-weight: 600;
-            outline: none;
-            font-family: var(--font-main);
-            min-width: 0;
-        }
+.custom-note-block {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
 
-        .search-input-field::placeholder { color: rgba(255, 255, 255, 0.36); }
+.custom-note-label {
+  font-size: 0.66rem;
+  font-weight: 800;
+  color: var(--signature-pink);
+  letter-spacing: 0.4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
 
-        .search-submit-btn {
-            background: var(--gold-gradient);
-            border: none;
-            color: #09090d;
-            font-weight: 800;
-            font-size: 0.8rem;
-            padding: 9px 14px;
-            border-radius: 12px;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            flex-shrink: 0;
-            white-space: nowrap;
-        }
+.custom-note-value {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #ffffff;
+  background: rgba(255, 42, 133, 0.11);
+  border-left: 2.5px solid var(--signature-pink);
+  padding: 4px 8px;
+  border-radius: 0 8px 8px 0;
+  line-height: 1.35;
+  white-space: pre-wrap;
+}
 
-        .dashboard-subtitle {
-            font-size: 0.8rem;
-            font-weight: 800;
-            color: var(--royal-gold-light);
-            letter-spacing: 0.6px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            white-space: nowrap;
-        }
+.product-extended-details {
+  display: none;
+  font-size: 0.8rem;
+  color: var(--text-silver);
+  line-height: 1.45;
+  background: rgba(10, 10, 16, 0.82);
+  padding: 8px 10px;
+  border-radius: 10px;
+  border-left: 2.5px solid var(--royal-gold);
+}
 
-        .order-history-list {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            max-height: 450px;
-            overflow-y: auto;
-            padding-right: 2px;
-        }
+.cart-item-title {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.35;
+  margin-bottom: 3px;
+}
 
-        .order-card-item {
-            background: var(--glass-card-inner);
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.07);
-            border-radius: 18px;
-            padding: 16px;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
+.cart-item-sku {
+  font-size: 0.71rem;
+  color: var(--royal-gold);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 4px;
+}
 
-        .order-card-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
-        }
+.item-single-price-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  margin-top: 3px;
+  border-radius: 12px;
+  background: linear-gradient(90deg, rgba(255, 42, 133, 0.08) 0%, rgba(229, 193, 88, 0.11) 100%);
+  margin-right: -22px;
+  width: calc(100% + 22px);
+}
 
-        .order-id-txt {
-            font-size: 0.92rem;
-            font-weight: 800;
-            color: #fff;
-            letter-spacing: 0.3px;
-            white-space: nowrap;
-        }
+.item-bdt-unit-tag {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-silver);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
 
-        .order-date-txt {
-            font-size: 0.76rem;
-            color: var(--text-muted);
-            margin-top: 2px;
-            font-weight: 600;
-            white-space: nowrap;
-        }
+.item-bdt-unit-tag strong {
+  color: var(--signature-pink);
+  font-weight: 800;
+}
 
-        .order-status-badge {
-            font-size: 0.7rem;
-            font-weight: 800;
-            padding: 4px 10px;
-            border-radius: 999px;
-            background: rgba(52, 211, 153, 0.14);
-            color: var(--accent-green);
-            letter-spacing: 0.4px;
-            flex-shrink: 0;
-            white-space: nowrap;
-        }
+.item-taka-total-badge {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  white-space: nowrap;
+  text-align: right;
+}
 
-        .order-items-preview {
-            font-size: 0.84rem;
-            color: var(--text-silver);
-            line-height: 1.45;
-            background: rgba(12, 12, 20, 0.55);
-            padding: 9px 12px;
-            border-radius: 12px;
-            border-left: 3px solid var(--signature-pink);
-        }
+.taka-symbol {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--royal-gold);
+}
 
-        .order-items-preview strong { color: var(--royal-gold-light); font-weight: 700; }
+.taka-amount {
+  font-size: 1.02rem;
+  font-weight: 800;
+  background: var(--gold-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: 0.2px;
+}
 
-        .order-card-footer {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-            padding-top: 2px;
-        }
+.taka-code {
+  font-size: 0.65rem;
+  font-weight: 800;
+  color: var(--royal-gold-light);
+  opacity: 0.85;
+  margin-left: 2px;
+}
 
-        .order-price-stack { display: flex; flex-direction: column; gap: 2px; }
-        .order-total-price {
-            font-size: 1.04rem;
-            font-weight: 800;
-            background: var(--gold-gradient);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            white-space: nowrap;
-        }
-        .order-total-sub { font-size: 0.75rem; font-weight: 700; color: #ff7eb3; white-space: nowrap; }
+/* Total Payable Card */
+.summary-card-box.compact-summary {
+  padding: 18px 20px;
+  gap: 0;
+  background: linear-gradient(145deg, rgba(24, 24, 36, 0.92) 0%, rgba(14, 14, 22, 0.96) 100%);
+}
 
-        .view-memo-btn {
-            background: rgba(229, 193, 88, 0.16);
-            border: none;
-            color: var(--royal-gold-light);
-            padding: 8px 14px;
-            border-radius: 999px;
-            font-size: 0.76rem;
-            font-weight: 800;
-            letter-spacing: 0.4px;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            white-space: nowrap;
-            flex-shrink: 0;
-        }
+.summary-compact-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  gap: 14px;
+}
 
-        .memo-modal-overlay {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.85);
-            backdrop-filter: blur(12px);
-            z-index: 99999;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-        }
+.summary-left-labels {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
 
-        .memo-modal-content {
-            background: #ffffff;
-            color: #09090d;
-            border-radius: 20px;
-            max-width: 420px;
-            width: 100%;
-            padding: 24px 20px;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            position: relative;
-            text-align: left;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9);
-        }
+.summary-payable-label {
+  font-size: 0.96rem;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  color: var(--royal-gold-light);
+}
 
-        .close-modal-btn {
-            position: absolute;
-            top: 14px;
-            right: 16px;
-            color: #09090d;
-            font-size: 1.2rem;
-            cursor: pointer;
-            width: 30px;
-            height: 30px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 50%;
-            background: rgba(0, 0, 0, 0.06);
-        }
+.summary-qty-sub-badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--royal-gold);
+  background: rgba(229, 193, 88, 0.13);
+  border: none !important;
+  padding: 3px 10px;
+  border-radius: 999px;
+  display: inline-block;
+  letter-spacing: 0.4px;
+}
 
-        .simple-memo-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; color: #09090d; }
-        .simple-memo-table th, .simple-memo-table td { padding: 8px 4px; border-bottom: 1px solid #e5e7eb; text-align: left; color: #09090d; font-weight: 600; }
-        .simple-memo-table th { font-weight: 800; color: #374151; }
+.total-dual-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
 
-        .small-download-btn {
-            background: #09090d;
-            color: #ffffff;
-            border: none;
-            padding: 12px 18px;
-            border-radius: 999px;
-            font-size: 0.82rem;
-            font-weight: 800;
-            letter-spacing: 0.5px;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            margin-top: 4px;
-            width: 100%;
-        }
+.total-taka-hero {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  line-height: 1.1;
+}
 
-        .portal-footer-text {
-            font-size: 0.76rem;
-            color: var(--text-muted);
-            text-align: center;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            white-space: nowrap;
-        }
+.total-taka-symbol {
+  font-size: 1.32rem;
+  font-weight: 800;
+  color: var(--royal-gold);
+}
 
-        @media (max-width: 480px) {
-            body { padding: 16px 10px 32px 10px; }
-            .portal-card { padding: 24px 14px; border-radius: 22px; gap: 16px; }
-            .section-title-centered { font-size: 1.02rem; letter-spacing: 1.4px; }
-            .iti__selected-flag { min-width: 90px !important; padding: 0 8px 0 10px !important; }
-            .iti input.form-control, #customerPhone.form-control { padding-left: 102px !important; font-size: 0.92rem !important; }
-            .iti__country-list { width: 270px !important; }
-            .dashboard-subtitle { font-size: 0.72rem; }
-        }
-    </style>
+.total-taka-num {
+  font-size: 1.56rem;
+  font-weight: 800;
+  background: var(--gold-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: 0.3px;
+}
+
+.total-taka-currency {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--royal-gold-light);
+  background: rgba(229, 193, 88, 0.14);
+  padding: 2px 7px;
+  border-radius: 999px;
+  margin-left: 3px;
+  align-self: center;
+}
+
+.luxury-form-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  width: 100%;
+}
+
+.luxury-field-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+}
+
+.luxury-form-label {
+  font-size: 0.78rem;
+  color: var(--royal-gold-light) !important;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  display: block;
+}
+
+.luxury-form-input {
+  background: var(--glass-input) !important;
+  border: none !important;
+  padding: 13px 15px !important;
+  border-radius: 15px !important;
+  color: #ffffff !important;
+  font-size: 0.95rem !important;
+  font-family: var(--font-main) !important;
+  width: 100% !important;
+  outline: none !important;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6);
+  transition: box-shadow 0.25s ease, background 0.25s ease;
+}
+
+.luxury-form-input::placeholder {
+  color: rgba(212, 212, 226, 0.22) !important;
+  font-weight: 400 !important;
+}
+
+.luxury-form-input:focus {
+  background: rgba(14, 14, 22, 0.98) !important;
+  box-shadow: 0 0 0 2px rgba(229, 193, 88, 0.32), inset 0 2px 5px rgba(0, 0, 0, 0.5) !important;
+}
+
+.luxury-form-input.input-error {
+  box-shadow: 0 0 0 2px rgba(255, 42, 133, 0.75) !important;
+}
+
+.iti {
+  width: 100% !important;
+  display: block;
+  position: relative;
+}
+
+.iti__flag-container {
+  padding: 0 !important;
+}
+
+.iti__selected-flag {
+  background-color: rgba(255, 255, 255, 0.03) !important;
+  border-radius: 15px 0 0 15px !important;
+  border: none !important;
+  padding: 0 10px 0 13px !important;
+  min-width: 92px !important;
+  justify-content: center !important;
+}
+
+.iti input[type="tel"],
+#chkPhone.luxury-form-input {
+  padding-left: 104px !important;
+  padding-right: 15px !important;
+  width: 100% !important;
+  color: #ffffff !important;
+  text-align: left !important;
+}
+
+.iti input[type="tel"]::placeholder,
+#chkPhone.luxury-form-input::placeholder {
+  color: rgba(212, 212, 226, 0.22) !important;
+  font-weight: 400 !important;
+  opacity: 1 !important;
+}
+
+.iti__country-list {
+  background: rgba(16, 16, 26, 0.98) !important;
+  backdrop-filter: blur(20px) !important;
+  border: none !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.88) !important;
+  color: #ffffff !important;
+  max-height: 250px !important;
+  width: 295px !important;
+  z-index: 99999 !important;
+  border-radius: 16px !important;
+  font-size: 0.88rem !important;
+}
+
+.iti__country {
+  padding: 10px 12px;
+}
+
+.iti__country:hover, .iti__country.iti__highlight {
+  background-color: rgba(255, 42, 133, 0.2) !important;
+}
+
+.iti__selected-dial-code {
+  color: var(--royal-gold-light) !important;
+  font-weight: 700;
+  font-size: 0.9rem;
+  margin-left: 6px !important;
+}
+
+.save-address-checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.82rem;
+  color: var(--text-silver);
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 2px;
+}
+
+.save-address-checkbox-row input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--signature-pink);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* Fixed Bottom Bar: BACK + CONFIRM ORDER in One Single Row */
+.single-fixed-checkout-wrapper {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 99999;
+  background: rgba(5, 5, 10, 0.95);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: none !important;
+  padding: 12px 14px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-shadow: 0 -12px 34px rgba(0, 0, 0, 0.85);
+  width: 100%;
+}
+
+.bottom-action-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 560px;
+}
+
+.btn-back-inline {
+  background: rgba(255, 42, 133, 0.14);
+  color: var(--royal-gold-light);
+  font-weight: 800;
+  font-size: 0.84rem;
+  padding: 15px 18px;
+  border-radius: 999px;
+  border: none !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  letter-spacing: 0.8px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-family: var(--font-main);
+  transition: background 0.2s ease, transform 0.16s ease, color 0.2s ease;
+}
+
+.btn-back-inline i {
+  color: var(--signature-pink);
+  font-size: 0.82rem;
+  transition: transform 0.2s ease;
+}
+
+.btn-back-inline:hover {
+  background: rgba(255, 42, 133, 0.24);
+  color: #ffffff;
+}
+
+.btn-back-inline:hover i {
+  transform: translateX(-3px);
+}
+
+.btn-back-inline:active {
+  transform: scale(0.96);
+}
+
+.btn-action-main {
+  position: relative;
+  overflow: hidden;
+  background: var(--gold-gradient);
+  color: #09090d;
+  font-weight: 800;
+  font-size: 0.9rem;
+  padding: 15px 22px;
+  border-radius: 999px;
+  border: none !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  letter-spacing: 0.8px;
+  white-space: nowrap;
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-main);
+  box-shadow: 0 8px 26px rgba(212, 175, 55, 0.32);
+  transition: transform 0.18s ease, box-shadow 0.2s ease;
+  -webkit-font-smoothing: antialiased;
+}
+
+.btn-action-main:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.btn-action-main span,
+.btn-action-main i {
+  position: relative;
+  z-index: 2;
+}
+
+.btn-action-main::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 38%;
+  height: 100%;
+  z-index: 1;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 42, 133, 0) 0%,
+    rgba(255, 42, 133, 0.28) 38%,
+    rgba(255, 42, 133, 0.46) 50%,
+    rgba(255, 42, 133, 0.28) 62%,
+    rgba(255, 42, 133, 0) 100%
+  );
+  animation: pinkButtonShimmer 4.2s infinite cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: none;
+}
+
+.btn-action-main:hover:not(:disabled) {
+  box-shadow: 0 10px 30px rgba(255, 42, 133, 0.35), 0 6px 22px rgba(212, 175, 55, 0.38);
+}
+
+.btn-action-main:active:not(:disabled) {
+  transform: scale(0.975);
+}
+
+.gold-gradient-text {
+  background: var(--gold-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-weight: 800;
+}
+
+/* Order Confirmation Popup Modal */
+#orderSuccessModal {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(4, 4, 8, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  z-index: 999999999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.order-popup-card {
+  background: linear-gradient(165deg, rgba(24, 24, 38, 0.96) 0%, rgba(14, 14, 22, 0.98) 100%);
+  border-radius: 26px;
+  width: 100%;
+  max-width: 440px;
+  padding: 26px 22px 22px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 15px;
+  box-shadow: 
+    0 24px 60px rgba(0, 0, 0, 0.92),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  animation: popScaleIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.popup-success-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: rgba(37, 211, 102, 0.14);
+  color: var(--whatsapp-green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.85rem;
+  animation: pulseGlow 2.4s infinite;
+}
+
+.popup-title {
+  font-size: 1.18rem;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  line-height: 1.3;
+}
+
+.popup-order-badge {
+  background: rgba(229, 193, 88, 0.12);
+  color: var(--royal-gold-light);
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 5px 14px;
+  border-radius: 999px;
+  letter-spacing: 0.8px;
+}
+
+.popup-message-box {
+  background: rgba(10, 10, 16, 0.72);
+  border-radius: 16px;
+  padding: 13px 14px;
+  font-size: 0.82rem;
+  color: var(--text-silver);
+  line-height: 1.55;
+  width: 100%;
+}
+
+.popup-contact-box {
+  width: 100%;
+  background: rgba(229, 193, 88, 0.07);
+  border-radius: 18px;
+  padding: 13px 13px 12px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.popup-phone-display-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-decoration: none;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.popup-phone-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+}
+
+.popup-phone-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: var(--gold-gradient);
+  color: #09090d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  flex-shrink: 0;
+}
+
+.popup-phone-label {
+  font-size: 0.64rem;
+  font-weight: 800;
+  color: var(--royal-gold-light);
+  letter-spacing: 0.5px;
+  display: block;
+}
+
+.popup-phone-number {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+}
+
+.popup-call-pill {
+  background: var(--gold-gradient);
+  color: #09090d;
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 6px 11px;
+  border-radius: 999px;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.popup-social-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  width: 100%;
+}
+
+.social-channel-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 9px 6px;
+  border-radius: 12px;
+  text-decoration: none;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.social-channel-btn i {
+  font-size: 1.15rem;
+}
+
+.social-channel-btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.1);
+}
+
+.social-wa {
+  background: rgba(37, 211, 102, 0.14);
+  color: #4bf088;
+}
+
+.social-tg {
+  background: rgba(34, 158, 217, 0.14);
+  color: #45b9f0;
+}
+
+.social-imo {
+  background: rgba(0, 148, 255, 0.14);
+  color: #5cb6ff;
+}
+
+.btn-continue-voucher {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  background: var(--gold-gradient);
+  color: #09090d;
+  font-weight: 800;
+  font-size: 0.84rem;
+  padding: 14px 18px;
+  border-radius: 999px;
+  border: none !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  cursor: pointer;
+  letter-spacing: 0.8px;
+  white-space: nowrap;
+  font-family: var(--font-main);
+  box-shadow: 0 10px 26px rgba(212, 175, 55, 0.3);
+  transition: transform 0.18s ease, box-shadow 0.2s ease;
+  margin-top: 2px;
+}
+
+.btn-continue-voucher::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 38%;
+  height: 100%;
+  z-index: 1;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 42, 133, 0) 0%,
+    rgba(255, 42, 133, 0.25) 38%,
+    rgba(255, 42, 133, 0.45) 50%,
+    rgba(255, 42, 133, 0.25) 62%,
+    rgba(255, 42, 133, 0) 100%
+  );
+  animation: pinkButtonShimmer 3.8s infinite cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: none;
+}
+
+.btn-continue-voucher span,
+.btn-continue-voucher i {
+  position: relative;
+  z-index: 2;
+}
+
+.btn-continue-voucher .animated-arrow {
+  display: inline-block;
+  animation: arrowSlideLoop 1.3s infinite ease-in-out;
+}
+
+.btn-continue-voucher:hover {
+  box-shadow: 0 12px 30px rgba(255, 42, 133, 0.32), 0 8px 22px rgba(212, 175, 55, 0.38);
+}
+
+.btn-continue-voucher:active {
+  transform: scale(0.975);
+}
+
+@media (max-width: 380px) {
+  .order-popup-card {
+    padding: 22px 16px 18px 16px;
+  }
+  .popup-phone-number {
+    font-size: 0.86rem;
+  }
+  .btn-continue-voucher {
+    font-size: 0.79rem;
+    padding: 13px 14px;
+  }
+  .btn-back-inline {
+    padding: 14px 14px;
+    font-size: 0.78rem;
+  }
+  .btn-action-main {
+    padding: 14px 16px;
+    font-size: 0.82rem;
+  }
+}
+
+#toastBox {
+  position: fixed;
+  bottom: 84px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(22, 22, 34, 0.96);
+  backdrop-filter: blur(12px);
+  border: none !important;
+  color: #ffffff;
+  padding: 11px 18px;
+  border-radius: 14px;
+  z-index: 9999999;
+  display: none;
+  font-size: 0.85rem;
+  font-weight: 700;
+  width: 90%;
+  max-width: 360px;
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+@media (min-width: 900px) {
+  .desktop-split-layout {
+    flex-direction: row !important;
+    align-items: flex-start !important;
+    gap: 24px !important;
+  }
+
+  .desktop-left-col {
+    flex: 1.25;
+    min-width: 0;
+  }
+
+  .desktop-right-col {
+    flex: 1;
+    position: sticky;
+    top: 24px;
+  }
+}
+</style>
 </head>
 <body>
-    <div class="portal-wrapper">
-        <div class="portal-card shimmer-surface">
-            <img src="https://pub-508ef1e45bab487aadde85a1dba202c4.r2.dev/rorraxyfree/rorraxy.png" alt="rorraxy logo" class="portal-logo">
+<div id="toastBox"></div>
 
-            <div id="verificationSection">
-                <div style="text-align:center;">
-                    <h2 class="section-title-centered">CUSTOMER ACCOUNT</h2>
-                </div>
-
-                <form id="customerAuthForm" style="display: flex; flex-direction: column; gap: 16px; margin-top: 2px;">
-                    <div class="form-group">
-                        <label>MOBILE NUMBER <span style="color:var(--signature-pink)">*</span></label>
-                        <input type="tel" class="form-control" id="customerPhone" placeholder="Enter mobile number" required autocomplete="tel">
-                    </div>
-                    <button type="submit" class="portal-btn-gold" id="verifyBtn">
-                        CONNECT TO ACCOUNT <i class="fa-solid fa-arrow-right"></i>
-                    </button>
-                    <div id="formStatus" class="status-msg"></div>
-                </form>
-            </div>
-
-            <div id="accountDashboardSection">
-                <div class="user-welcome-box">
-                    <div style="min-width:0;">
-                        <div class="verified-pill"><i class="fa-solid fa-circle-check"></i> VERIFIED MEMBER</div>
-                        <div class="user-phone-title" id="userPhoneDisplay">01XXXXXXXXX</div>
-                    </div>
-                    <button type="button" class="logout-btn" onclick="logoutCustomer()">
-                        <i class="fa-solid fa-right-from-bracket"></i> LOGOUT
-                    </button>
-                </div>
-
-                <div class="search-tracking-box">
-                    <input type="text" id="orderSearchInput" class="search-input-field" placeholder="Search Master or Sub Order ID...">
-                    <button type="button" onclick="searchCustomerOrders()" class="search-submit-btn">
-                        <i class="fa-solid fa-magnifying-glass"></i> SEARCH
-                    </button>
-                </div>
-
-                <div class="dashboard-subtitle">
-                    <span><i class="fa-solid fa-box-open" style="color:var(--signature-pink);margin-right:5px;"></i> RECENT ORDERS & INVOICES</span>
-                    <span id="orderCountBadge" style="font-size:0.72rem;color:var(--text-muted);">0 ORDERS</span>
-                </div>
-
-                <div class="order-history-list" id="orderHistoryContainer"></div>
-            </div>
-
-            <p class="portal-footer-text">
-                <i class="fa-solid fa-shield-halved" style="color:var(--royal-gold);"></i> Secure Encrypted Customer Gateway
-            </p>
-        </div>
+<!-- Order Confirmation Popup Modal -->
+<div id="orderSuccessModal">
+  <div class="order-popup-card shimmer-surface">
+    <div class="popup-success-icon">
+      <i class="fa-solid fa-circle-check"></i>
     </div>
 
-    <div class="memo-modal-overlay" id="memoModalOverlay">
-        <div class="memo-modal-content">
-            <i class="fa-solid fa-xmark close-modal-btn" onclick="closeMemoModal()"></i>
-            <div style="text-align:center; border-bottom:1.5px solid #09090d; padding-bottom:10px;">
-                <h3 style="font-size:0.98rem; font-weight:900; color:#09090d; letter-spacing:1px;">rorraxy RETAIL INVOICE</h3>
-                <p style="font-size:0.74rem; color:#4b5563; margin-top:2px;" id="modalOrderDate">Date: N/A</p>
-            </div>
-            <div style="font-size:0.82rem; color:#09090d; line-height:1.6;">
-                <strong>ORDER ID:</strong> <span id="modalOrderId" style="font-weight:800;">#RRX-000</span><br>
-                <strong>CUSTOMER PHONE:</strong> <span id="modalCustomerPhone" style="font-weight:700;">N/A</span>
-            </div>
-            <table class="simple-memo-table">
-                <thead>
-                    <tr>
-                        <th>PRODUCT</th>
-                        <th style="text-align:center;">QTY</th>
-                        <th style="text-align:right;">PRICE</th>
-                    </tr>
-                </thead>
-                <tbody id="modalItemsBody"></tbody>
-            </table>
-            <div style="display:flex; justify-content:space-between; align-items:flex-start; font-size:0.88rem; font-weight:900; color:#09090d; border-top:1.5px solid #09090d; padding-top:10px;">
-                <span>TOTAL PAYABLE:</span>
-                <div style="text-align:right;">
-                    <div id="modalTotalBdtAmount">৳ 0 BDT</div>
-                    <div id="modalTotalUsdAmount" style="font-size:0.74rem; color:#4b5563; font-weight:700;">$0.00 USD</div>
-                </div>
-            </div>
-            <button type="button" onclick="downloadMemoPDF()" class="small-download-btn">
-                <i class="fa-solid fa-download"></i> DOWNLOAD PDF INVOICE
-            </button>
-        </div>
+    <div>
+      <h3 class="popup-title gold-gradient-text">ORDER CONFIRMED!</h3>
+      <div style="margin-top:6px;">
+        <span id="popupOrderIdBadge" class="popup-order-badge">ORDER ID: #RRX-RET-000000</span>
+      </div>
     </div>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.19/js/intlTelInput.min.js"></script>
-    <script>
-        const API_URL = "/api/customer";
-        const verificationSection = document.getElementById('verificationSection');
-        const accountDashboardSection = document.getElementById('accountDashboardSection');
-        const customerPhoneInput = document.querySelector("#customerPhone");
-        const verifyBtn = document.getElementById('verifyBtn');
-        const formStatus = document.getElementById('formStatus');
-        const customerAuthForm = document.getElementById('customerAuthForm');
+    <div class="popup-message-box">
+      Your order has been received successfully. Our representative will contact you shortly via phone call, WhatsApp, Telegram, or Imo to confirm your order and payment/delivery details.
+    </div>
 
-        let iti = null;
-        let customerOrdersList = [];
-        let activeMemoOrder = null;
-        let currentExchangeRate = 120;
+    <div class="popup-contact-box">
+      <a href="tel:+8801332008886" class="popup-phone-display-row">
+        <div class="popup-phone-left">
+          <div class="popup-phone-icon">
+            <i class="fa-solid fa-phone-volume"></i>
+          </div>
+          <div>
+            <span class="popup-phone-label">OFFICIAL HOTLINE</span>
+            <span class="popup-phone-number">+880 1332-008886</span>
+          </div>
+        </div>
+        <span class="popup-call-pill"><i class="fa-solid fa-phone"></i> CALL</span>
+      </a>
 
-        function escapeHtml(str) {
-            if (!str) return '';
-            return String(str)
-                .replace(/&/g, '&')
-                .replace(/</g, '<')
-                .replace(/>/g, '>')
-                .replace(/"/g, '"')
-                .replace(/'/g, ''');
+      <div class="popup-social-grid">
+        <a href="https://wa.me/8801332008886?text=Hello%20rorraxy!%20I%20just%20placed%20an%20order%20and%20would%20like%20to%20confirm." target="_blank" rel="noopener noreferrer" class="social-channel-btn social-wa">
+          <i class="fa-brands fa-whatsapp"></i>
+          <span>WhatsApp</span>
+        </a>
+        <a href="https://t.me/+8801332008886" target="_blank" rel="noopener noreferrer" class="social-channel-btn social-tg">
+          <i class="fa-brands fa-telegram"></i>
+          <span>Telegram</span>
+        </a>
+        <a href="https://imo.im/8801332008886" target="_blank" rel="noopener noreferrer" class="social-channel-btn social-imo">
+          <i class="fa-solid fa-comment-dots"></i>
+          <span>Imo</span>
+        </a>
+      </div>
+    </div>
+
+    <button type="button" id="continueToVoucherBtn" class="btn-continue-voucher" onclick="redirectToAccountVoucher()">
+      <span>CONTINUE TO VOUCHER</span>
+      <i class="fa-solid fa-arrow-right animated-arrow" style="color:#09090d;"></i>
+    </button>
+  </div>
+</div>
+
+<div class="checkout-container">
+  <div class="brand-header-wrap">
+    <div class="page-main-title">
+      <i class="fa-solid fa-bag-shopping" style="color:var(--signature-pink);font-size:0.82rem;"></i>
+      <span class="gold-gradient-text">CART & CHECKOUT</span>
+    </div>
+  </div>
+
+  <!-- Direct Single-Step Cart Review + Shipping Details -->
+  <div id="step1CartSection" class="desktop-split-layout" style="display:flex;flex-direction:column;gap:16px;width:100%;">
+    
+    <div class="desktop-left-col" style="display:flex;flex-direction:column;gap:14px;width:100%;">
+      <div class="cart-items-box shimmer-surface">
+        <div class="cart-items-header">
+          <span class="cart-items-header-title"><i class="fa-solid fa-gem" style="color:var(--signature-pink);"></i> SELECTED ITEMS</span>
+          <span id="headerItemCountBadge" class="cart-count-pill">0 ITEMS</span>
+        </div>
+        <div id="cartItemsListContainer" class="cart-items-scroll-area"></div>
+        <button type="button" id="toggleExpandCartBtn" class="toggle-expand-cart-btn" onclick="toggleExpandAllCartItems()">
+          <i class="fa-solid fa-chevron-down"></i> SHOW ALL ITEMS
+        </button>
+      </div>
+
+      <div class="summary-card-box compact-summary shimmer-surface">
+        <div class="summary-compact-row">
+          <div class="summary-left-labels">
+            <span class="summary-payable-label">TOTAL PAYABLE</span>
+            <span id="cartTotalQty" class="summary-qty-sub-badge">0 UNITS</span>
+          </div>
+          <div class="total-dual-box">
+            <div id="cartLocalVal" class="total-taka-hero">
+              <span class="total-taka-symbol">৳</span><span class="total-taka-num">0</span><span class="total-taka-currency">BDT</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="desktop-right-col" style="display:flex;flex-direction:column;gap:16px;width:100%;">
+      <div id="addressFormSection" class="address-form-section shimmer-surface">
+        <div class="section-center-header">
+          <h2 class="gold-gradient-text"><i class="fa-solid fa-location-dot" style="color:var(--signature-pink);"></i> SHIPPING DETAILS</h2>
+        </div>
+
+        <form id="shippingCheckoutForm" onsubmit="event.preventDefault();" class="luxury-form-grid">
+          <div class="luxury-field-wrap">
+            <label class="luxury-form-label">WHATSAPP / MOBILE NUMBER <span style="color:var(--signature-pink);">*</span></label>
+            <input type="tel" id="chkPhone" class="luxury-form-input" placeholder="Enter mobile number">
+          </div>
+          <div class="luxury-field-wrap">
+            <label class="luxury-form-label">FULL NAME <span style="color:var(--signature-pink);">*</span></label>
+            <input type="text" id="chkFullName" class="luxury-form-input" placeholder="e.g. MD MASUDAR RAHMAN">
+          </div>
+          <div class="luxury-field-wrap">
+            <label class="luxury-form-label">DELIVERY ADDRESS <span style="color:var(--signature-pink);">*</span></label>
+            <textarea id="chkAddress" class="luxury-form-input" placeholder="House / Road / Street, Area, City, Postal Code" rows="3" style="resize:none;line-height:1.45;"></textarea>
+          </div>
+          <label class="save-address-checkbox-row">
+            <input type="checkbox" id="saveAddressCheckbox" checked> Save my details for effortless future orders
+          </label>
+        </form>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Fixed Bottom Bar: BACK + CONFIRM ORDER in One Line -->
+<div class="single-fixed-checkout-wrapper">
+  <div class="bottom-action-row">
+    <button type="button" id="bottomBackBtn" class="btn-back-inline" onclick="goBackToShop()">
+      <i class="fa-solid fa-arrow-left"></i> <span>BACK</span>
+    </button>
+    <button type="button" id="mainCheckoutBtn" class="btn-action-main">
+      <i class="fa-solid fa-check-circle" style="color:#09090d;"></i> <span>CONFIRM ORDER</span>
+    </button>
+  </div>
+</div>
+
+<script>
+const API_BASE_URL = '';
+const RETAIL_CART_KEY = 'rorraxy_cart';
+const RETAIL_TOTAL_COMMISSION = 25;
+const RETAIL_AFFILIATE_RATE = 15;
+
+let iti = null;
+let currentExchangeRate = 120;
+let currentCurrencyCode = "BDT";
+let currentCountryFlag = "🇧🇩";
+let isCartExpanded = false;
+let isSubmittingOrder = false;
+let confirmedOrderRecord = null;
+window.selectedPaymentType = "Representative Assisted";
+
+const memoryStore = {};
+function safeGetStorage(key) {
+  try {
+    return window.localStorage.getItem(key);
+  } catch (e) {
+    return memoryStore[key] || null;
+  }
+}
+function safeSetStorage(key, val) {
+  try {
+    window.localStorage.setItem(key, val);
+  } catch (e) {
+    memoryStore[key] = val;
+  }
+}
+function safeRemoveStorage(key) {
+  try {
+    window.localStorage.removeItem(key);
+  } catch (e) {
+    delete memoryStore[key];
+  }
+}
+
+function goBackToShop() {
+  try {
+    if (window.parent && window.parent !== window) {
+      if (typeof window.parent.closeCartOverlay === 'function') {
+        window.parent.closeCartOverlay();
+        return;
+      }
+      if (typeof window.parent.closeCartModal === 'function') {
+        window.parent.closeCartModal();
+        return;
+      }
+      window.parent.postMessage({ type: 'RORRAXY_CLOSE_CART' }, '*');
+    }
+  } catch (e) {}
+
+  if (window.history.length > 1 && document.referrer && document.referrer.indexOf(window.location.host) !== -1) {
+    window.history.back();
+  } else {
+    window.location.href = '/';
+  }
+}
+
+function getItemUnitBdt(item) {
+  if (!item || typeof item !== 'object') return 0;
+  const directBdt = parseFloat((item.price_bdt ?? "0").toString().replace(/[^0-9.]/g, '')) || 0;
+  if (directBdt > 0) return Math.round(directBdt);
+  const usdVal = parseFloat((item.price_usd ?? item.price ?? "0").toString().replace(/[^0-9.]/g, '')) || 0;
+  const bdtRate = parseFloat(item.bdt_rate) || currentExchangeRate || 120;
+  if (usdVal > 0 && bdtRate > 0) {
+    return Math.round(usdVal * bdtRate);
+  }
+  return 0;
+}
+
+function getRetailCartItems() {
+  try {
+    const raw = JSON.parse(safeGetStorage(RETAIL_CART_KEY)) || [];
+    if (!Array.isArray(raw)) return [];
+    return raw.filter(item => {
+      if (!item || typeof item !== 'object') return false;
+      const plat = (item.platform || item.mode || 'retail').toString().toLowerCase().trim();
+      return plat !== 'wholesale' && !item.isWholesale;
+    });
+  } catch (e) {
+    return [];
+  }
+}
+
+function syncParentBadge() {
+  try {
+    if (window.parent && window.parent !== window && typeof window.parent.updateCartBadgeCount === 'function') {
+      window.parent.updateCartBadgeCount();
+    }
+  } catch (e) {}
+}
+
+window.addEventListener('storage', (e) => {
+  if (e.key === RETAIL_CART_KEY) renderCartList();
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) renderCartList();
+});
+
+window.addEventListener('focus', () => {
+  renderCartList();
+});
+
+window.addEventListener('DOMContentLoaded', () => {
+  const params = new URLSearchParams(window.location.search);
+  const urlRef = params.get('ref') || params.get('affiliate');
+  if (urlRef && urlRef !== 'null' && urlRef !== 'undefined') {
+    safeSetStorage('rorraxy_active_affiliate_ref', urlRef.trim());
+  }
+
+  renderCartList();
+  initIntlPhoneInput();
+  detectUserLocationAndRealtimeCurrency();
+  loadSavedAddressToForm();
+
+  const mainBtn = document.getElementById('mainCheckoutBtn');
+  if (mainBtn) mainBtn.addEventListener('click', validateAndSubmitOrder);
+
+  const phoneInput = document.getElementById('chkPhone');
+  if (phoneInput) {
+    phoneInput.addEventListener('input', (e) => {
+      e.target.value = e.target.value.replace(/\D/g, '');
+      clearError('chkPhone');
+    });
+  }
+  ['chkFullName', 'chkAddress'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', () => clearError(id));
+  });
+});
+
+function clearError(fieldId) {
+  const el = document.getElementById(fieldId);
+  if (el) el.classList.remove('input-error');
+}
+
+function initIntlPhoneInput() {
+  try {
+    const phoneInput = document.querySelector("#chkPhone");
+    if (phoneInput && typeof window.intlTelInput === 'function') {
+      iti = window.intlTelInput(phoneInput, {
+        initialCountry: "bd",
+        separateDialCode: true,
+        autoPlaceholder: "off",
+        geoIpLookup: function(success) {
+          fetch('https://ipapi.co/json/')
+            .then(res => res.json())
+            .then(data => success(data.country_code || 'bd'))
+            .catch(() => success('bd'));
         }
+      });
+    }
+  } catch (e) {
+    console.warn("Phone plugin init fallback:", e);
+  }
+}
 
-        function getOrderBdtAmount(ord) {
-            const directBdt = parseFloat(ord.total_amount_bdt ?? ord.total_bdt ?? 0);
-            if (!isNaN(directBdt) && directBdt > 0) return directBdt;
+function loadSavedAddressToForm() {
+  try {
+    let saved = JSON.parse(safeGetStorage('rorraxy_saved_addresses')) || [];
+    if (saved.length > 0) {
+      let latest = saved[0];
+      if (latest.phone) document.getElementById('chkPhone').value = latest.phone;
+      if (latest.fullName) document.getElementById('chkFullName').value = latest.fullName;
+      if (latest.address) document.getElementById('chkAddress').value = latest.address;
+    }
+  } catch (e) {}
+}
 
-            const rawAmt = parseFloat(ord.total_amount || 0);
-            if (isNaN(rawAmt) || rawAmt <= 0) return 0;
+function detectUserLocationAndRealtimeCurrency() {
+  fetch('https://ipapi.co/json/')
+    .then(res => res.json())
+    .then(data => {
+      const countryCode = data.country_code || 'BD';
+      currentCurrencyCode = data.currency || 'BDT';
+      currentCountryFlag = getFlagEmoji(countryCode);
+      return fetch('https://open.er-api.com/v6/latest/USD');
+    })
+    .then(res => res.json())
+    .then(rateData => {
+      if (rateData && rateData.rates && rateData.rates[currentCurrencyCode]) {
+        currentExchangeRate = rateData.rates[currentCurrencyCode];
+      }
+      renderCartList();
+    })
+    .catch(() => renderCartList());
+}
 
-            if ((ord.currency || '').toUpperCase() === 'BDT') return rawAmt;
-            return rawAmt * currentExchangeRate;
-        }
+function getFlagEmoji(countryCode) {
+  try {
+    const codePoints = countryCode.toUpperCase().split('').map(char => 127397 + char.charCodeAt());
+    return String.fromCodePoint(...codePoints);
+  } catch (e) {
+    return "🇧🇩";
+  }
+}
 
-        function initPhoneInput() {
-            if (!iti && customerPhoneInput && window.intlTelInput) {
-                iti = window.intlTelInput(customerPhoneInput, {
-                    initialCountry: "bd",
-                    separateDialCode: true,
-                    autoPlaceholder: "off",
-                    preferredCountries: ["bd", "us", "cn", "gb", "ca", "au", "in", "ae", "sg", "de", "my"],
-                    geoIpLookup: function(callback) {
-                        fetch("https://ipapi.co/json")
-                            .then(res => res.json())
-                            .then(data => callback(data.country_code || "bd"))
-                            .catch(() => callback("bd"));
-                    },
-                    utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.19/js/utils.js"
-                });
-            }
-        }
+function generateUniqueId(prefix) {
+  return prefix + '-' + Math.floor(100000 + Math.random() * 900000);
+}
 
-        function detectRealtimeExchangeRate() {
-            fetch('https://open.er-api.com/v6/latest/USD')
-                .then(res => res.json())
-                .then(rateData => {
-                    if (rateData && rateData.rates && rateData.rates.BDT) {
-                        currentExchangeRate = rateData.rates.BDT;
-                    }
-                    if (customerOrdersList.length > 0) renderOrdersList(customerOrdersList);
-                })
-                .catch(() => {});
-        }
+function escapeHtml(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g, '&')
+    .replace(/</g, '<')
+    .replace(/>/g, '>')
+    .replace(/"/g, '"')
+    .replace(/'/g, ''');
+}
 
-        window.addEventListener('DOMContentLoaded', function() {
-            detectRealtimeExchangeRate();
-            const savedPhone = localStorage.getItem('rorraxy_customer_phone');
-            const savedToken = localStorage.getItem('rorraxy_customer_token');
-            if (savedPhone && savedToken) {
-                showDashboard(savedPhone);
-            } else {
-                verificationSection.style.display = 'flex';
-                accountDashboardSection.style.display = 'none';
-                initPhoneInput();
-            }
+function resolveProductImage(item) {
+  const candidates = [
+    item.img,
+    item.image_url,
+    item.imageUrl,
+    item.image,
+    item.thumbnail,
+    item.photo,
+    (Array.isArray(item.images) && item.images.length > 0) ? item.images[0] : ''
+  ];
+  for (let src of candidates) {
+    if (src && typeof src === 'string' && src.trim().length > 4) {
+      return src.trim();
+    }
+  }
+  return '';
+}
 
-            if (customerPhoneInput) {
-                customerPhoneInput.addEventListener('input', (e) => {
-                    e.target.value = e.target.value.replace(/\D/g, '');
-                    formStatus.style.display = 'none';
-                });
-            }
+function handleImgError(imgEl) {
+  imgEl.style.display = 'none';
+  const fallbackEl = imgEl.nextElementSibling;
+  if (fallbackEl) fallbackEl.style.display = 'flex';
+}
 
-            const searchInput = document.getElementById('orderSearchInput');
-            if (searchInput) {
-                searchInput.addEventListener('keyup', (e) => {
-                    if (e.key === 'Enter') searchCustomerOrders();
-                });
-            }
-        });
+function toggleExpandAllCartItems() {
+  isCartExpanded = !isCartExpanded;
+  const scrollArea = document.getElementById('cartItemsListContainer');
+  const btn = document.getElementById('toggleExpandCartBtn');
+  if (isCartExpanded) {
+    scrollArea.classList.add('expanded-all');
+    btn.innerHTML = '<i class="fa-solid fa-chevron-up"></i> COLLAPSE LIST';
+  } else {
+    scrollArea.classList.remove('expanded-all');
+    btn.innerHTML = `<i class="fa-solid fa-chevron-down"></i> VIEW ALL ITEMS`;
+  }
+}
 
-        function showStatus(message, isError = false) {
-            formStatus.innerText = message;
-            formStatus.className = 'status-msg ' + (isError ? 'error' : 'success');
-            formStatus.style.display = 'block';
-        }
+function renderCartList() {
+  let cart = getRetailCartItems();
+  let container = document.getElementById('cartItemsListContainer');
+  let localValEl = document.getElementById('cartLocalVal');
+  let totalQtyEl = document.getElementById('cartTotalQty');
+  let headerBadgeEl = document.getElementById('headerItemCountBadge');
+  let expandBtn = document.getElementById('toggleExpandCartBtn');
 
-        customerAuthForm.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            initPhoneInput();
-            if (!iti || !iti.isValidNumber()) {
-                showStatus('Please enter a valid complete mobile number.', true);
-                return;
-            }
+  if (!container) return;
 
-            const fullPhoneNumber = iti.getNumber();
-            verifyBtn.disabled = true;
-            verifyBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> CONNECTING...';
+  headerBadgeEl.innerText = `${cart.length} ${cart.length === 1 ? 'ITEM' : 'ITEMS'}`;
 
-            try {
-                await fetch(`${API_URL}?action=send-otp`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        phone: fullPhoneNumber,
-                        country_code: iti.getSelectedCountryData().iso2,
-                        device_info: navigator.userAgent
-                    })
-                });
-            } catch (_) {}
+  if (cart.length > 3) {
+    expandBtn.style.display = 'flex';
+    expandBtn.innerHTML = isCartExpanded
+      ? '<i class="fa-solid fa-chevron-up"></i> COLLAPSE LIST'
+      : `<i class="fa-solid fa-chevron-down"></i> VIEW ALL ${cart.length} ITEMS`;
+  } else {
+    expandBtn.style.display = 'none';
+  }
 
-            localStorage.setItem('rorraxy_customer_token', 'verified_token_' + Date.now());
-            localStorage.setItem('rorraxy_customer_phone', fullPhoneNumber);
-            showDashboard(fullPhoneNumber);
-        });
+  if (cart.length === 0) {
+    container.innerHTML = `
+      <div style="color:var(--text-silver);text-align:center;font-size:0.9rem;padding:24px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;">
+        <i class="fa-solid fa-bag-shopping" style="font-size:1.85rem;color:var(--royal-gold);opacity:0.7;"></i>
+        <span>Your retail shopping cart is currently empty.</span>
+      </div>`;
+    localValEl.innerHTML = `<span class="total-taka-symbol">৳</span><span class="total-taka-num">0</span><span class="total-taka-currency">BDT</span>`;
+    totalQtyEl.innerText = `0 UNITS`;
+    syncParentBadge();
+    return;
+  }
 
-        function showDashboard(phone) {
-            verificationSection.style.display = 'none';
-            accountDashboardSection.style.display = 'flex';
-            document.getElementById('userPhoneDisplay').innerText = phone;
-            loadCustomerOrders(phone);
-        }
+  let html = '', totalAmtBdt = 0, totalQty = 0;
+  let updatedCart = cart.map((item, index) => {
+    let priceBdtNum = getItemUnitBdt(item);
+    let qtyNum = parseInt(item.qty, 10) || 1;
+    let itemTotalBdt = Math.round(priceBdtNum * qtyNum);
 
-        async function loadCustomerOrders(phone) {
-            customerOrdersList = [];
+    totalAmtBdt += itemTotalBdt;
+    totalQty += qtyNum;
 
-            const lastOrderRaw = localStorage.getItem('rorraxy_last_order');
-            if (lastOrderRaw) {
-                try {
-                    const parsed = JSON.parse(lastOrderRaw);
-                    if (parsed && typeof parsed === 'object') {
-                        customerOrdersList.push(parsed);
-                    }
-                } catch (_) {}
-            }
+    item.price_bdt = priceBdtNum;
+    item.price = `৳${priceBdtNum}`;
+    item.platform = 'retail';
+    if (!item.orderId) item.orderId = generateUniqueId('ORD');
+    if (!item.trackingId) item.trackingId = generateUniqueId('TRK');
 
-            try {
-                const res = await fetch(`${API_URL}/orders?phone=${encodeURIComponent(phone)}`);
-                if (res.ok) {
-                    const data = await res.json();
-                    const remoteOrders = Array.isArray(data.orders) ? data.orders : [];
-                    remoteOrders.forEach(ro => {
-                        const exists = customerOrdersList.some(lo =>
-                            (lo.master_order_id && ro.master_order_id && lo.master_order_id === ro.master_order_id) ||
-                            (lo.order_id && ro.order_id && lo.order_id === ro.order_id)
-                        );
-                        if (!exists) customerOrdersList.push(ro);
-                    });
-                }
-            } catch (_) {}
+    let itemImgUrl = resolveProductImage(item);
+    let itemTitleText = escapeHtml(item.title || item.product_title || item.name || 'Exclusive Product Item');
+    let itemDescText = item.description || item.desc || item.details || 'Crafted with signature luxury standards, verified authenticity, and global priority dispatch.';
 
-            renderOrdersList(customerOrdersList);
-            openVoucherFromQueryIfPresent();
-        }
+    const customNoteRaw = (item.note || item.custom_note || item.customNote || '').toString().trim();
+    const sizeRaw = (item.size || item.selected_size || '').toString().trim();
+    let combinedNoteDisplay = '';
+    if (sizeRaw && customNoteRaw && sizeRaw.toLowerCase() !== customNoteRaw.toLowerCase()) {
+      combinedNoteDisplay = `Size: ${sizeRaw} • Note: ${customNoteRaw}`;
+    } else {
+      combinedNoteDisplay = customNoteRaw || sizeRaw;
+    }
+    const safeCombinedNote = escapeHtml(combinedNoteDisplay);
 
-        function openVoucherFromQueryIfPresent() {
-            const params = new URLSearchParams(window.location.search);
-            const targetOrderId = params.get('order_id');
-            if (!targetOrderId || customerOrdersList.length === 0) return;
+    const skuRaw = (item.sku || item.product_code || item.productCode || '').toString().trim();
+    const safeSku = escapeHtml(skuRaw);
+    let skuHtml = safeSku
+      ? `<div class="cart-item-sku"><i class="fa-solid fa-barcode"></i> SKU: ${safeSku}</div>`
+      : '';
 
-            const idx = customerOrdersList.findIndex(o =>
-                o.master_order_id === targetOrderId || o.order_id === targetOrderId
-            );
-            if (idx >= 0) openMemoModal(idx);
-        }
+    let customNoteHtml = '';
+    if (safeCombinedNote) {
+      customNoteHtml = `
+        <div class="custom-note-block">
+          <span class="custom-note-label"><i class="fa-solid fa-pen-nib"></i> NOTE / SIZE</span>
+          <div class="custom-note-value">${safeCombinedNote}</div>
+        </div>`;
+    }
 
-        function renderOrdersList(orders) {
-            const container = document.getElementById('orderHistoryContainer');
-            const badge = document.getElementById('orderCountBadge');
-            if (badge) {
-                badge.innerText = `${orders.length} ${orders.length === 1 ? 'ORDER' : 'ORDERS'}`;
-            }
+    let imgMarkup = itemImgUrl
+      ? `<img src="${escapeHtml(itemImgUrl)}" alt="${itemTitleText}" class="cart-img" onerror="handleImgError(this)">
+         <div class="cart-img-fallback"><i class="fa-solid fa-gem"></i></div>`
+      : `<div class="cart-img-fallback" style="display:flex;"><i class="fa-solid fa-gem"></i></div>`;
 
-            if (orders.length === 0) {
-                container.innerHTML = `
-                    <div style="font-size:0.88rem; color:var(--text-silver); text-align:center; padding:24px 12px; display:flex; flex-direction:column; align-items:center; gap:8px;">
-                        <i class="fa-solid fa-box-open" style="font-size:1.7rem; color:var(--royal-gold); opacity:0.7;"></i>
-                        <span>No orders found for this account yet.</span>
-                    </div>`;
-                return;
-            }
+    html += `
+    <div class="cart-row-item">
+      <button type="button" class="btn-corner-remove btn-qty-remove" data-index="${index}" title="Remove item" aria-label="Remove item">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
 
-            let html = '';
-            orders.forEach((ord, index) => {
-                const orderId = escapeHtml(ord.master_order_id || ord.order_id || ord.id || ('RRX-' + (100000 + index)));
-                const date = escapeHtml(ord.created_at ? new Date(ord.created_at).toLocaleDateString() : 'N/A');
-                const status = escapeHtml(ord.order_status || ord.status || 'PENDING');
-                const itemsStr = Array.isArray(ord.items) && ord.items.length > 0
-                    ? ord.items.map(i => `${escapeHtml(i.title || 'Item')} (×${parseInt(i.qty, 10) || 1})`).join(', ')
-                    : 'Product Item';
+      <div class="cart-img-wrapper">
+        ${imgMarkup}
+      </div>
 
-                const bdtVal = getOrderBdtAmount(ord);
-                const usdVal = currentExchangeRate > 0 ? (bdtVal / currentExchangeRate) : 0;
+      <div class="cart-item-body">
+        <div class="cart-top-controls-row">
+          <button type="button" class="details-toggle-btn" onclick="toggleProductDetails(${index})">
+            <i class="fa-solid fa-circle-info"></i> DETAILS
+          </button>
 
-                html += `
-                    <div class="order-card-item">
-                        <div class="order-card-header">
-                            <div>
-                                <div class="order-id-txt">#${orderId}</div>
-                                <div class="order-date-txt"><i class="fa-regular fa-calendar" style="margin-right:4px;"></i> ${date}</div>
-                            </div>
-                            <span class="order-status-badge">${status}</span>
-                        </div>
-                        <div class="order-items-preview">
-                            <strong>ITEMS:</strong> ${itemsStr}
-                        </div>
-                        <div class="order-card-footer">
-                            <div class="order-price-stack">
-                                <span class="order-total-price">৳${Math.round(bdtVal).toLocaleString()} BDT</span>
-                                <span class="order-total-sub">≈ $${usdVal.toFixed(2)} USD</span>
-                            </div>
-                            <button type="button" class="view-memo-btn" onclick="openMemoModal(${index})">
-                                <i class="fa-solid fa-file-invoice"></i> VIEW INVOICE
-                            </button>
-                        </div>
-                    </div>
-                `;
-            });
+          <div class="qty-stepper-pill">
+            <button type="button" class="qty-circle-btn btn-qty-minus" data-index="${index}" aria-label="Decrease quantity">−</button>
+            <span class="qty-value-text">${qtyNum}</span>
+            <button type="button" class="qty-circle-btn btn-qty-plus" data-index="${index}" aria-label="Increase quantity">+</button>
+          </div>
+        </div>
 
-            container.innerHTML = html;
-        }
+        ${customNoteHtml}
 
-        function searchCustomerOrders() {
-            const q = document.getElementById('orderSearchInput').value.trim().toUpperCase();
-            if (!q) {
-                renderOrdersList(customerOrdersList);
-                return;
-            }
+        <div id="prodDetails-${index}" class="product-extended-details">
+          <div class="cart-item-title">${itemTitleText}</div>
+          ${skuHtml}
+          <div>${escapeHtml(itemDescText)}</div>
+        </div>
 
-            const filtered = customerOrdersList.filter(o =>
-                (o.master_order_id && o.master_order_id.toUpperCase().includes(q)) ||
-                (o.sub_order_id && o.sub_order_id.toUpperCase().includes(q)) ||
-                (o.order_id && o.order_id.toUpperCase().includes(q)) ||
-                (o.id && String(o.id).toUpperCase().includes(q))
-            );
+        <div class="item-single-price-row">
+          <span class="item-bdt-unit-tag"><strong>৳${priceBdtNum.toLocaleString()}</strong> × ${qtyNum}</span>
+          <span class="item-taka-total-badge">
+            <span class="taka-symbol">৳</span><span class="taka-amount">${itemTotalBdt.toLocaleString()}</span><span class="taka-code">BDT</span>
+          </span>
+        </div>
+      </div>
+    </div>`;
 
-            renderOrdersList(filtered);
-        }
+    return item;
+  });
 
-        function openMemoModal(index) {
-            const ord = customerOrdersList[index];
-            if (!ord) return;
-            activeMemoOrder = ord;
+  safeSetStorage(RETAIL_CART_KEY, JSON.stringify(updatedCart));
+  container.innerHTML = html;
 
-            const bdtVal = getOrderBdtAmount(ord);
-            const usdVal = currentExchangeRate > 0 ? (bdtVal / currentExchangeRate) : 0;
+  localValEl.innerHTML = `<span class="total-taka-symbol">৳</span><span class="total-taka-num">${totalAmtBdt.toLocaleString()}</span><span class="total-taka-currency">BDT</span>`;
+  totalQtyEl.innerText = `${totalQty} ${totalQty === 1 ? 'UNIT' : 'UNITS'}`;
 
-            document.getElementById('modalOrderId').innerText = '#' + (ord.master_order_id || ord.order_id || 'RRX-000');
-            document.getElementById('modalOrderDate').innerText = 'Date: ' + (ord.created_at ? new Date(ord.created_at).toLocaleDateString() : 'N/A');
-            document.getElementById('modalCustomerPhone').innerText = ord.customer_phone || localStorage.getItem('rorraxy_customer_phone') || 'N/A';
-            document.getElementById('modalTotalBdtAmount').innerText = `৳${Math.round(bdtVal).toLocaleString()} BDT`;
-            document.getElementById('modalTotalUsdAmount').innerText = `≈ $${usdVal.toFixed(2)} USD`;
+  syncParentBadge();
 
-            let itemsHtml = '';
-            (ord.items || []).forEach(i => {
-                const qty = parseInt(i.qty, 10) || 1;
-                const unitBdt = parseFloat(i.price_bdt ?? i.price ?? 0) || 0;
-                const lineBdt = parseFloat(i.line_total ?? (unitBdt * qty)) || 0;
-                itemsHtml += `
-                    <tr>
-                        <td>${escapeHtml(i.title || 'Item')}</td>
-                        <td style="text-align:center;">${qty}</td>
-                        <td style="text-align:right;">৳${Math.round(lineBdt).toLocaleString()}</td>
-                    </tr>
-                `;
-            });
-            document.getElementById('modalItemsBody').innerHTML = itemsHtml;
-            document.getElementById('memoModalOverlay').style.display = 'flex';
-        }
+  document.querySelectorAll('.btn-qty-minus').forEach(btn => btn.addEventListener('click', (e) => changeQty(e.currentTarget.dataset.index, -1)));
+  document.querySelectorAll('.btn-qty-plus').forEach(btn => btn.addEventListener('click', (e) => changeQty(e.currentTarget.dataset.index, 1)));
+  document.querySelectorAll('.btn-qty-remove').forEach(btn => btn.addEventListener('click', (e) => removeCartItem(e.currentTarget.dataset.index)));
+}
 
-        function closeMemoModal() {
-            document.getElementById('memoModalOverlay').style.display = 'none';
-        }
+window.renderCartList = renderCartList;
 
-        function downloadMemoPDF() {
-            const element = document.querySelector('.memo-modal-content');
-            const options = {
-                margin: 8,
-                filename: `invoice-${activeMemoOrder ? (activeMemoOrder.master_order_id || 'order') : 'order'}.pdf`,
-                image: { type: 'jpeg', quality: 1.0 },
-                html2canvas: { scale: 2, backgroundColor: '#ffffff' },
-                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-            };
-            html2pdf().from(element).set(options).save();
-        }
+function toggleProductDetails(index) {
+  let box = document.getElementById(`prodDetails-${index}`);
+  if (box) {
+    box.style.display = (box.style.display === 'block') ? 'none' : 'block';
+  }
+}
 
-        function logoutCustomer() {
-            localStorage.removeItem('rorraxy_customer_token');
-            localStorage.removeItem('rorraxy_customer_phone');
-            location.reload();
-        }
-    </script>
+function changeQty(index, val) {
+  const idx = parseInt(index, 10);
+  let cart = getRetailCartItems();
+  if (isNaN(idx) || !cart[idx]) return;
+  const currentQty = parseInt(cart[idx].qty, 10) || 1;
+  const nextQty = currentQty + val;
+  if (nextQty < 1) {
+    showToast("Minimum quantity is 1 unit", true);
+    return;
+  }
+  cart[idx].qty = nextQty;
+  safeSetStorage(RETAIL_CART_KEY, JSON.stringify(cart));
+  renderCartList();
+}
+
+function removeCartItem(index) {
+  const idx = parseInt(index, 10);
+  let cart = getRetailCartItems();
+  if (isNaN(idx) || !cart[idx]) return;
+  cart.splice(idx, 1);
+  safeSetStorage(RETAIL_CART_KEY, JSON.stringify(cart));
+  renderCartList();
+}
+
+function saveAddressToLocalStorage() {
+  const rawPhone = document.getElementById('chkPhone').value.trim();
+  let fullPhoneNumber = (iti && typeof iti.getNumber === 'function' && rawPhone)
+    ? (iti.getNumber() || rawPhone)
+    : rawPhone;
+  let customerId = 'CUST-' + fullPhoneNumber.replace(/\D/g, '').slice(-8);
+  let cart = getRetailCartItems();
+  let checkoutPayload = {
+    customer: {
+      customerId: customerId,
+      fullName: document.getElementById('chkFullName').value.trim(),
+      phone: fullPhoneNumber,
+      address: document.getElementById('chkAddress').value.trim()
+    },
+    items: cart,
+    mode: 'retail',
+    paymentMethod: 'Representative Assisted',
+    timestamp: new Date().toISOString()
+  };
+  if (document.getElementById('saveAddressCheckbox').checked) {
+    let saved = JSON.parse(safeGetStorage('rorraxy_saved_addresses')) || [];
+    let existIndex = saved.findIndex(a => a.phone === fullPhoneNumber);
+    if (existIndex >= 0) {
+      saved[existIndex] = checkoutPayload.customer;
+    } else {
+      saved.unshift(checkoutPayload.customer);
+    }
+    safeSetStorage('rorraxy_saved_addresses', JSON.stringify(saved));
+  }
+  safeSetStorage('rorraxy_current_checkout', JSON.stringify(checkoutPayload));
+  safeSetStorage('rorraxy_customer_phone', fullPhoneNumber);
+  safeSetStorage('rorraxy_customer_id', customerId);
+  safeSetStorage('rorraxy_customer_token', 'verified_token_' + Date.now());
+  return checkoutPayload;
+}
+
+async function validateAndSubmitOrder() {
+  if (isSubmittingOrder) return;
+
+  let cart = getRetailCartItems();
+  if (cart.length === 0) {
+    showToast("Your retail cart is empty!", true);
+    return;
+  }
+
+  const phoneEl = document.getElementById('chkPhone');
+  const nameEl = document.getElementById('chkFullName');
+  const addressEl = document.getElementById('chkAddress');
+  const phone = phoneEl.value.trim();
+  const name = nameEl.value.trim();
+  const address = addressEl.value.trim();
+  let hasError = false;
+
+  const isPhoneValid = phone.length >= 6 && (!iti || typeof iti.isValidNumber !== 'function' || iti.isValidNumber());
+  if (!isPhoneValid) {
+    phoneEl.classList.add('input-error');
+    hasError = true;
+    showToast("Please enter a valid complete mobile number!", true);
+  }
+  if (!name) {
+    nameEl.classList.add('input-error');
+    if (!hasError) showToast("Please enter your full name!", true);
+    hasError = true;
+  }
+  if (!address) {
+    addressEl.classList.add('input-error');
+    if (!hasError) showToast("Please enter your delivery address!", true);
+    hasError = true;
+  }
+
+  if (hasError) {
+    if (!isPhoneValid) phoneEl.focus();
+    else if (!name) nameEl.focus();
+    else if (!address) addressEl.focus();
+    return;
+  }
+
+  const orderPayload = saveAddressToLocalStorage();
+  await submitOrderDirectlyToCloudflare(orderPayload);
+}
+
+async function submitOrderDirectlyToCloudflare(orderPayload) {
+  let totalAmountBdt = orderPayload.items.reduce((sum, item) => {
+    let pBdt = getItemUnitBdt(item);
+    return sum + (pBdt * (parseInt(item.qty, 10) || 1));
+  }, 0);
+
+  let masterOrderId = 'RRX-RET-' + Math.floor(100000 + Math.random() * 900000);
+  let singleOrderId = (orderPayload.items.length === 1 && orderPayload.items[0].orderId)
+    ? orderPayload.items[0].orderId
+    : generateUniqueId('ORD');
+
+  const storedAffRef = safeGetStorage('rorraxy_active_affiliate_ref');
+
+  const structuredItems = orderPayload.items.map(it => {
+    const customNote = (it.note || it.custom_note || it.customNote || '').toString().trim();
+    const priceBdt = getItemUnitBdt(it);
+    const qtyNum = parseInt(it.qty, 10) || 1;
+    const skuValue = String(it.sku || it.product_code || it.productCode || '').trim().toUpperCase();
+    const rawRef = (storedAffRef && storedAffRef !== 'rorraxy-store' && storedAffRef !== 'null' && storedAffRef !== 'undefined')
+      ? storedAffRef
+      : (it.affiliateRef || it.affiliateId || 'rorraxy-store');
+    const affRef = rawRef.toString().trim();
+    const isAffActive = affRef && affRef !== 'rorraxy-store' && affRef !== 'null' && affRef !== 'undefined';
+    const commRate = isAffActive ? RETAIL_AFFILIATE_RATE : 0;
+    const platRate = isAffActive ? (RETAIL_TOTAL_COMMISSION - RETAIL_AFFILIATE_RATE) : RETAIL_TOTAL_COMMISSION;
+    const lineTotalBdt = Math.round(priceBdt * qtyNum);
+
+    return {
+      product_id: String(it.productId || it.product_id || it.id || '').replace(/_v\d+$/, ''),
+      sku: skuValue,
+      title: it.title || it.product_title || '',
+      description: it.description || it.desc || '',
+      qty: qtyNum,
+      price: priceBdt,
+      price_bdt: priceBdt,
+      line_total: lineTotalBdt,
+      price_display: `৳${priceBdt}`,
+      image: resolveProductImage(it),
+      size: (it.size || '').toString().trim() || 'STANDARD',
+      custom_note: customNote,
+      seller_id: it.real_seller_id || it.sellerId || it.seller_id || 'RRX-MAIN-SELLER',
+      affiliate_ref: affRef,
+      commission_rate: commRate,
+      platform_commission_rate: platRate,
+      platform: 'retail',
+      order_id: it.orderId || singleOrderId,
+      tracking_id: it.trackingId || ''
+    };
+  });
+
+  const firstAffItem = structuredItems.find(i => i.affiliate_ref && i.affiliate_ref !== 'rorraxy-store' && i.affiliate_ref !== 'null' && i.affiliate_ref !== 'undefined');
+  const topLevelAffRef = firstAffItem ? firstAffItem.affiliate_ref : 'rorraxy-store';
+  const hasValidAffiliate = Boolean(firstAffItem);
+  const topLevelRate = hasValidAffiliate ? RETAIL_AFFILIATE_RATE : 0;
+  const topLevelPlatformRate = hasValidAffiliate ? (RETAIL_TOTAL_COMMISSION - RETAIL_AFFILIATE_RATE) : RETAIL_TOTAL_COMMISSION;
+
+  let cloudflareDbPayload = {
+    master_order_id: masterOrderId,
+    order_id: singleOrderId,
+    customer_id: orderPayload.customer.customerId,
+    customer_name: orderPayload.customer.fullName,
+    customer_phone: orderPayload.customer.phone,
+    shipping_address: orderPayload.customer.address,
+    customer_country: "Bangladesh",
+    payment_method: "Representative Assisted",
+    payment_status: "Pending Confirmation",
+    transaction_id: "REQ-" + Math.floor(10000000 + Math.random() * 90000000),
+    total_amount: Math.round(totalAmountBdt),
+    total_amount_bdt: Math.round(totalAmountBdt),
+    currency: "BDT",
+    order_status: "Pending",
+    created_at: new Date().toISOString(),
+    items: structuredItems,
+    has_custom_notes: structuredItems.some(i => i.custom_note.length > 0),
+    has_skus: structuredItems.some(i => i.sku.length > 0),
+    affiliate_ref: topLevelAffRef,
+    commission_rate: topLevelRate,
+    platform_commission_rate: topLevelPlatformRate,
+    platform: 'retail',
+    has_affiliate: hasValidAffiliate
+  };
+
+  let customerAuthSyncPayload = {
+    customer_id: orderPayload.customer.customerId,
+    phone: orderPayload.customer.phone,
+    customer_name: orderPayload.customer.fullName,
+    shipping_address: orderPayload.customer.address,
+    master_order_id: masterOrderId,
+    order_id: singleOrderId,
+    updated_at: new Date().toISOString()
+  };
+
+  const mainBtn = document.getElementById('mainCheckoutBtn');
+  isSubmittingOrder = true;
+  mainBtn.disabled = true;
+  mainBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin" style="color:#09090d;"></i> <span>CONFIRMING ORDER...</span>';
+  showToast("Submitting your order...");
+
+  try {
+    const orderResponse = await fetch(`${API_BASE_URL}/api/orders`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(cloudflareDbPayload)
+    });
+
+    const orderResult = await orderResponse.json();
+    if (!orderResponse.ok || !orderResult.success) {
+      throw new Error(orderResult.error || "Order submission failed on server.");
+    }
+
+    await fetch(`${API_BASE_URL}/api/customer-auth-sync`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(customerAuthSyncPayload)
+    }).catch(() => {});
+
+    confirmedOrderRecord = cloudflareDbPayload;
+    safeSetStorage('rorraxy_last_order', JSON.stringify(cloudflareDbPayload));
+    safeRemoveStorage('rorraxy_current_checkout');
+    safeRemoveStorage(RETAIL_CART_KEY);
+    syncParentBadge();
+    renderCartList();
+
+    showOrderConfirmationPopup(masterOrderId);
+  } catch (err) {
+    console.error("Order submission error:", err);
+    showToast(err.message || "Network error! Please try again.", true);
+    isSubmittingOrder = false;
+    mainBtn.disabled = false;
+    mainBtn.innerHTML = '<i class="fa-solid fa-check-circle" style="color:#09090d;"></i> <span>CONFIRM ORDER</span>';
+  }
+}
+
+function showOrderConfirmationPopup(orderId) {
+  const modal = document.getElementById('orderSuccessModal');
+  const badge = document.getElementById('popupOrderIdBadge');
+  if (badge) {
+    badge.innerText = `ORDER ID: #${orderId}`;
+  }
+  if (modal) {
+    modal.style.display = 'flex';
+  }
+}
+
+function redirectToAccountVoucher() {
+  const orderIdParam = confirmedOrderRecord && confirmedOrderRecord.master_order_id
+    ? `?tab=voucher&order_id=${encodeURIComponent(confirmedOrderRecord.master_order_id)}`
+    : '?tab=voucher';
+  window.location.href = `/account.html${orderIdParam}`;
+}
+
+function showToast(msg, isErr = false) {
+  let toast = document.getElementById('toastBox');
+  if (!toast) return;
+  toast.innerText = msg;
+  toast.style.color = isErr ? '#ff6b81' : '#ffffff';
+  toast.style.display = 'block';
+  setTimeout(() => {
+    toast.style.display = 'none';
+  }, 3200);
+}
+</script>
 </body>
 </html>
