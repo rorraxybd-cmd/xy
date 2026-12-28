@@ -41,27 +41,65 @@ export async function onRequestPost(context) {
       });
     }
 
-    // ডাটাবেসে প্রয়োজনীয় কলামগুলো না থাকলে অটোমেটিক তৈরি করে নেওয়া
+    /* ---------- AUTO-CREATE COLUMNS (BDT + breakdown fields) ---------- */
     const requiredColumns = [
       "custom_note TEXT",
       "commission_rate REAL DEFAULT 0",
       "platform TEXT DEFAULT 'retail'",
       "customer_id TEXT",
-      "seller_net_amount REAL DEFAULT 0"
+      "seller_net_amount REAL DEFAULT 0",
+      "platform_fee_bdt REAL DEFAULT 0",
+      "affiliate_commission_bdt REAL DEFAULT 0",
+      "affiliate_percent REAL DEFAULT 0",
+      "buyer_paid_bdt REAL DEFAULT 0",
+      "currency TEXT DEFAULT 'BDT'",
+      "affiliate_ref TEXT",
+      "has_affiliate INTEGER DEFAULT 0"
     ];
     for (const col of requiredColumns) {
-      try {
-        await db.prepare(`ALTER TABLE retail_orders ADD COLUMN ${col}`).run();
-      } catch (_) {}
+      try { await db.prepare(`ALTER TABLE retail_orders ADD COLUMN ${col}`).run(); } catch (_) {}
+    }
+    // retail_order_items columns
+    const itemColumns = [
+      "retail_price_bdt REAL DEFAULT 0",
+      "discount_rate REAL DEFAULT 0",
+      "buyer_paid_unit_bdt REAL DEFAULT 0",
+      "buyer_paid_total_bdt REAL DEFAULT 0",
+      "platform_fee_bdt REAL DEFAULT 0",
+      "affiliate_percent REAL DEFAULT 0",
+      "affiliate_commission_bdt REAL DEFAULT 0",
+      "seller_net_bdt REAL DEFAULT 0",
+      "currency TEXT DEFAULT 'BDT'"
+    ];
+    for (const col of itemColumns) {
+      try { await db.prepare(`ALTER TABLE retail_order_items ADD COLUMN ${col}`).run(); } catch (_) {}
     }
 
     const BDT_RATE = parseFloat(env.BDT_RATE || "120");
-    // কমিশন রেট কনফিগারেশন (Retail: মোট ২৫% কমিশন ফিক্সড -> অ্যাফিলিয়েট ১৫% + প্ল্যাটফর্ম ১০%, সেলার ৭৫%)
-    const DEFAULT_TOTAL_COMMISSION_RATE = 25;
-    const DEFAULT_AFFILIATE_FEE_RATE = 15;
 
-    // প্রতিটি আইটেমের আসল প্রাইস ও সেলার আইডি ডাটাবেস থেকে যাচাই করে নেওয়া
+    /* ================================================================
+       ✅ RETAIL-ONLY PRICING MODEL (BDT)
+       ----------------------------------------------------------------
+       Platform fee   : 7% (fixed)
+       Affiliate      : seller-set (min 3%, max 80%) — from product
+       Buyer pays     : retail_price × (1 − discount%)
+       Seller net     : buyer_paid − 7% − affiliate%
+       Wholesale      : ❌ NOT HANDLED HERE (removed per requirement)
+       Legacy USD     : auto-converted × BDT_RATE
+       ================================================================ */
+    const PLATFORM_FEE_PERCENT = 7;
+    const MIN_AFFILIATE_PERCENT = 3;
+    const MAX_AFFILIATE_PERCENT = 80;
+    const effectiveHasAffiliate = Boolean(has_affiliate || affiliate_ref);
+
     const verifiedItems = [];
+    let totalRetailPrice = 0;
+    let totalDiscount = 0;
+    let totalBuyerPaid = 0;
+    let totalPlatformFee = 0;
+    let totalAffiliateCommission = 0;
+    let totalSellerNet = 0;
+
     for (const item of items) {
       const cleanProdId = String(item.product_id || item.productId || item.id || '').replace(/_v\d+$/, '').trim();
       const cleanSku = String(item.sku || item.product_code || '').trim().toUpperCase();
@@ -77,27 +115,56 @@ export async function onRequestPost(context) {
 
       const qty = Math.max(1, parseInt(item.qty || 1, 10) || 1);
 
-      // ইউনিট প্রাইস নির্ণয় (ডাটাবেস প্রাইস অগ্রাধিকার পাবে, আর BDT-only প্রোডাক্ট হলে USD-তে সঠিক কনভার্সন হবে)
-      let clientUnitUsd = parseFloat((item.price_usd ?? item.price ?? "0").toString().replace(/[^0-9.]/g, '')) || 0;
-      const clientUnitBdt = parseFloat((item.price_bdt ?? "0").toString().replace(/[^0-9.]/g, '')) || 0;
-      if (clientUnitUsd <= 0 && clientUnitBdt > 0) {
-        clientUnitUsd = Number((clientUnitBdt / BDT_RATE).toFixed(2));
-      }
+      /* ---------- RESOLVE RETAIL PRICE IN BDT ---------- */
+      let retailBdt = 0;
+      let isLegacyUsd = false;
 
-      let resolvedUnitUsd = clientUnitUsd;
       if (dbProd) {
-        let dbBaseUsd = parseFloat(dbProd.retail_min_price) || 0;
-        const dbBaseBdt = parseFloat(dbProd.retail_min_price_bdt) || 0;
-        if (dbBaseUsd <= 0 && dbBaseBdt > 0) {
-          dbBaseUsd = Number((dbBaseBdt / BDT_RATE).toFixed(2));
-        }
-        const dbDisc = Math.max(0, Math.min(95, parseFloat(dbProd.discount_rate) || 0));
-        const dbFinalUsd = dbDisc > 0 ? Number((dbBaseUsd * (1 - dbDisc / 100)).toFixed(2)) : Number(dbBaseUsd.toFixed(2));
+        const dbBdt = parseFloat(dbProd.retail_min_price_bdt) || 0;
+        const dbLegacy = parseFloat(dbProd.retail_min_price ?? dbProd.price) || 0;
+        const dbCurrency = String(dbProd.currency || '').toUpperCase();
 
-        if (dbFinalUsd > 0) {
-          resolvedUnitUsd = dbFinalUsd;
+        if (dbBdt > 0) {
+          retailBdt = Math.round(dbBdt);
+        } else if (dbLegacy > 0) {
+          // Legacy USD product → auto-convert to BDT
+          isLegacyUsd = dbCurrency !== 'BDT';
+          retailBdt = isLegacyUsd ? Math.round(dbLegacy * BDT_RATE) : Math.round(dbLegacy);
         }
       }
+
+      // Client-provided fallback
+      if (retailBdt <= 0) {
+        const clientBdt = parseFloat(item.price_bdt) || 0;
+        const clientUsd = parseFloat(item.price_usd ?? item.price) || 0;
+        if (clientBdt > 0) retailBdt = Math.round(clientBdt);
+        else if (clientUsd > 0) retailBdt = Math.round(clientUsd * BDT_RATE);
+      }
+
+      /* ---------- APPLY CUSTOMER DISCOUNT ---------- */
+      const discountRate = Math.max(0, Math.min(95, parseFloat(dbProd?.discount_rate ?? item.discount_rate ?? 0) || 0));
+      const buyerPaidUnit = Math.round(retailBdt * ((100 - discountRate) / 100));
+      const buyerPaidTotal = buyerPaidUnit * qty;
+      const discountAmount = (retailBdt - buyerPaidUnit) * qty;
+
+      /* ---------- RESOLVE AFFILIATE % (seller-set, min 3%) ---------- */
+      let affiliatePercent = MIN_AFFILIATE_PERCENT;
+      if (dbProd) {
+        const newAff = parseFloat(dbProd.retail_affiliate_percent);
+        const oldAff = parseFloat(dbProd.affiliate_commission_rate);
+        if (newAff > 0) {
+          affiliatePercent = Math.max(MIN_AFFILIATE_PERCENT, Math.min(MAX_AFFILIATE_PERCENT, newAff));
+        } else if (oldAff > 0) {
+          // Legacy affiliate_commission_rate clamped to new range
+          affiliatePercent = Math.max(MIN_AFFILIATE_PERCENT, Math.min(MAX_AFFILIATE_PERCENT, oldAff));
+        }
+      }
+      const effectiveAffiliatePercent = effectiveHasAffiliate ? affiliatePercent : 0;
+
+      /* ---------- CALCULATE MONEY SPLIT ---------- */
+      const platformFee = Math.round(buyerPaidTotal * (PLATFORM_FEE_PERCENT / 100));
+      const affiliateCommission = Math.round(buyerPaidTotal * (effectiveAffiliatePercent / 100));
+      const sellerNet = buyerPaidTotal - platformFee - affiliateCommission;
 
       const resolvedSellerId = (
         (dbProd && dbProd.seller_id) ||
@@ -106,181 +173,126 @@ export async function onRequestPost(context) {
         'RRX-MAIN-SELLER'
       ).toString().trim();
 
-      const itemAffRate = dbProd && parseFloat(dbProd.affiliate_commission_rate) > 0
-        ? parseFloat(dbProd.affiliate_commission_rate)
-        : DEFAULT_AFFILIATE_FEE_RATE;
-
-      const itemTotalCommRate = dbProd && parseFloat(dbProd.total_commission_rate) > 0
-        ? parseFloat(dbProd.total_commission_rate)
-        : DEFAULT_TOTAL_COMMISSION_RATE;
-
       verifiedItems.push({
-        ...item,
-        product_id: cleanProdId || String(dbProd?.id || ''),
-        sku: cleanSku || String(dbProd?.sku || '').toUpperCase(),
-        title: item.title || item.product_title || dbProd?.title || 'Retail Product',
-        image: item.image || item.img || item.image_url || dbProd?.image_url || '',
-        size: item.size || 'STANDARD',
-        qty,
-        unit_price: Number(resolvedUnitUsd.toFixed(2)),
+        product_id: cleanProdId || (dbProd && dbProd.id) || item.product_id || '',
+        sku: (dbProd && dbProd.sku) || cleanSku || '',
         seller_id: resolvedSellerId,
-        aff_rate: itemAffRate,
-        total_comm_rate: itemTotalCommRate
+        qty,
+        title: (dbProd && dbProd.title) || item.title || '',
+        image_url: (dbProd && dbProd.image_url) || item.image_url || '',
+        category: (dbProd && dbProd.category) || item.category || '',
+        sub_category: (dbProd && dbProd.sub_category) || item.sub_category || '',
+        retail_price_bdt: retailBdt,
+        discount_rate: discountRate,
+        discount_amount_bdt: discountAmount,
+        buyer_paid_unit_bdt: buyerPaidUnit,
+        buyer_paid_total_bdt: buyerPaidTotal,
+        platform_fee_bdt: platformFee,
+        affiliate_percent: effectiveAffiliatePercent,
+        affiliate_commission_bdt: affiliateCommission,
+        seller_net_bdt: sellerNet,
+        is_legacy_usd: isLegacyUsd,
+        currency: 'BDT'
       });
+
+      totalRetailPrice += retailBdt * qty;
+      totalDiscount += discountAmount;
+      totalBuyerPaid += buyerPaidTotal;
+      totalPlatformFee += platformFee;
+      totalAffiliateCommission += affiliateCommission;
+      totalSellerNet += sellerNet;
     }
 
-    // প্রোডাক্টগুলো প্রকৃত সেলার অনুযায়ী গ্রুপ করা
-    const sellerGroups = {};
-    verifiedItems.forEach(item => {
-      const sellerId = item.seller_id;
-      if (!sellerGroups[sellerId]) sellerGroups[sellerId] = [];
-      sellerGroups[sellerId].push(item);
-    });
-
-    // বৈধ অ্যাফিলিয়েট রেফারেল শনাক্ত করা (top-level অথবা যেকোনো item-level থেকে)
-    const itemLevelAff = verifiedItems.find(
-      it => it.affiliate_ref && it.affiliate_ref !== 'rorraxy-store' && it.affiliate_ref !== 'null' && it.affiliate_ref !== 'undefined'
-    )?.affiliate_ref;
-
-    const rawAffCandidate = (affiliate_ref && affiliate_ref !== 'rorraxy-store' && affiliate_ref !== 'null' && affiliate_ref !== 'undefined')
-      ? affiliate_ref
-      : itemLevelAff;
-
-    const activeAffRef = rawAffCandidate ? String(rawAffCandidate).trim() : null;
-    const isValidAffiliate = Boolean(activeAffRef && (has_affiliate !== false));
-
-    const insertedSubOrders = [];
-    const generatedCustomerId = customer_id || ('CUST-' + customer_phone.replace(/\D/g, '').slice(-8));
-
-    for (const [sellerId, sellerItems] of Object.entries(sellerGroups)) {
-      const subOrderId = `${master_order_id}-${sellerId.substring(0, 6).toUpperCase()}-${Math.floor(100 + Math.random() * 900)}`;
-      let subOrderTotal = 0;
-      let subOrderAffiliateComm = 0;
-      let subOrderAdminComm = 0;
-      let combinedCustomNotes = [];
-
-      // প্রতিটি প্রোডাক্টের সম্পূর্ণ হিসাব সাজানো (পেনি-লেভেল নির্ভুলতা নিশ্চিত করে)
-      const formattedSellerItems = sellerItems.map(item => {
-        const lineTotal = Number((item.unit_price * item.qty).toFixed(2));
-        subOrderTotal = Number((subOrderTotal + lineTotal).toFixed(2));
-
-        const appliedAffRate = isValidAffiliate ? item.aff_rate : 0;
-        const appliedPlatRate = isValidAffiliate ? Math.max(0, item.total_comm_rate - item.aff_rate) : item.total_comm_rate;
-
-        const lineAffComm = Number((lineTotal * (appliedAffRate / 100)).toFixed(4));
-        const lineAdminComm = Number((lineTotal * (appliedPlatRate / 100)).toFixed(4));
-
-        subOrderAffiliateComm = Number((subOrderAffiliateComm + lineAffComm).toFixed(4));
-        subOrderAdminComm = Number((subOrderAdminComm + lineAdminComm).toFixed(4));
-
-        const noteText = (item.custom_note || item.note || '').toString().trim();
-        if (noteText) {
-          combinedCustomNotes.push(sellerItems.length > 1 ? `[${item.title}]: ${noteText}` : noteText);
-        }
-
-        return {
-          product_id: item.product_id,
-          sku: item.sku,
-          title: item.title,
-          image: item.image,
-          size: item.size,
-          qty: item.qty,
-          unit_price: item.unit_price,
-          line_total: lineTotal,
-          affiliate_commission: lineAffComm,
-          admin_commission: lineAdminComm,
-          custom_note: noteText,
-          seller_id: sellerId
-        };
-      });
-
-      const finalCustomNote = combinedCustomNotes.join('\n');
-      const calculatedSellerNet = Number((subOrderTotal - subOrderAffiliateComm - subOrderAdminComm).toFixed(4));
-      const effectiveAffRate = subOrderTotal > 0 && isValidAffiliate
-        ? Number(((subOrderAffiliateComm / subOrderTotal) * 100).toFixed(2))
-        : 0;
-
-      const query = `
-        INSERT INTO retail_orders (
-          master_order_id, sub_order_id, seller_id, customer_id, customer_name, customer_phone,
-          shipping_address, customer_country, payment_method, payment_status,
-          transaction_id, total_amount, currency, affiliate_id,
-          affiliate_commission, admin_commission, seller_net_amount, order_status, items,
-          custom_note, commission_rate, platform
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `;
-
-      await db.prepare(query)
-        .bind(
-          master_order_id,
-          subOrderId,
-          sellerId,
-          generatedCustomerId,
-          customer_name.trim(),
-          customer_phone.trim(),
-          shipping_address.trim(),
-          customer_country || 'Bangladesh',
-          payment_method || 'Cash on Delivery',
-          payment_status || (payment_method === 'Cash on Delivery' ? 'Cash on Delivery' : 'Paid'),
-          transaction_id || '',
-          subOrderTotal,
-          currency || 'USD',
-          activeAffRef || 'rorraxy-store',
-          subOrderAffiliateComm,
-          subOrderAdminComm,
-          calculatedSellerNet,
-          order_status || 'Pending',
-          JSON.stringify(formattedSellerItems),
-          finalCustomNote,
-          effectiveAffRate,
-          platform || 'retail'
+    /* ---------- INSERT ORDER ITEMS ---------- */
+    for (const it of verifiedItems) {
+      try {
+        await db.prepare(`
+          INSERT INTO retail_order_items
+          (master_order_id, product_id, sku, seller_id, title, image_url, category, sub_category,
+           qty, retail_price_bdt, discount_rate, buyer_paid_unit_bdt, buyer_paid_total_bdt,
+           platform_fee_bdt, affiliate_percent, affiliate_commission_bdt, seller_net_bdt, currency)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'BDT')
+        `).bind(
+          master_order_id, it.product_id, it.sku, it.seller_id, it.title, it.image_url,
+          it.category, it.sub_category, it.qty, it.retail_price_bdt, it.discount_rate,
+          it.buyer_paid_unit_bdt, it.buyer_paid_total_bdt, it.platform_fee_bdt,
+          it.affiliate_percent, it.affiliate_commission_bdt, it.seller_net_bdt
         ).run();
-
-      insertedSubOrders.push({
-        sub_order_id: subOrderId,
-        seller_id: sellerId,
-        total_amount: subOrderTotal,
-        affiliate_commission: subOrderAffiliateComm,
-        admin_commission: subOrderAdminComm,
-        seller_net_amount: calculatedSellerNet,
-        items: formattedSellerItems
-      });
-    }
-
-    // অ্যাফিলিয়েটের ব্যালেন্স আপডেট করা (যদি বৈধ অ্যাফিলিয়েট লিংক থাকে)
-    if (isValidAffiliate && activeAffRef) {
-      const totalAffiliateComm = Number(
-        insertedSubOrders.reduce((sum, order) => sum + order.affiliate_commission, 0).toFixed(4)
-      );
-
-      if (totalAffiliateComm > 0) {
+      } catch (itemErr) {
+        // Fallback minimal insert if schema differs
         try {
           await db.prepare(`
-            UPDATE rorraxy_affiliates_master 
-            SET total_earnings = COALESCE(total_earnings, 0) + ?,
-                available_balance = COALESCE(available_balance, 0) + ?,
-                total_referrals = COALESCE(total_referrals, 0) + 1
-            WHERE LOWER(TRIM(unique_affiliate_id)) = LOWER(TRIM(?))
-          `).bind(totalAffiliateComm, totalAffiliateComm, activeAffRef).run();
-        } catch (affErr) {
-          console.error("Affiliate balance update warning:", affErr.message);
-        }
+            INSERT INTO retail_order_items
+            (master_order_id, product_id, sku, seller_id, title, qty, buyer_paid_total_bdt, currency)
+            VALUES (?, ?, ?, ?, ?, ?, ?, 'BDT')
+          `).bind(
+            master_order_id, it.product_id, it.sku, it.seller_id, it.title, it.qty, it.buyer_paid_total_bdt
+          ).run();
+        } catch (_) {}
       }
     }
 
+    /* ---------- INSERT MASTER ORDER ---------- */
+    try {
+      await db.prepare(`
+        INSERT INTO retail_orders
+        (master_order_id, customer_id, customer_name, customer_phone, shipping_address,
+         customer_country, payment_method, payment_status, transaction_id, currency,
+         order_status, platform, affiliate_ref, has_affiliate,
+         buyer_paid_bdt, platform_fee_bdt, affiliate_commission_bdt,
+         seller_net_amount, commission_rate, total_amount)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'BDT', ?, 'retail', ?, ?, ?, ?, ?, ?, ?, ?)
+      `).bind(
+        master_order_id, customer_id || null, customer_name, customer_phone, shipping_address,
+        customer_country || 'BD', payment_method || 'cod', payment_status || 'pending',
+        transaction_id || null, order_status || 'pending',
+        affiliate_ref || null, effectiveHasAffiliate ? 1 : 0,
+        totalBuyerPaid, totalPlatformFee, totalAffiliateCommission,
+        totalSellerNet, PLATFORM_FEE_PERCENT, totalBuyerPaid
+      ).run();
+    } catch (masterErr) {
+      return new Response(JSON.stringify({
+        success: false,
+        error: "Master order insert failed: " + String(masterErr),
+        hint: "Check retail_orders columns: master_order_id, customer_name, customer_phone, shipping_address, total_amount"
+      }), { status: 500, headers: corsHeaders });
+    }
+
+    /* ---------- RESPONSE WITH FULL BDT BREAKDOWN ---------- */
     return new Response(JSON.stringify({
       success: true,
-      message: "Retail orders successfully placed!",
-      master_order_id: master_order_id,
-      customer_id: generatedCustomerId,
-      affiliate_ref: activeAffRef || 'rorraxy-store',
-      platform_commission_rate: isValidAffiliate ? (DEFAULT_TOTAL_COMMISSION_RATE - DEFAULT_AFFILIATE_FEE_RATE) : DEFAULT_TOTAL_COMMISSION_RATE,
-      affiliate_commission_rate: isValidAffiliate ? DEFAULT_AFFILIATE_FEE_RATE : 0,
-      sub_orders: insertedSubOrders
+      data: {
+        master_order_id,
+        currency: 'BDT',
+        buyer_paid_bdt: totalBuyerPaid,
+        platform_fee_bdt: totalPlatformFee,
+        platform_fee_percent: PLATFORM_FEE_PERCENT,
+        affiliate_commission_bdt: totalAffiliateCommission,
+        affiliate_percent: verifiedItems[0]?.affiliate_percent || 0,
+        seller_net_bdt: totalSellerNet,
+        has_affiliate: effectiveHasAffiliate,
+        items: verifiedItems,
+        breakdown: {
+          retail_price_total_bdt: totalRetailPrice,
+          discount_total_bdt: totalDiscount,
+          buyer_paid_bdt: totalBuyerPaid,
+          platform_fee_bdt: totalPlatformFee,
+          affiliate_commission_bdt: totalAffiliateCommission,
+          seller_net_bdt: totalSellerNet,
+          notes: [
+            `Retail price total: BDT ${totalRetailPrice.toLocaleString()}`,
+            `Discount applied: BDT ${totalDiscount.toLocaleString()}`,
+            `Buyer paid: BDT ${totalBuyerPaid.toLocaleString()}`,
+            `Platform fee (7%): BDT ${totalPlatformFee.toLocaleString()}`,
+            `Affiliate commission (${verifiedItems[0]?.affiliate_percent || 0}%): BDT ${totalAffiliateCommission.toLocaleString()}`,
+            `Seller receives: BDT ${totalSellerNet.toLocaleString()}`
+          ]
+        }
+      }
     }), { status: 200, headers: corsHeaders });
 
   } catch (err) {
-    return new Response(JSON.stringify({ success: false, error: err.message }), {
+    return new Response(JSON.stringify({ success: false, error: "Order processing failed: " + String(err) }), {
       status: 500, headers: corsHeaders
     });
   }
