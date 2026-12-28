@@ -41,25 +41,13 @@ export async function onRequest(context) {
     }
 
     const rawName = request.headers.get("X-File-Name") || `file_${Date.now()}`;
-    const incomingType = (request.headers.get("Content-Type") || "").toLowerCase();
-
-    // আপডেট: শুধু webp/webm জোর করে না দিয়ে আসল ইমেজ/ভিডিও ফরম্যাট সাপোর্ট করা হলো
-    let finalExt = "webp";
-    let contentType = "image/webp";
-    if (bucketType === "video") {
-      if (incomingType.includes("mp4")) { finalExt = "mp4"; contentType = "video/mp4"; }
-      else { finalExt = "webm"; contentType = incomingType || "video/webm"; }
-    } else {
-      if (incomingType.includes("png")) { finalExt = "png"; contentType = "image/png"; }
-      else if (incomingType.includes("jpeg") || incomingType.includes("jpg")) { finalExt = "jpg"; contentType = "image/jpeg"; }
-      else { finalExt = "webp"; contentType = "image/webp"; }
-    }
-
     const baseWithoutExt = rawName.replace(/\.[^/.]+$/, "").replace(/[^a-zA-Z0-9_-]/g, "_");
+    const finalExt = bucketType === "video" ? "webm" : "webp";
     const cleanBase = `${Date.now()}_${baseWithoutExt || "media"}.${finalExt}`;
     const objectKey = folder ? `${folder}/${cleanBase}` : cleanBase;
 
     const fileBuffer = await request.arrayBuffer();
+
     if (!fileBuffer || fileBuffer.byteLength === 0) {
       return new Response(JSON.stringify({ success: false, error: "Empty media buffer received." }), {
         status: 400,
@@ -67,16 +55,23 @@ export async function onRequest(context) {
       });
     }
 
-    const maxBytes = bucketType === "video" ? 35 * 1024 * 1024 : 5 * 1024 * 1024;
+    const maxBytes = bucketType === "video" ? 35 * 1024 * 1024 : 4 * 1024 * 1024;
     if (fileBuffer.byteLength > maxBytes) {
       return new Response(JSON.stringify({
         success: false,
-        error: bucketType === "video" ? "Video exceeds size limit (35MB)." : "Image exceeds size limit (5MB)."
+        error: bucketType === "video"
+          ? "Video exceeds 45 seconds or size limit."
+          : "Image file size exceeds limit."
       }), {
         status: 413,
         headers: { ...corsHeaders, "Content-Type": "application/json" }
       });
     }
+
+    const contentType =
+      bucketType === "video"
+        ? (request.headers.get("Content-Type") || "video/webm")
+        : "image/webp";
 
     await targetBucket.put(objectKey, fileBuffer, {
       httpMetadata: {
@@ -85,16 +80,15 @@ export async function onRequest(context) {
       }
     });
 
-    const domainMap = {
-      image: "https://img.rorraxy.com",
-      video: "https://vid.rorraxy.com"
-    };
+    // আপনার Cloudflare R2 বাকেটের Settings থেকে Public Development URL (r2.dev) অথবা কাস্টম ডোমেইন দিন
+    const IMAGE_BASE_URL = env.R2_IMAGE_PUBLIC_URL || "https://pub-508ef1e45bab487aadde85a1dba202c4.r2.dev";
+    const VIDEO_BASE_URL = env.R2_VIDEO_PUBLIC_URL || "https://pub-508ef1e45bab487aadde85a1dba202c4.r2.dev";
 
-    const fileUrl = `${domainMap[bucketType] || "https://img.rorraxy.com"}/${objectKey}`;
+    const fileUrl = `${bucketType === "video" ? VIDEO_BASE_URL : IMAGE_BASE_URL}/${objectKey}`;
 
     return new Response(JSON.stringify({
       success: true,
-      message: `${bucketType === "video" ? "Video" : "Image"} uploaded to Cloudflare R2!`,
+      message: `${bucketType === "video" ? "WebM video" : "WebP image"} uploaded to Cloudflare R2!`,
       url: fileUrl,
       file_name: objectKey,
       format: finalExt,
