@@ -1183,8 +1183,7 @@ html, body {
             <span id="cartTotalQty" class="summary-qty-sub-badge">0 UNITS</span>
           </div>
           <div class="total-dual-box">
-            <span id="cartTotalVal" class="total-usd-main">$0.00 USD</span>
-            <span id="cartLocalVal" class="total-bdt-sub">🇧🇩 BDT 0.00</span>
+            <span id="cartLocalVal" class="total-usd-main">৳0 BDT</span>
           </div>
         </div>
       </div>
@@ -1270,9 +1269,21 @@ function getItemUnitUsd(item) {
   const directUsd = parseFloat((item.price_usd ?? item.price ?? "0").toString().replace(/[^0-9.]/g, '')) || 0;
   if (directUsd > 0) return Number(directUsd.toFixed(2));
   const bdtVal = parseFloat((item.price_bdt ?? "0").toString().replace(/[^0-9.]/g, '')) || 0;
-  const bdtRate = parseFloat(item.bdt_rate) || 120;
+  const bdtRate = parseFloat(item.bdt_rate) || currentExchangeRate || 120;
   if (bdtVal > 0 && bdtRate > 0) {
     return Number((bdtVal / bdtRate).toFixed(2));
+  }
+  return 0;
+}
+
+function getItemUnitBdt(item) {
+  if (!item || typeof item !== 'object') return 0;
+  const directBdt = parseFloat((item.price_bdt ?? "0").toString().replace(/[^0-9.]/g, '')) || 0;
+  if (directBdt > 0) return Math.round(directBdt);
+  const usdVal = parseFloat((item.price_usd ?? item.price ?? "0").toString().replace(/[^0-9.]/g, '')) || 0;
+  const bdtRate = parseFloat(item.bdt_rate) || currentExchangeRate || 120;
+  if (usdVal > 0 && bdtRate > 0) {
+    return Math.round(usdVal * bdtRate);
   }
   return 0;
 }
@@ -1459,7 +1470,6 @@ function toggleExpandAllCartItems() {
 function renderCartList() {
   let cart = getRetailCartItems();
   let container = document.getElementById('cartItemsListContainer');
-  let totalValEl = document.getElementById('cartTotalVal');
   let localValEl = document.getElementById('cartLocalVal');
   let totalQtyEl = document.getElementById('cartTotalQty');
   let headerBadgeEl = document.getElementById('headerItemCountBadge');
@@ -1484,25 +1494,23 @@ function renderCartList() {
         <i class="fa-solid fa-bag-shopping" style="font-size:1.85rem;color:var(--royal-gold);opacity:0.7;"></i>
         <span>Your retail shopping cart is currently empty.</span>
       </div>`;
-    totalValEl.innerText = "$0.00 USD";
-    localValEl.innerText = `${currentCountryFlag} ${currentCurrencyCode} 0.00`;
+    localValEl.innerText = `🇧🇩 ৳0 BDT`;
     totalQtyEl.innerText = `0 UNITS`;
     syncParentBadge();
     return;
   }
 
-  let html = '', totalAmt = 0, totalQty = 0;
+  let html = '', totalAmtBdt = 0, totalQty = 0;
   let updatedCart = cart.map((item, index) => {
-    let priceNum = getItemUnitUsd(item);
+    let priceBdtNum = getItemUnitBdt(item);
     let qtyNum = parseInt(item.qty, 10) || 1;
-    let itemTotalUsd = Number((priceNum * qtyNum).toFixed(2));
-    let itemTotalLocal = itemTotalUsd * currentExchangeRate;
+    let itemTotalBdt = Math.round(priceBdtNum * qtyNum);
 
-    totalAmt = Number((totalAmt + itemTotalUsd).toFixed(2));
+    totalAmtBdt += itemTotalBdt;
     totalQty += qtyNum;
 
-    item.price_usd = priceNum;
-    item.price = `$${priceNum.toFixed(2)}`;
+    item.price_bdt = priceBdtNum;
+    item.price = `৳${priceBdtNum}`;
     item.platform = 'retail';
     if (!item.orderId) item.orderId = generateUniqueId('ORD');
     if (!item.trackingId) item.trackingId = generateUniqueId('TRK');
@@ -1573,8 +1581,8 @@ function renderCartList() {
         </div>
 
         <div class="item-single-price-row">
-          <span class="item-bdt-price">${currentCountryFlag} ${currentCurrencyCode} ${itemTotalLocal.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</span>
-          <span class="item-usd-price">$${itemTotalUsd.toFixed(2)} USD</span>
+          <span class="item-bdt-price">৳${priceBdtNum.toLocaleString()} × ${qtyNum}</span>
+          <span class="item-usd-price">🇧🇩 ৳${itemTotalBdt.toLocaleString()} BDT</span>
         </div>
       </div>
     </div>`;
@@ -1585,9 +1593,7 @@ function renderCartList() {
   safeSetStorage(RETAIL_CART_KEY, JSON.stringify(updatedCart));
   container.innerHTML = html;
 
-  let convertedVal = totalAmt * currentExchangeRate;
-  totalValEl.innerText = `$${totalAmt.toFixed(2)} USD`;
-  localValEl.innerText = `${currentCountryFlag} ${currentCurrencyCode} ${convertedVal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  localValEl.innerText = `🇧🇩 ৳${totalAmtBdt.toLocaleString()} BDT`;
   totalQtyEl.innerText = `${totalQty} ${totalQty === 1 ? 'UNIT' : 'UNITS'}`;
 
   syncParentBadge();
@@ -1711,9 +1717,9 @@ async function validateAndSubmitDirectCOD() {
 }
 
 async function submitOrderDirectlyToCloudflare(orderPayload) {
-  let totalAmountVal = orderPayload.items.reduce((sum, item) => {
-    let pNum = getItemUnitUsd(item);
-    return sum + (pNum * (parseInt(item.qty, 10) || 1));
+  let totalAmountBdt = orderPayload.items.reduce((sum, item) => {
+    let pBdt = getItemUnitBdt(item);
+    return sum + (pBdt * (parseInt(item.qty, 10) || 1));
   }, 0);
 
   let masterOrderId = 'RRX-RET-' + Math.floor(100000 + Math.random() * 900000);
@@ -1725,7 +1731,7 @@ async function submitOrderDirectlyToCloudflare(orderPayload) {
 
   const structuredItems = orderPayload.items.map(it => {
     const customNote = (it.note || it.custom_note || it.customNote || '').toString().trim();
-    const priceNum = getItemUnitUsd(it);
+    const priceBdt = getItemUnitBdt(it);
     const qtyNum = parseInt(it.qty, 10) || 1;
     const skuValue = String(it.sku || it.product_code || it.productCode || '').trim().toUpperCase();
     const rawRef = (storedAffRef && storedAffRef !== 'rorraxy-store' && storedAffRef !== 'null' && storedAffRef !== 'undefined')
@@ -1735,6 +1741,7 @@ async function submitOrderDirectlyToCloudflare(orderPayload) {
     const isAffActive = affRef && affRef !== 'rorraxy-store' && affRef !== 'null' && affRef !== 'undefined';
     const commRate = isAffActive ? RETAIL_AFFILIATE_RATE : 0;
     const platRate = isAffActive ? (RETAIL_TOTAL_COMMISSION - RETAIL_AFFILIATE_RATE) : RETAIL_TOTAL_COMMISSION;
+    const lineTotalBdt = Math.round(priceBdt * qtyNum);
 
     return {
       product_id: String(it.productId || it.product_id || it.id || '').replace(/_v\d+$/, ''),
@@ -1742,11 +1749,10 @@ async function submitOrderDirectlyToCloudflare(orderPayload) {
       title: it.title || it.product_title || '',
       description: it.description || it.desc || '',
       qty: qtyNum,
-      price: priceNum,
-      price_usd: priceNum,
-      price_bdt: parseFloat(it.price_bdt) || Math.round(priceNum * (parseFloat(it.bdt_rate) || 120)),
-      line_total: Number((priceNum * qtyNum).toFixed(2)),
-      price_display: `$${priceNum.toFixed(2)}`,
+      price: priceBdt,
+      price_bdt: priceBdt,
+      line_total: lineTotalBdt,
+      price_display: `৳${priceBdt}`,
       image: resolveProductImage(it),
       size: (it.size || '').toString().trim() || 'STANDARD',
       custom_note: customNote,
@@ -1777,8 +1783,9 @@ async function submitOrderDirectlyToCloudflare(orderPayload) {
     payment_method: "Cash on Delivery",
     payment_status: "Cash on Delivery",
     transaction_id: "COD-" + Math.floor(10000000 + Math.random() * 90000000),
-    total_amount: Number(totalAmountVal.toFixed(2)),
-    currency: "USD",
+    total_amount: Math.round(totalAmountBdt),
+    total_amount_bdt: Math.round(totalAmountBdt),
+    currency: "BDT",
     order_status: "Pending",
     created_at: new Date().toISOString(),
     items: structuredItems,
