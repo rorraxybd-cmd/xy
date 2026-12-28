@@ -80,9 +80,10 @@ export async function onRequest(context) {
       }
     });
 
-    // আপনার Cloudflare R2 বাকেটের Settings থেকে Public Development URL (r2.dev) অথবা কাস্টম ডোমেইন দিন
-    const IMAGE_BASE_URL = env.R2_IMAGE_PUBLIC_URL || "https://pub-508ef1e45bab487aadde85a1dba202c4.r2.dev";
-    const VIDEO_BASE_URL = env.R2_VIDEO_PUBLIC_URL || "https://pub-508ef1e45bab487aadde85a1dba202c4.r2.dev";
+    // আপনার R2 'image' বাকেটের সঠিক Public Development URL বসিয়ে দেওয়া হলো
+    const IMAGE_BASE_URL = env.R2_IMAGE_PUBLIC_URL || "https://pub-d00fd160ebda45dcb12f76909dcb5291.r2.dev";
+    // আপনার R2 'video' বাকেটের সঠিক Public Development URL বসিয়ে দেওয়া হলো
+    const VIDEO_BASE_URL = env.R2_VIDEO_PUBLIC_URL || "https://pub-5c37d304ec7c4fa5bdb86ed070e1d827.r2.dev";
 
     const fileUrl = `${bucketType === "video" ? VIDEO_BASE_URL : IMAGE_BASE_URL}/${objectKey}`;
 
