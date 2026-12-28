@@ -898,19 +898,12 @@ function closeBuyPreview() {
 function addToCart(e, id, title, img) {
   const cart = safeJsonParse(RETAIL_CART_KEY, []);
   const note = ($('orderCustomNoteInput')?.value || persistentCustomNote || '').trim();
-  cart.push({ id, title, qty: selectedRetailQty || 1, variants: selectedVariantsList, img, note });
+  const qty = Math.max(1, parseInt(selectedRetailQty || 1, 10) || 1);
+  cart.push({ id, title, qty, variants: selectedVariantsList, img, note });
   safeStorageSet(RETAIL_CART_KEY, cart);
-  syncCartBadges(); closeBuyPreview();
-  showSoftToast(`Added ${selectedRetailQty || 1} PCS to Cart!`);
-}
-function closeBuyPreview() { $('buyPreviewOverlay').style.display = 'none'; updateBottomNavActiveState(); }
-
-function addToCart(e, id, title, img) {
-  const cart = safeJsonParse(RETAIL_CART_KEY, []);
-  cart.push({ id, title, qty: 1, img });
-  safeStorageSet(RETAIL_CART_KEY, cart);
-  syncCartBadges(); closeBuyPreview();
-  showSoftToast('Added to Cart!');
+  syncCartBadges();
+  closeBuyPreview();
+  showSoftToast(`Added ${qty} PCS to Cart!`);
 }
 
 function syncCartBadges() {
