@@ -958,6 +958,37 @@ header.app-header {
 .seller-mini-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .seller-mini-play-badge { position: absolute; bottom: 4px; right: 4px; width: 18px; height: 18px; border-radius: 50%; background: rgba(0, 0, 0, 0.72); color: #fcf6ba; font-size: 0.52rem; display: flex; align-items: center; justify-content: center; }
 
+/* Retail Sub-Category Grid (Borderless Luxury Cards) */
+.subcat-retail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 640px) { .subcat-retail-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; } }
+.subcat-retail-btn {
+  background: var(--surface); border-radius: 14px; padding: 12px 10px;
+  text-align: left; display: flex; flex-direction: column; gap: 4px;
+  cursor: pointer; transition: transform 0.14s ease, background 0.15s ease;
+}
+.subcat-retail-btn:hover { background: #1c1c2c; }
+.subcat-retail-btn:active { transform: scale(0.97); }
+.subcat-retail-btn strong { font-size: 0.72rem; font-weight: 800; color: #fcf6ba; letter-spacing: 0.3px; }
+.subcat-retail-btn small { font-size: 0.58rem; color: var(--text-gray); line-height: 1.35; }
+.cat-active-substrip {
+  grid-column: 1 / -1;
+  display: flex; flex-wrap: wrap; gap: 6px;
+  padding: 2px 2px 8px 2px;
+}
+.cat-sub-chip {
+  background: var(--surface); color: #fcf6ba;
+  border-radius: 999px; padding: 6px 12px;
+  font-size: 0.64rem; font-weight: 700; cursor: pointer;
+}
+.cat-sub-chip.active {
+  background: var(--pink); color: #ffffff;
+}
+.cat-empty-notice {
+  grid-column: 1 / -1;
+  text-align: center; padding: 28px 14px;
+  color: var(--text-gray); font-size: 0.78rem;
+}
+
 /* Particle Effects */
 .luxury-particle { position: fixed; z-index: 99999; pointer-events: none; font-size: 0.92rem; will-change: transform, opacity; }
 .flying-gold-coin {
@@ -1258,6 +1289,50 @@ const RETAIL_CATEGORIES = [
 ];
 
 const CATEGORY_MATCH_RULES = {
+  'electronics-gadgets': {
+    exact: ['electronics-gadgets', 'electronics', 'gadgets', 'watch-bracelet', 'clocks', 'lamps-lighting', 'smartphones-tablets', 'computers-laptops', 'tv-audio-cameras', 'smartwatches-wearables', 'home-kitchen-appliances'],
+    keywords: ['phone', 'laptop', 'computer', 'tv', 'audio', 'camera', 'headphone', 'earbud', 'smartwatch', 'watch', 'clock', 'lamp', 'light', 'led', 'charger', 'gadget', 'electronic']
+  },
+  'fashion-apparel': {
+    exact: ['fashion-apparel', 'fashion', 'apparel', 'jewelry', 'jewellery', 'accessories', 'watch-bracelet', 'mens-fashion', 'womens-fashion', 'kids-baby-fashion', 'footwear', 'bags-watches-accessories'],
+    keywords: ['shirt', 't-shirt', 'pant', 'jean', 'panjabi', 'saree', 'kurti', 'hijab', 'abaya', 'shoe', 'sneaker', 'sandal', 'bag', 'wallet', 'watch', 'bracelet', 'jewelry', 'ring', 'necklace', 'sunglass']
+  },
+  'health-beauty-care': {
+    exact: ['health-beauty-care', 'health', 'beauty', 'skincare-makeup', 'hair-body-care', 'perfumes-grooming', 'health-wellness'],
+    keywords: ['skin', 'makeup', 'cream', 'serum', 'lipstick', 'hair', 'shampoo', 'oil', 'perfume', 'grooming', 'trimmer', 'vitamin', 'wellness', 'beauty']
+  },
+  'home-furniture-living': {
+    exact: ['home-furniture-living', 'home-living', 'home-decor', 'furniture', 'wall-art', 'kitchen-dining', 'lamps-lighting', 'home-decor-lighting', 'bedding-bath', 'cleaning-garden'],
+    keywords: ['sofa', 'bed', 'chair', 'table', 'desk', 'furniture', 'decor', 'wall art', 'painting', 'lamp', 'light', 'kitchen', 'dining', 'mug', 'cup', 'plate', 'bedsheet', 'pillow', 'garden', 'home']
+  },
+  'groceries-food-essentials': {
+    exact: ['groceries-food-essentials', 'groceries', 'food', 'cooking-essentials', 'fresh-produce', 'snacks-beverages', 'bakery-breakfast', 'organic-frozen-foods'],
+    keywords: ['rice', 'flour', 'oil', 'spice', 'fruit', 'vegetable', 'snack', 'tea', 'coffee', 'honey', 'ghee', 'organic', 'food']
+  },
+  'mother-baby-kids': {
+    exact: ['mother-baby-kids', 'toys-games', 'baby', 'kids', 'baby-care-diapering', 'feeding-nursing', 'baby-gear-nursery', 'toys-learning'],
+    keywords: ['baby', 'diaper', 'stroller', 'toy', 'game', 'puzzle', 'doll', 'kids', 'learning']
+  },
+  'sports-fitness-outdoors': {
+    exact: ['sports-fitness-outdoors', 'sports', 'fitness', 'gym-fitness', 'sports-gear', 'activewear', 'travel-camping'],
+    keywords: ['gym', 'dumbbell', 'yoga', 'cricket', 'football', 'badminton', 'jersey', 'fitness', 'camping', 'tent', 'sport']
+  },
+  'automotive-tools-industrial': {
+    exact: ['automotive-tools-industrial', 'automotive', 'tools', 'car-bike-accessories', 'parts-tyres-lubricants', 'power-hand-tools', 'hardware-electrical', 'industrial-safety'],
+    keywords: ['car', 'bike', 'helmet', 'tyre', 'drill', 'tool', 'hardware', 'electrical', 'safety', 'industrial']
+  },
+  'books-stationery-hobbies': {
+    exact: ['books-stationery-hobbies', 'desk-office', 'books', 'office-school-stationery', 'art-craft-music'],
+    keywords: ['book', 'notebook', 'pen', 'stationery', 'office', 'desk', 'paint', 'canvas', 'craft', 'guitar', 'music']
+  },
+  'pet-supplies': {
+    exact: ['pet-supplies', 'pet', 'pet-food', 'pet-care-accessories'],
+    keywords: ['pet', 'cat', 'dog', 'bird', 'fish', 'aquarium', 'litter', 'collar']
+  },
+  'digital-products-services': {
+    exact: ['digital-products-services', 'luxury-gifts', 'digital-goods', 'services-custom-orders'],
+    keywords: ['digital', 'software', 'gift', 'ebook', 'course', 'custom', 'service', 'handmade']
+  },
   'watch-bracelet': { exact: ['watch-bracelet', 'watch & bracelet', 'watches', 'watch', 'bracelet', 'bracelets'], keywords: ['watch', 'bracelet', 'timepiece', 'wristband', 'bangle', 'strap'] },
   'jewelry': { exact: ['jewelry', 'jewellery', 'fine-jewelry', 'fashion-jewelry'], keywords: ['jewelry', 'jewellery', 'necklace', 'ring', 'earring', 'pendant', 'anklet', 'brooch', 'locket', 'gem'] },
   'clocks': { exact: ['clocks', 'clock', 'wall-clock', 'table-clock'], keywords: ['clock', 'wall clock', 'desk clock', 'mantel clock', 'alarm clock', 'chronometer'], exclude: ['watch', 'bracelet'] },
@@ -1533,14 +1608,41 @@ function getReelMediaFeedList(list) {
 }
 
 function extractImages(p) {
-  try {
-    if (p.images_json) {
-      const parsed = typeof p.images_json === 'string' ? JSON.parse(p.images_json) : p.images_json;
-      if (Array.isArray(parsed) && parsed.length) return parsed;
+  const urls = [];
+  const pushValidUrl = (val) => {
+    if (!val) return;
+    if (Array.isArray(val)) { val.forEach(pushValidUrl); return; }
+    const s = String(val).trim();
+    if (!s) return;
+    if (s.startsWith('[')) {
+      try { const parsed = JSON.parse(s); pushValidUrl(parsed); return; } catch (_) {}
     }
-    if (p.image_url) return Array.isArray(p.image_url) ? p.image_url : [p.image_url];
-  } catch (e) {}
-  return [FALLBACK_LOGO];
+    if (/^(https?:\/\/|\/|data:image\/)/i.test(s) && !urls.includes(s)) urls.push(s);
+  };
+  if (p && typeof p === 'object') {
+    pushValidUrl(p.images_json);
+    pushValidUrl(p.images);
+    pushValidUrl(p.image_url);
+    pushValidUrl(p.thumbnail);
+    pushValidUrl(p.img);
+  }
+  return urls.length ? urls : [FALLBACK_LOGO];
+}
+
+function handleAvatarImgError(imgEl, letter) {
+  if (!imgEl || !imgEl.parentElement) return;
+  if (imgEl.dataset.fallbackApplied === '1') {
+    imgEl.parentElement.innerHTML = `<span>${letter}</span>`;
+    return;
+  }
+  imgEl.dataset.fallbackApplied = '1';
+  imgEl.src = FALLBACK_LOGO;
+}
+
+function handleMediaImgError(imgEl) {
+  if (!imgEl || imgEl.dataset.fallbackApplied === '1') return;
+  imgEl.dataset.fallbackApplied = '1';
+  imgEl.src = FALLBACK_LOGO;
 }
 
 function getSku(p) { return String((p && (p.sku || p.product_code)) || '').trim().toUpperCase(); }
@@ -1919,7 +2021,7 @@ async function syncRightSellerAvatar(prod) {
       const miniAvatar = card.querySelector('.reel-seller-mini-avatar');
       const miniBar = card.querySelector('.reel-seller-subscribe-bar');
       if (miniName) miniName.textContent = name;
-      if (miniAvatar) miniAvatar.innerHTML = logo ? `<img src="${logo}" onerror="this.parentElement.innerHTML='<span>${letter}</span>'" alt="${name}">` : `<span>${letter}</span>`;
+      if (miniAvatar) miniAvatar.innerHTML = logo ? `<img src="${logo}" onerror="handleAvatarImgError(this,'${letter}')" alt="${name}">` : `<span>${letter}</span>`;
       if (miniBar) miniBar.classList.toggle('is-subscribed', isSub);
     }
   });
@@ -1956,7 +2058,7 @@ function appendReelsBatch(count) {
     const safeAlt = String(p.title || 'Product').replace(/"/g, '&quot;');
 
     const segmentsHtml = imgs.length > 1 ? `<div class="reel-slide-segments-bar">${imgs.map(() => `<div class="reel-slide-seg"><div class="reel-slide-seg-fill" style="width:0%"></div></div>`).join('')}</div>` : '';
-    const slidesHtml = imgs.map((imgUrl, sIdx) => `<div class="reel-slide-layer ${SLIDE_MOTION_CLASSES[sIdx % SLIDE_MOTION_CLASSES.length]} ${sIdx === 0 ? 'active' : ''}"><img class="reel-slide-frame" src="${imgUrl}" onerror="this.onerror=null;this.src='${FALLBACK_LOGO}'" alt="${safeAlt}"></div>`).join('');
+    const slidesHtml = imgs.map((imgUrl, sIdx) => `<div class="reel-slide-layer ${SLIDE_MOTION_CLASSES[sIdx % SLIDE_MOTION_CLASSES.length]} ${sIdx === 0 ? 'active' : ''}"><img class="reel-slide-frame" src="${imgUrl}" loading="${idx === 0 && sIdx === 0 ? 'eager' : 'lazy'}" decoding="async" onerror="handleMediaImgError(this)" alt="${safeAlt}"></div>`).join('');
 
     let mediaVisualHtml = '';
     if (hasYouTube) {
@@ -1992,7 +2094,7 @@ function appendReelsBatch(count) {
             <div class="reel-similar-popup" role="button" tabindex="0" onclick="event.stopPropagation();openSimilarGallery(${idx}, event)"><span class="ai-golden-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></span><span class="reel-similar-label">SIMILAR</span></div>
           </div>
           <div class="reel-seller-subscribe-bar ${isSub ? 'is-subscribed' : ''}" onclick="event.stopPropagation();openCurrentSellerProfile(event)">
-            <div class="reel-seller-avatar-with-plus"><div class="reel-seller-mini-avatar">${sLogo ? `<img src="${sLogo}" onerror="this.parentElement.innerHTML='<span>${sLetter}</span>'" alt="${sName}">` : `<span>${sLetter}</span>`}</div></div>
+            <div class="reel-seller-avatar-with-plus"><div class="reel-seller-mini-avatar">${sLogo ? `<img src="${sLogo}" onerror="handleAvatarImgError(this,'${sLetter}')" alt="${sName}">` : `<span>${sLetter}</span>`}</div></div>
             <div class="reel-seller-identity-col">
               <span class="reel-seller-mini-name">${sName}</span>
               ${sAddr ? `<span class="reel-seller-addr-line"><i class="fa-solid fa-location-dot"></i><span>${sAddr}</span></span>` : ''}
@@ -2430,7 +2532,7 @@ function appendGridChunk() {
     const item = gridSourceList[i];
     const card = document.createElement('div');
     card.className = 'product-card';
-    card.innerHTML = `<div class="product-media-box"><img src="${extractImages(item)[0]}" loading="lazy"></div><div class="card-bottom-price-strip">${priceBadgeHtml(item, true)}</div>`;
+    card.innerHTML = `<div class="product-media-box"><img src="${extractImages(item)[0]}" loading="lazy" onerror="handleMediaImgError(this)"></div><div class="card-bottom-price-strip">${priceBadgeHtml(item, true)}</div>`;
     card.addEventListener('click', () => openProductInReels(item.id || item.product_id, gridSourceList));
     frag.appendChild(card);
   }
@@ -2626,24 +2728,42 @@ function selectRetailCategory(key, label, e) {
   if (e) { e.stopPropagation(); triggerClickParticles(e, 'category'); }
   $('categoryTransparentOverlay').style.display = 'none';
   const matched = filterProductsByCategoryKey(key, label);
-  const baseList = matched.length ? matched : globalMasterProductsList;
-  const ranked = [...baseList].sort((a, b) => {
+  const parentCat = RETAIL_CATEGORIES.find(c => c.key === key || (c.subs || []).some(s => s.key === key));
+  const ranked = [...matched].sort((a, b) => {
     const scoreA = getEffectiveLikeScore(a) + ((parseInt(a.id, 10) || 0) * 15);
     const scoreB = getEffectiveLikeScore(b) + ((parseInt(b.id, 10) || 0) * 15);
     return scoreB - scoreA;
   });
   activeCategoryFilterState = { key, label };
   prepareGalleryView();
-  if ($('appContainer')) $('appContainer').innerHTML = `<div class="search-section-header"><span class="search-section-title">${label} (${ranked.length})</span></div>`;
+  const subChipsHtml = (parentCat && Array.isArray(parentCat.subs) && parentCat.subs.length)
+    ? `<div class="cat-active-substrip">
+        <button type="button" class="cat-sub-chip ${parentCat.key === key ? 'active' : ''}" onclick="selectRetailCategory('${escapeJsStr(parentCat.key)}','${escapeJsStr(parentCat.title)}', event)">ALL ${escapeJsStr(parentCat.title)}</button>
+        ${parentCat.subs.map(sub => `<button type="button" class="cat-sub-chip ${sub.key === key ? 'active' : ''}" onclick="selectRetailCategory('${escapeJsStr(sub.key)}','${escapeJsStr(sub.label.toUpperCase())}', event)">${sub.label}</button>`).join('')}
+      </div>`
+    : '';
+  if ($('appContainer')) {
+    $('appContainer').innerHTML = `
+      <div class="search-section-header">
+        <span class="search-section-title">${label} (${ranked.length})</span>
+        <button type="button" class="variant-mini-btn" onclick="openCategoryFromGallery(event)">CATEGORIES</button>
+      </div>
+      ${subChipsHtml}
+      ${ranked.length ? '' : `<div class="cat-empty-notice">No products in ${label} yet. Choose another sub-category above or go back to Reels.</div>`}
+    `;
+  }
   gridSourceList = interleaveByCategory(ranked);
   gridRenderedCount = 0; gridRenderingActive = true; appendGridChunk(); updateBottomNavActiveState();
 }
 
-function toggleInboxHub() {
-  const hub = $('inboxHubOverlay');
-  if (!hub) return;
-  if (hub.style.display === 'flex') hub.style.display = 'none';
-  else { closeBuyPreview(); $('inboxAccountIframe').src = '/account.html?mode=customer&direct=1&t=' + Date.now(); hub.style.display = 'flex'; }
+function openCategoryFromGallery(e) {
+  if (e) e.stopPropagation();
+  if (activeCategoryFilterState?.key) {
+    const parentCat = RETAIL_CATEGORIES.find(c => c.key === activeCategoryFilterState.key || (c.subs || []).some(s => s.key === activeCategoryFilterState.key));
+    if (parentCat) window._activeRetailCatKey = parentCat.key;
+  }
+  buildCategoriesGrid();
+  if ($('categoryTransparentOverlay')) $('categoryTransparentOverlay').style.display = 'flex';
   updateBottomNavActiveState();
 }
 
