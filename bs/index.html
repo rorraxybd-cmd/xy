@@ -64,7 +64,6 @@
         @keyframes dotHop { 0%, 100% { transform: translateY(0px) scale(0.85); opacity: 0.45; } 50% { transform: translateY(-5px) scale(1.25); opacity: 1; } }
         @keyframes ringRadar { 0% { transform: scale(0.7); opacity: 0.85; } 100% { transform: scale(1.55); opacity: 0; } }
         @keyframes steamRise { 0% { transform: translateY(4px); opacity: 0; } 50% { opacity: 1; } 100% { transform: translateY(-10px); opacity: 0; } }
-        @keyframes beamSweep { 0% { transform: translateX(-140px); opacity: 0; } 35% { opacity: 0.9; } 70% { opacity: 0.9; } 100% { transform: translateX(140px); opacity: 0; } }
         @keyframes handDrawLoop {
             0% { stroke-dashoffset: 100; fill-opacity: 0.0; }
             55% { stroke-dashoffset: 0; fill-opacity: 0.14; }
@@ -236,14 +235,12 @@
         }
         .svc-stage svg { width: 100%; height: 100%; max-width: 290px; }
 
-        .anim-float { animation: sceneFloat 3.6s ease-in-out infinite; }
+        .anim-float { animation: sceneFloat 3.6s ease-in-out infinite; will-change: transform; }
         .anim-dash { stroke-dasharray: 180; animation: dashLoopFlow 2.6s linear infinite; }
         .anim-dot { transform-box: fill-box; transform-origin: center; animation: dotHop 1.4s ease-in-out infinite; }
         .anim-pulse { transform-box: fill-box; transform-origin: center; animation: fastNodePulse 1.3s ease-in-out infinite alternate; }
         .anim-radar { transform-box: fill-box; transform-origin: center; animation: ringRadar 2.1s ease-out infinite; }
-        .anim-spin { transform-box: fill-box; transform-origin: center; animation: fastSpin 7.5s linear infinite; }
         .anim-steam { animation: steamRise 2.3s ease-in-out infinite; }
-        .anim-beam { animation: beamSweep 3.2s ease-in-out infinite; }
         .anim-cup-draw { stroke-dasharray: 100; stroke-dashoffset: 100; animation: handDrawLoop 5.2s cubic-bezier(0.32, 0.72, 0, 1) infinite, inkGlowPulse 5.2s ease-in-out infinite; }
         .anim-cup-detail { stroke-dasharray: 100; stroke-dashoffset: 100; animation: handDetailDraw 5.2s cubic-bezier(0.32, 0.72, 0, 1) infinite; }
         .anim-cup-spark { transform-box: fill-box; transform-origin: center; animation: cupSparkLoop 2.4s ease-in-out infinite; }
@@ -391,7 +388,7 @@
         .form-2col { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
         @media(max-width: 600px) { .form-2col { grid-template-columns: 1fr; } }
         .f-group { display: flex; flex-direction: column; gap: 5px; text-align: left; }
-        .f-label { font-size: 0.68rem; font-weight: 700; font-family: var(--font-luxury); background: var(--gold-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: 0.6px; text-transform: uppercase; }
+        .f-label { font-size: 0.68rem; font-weight: 700; font-family: var(--font-luxury); color: var(--gold-bright); letter-spacing: 0.6px; text-transform: uppercase; }
         .f-input, .f-textarea { width: 100%; background: var(--graph-well); border: none; border-radius: 10px; padding: 12px 14px; color: #ffffff; font-family: var(--font-body); font-size: 0.82rem; outline: none; box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.7); }
         .f-input:focus, .f-textarea:focus { box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(212, 175, 55, 0.45); }
         .phone-wrap { display: flex; align-items: center; background: var(--graph-well); border-radius: 10px; overflow: hidden; box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.7); }
@@ -560,7 +557,6 @@
                             <stop offset="100%" stop-color="#aa771c"/>
                         </linearGradient>
                     </defs>
-                    <rect x="0" y="0" width="90" height="156" fill="url(#entGold)" opacity="0.08" class="anim-beam" style="animation-delay:-0.9s;"/>
                     <path d="M74 78 C120 26, 240 26, 286 78 C240 130, 120 130, 74 78 Z" stroke="url(#entGold)" stroke-width="1.8" stroke-dasharray="6 6" class="anim-dash" style="animation-delay:-1.1s;"/>
                     <line x1="74" y1="78" x2="180" y2="78" stroke="#fcf6ba" stroke-width="1.6" stroke-dasharray="5 5" class="anim-dash" style="animation-delay:-0.4s;"/>
                     <line x1="180" y1="78" x2="286" y2="78" stroke="#fcf6ba" stroke-width="1.6" stroke-dasharray="5 5" class="anim-dash" style="animation-delay:-1.7s;"/>
@@ -599,10 +595,6 @@
             <div class="sec-header">
                 <h2 class="sec-title">12 Sector Solutions</h2>
                 <p class="sec-sub">Super-fast web &amp; app, unlimited scale, and sector-appropriate accounting—click any plate to open its setup form</p>
-                <div class="currency-switch-bar" role="group" aria-label="Currency Switch">
-                    <button type="button" class="curr-btn active" id="btnCurrBDT" onclick="setDisplayCurrency('BDT')">🇧🇩 Bangladesh BDT (৳)</button>
-                    <button type="button" class="curr-btn" id="btnCurrUSD" onclick="setDisplayCurrency('USD')">🌐 US / UK / Global USD ($)</button>
-                </div>
             </div>
             <div class="services-grid" id="servicesGrid"></div>
         </section>
@@ -811,7 +803,6 @@
                     <div class="selected-plate-name" id="modalPlateName">Enterprise Core Suite</div>
                     <div style="font-size:0.7rem;color:var(--text-muted);" id="modalPlateCode">Code: SYS_00_ENTERPRISE_CORE</div>
                 </div>
-                <div class="selected-plate-price custom-quote" id="modalPlatePrice">Enterprise</div>
             </div>
 
             <form id="modalSectorForm" style="display:flex;flex-direction:column;gap:12px;" novalidate>
@@ -844,8 +835,8 @@
                         </div>
                     </div>
                     <div class="f-group">
-                        <label for="mBudget" class="f-label" id="mBudgetLabel">Estimated Budget (BDT ৳)</label>
-                        <input type="number" id="mBudget" class="f-input" min="1" step="any" placeholder="Amount..." required>
+                        <label for="mBudget" class="f-label" id="mBudgetLabel">Estimated Budget (BDT ৳ / USD $)</label>
+                        <input type="text" id="mBudget" class="f-input" placeholder="e.g. 50000 BDT or 500 USD" required>
                     </div>
                 </div>
 
@@ -915,7 +906,7 @@
                 priceBDT: 1199,
                 priceUSD: 59,
                 points: ["Super-fast web & app", "Unlimited students & fee ledger", "Class, exam & guardian alerts"],
-                scene: `<svg viewBox="0 0 280 132" fill="none"><defs><linearGradient id="g1" x1="0" y1="0" x2="280" y2="132" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#bf953f"/><stop offset="50%" stop-color="#fcf6ba"/><stop offset="100%" stop-color="#aa771c"/></linearGradient></defs><rect x="0" y="0" width="76" height="132" fill="url(#g1)" opacity="0.1" class="anim-beam"/><path d="M36 96 C90 22, 190 22, 244 96" stroke="url(#g1)" stroke-width="1.4" stroke-dasharray="5 6" class="anim-dash"/><g class="anim-float"><polygon points="140,22 204,50 140,78 76,50" stroke="url(#g1)" stroke-width="2.2" fill="rgba(212,175,55,0.12)" pathLength="100" class="anim-cup-draw"/><path d="M98 62V89C98 101 182 101 182 89V62" stroke="#fcf6ba" stroke-width="2" pathLength="100" class="anim-cup-detail"/></g><circle cx="64" cy="76" r="4" fill="#fcf6ba" class="anim-cup-spark"/><circle cx="140" cy="50" r="6" fill="#ff2a85" class="anim-pulse"/><circle cx="216" cy="76" r="4" fill="#fcf6ba" class="anim-cup-spark" style="animation-delay:0.5s;"/></svg>`
+                scene: `<svg viewBox="0 0 280 132" fill="none"><defs><linearGradient id="g1" x1="0" y1="0" x2="280" y2="132" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#bf953f"/><stop offset="50%" stop-color="#fcf6ba"/><stop offset="100%" stop-color="#aa771c"/></linearGradient></defs><path d="M36 96 C90 22, 190 22, 244 96" stroke="url(#g1)" stroke-width="1.4" stroke-dasharray="5 6" class="anim-dash"/><g class="anim-float"><polygon points="140,22 204,50 140,78 76,50" stroke="url(#g1)" stroke-width="2.2" fill="rgba(212,175,55,0.12)" pathLength="100" class="anim-cup-draw"/><path d="M98 62V89C98 101 182 101 182 89V62" stroke="#fcf6ba" stroke-width="2" pathLength="100" class="anim-cup-detail"/></g><circle cx="64" cy="76" r="4" fill="#fcf6ba" class="anim-cup-spark"/><circle cx="140" cy="50" r="6" fill="#ff2a85" class="anim-pulse"/><circle cx="216" cy="76" r="4" fill="#fcf6ba" class="anim-cup-spark" style="animation-delay:0.5s;"/></svg>`
             },
             {
                 code: "SVC_02_MADRASAH",
@@ -926,7 +917,7 @@
                 priceBDT: 1150,
                 priceUSD: 55,
                 points: ["Ebtedayee, Dakhil & Alim ready", "Super-fast web & app", "Unlimited rolls & fund ledger"],
-                scene: `<svg viewBox="0 0 280 132" fill="none"><defs><linearGradient id="g2" x1="0" y1="0" x2="280" y2="132" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#bf953f"/><stop offset="50%" stop-color="#fcf6ba"/><stop offset="100%" stop-color="#aa771c"/></linearGradient></defs><circle cx="140" cy="64" r="46" stroke="url(#g2)" stroke-width="1.4" stroke-dasharray="4 7" class="anim-spin"/><g class="anim-float"><path d="M84 104V62C84 36 140 20 140 20C140 20 196 36 196 62V104H84Z" stroke="url(#g2)" stroke-width="2.2" fill="rgba(212,175,55,0.1)" pathLength="100" class="anim-cup-draw"/><path d="M122 104V76C122 65 158 65 158 76V104" stroke="#fcf6ba" stroke-width="1.8" pathLength="100" class="anim-cup-detail"/></g><circle cx="140" cy="44" r="6" fill="#ff2a85" class="anim-pulse"/><circle cx="72" cy="86" r="3.5" fill="#fcf6ba" class="anim-cup-spark"/><circle cx="208" cy="86" r="3.5" fill="#fcf6ba" class="anim-cup-spark" style="animation-delay:0.5s;"/></svg>`
+                scene: `<svg viewBox="0 0 280 132" fill="none"><defs><linearGradient id="g2" x1="0" y1="0" x2="280" y2="132" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#bf953f"/><stop offset="50%" stop-color="#fcf6ba"/><stop offset="100%" stop-color="#aa771c"/></linearGradient></defs><g class="anim-float"><path d="M84 104V62C84 36 140 20 140 20C140 20 196 36 196 62V104H84Z" stroke="url(#g2)" stroke-width="2.2" fill="rgba(212,175,55,0.1)" pathLength="100" class="anim-cup-draw"/><path d="M122 104V76C122 65 158 65 158 76V104" stroke="#fcf6ba" stroke-width="1.8" pathLength="100" class="anim-cup-detail"/></g><circle cx="140" cy="44" r="6" fill="#ff2a85" class="anim-pulse"/><circle cx="72" cy="86" r="3.5" fill="#fcf6ba" class="anim-cup-spark"/><circle cx="208" cy="86" r="3.5" fill="#fcf6ba" class="anim-cup-spark" style="animation-delay:0.5s;"/></svg>`
             },
             {
                 code: "SVC_03_COLLEGE",
@@ -1046,7 +1037,6 @@
             // Distinct negative offsets so each of the 12 cards starts at a completely different stage of drawing/motion
             const stageOffsets = [0.0, 1.85, 3.4, 0.95, 2.7, 4.35, 1.35, 3.95, 2.15, 4.75, 0.55, 3.1];
             ECOSYSTEM_SERVICE_PLATES.forEach((svc, idx) => {
-                const badgeText = activeDisplayCurrency === 'USD' ? svc.badgeUSD : svc.badgeBDT;
                 const offset = stageOffsets[idx % stageOffsets.length];
                 const article = document.createElement('article');
                 article.className = 'service-plate';
@@ -1054,7 +1044,6 @@
                     <div>
                         <div class="svc-head-row">
                             <h3 class="svc-title" title="${svc.name}">${idx + 1}. ${svc.name}</h3>
-                            <span class="svc-pill">${badgeText}</span>
                         </div>
                         <div class="svc-stage" style="margin-top:12px;">${svc.scene}</div>
                         <ul class="svc-bullets" style="margin-top:12px;">
@@ -1072,7 +1061,7 @@
                     stageEl.querySelectorAll('.anim-cup-draw, .anim-cup-detail').forEach((el, subIdx) => {
                         el.style.animationDelay = `-${(offset + subIdx * 0.28).toFixed(2)}s`;
                     });
-                    stageEl.querySelectorAll('.anim-float, .anim-dash, .anim-pulse, .anim-radar, .anim-spin, .anim-steam, .anim-beam, .anim-cup-spark, .anim-dot').forEach((el, subIdx) => {
+                    stageEl.querySelectorAll('.anim-float, .anim-dash, .anim-pulse, .anim-radar, .anim-steam, .anim-cup-spark, .anim-dot').forEach((el, subIdx) => {
                         el.style.animationDelay = `-${(offset * 0.65 + subIdx * 0.35).toFixed(2)}s`;
                     });
                 }
@@ -1139,25 +1128,20 @@
             const isUSD = activeDisplayCurrency === 'USD';
             document.getElementById('modalServiceSector').value = svc.name;
             document.getElementById('modalServiceCode').value = svc.code;
-            document.getElementById('modalServiceMonthlyBDT').value = svc.priceBDT;
-            document.getElementById('modalServiceMonthlyUSD').value = svc.priceUSD;
+            document.getElementById('modalServiceMonthlyBDT').value = '0';
+            document.getElementById('modalServiceMonthlyUSD').value = '0';
             document.getElementById('modalSelectedCurrency').value = activeDisplayCurrency;
-            document.getElementById('modalPricingMode').value = svc.isCustomQuote ? 'custom_quote' : (isUSD ? 'monthly_usd' : 'monthly_bdt');
+            document.getElementById('modalPricingMode').value = 'custom_quote';
 
             document.getElementById('modalPlateName').innerText = svc.name;
             document.getElementById('modalPlateCode').innerText = svc.isCustomQuote
                 ? `Code: ${svc.code} · Enterprise Architecture`
-                : `Code: ${svc.code} · BD: ${svc.badgeBDT} | Global: ${svc.badgeUSD}`;
-            const priceBadge = document.getElementById('modalPlatePrice');
-            priceBadge.innerText = svc.isCustomQuote ? 'Enterprise' : (isUSD ? svc.badgeUSD : svc.badgeBDT);
-            priceBadge.classList.toggle('custom-quote', Boolean(svc.isCustomQuote));
+                : `Code: ${svc.code} · Sector Setup`;
 
-            const budgetLabel = document.getElementById('mBudgetLabel');
             const budgetInput = document.getElementById('mBudget');
-            if (budgetLabel) budgetLabel.innerText = isUSD ? 'Estimated Budget (USD $)' : 'Estimated Budget (BDT ৳)';
             if (budgetInput) {
-                budgetInput.placeholder = isUSD ? 'Amount in USD ($)...' : 'Amount in BDT (৳)...';
-                budgetInput.value = svc.isCustomQuote ? '' : (isUSD ? svc.priceUSD : svc.priceBDT);
+                budgetInput.placeholder = 'e.g. 50000 BDT or 500 USD';
+                budgetInput.value = '';
             }
 
             const mStatus = document.getElementById('mFormStatus');
@@ -1291,17 +1275,17 @@
                 const email = document.getElementById('mEmail').value.trim();
                 const rawWhatsapp = document.getElementById('mWhatsapp').value.trim();
                 const selectedDial = mCountryDialSelect ? mCountryDialSelect.value : '+880';
-                const budget = document.getElementById('mBudget').value;
+                const budget = document.getElementById('mBudget').value.trim();
+                const selectedCurrency = document.getElementById('modalSelectedCurrency').value || activeDisplayCurrency;
                 const businessPlan = document.getElementById('mBusinessPlan').value.trim();
                 const serviceSector = document.getElementById('modalServiceSector').value;
                 const serviceCode = document.getElementById('modalServiceCode').value;
                 const monthlyPriceBDT = Number(document.getElementById('modalServiceMonthlyBDT').value || 0);
                 const monthlyPriceUSD = Number(document.getElementById('modalServiceMonthlyUSD').value || 0);
-                const selectedCurrency = document.getElementById('modalSelectedCurrency').value || activeDisplayCurrency;
                 const pricingMode = document.getElementById('modalPricingMode').value;
 
-                if (!fullName || !email || !rawWhatsapp || !budget || Number(budget) <= 0 || !businessPlan) {
-                    mStatus.innerText = 'Please fill in all required fields with a valid budget.';
+                if (!fullName || !email || !rawWhatsapp || !budget || !businessPlan) {
+                    mStatus.innerText = 'Please fill in all required fields.';
                     mStatus.className = 'status-box error';
                     mStatus.style.display = 'block';
                     return;
@@ -1323,7 +1307,7 @@
                         fullName,
                         email,
                         whatsapp: `${selectedDial}${rawWhatsapp}`,
-                        budget: Number(budget),
+                        budget: budget,
                         budgetCurrency: selectedCurrency,
                         projectDetails: businessPlan,
                         country: userCountryInfo.country,
