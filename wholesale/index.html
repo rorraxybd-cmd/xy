@@ -211,6 +211,7 @@ header.app-header {
   background: var(--card-wholesale); border-radius: 14px; overflow: hidden;
   display: flex; flex-direction: column; cursor: pointer; transition: transform 0.16s ease;
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+  contain: layout style paint;
 }
 .product-card:active { transform: scale(0.97); }
 .product-media-box { position: relative; width: 100%; aspect-ratio: 4 / 5; overflow: hidden; background: #07070d; }
@@ -270,7 +271,7 @@ header.app-header {
 /* Reels Wrapper */
 .reel-modal-overlay { display: flex; position: fixed; top: 0; left: 0; right: 0; bottom: var(--nav-h); background: #000; z-index: 4000; align-items: center; justify-content: center; overflow: hidden; }
 .reel-modal-overlay.hidden-reels { display: none !important; }
-.reel-modal-wrapper { position: relative; width: 100%; max-width: 480px; height: 100%; background: #000; overflow-y: scroll; scroll-snap-type: y mandatory; }
+.reel-modal-wrapper { position: relative; width: 100%; max-width: 480px; height: 100%; background: #000; overflow-y: scroll; scroll-snap-type: y mandatory; -webkit-overflow-scrolling: touch; }
 .reel-card { width: 100%; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; display: flex; align-items: center; justify-content: center; background: #000; overflow: hidden; }
 .reel-media-box { position: relative; height: 100%; width: 100%; overflow: hidden; background: #000; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 .reel-media-box video { width: 100%; height: 100%; object-fit: contain; display: block; }
@@ -414,14 +415,31 @@ header.app-header {
 .product-details-gold-title { font-size: 1.02rem; font-weight: 800; }
 .product-details-white-desc { font-size: 0.82rem; line-height: 1.65; color: #fff; white-space: pre-line; }
 
-/* Luxury Flat Categories Overlay (হুবহু চূড়ান্ত ক্যাটাগরি ডিজাইন) */
+/* Luxury Flat Categories Overlay (হুবহু চূড়ান্ত ক্যাটাগরি ডিজাইন + আল্ট্রা-স্মুথ মাউস ও কীবোর্ড স্ক্রল) */
 #categoryTransparentOverlay {
-  display: none; position: fixed; top: 0; left: 0; right: 0; bottom: var(--nav-h);
-  background: #000000; z-index: 6500; overflow-y: auto; padding: 18px 14px 32px;
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: var(--nav-h);
+  height: calc(100dvh - var(--nav-h));
+  background: #000000;
+  z-index: 6500;
+  overflow-y: scroll;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  scroll-behavior: smooth;
+  will-change: scroll-position;
+  transform: translateZ(0);
+  padding: 18px 14px 44px;
+  outline: none;
 }
 .cat-inner-wrap {
   max-width: 980px; width: 100%; margin: 0 auto; display: flex; flex-direction: column;
   animation: overlaySlideUp 0.22s ease;
+  padding-bottom: 18px;
 }
 .cat-topbar {
   display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px;
@@ -465,6 +483,7 @@ header.app-header {
     radial-gradient(circle at 85% 85%, rgba(246, 211, 101, 0.18), transparent 56%),
     #08080c;
   transition: transform 0.22s ease, background 0.22s ease;
+  contain: layout style paint;
 }
 .cat-luxury-plate::before {
   content: ""; position: absolute; inset: 0;
@@ -625,7 +644,7 @@ header.app-header {
   <div class="affiliate-auth-card" id="affiliateShareModalContent"></div>
 </div>
 
-<div id="categoryTransparentOverlay" onclick="if(event.target===this){this.style.display='none';updateBottomNavActiveState();}">
+<div id="categoryTransparentOverlay" tabindex="-1" role="dialog" aria-label="Categories" onclick="if(event.target===this){closeCategoryOverlay();}">
   <div class="cat-inner-wrap" id="categoryMainListView"></div>
 </div>
 
@@ -902,7 +921,7 @@ function getWholesalePricing(p) {
 function wholesaleTiersHtml(p) {
   const { samplePriceBDT, tier1Qty, tier100PriceBDT, tier2Qty, tier300PriceBDT } = getWholesalePricing(p);
   return `<div class="wholesale-tiers-line">` +
-    `<div class="tier-item"><span class="tier-p shimmer-gold-text">${fmtBDTFromResolved(samplePriceBDT)}</span><span class="tier-q tier-q-single"> </span></div>` +
+    `<div class="tier-item"><span class="tier-p shimmer-gold-text">${fmtBDTFromResolved(samplePriceBDT)}</span><span class="tier-q tier-q-single"> </span></div>` +
     `<span class="tier-slash">/</span>` +
     `<div class="tier-item"><span class="tier-p shimmer-gold-text">${fmtBDTFromResolved(tier100PriceBDT)}</span><span class="tier-q">${tier1Qty}</span></div>` +
     `<span class="tier-slash">/</span>` +
@@ -1327,7 +1346,7 @@ function handleHomeToggle() {
   activeCategoryFilterState = null; activeFeedContextList = null;
   $('inboxHubOverlay').style.display = 'none';
   $('cartDrawerOverlay').style.display = 'none';
-  $('categoryTransparentOverlay').style.display = 'none';
+  closeCategoryOverlay();
   closeBuyPreview(); closeSellerProfileModal(); closeSavedGalleryModal(); closeAffiliateShareModal();
   renderPinterestHomeGrid(shuffleArray(globalMasterProductsList), '');
 }
@@ -1357,7 +1376,7 @@ function buildCategoriesGrid() {
         <i class="fa-solid fa-layer-group"></i><span>all reels</span>
       </button>
       <div class="cat-heading-gold">category</div>
-      <button type="button" class="cat-close-circle" onclick="$('categoryTransparentOverlay').style.display='none';updateBottomNavActiveState();" aria-label="close">
+      <button type="button" class="cat-close-circle" onclick="closeCategoryOverlay()" aria-label="close">
         <i class="fa-solid fa-xmark"></i>
       </button>
     </div>
@@ -1372,17 +1391,36 @@ function buildCategoriesGrid() {
   `;
 }
 
+function closeCategoryOverlay() {
+  const ov = $('categoryTransparentOverlay');
+  if (!ov) return;
+  ov.style.display = 'none';
+  document.documentElement.style.overflowY = '';
+  document.body.style.overflowY = '';
+  updateBottomNavActiveState();
+}
+
 function toggleCategoryModal(e) {
   e?.stopPropagation();
   const ov = $('categoryTransparentOverlay'); if (!ov) return;
-  if (ov.style.display === 'flex') ov.style.display = 'none';
-  else { closeBuyPreview(); closeSellerProfileModal(); closeSavedGalleryModal(); closeAffiliateShareModal(); buildCategoriesGrid(); ov.style.display = 'flex'; }
-  updateBottomNavActiveState();
+  if (ov.style.display === 'flex') {
+    closeCategoryOverlay();
+  } else {
+    closeBuyPreview(); closeSellerProfileModal(); closeSavedGalleryModal(); closeAffiliateShareModal();
+    buildCategoriesGrid();
+    ov.style.display = 'flex';
+    document.documentElement.style.overflowY = 'hidden';
+    document.body.style.overflowY = 'hidden';
+    requestAnimationFrame(() => {
+      ov.focus({ preventScroll: true });
+    });
+    updateBottomNavActiveState();
+  }
 }
 
 function selectWholesaleCategory(key, label, e) {
   e?.stopPropagation();
-  $('categoryTransparentOverlay').style.display = 'none';
+  closeCategoryOverlay();
   const matched = filterProductsByCategoryKey(key, label);
   activeCategoryFilterState = { key, label };
   const headerHtml = `<div class="search-section-header"><span class="search-section-title shimmer-gold-text">${escapeHtml(label)} (${matched.length})</span><button type="button" class="variant-mini-btn" onclick="toggleCategoryModal(event)">CATEGORIES</button></div>${matched.length ? '' : `<div class="cat-empty-notice">No wholesale products in ${escapeHtml(label)} yet.</div>`}`;
@@ -1460,6 +1498,65 @@ function updateBottomNavActiveState() {
   $('bottomHomeToggleBtn')?.classList.toggle('nav-active', !inboxOpen && !cartOpen && !buyOpen && !catOpen && !reelsOpen);
 }
 
+/* Smooth Keyboard & Mouse-Wheel Control for Category Overlay */
+function setupCategorySmoothScrollControls() {
+  const catOverlay = $('categoryTransparentOverlay');
+  if (!catOverlay) return;
+
+  // Mouse wheel smooth scroll inside category overlay
+  catOverlay.addEventListener('wheel', (e) => {
+    if (catOverlay.style.display !== 'flex') return;
+    e.stopPropagation();
+  }, { passive: true });
+
+  // Keyboard scrolling (ArrowUp, ArrowDown, PageUp, PageDown, Home, End, Space, Escape)
+  window.addEventListener('keydown', (e) => {
+    if (catOverlay.style.display !== 'flex') return;
+    const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+    const step = Math.round(window.innerHeight * 0.24);
+    const pageStep = Math.round(window.innerHeight * 0.72);
+
+    switch (e.key) {
+      case 'ArrowDown':
+        e.preventDefault();
+        catOverlay.scrollBy({ top: step, behavior: 'smooth' });
+        break;
+      case 'ArrowUp':
+        e.preventDefault();
+        catOverlay.scrollBy({ top: -step, behavior: 'smooth' });
+        break;
+      case 'PageDown':
+        e.preventDefault();
+        catOverlay.scrollBy({ top: pageStep, behavior: 'smooth' });
+        break;
+      case 'PageUp':
+        e.preventDefault();
+        catOverlay.scrollBy({ top: -pageStep, behavior: 'smooth' });
+        break;
+      case 'Home':
+        e.preventDefault();
+        catOverlay.scrollTo({ top: 0, behavior: 'smooth' });
+        break;
+      case 'End':
+        e.preventDefault();
+        catOverlay.scrollTo({ top: catOverlay.scrollHeight, behavior: 'smooth' });
+        break;
+      case ' ':
+        if (tag !== 'BUTTON') {
+          e.preventDefault();
+          catOverlay.scrollBy({ top: e.shiftKey ? -pageStep : pageStep, behavior: 'smooth' });
+        }
+        break;
+      case 'Escape':
+        e.preventDefault();
+        closeCategoryOverlay();
+        break;
+    }
+  });
+}
+
 async function loadWholesaleProducts() {
   if (isSyncingProducts) return; isSyncingProducts = true;
   const cached = safeJsonParse(CACHE_KEY, null);
@@ -1483,6 +1580,7 @@ async function loadWholesaleProducts() {
 window.addEventListener('DOMContentLoaded', () => {
   captureAffiliateRefFromUrl();
   syncCartBadges();
+  setupCategorySmoothScrollControls();
   loadWholesaleProducts();
   $('floatingSearchBtn')?.addEventListener('click', () => {
     const q = ($('floatingSearchInput')?.value || '').trim().toLowerCase();
