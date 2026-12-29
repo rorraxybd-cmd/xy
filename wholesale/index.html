@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <style>
 :root {
   --bg-wholesale: #000000;
@@ -21,6 +21,15 @@
   --surface: #141420;
   --gold: linear-gradient(135deg, #bf953f 0%, #fcf6ba 28%, #b38728 52%, #fbf5b7 78%, #aa771c 100%);
   --gold-shimmer: linear-gradient(110deg, #aa771c 0%, #bf953f 22%, #fcf6ba 46%, #BE7522 68%, #fbf5b7 84%, #b38728 100%);
+  --gold-rich: linear-gradient(
+    115deg,
+    #8a5a10 0%,
+    #f6d365 20%,
+    #fff3b0 38%,
+    #d49b27 56%,
+    #ffe999 78%,
+    #9e6b16 100%
+  );
   --gold-solid: #d4af37;
   --pink: #ff2a85;
   --text-white: #ffffff;
@@ -43,6 +52,15 @@ button, input, textarea, select { font-family: var(--font-main); border: none; o
   0% { background-position: 0% 50%; }
   50% { background-position: 100% 50%; }
   100% { background-position: 0% 50%; }
+}
+@keyframes plateShimmerSweep {
+  0% { transform: translateX(-140%); }
+  55% { transform: translateX(140%); }
+  100% { transform: translateX(140%); }
+}
+@keyframes iconFloatGentle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
 }
 .shimmer-gold-text {
   background: var(--gold-shimmer);
@@ -135,7 +153,7 @@ header.app-header {
 .floating-search-input { flex: 1; background: transparent; color: #ffffff; font-size: 0.85rem; }
 .floating-search-btn-circle { width: 34px; height: 34px; border-radius: 50%; color: #000000; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 
-/* Right Actions - Raised higher for comfortable mobile thumb reach */
+/* Right Actions */
 .desktop-reel-nav { position: fixed; right: 78px; top: 46%; transform: translateY(-50%); z-index: 4600; display: flex; flex-direction: column; gap: 14px; }
 @media (max-width: 768px) { .desktop-reel-nav { display: none !important; } }
 .desktop-nav-circle { width: 42px; height: 42px; border-radius: 50%; background: rgba(16, 16, 24, 0.9); color: #fcf6ba; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.72); }
@@ -159,7 +177,7 @@ header.app-header {
 .side-count-text { font-size: 0.56rem; font-weight: 800; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,0.9); }
 .love-action-btn.liked-active .action-pure-icon, .save-action-btn.active .action-pure-icon { background: none; -webkit-text-fill-color: initial; animation: none; color: var(--pink); }
 
-/* Bottom Nav Bar (Soft Borderless) */
+/* Bottom Nav Bar */
 .bottom-nav-bar {
   position: fixed; bottom: 0; left: 0; width: 100%; height: var(--nav-h);
   background: rgba(6, 6, 10, 0.96); backdrop-filter: blur(12px);
@@ -214,7 +232,7 @@ header.app-header {
 .card-similar-btn span { font-size: 0.52rem; font-weight: 800; color: var(--pink); letter-spacing: 0.35px; }
 .card-similar-btn:active { transform: scale(0.92); }
 
-/* Stacked Responsive Wholesale Price Tiers (Price on top, slash, Qty below) */
+/* Wholesale Price Tiers */
 .wholesale-tiers-line {
   display: flex; align-items: center; justify-content: space-between; gap: 4px;
   font-family: var(--font-price); width: 100%;
@@ -272,7 +290,7 @@ header.app-header {
 .reel-center-play-state i { font-size: 1.35rem; }
 .reel-media-box.is-paused .reel-center-play-state { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 
-/* Reel Bottom Dock - Matched height between Price Overlay & Similar Button */
+/* Reel Bottom Dock */
 .reel-bottom-dock { position: absolute; bottom: 16px; left: 12px; right: 62px; z-index: 60; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; pointer-events: none; }
 .reel-middle-controls-row { width: 100%; display: flex; align-items: stretch; justify-content: flex-start; gap: 8px; }
 .reel-bottom-price-overlay {
@@ -303,12 +321,9 @@ header.app-header {
 .reel-bottom-sub-btn { background: var(--pink); color: #fff; border-radius: 999px; padding: 5px 12px; font-size: 0.6rem; font-weight: 800; cursor: pointer; flex-shrink: 0; box-shadow: 0 4px 12px rgba(255, 42, 133, 0.45); }
 .reel-seller-subscribe-bar.is-subscribed .reel-bottom-sub-btn { display: none !important; }
 
-/* Category Sub-Chips & Header */
+/* Grid Filter Header */
 .search-section-header { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 2px; }
 .search-section-title { font-size: 0.82rem; font-weight: 800; text-transform: uppercase; }
-.cat-active-substrip { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 7px; padding: 4px 2px 8px; }
-.cat-sub-chip { background: rgba(255,255,255,0.08); color: #fff; border-radius: 999px; padding: 6px 13px; font-size: 0.66rem; font-weight: 700; cursor: pointer; }
-.cat-sub-chip.active { background: var(--gold-shimmer); background-size: 220% 220%; animation: goldShimmerSweep 4s ease-in-out infinite; color: #000; font-weight: 800; }
 .cat-empty-notice { grid-column: 1 / -1; text-align: center; padding: 28px 14px; color: #fff; opacity: 0.82; font-size: 0.78rem; }
 .variant-mini-btn { background: rgba(255,255,255,0.08); color: #e4e4ec; font-size: 0.6rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; cursor: pointer; }
 .shimmer-back-home-btn { background: rgba(18,18,28,0.92); color: #fcf6ba; padding: 7px 16px; border-radius: 999px; font-size: 0.7rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 6px 18px rgba(0,0,0,0.65), 0 0 14px rgba(252,246,186,0.14); }
@@ -351,13 +366,30 @@ header.app-header {
 .wholesale-modal-actions-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .confirm-order-shimmer-btn { color: #000; padding: 10px 12px; border-radius: 11px; font-weight: 800; font-size: 0.74rem; cursor: pointer; }
 .buy-now-direct-btn { background: linear-gradient(135deg, #ff2a85 0%, #e11d74 100%); color: #fff; padding: 10px 12px; border-radius: 11px; font-weight: 800; font-size: 0.74rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 8px 20px rgba(255, 42, 133, 0.35); }
+
+/* স্বচ্ছ (Translucent Glass) নিচের Customize বাটন */
 .more-customize-direct-btn {
-  width: 100%; background: linear-gradient(135deg, #ff348a 0%, #ff2a85 100%);
-  color: #ffffff; padding: 10px 16px; border-radius: 999px;
-  font-size: 0.72rem; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase;
-  cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  box-shadow: 0 6px 20px rgba(255, 42, 133, 0.42);
-  transition: transform 0.14s ease, box-shadow 0.18s ease;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: inset 0 0 0 1px rgba(246, 211, 101, 0.24), 0 6px 18px rgba(0, 0, 0, 0.55);
+  transition: transform 0.14s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+.more-customize-direct-btn:hover {
+  background: rgba(246, 211, 101, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(246, 211, 101, 0.42), 0 8px 22px rgba(0, 0, 0, 0.65);
 }
 .more-customize-direct-btn:active { transform: scale(0.97); }
 
@@ -382,20 +414,99 @@ header.app-header {
 .product-details-gold-title { font-size: 1.02rem; font-weight: 800; }
 .product-details-white-desc { font-size: 0.82rem; line-height: 1.65; color: #fff; white-space: pre-line; }
 
-/* Categories Overlay */
-#categoryTransparentOverlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: var(--nav-h); background: rgba(0,0,0,0.94); backdrop-filter: blur(12px); z-index: 6500; overflow-y: auto; padding: 18px 12px 26px; align-items: center; justify-content: center; }
-.cat-inner-wrap { max-width: 860px; width: 100%; margin: auto; display: flex; flex-direction: column; animation: overlaySlideUp 0.22s ease; }
-.direct-cat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-@media (min-width: 640px) { .direct-cat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; } }
-@media (min-width: 900px) { .direct-cat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; } }
-.direct-cat-card { background: linear-gradient(145deg, #161622 0%, #0d0d15 100%); border-radius: 14px; padding: 15px 10px; display: flex; flex-direction: column; align-items: center; gap: 7px; cursor: pointer; box-shadow: 0 8px 20px rgba(0,0,0,0.68); }
-.direct-cat-card i { font-size: 1.24rem; }
-.direct-cat-card span { font-size: 0.66rem; font-weight: 800; color: #fff; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.subcat-retail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-@media (min-width: 640px) { .subcat-retail-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; } }
-.subcat-retail-btn { background: linear-gradient(145deg, #161622 0%, #0d0d15 100%); border-radius: 14px; padding: 14px 12px; text-align: left; display: flex; flex-direction: column; gap: 5px; cursor: pointer; box-shadow: 0 8px 20px rgba(0,0,0,0.65); }
-.subcat-retail-btn strong { font-size: 0.76rem; font-weight: 800; }
-.subcat-retail-btn small { font-size: 0.62rem; color: #fff; opacity: 0.9; line-height: 1.4; }
+/* Luxury Flat Categories Overlay (হুবহু চূড়ান্ত ক্যাটাগরি ডিজাইন) */
+#categoryTransparentOverlay {
+  display: none; position: fixed; top: 0; left: 0; right: 0; bottom: var(--nav-h);
+  background: #000000; z-index: 6500; overflow-y: auto; padding: 18px 14px 32px;
+}
+.cat-inner-wrap {
+  max-width: 980px; width: 100%; margin: 0 auto; display: flex; flex-direction: column;
+  animation: overlaySlideUp 0.22s ease;
+}
+.cat-topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px;
+}
+.cat-all-pill {
+  background: rgba(255, 255, 255, 0.05); color: #f3f4f6; border: 0; border-radius: 999px;
+  padding: 10px 16px; font-size: 11px; font-weight: 800; letter-spacing: 0.1em;
+  text-transform: uppercase; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+}
+.cat-all-pill.active {
+  background: linear-gradient(135deg, rgba(246, 211, 101, 0.22), rgba(255, 42, 133, 0.18));
+}
+.cat-all-pill.active i,
+.cat-all-pill.active span {
+  background: var(--gold-rich); background-size: 240% 240%;
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  animation: goldShimmerSweep 4s ease-in-out infinite;
+}
+.cat-heading-gold {
+  font-size: 16px; letter-spacing: 0.28em; text-transform: uppercase; font-weight: 800;
+  background: var(--gold-rich); background-size: 240% 240%;
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  animation: goldShimmerSweep 4s ease-in-out infinite;
+}
+.cat-close-circle {
+  width: 36px; height: 36px; border-radius: 50%; border: 0;
+  background: rgba(255, 255, 255, 0.06); color: #f3f4f6; font-size: 15px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.cat-luxury-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px;
+}
+@media (max-width: 640px) {
+  .cat-luxury-grid { grid-template-columns: 1fr; gap: 12px; }
+}
+.cat-luxury-plate {
+  position: relative; width: 100%; border: 0; border-radius: 26px; padding: 30px 18px;
+  text-align: center; cursor: pointer; overflow: hidden;
+  background:
+    radial-gradient(circle at 15% 15%, rgba(255, 42, 133, 0.16), transparent 54%),
+    radial-gradient(circle at 85% 85%, rgba(246, 211, 101, 0.18), transparent 56%),
+    #08080c;
+  transition: transform 0.22s ease, background 0.22s ease;
+}
+.cat-luxury-plate::before {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 25%,
+    rgba(255, 243, 176, 0.09) 44%,
+    rgba(246, 211, 101, 0.22) 50%,
+    rgba(255, 42, 133, 0.08) 56%,
+    transparent 75%
+  );
+  transform: translateX(-140%);
+  animation: plateShimmerSweep 4.5s ease-in-out infinite;
+  pointer-events: none;
+}
+.cat-luxury-plate:nth-child(even)::before {
+  animation-delay: 1.5s;
+}
+.cat-luxury-plate:hover {
+  transform: translateY(-2px);
+}
+.cat-luxury-plate.selected {
+  background:
+    radial-gradient(circle at 18% 18%, rgba(246, 211, 101, 0.28), transparent 58%),
+    radial-gradient(circle at 85% 82%, rgba(255, 42, 133, 0.22), transparent 58%),
+    #15101c;
+}
+.cat-luxury-icon {
+  display: inline-flex; align-items: center; justify-content: center; margin-bottom: 13px;
+  font-size: 35px; line-height: 1;
+  background: var(--gold-rich); background-size: 240% 240%;
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 12px rgba(246, 211, 101, 0.26));
+  animation: goldShimmerSweep 3.8s ease-in-out infinite, iconFloatGentle 3.4s ease-in-out infinite;
+}
+.cat-luxury-title {
+  font-size: 15px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase;
+  background: var(--gold-rich); background-size: 240% 240%;
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 10px rgba(246, 211, 101, 0.2));
+  animation: goldShimmerSweep 3.8s ease-in-out infinite;
+}
 
 /* Full-Viewport Embedded Page Overlays */
 .inbox-hub-overlay {
@@ -510,7 +621,6 @@ header.app-header {
   <div class="buy-preview-modal" id="sellerProfileModalContent"></div>
 </div>
 
-<!-- Affiliate Sign In / Sign Up Modal for users missing localStorage affiliate ref -->
 <div id="affiliateShareModalOverlay" class="overlay-sheet" style="z-index:6800;" onclick="if(event.target===this) closeAffiliateShareModal()">
   <div class="affiliate-auth-card" id="affiliateShareModalContent"></div>
 </div>
@@ -558,86 +668,45 @@ const EMAIL_PATTERN = /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i;
 const LINK_OR_SOCIAL_PATTERN = /(https?:\/\/|www\.|t\.me\/|wa\.me\/|api\.whatsapp\.com|instagram\.com|facebook\.com|fb\.com|tiktok\.com|youtube\.com|youtu\.be|linkedin\.com|x\.com|twitter\.com|discord\.gg|snapchat\.com|pinterest\.com|@[a-z0-9_]{3,})/i;
 const PHONE_DIGITS_PATTERN = /(?:^|[^\d.])(?:\+?\d[\d\s().-]{6,16}\d)(?:$|[^\d.])/;
 
-/* Full 11 Categories & Sub-Categories */
+/* চূড়ান্ত ১৪টি লাক্সারি ফ্ল্যাট ক্যাটাগরি (কোনো সাবটাইটেল বা সাব-ক্যাটাগরি ছাড়া) */
 const WHOLESALE_CATEGORIES = [
-  { id: 'cat-1', title: 'ELECTRONICS & GADGETS', key: 'electronics-gadgets', icon: 'fa-solid fa-microchip', subs: [
-    { key: 'smartphones-tablets', label: 'Smartphones & Tablets', desc: 'Bulk Phones, Tablets, Power Banks, Chargers, Cases' },
-    { key: 'computers-laptops', label: 'Computers & Laptops', desc: 'Laptops, Monitors, Keyboards, Mouse, Networking' },
-    { key: 'tv-audio-cameras', label: 'TV, Audio & Cameras', desc: 'Smart TVs, Soundbars, Earbuds, Cameras, Drones' },
-    { key: 'smartwatches-wearables', label: 'Smartwatches & Wearables', desc: 'Smartwatches, Fitness Bands, VR Gear' },
-    { key: 'home-kitchen-appliances', label: 'Home & Kitchen Appliances', desc: 'Blenders, Fans, Ovens, Small Appliances' }
-  ]},
-  { id: 'cat-2', title: 'FASHION & APPAREL', key: 'fashion-apparel', icon: 'fa-solid fa-shirt', subs: [
-    { key: 'mens-fashion', label: "Men's Fashion", desc: 'Shirts, T-Shirts, Jeans, Panjabi, Winter Wear' },
-    { key: 'womens-fashion', label: "Women's Fashion", desc: 'Saree, Salwar Kameez, Kurtis, Hijab & Abaya' },
-    { key: 'kids-baby-fashion', label: 'Kids & Baby Fashion', desc: 'Bulk Baby Sets, Uniforms, Kids Apparel' },
-    { key: 'footwear', label: 'Footwear', desc: 'Sneakers, Sandals, Loafers, Kids Footwear' },
-    { key: 'watch-bracelet', label: 'Watches, Bags & Jewelry', desc: 'Backpacks, Wallets, Wristwatches, Bracelets' }
-  ]},
-  { id: 'cat-3', title: 'HEALTH, BEAUTY & CARE', key: 'health-beauty-care', icon: 'fa-solid fa-spa', subs: [
-    { key: 'skincare-makeup', label: 'Skincare & Makeup', desc: 'Serums, Creams, Lipsticks, Eye Makeup' },
-    { key: 'hair-body-care', label: 'Hair & Body Care', desc: 'Shampoo, Hair Oil, Lotions, Deodorants' },
-    { key: 'perfumes-grooming', label: 'Perfumes & Grooming', desc: 'Attar, Perfumes, Trimmers, Grooming Kits' },
-    { key: 'health-wellness', label: 'Health & Wellness', desc: 'Supplements, First Aid, Monitors' }
-  ]},
-  { id: 'cat-4', title: 'HOME, FURNITURE & LIVING', key: 'home-furniture-living', icon: 'fa-solid fa-couch', subs: [
-    { key: 'furniture', label: 'Furniture', desc: 'Sofa Sets, Beds, Tables, Office Chairs' },
-    { key: 'wall-art', label: 'Wall Art & Lamps', desc: 'Clocks, Lamps, Lighting, Wall Art, Mirrors' },
-    { key: 'kitchen-dining', label: 'Kitchen & Dining', desc: 'Cookware, Dinner Sets, Flasks, Organizers' },
-    { key: 'home-living', label: 'Bedding, Bath & Garden', desc: 'Bedsheets, Blankets, Planters, Decor' }
-  ]},
-  { id: 'cat-5', title: 'GROCERIES & FOOD', key: 'groceries-food-essentials', icon: 'fa-solid fa-basket-shopping', subs: [
-    { key: 'cooking-essentials', label: 'Cooking Essentials', desc: 'Rice, Flour, Oils, Spices, Lentils' },
-    { key: 'snacks-beverages', label: 'Snacks & Beverages', desc: 'Tea, Coffee, Biscuits, Juices' },
-    { key: 'organic-frozen-foods', label: 'Organic & Specialty', desc: 'Honey, Ghee, Organic Bulk Lots' }
-  ]},
-  { id: 'cat-6', title: 'MOTHER, BABY & KIDS', key: 'mother-baby-kids', icon: 'fa-solid fa-baby-carriage', subs: [
-    { key: 'toys-games', label: 'Toys & Learning', desc: 'Board Games, Puzzles, RC Toys, Educational Kits' },
-    { key: 'baby-care-diapering', label: 'Baby Care & Feeding', desc: 'Bottles, Carriers, Nursery Gear' }
-  ]},
-  { id: 'cat-7', title: 'SPORTS, FITNESS & OUTDOORS', key: 'sports-fitness-outdoors', icon: 'fa-solid fa-dumbbell', subs: [
-    { key: 'gym-fitness', label: 'Gym & Fitness', desc: 'Bands, Mats, Gloves, Fitness Gear' },
-    { key: 'travel-camping', label: 'Travel & Camping', desc: 'Tents, Flasks, Hiking & Outdoor Bulk' }
-  ]},
-  { id: 'cat-8', title: 'AUTOMOTIVE & TOOLS', key: 'automotive-tools-industrial', icon: 'fa-solid fa-screwdriver-wrench', subs: [
-    { key: 'power-hand-tools', label: 'Power & Hand Tools', desc: 'Drills, Wrenches, Toolboxes, Hardware' },
-    { key: 'car-bike-accessories', label: 'Car & Bike Accessories', desc: 'Helmets, Chargers, Safety Gear' }
-  ]},
-  { id: 'cat-9', title: 'BOOKS & STATIONERY', key: 'books-stationery-hobbies', icon: 'fa-solid fa-book-open', subs: [
-    { key: 'desk-office', label: 'Desk & Office', desc: 'Notebooks, Pens, Organizers, Packaging' },
-    { key: 'art-craft-music', label: 'Art, Craft & Music', desc: 'Canvas, Craft Kits, Instruments' }
-  ]},
-  { id: 'cat-10', title: 'PET SUPPLIES', key: 'pet-supplies', icon: 'fa-solid fa-paw', subs: [
-    { key: 'pet-care-accessories', label: 'Pet Accessories', desc: 'Collars, Bowls, Cages, Grooming' }
-  ]},
-  { id: 'cat-11', title: 'LUXURY GIFTS & CUSTOM', key: 'luxury-gifts', icon: 'fa-solid fa-gift', subs: [
-    { key: 'luxury-gifts', label: 'Luxury Gift Lots', desc: 'Corporate Hampers, Boxes, Souvenirs' },
-    { key: 'accessories', label: 'Accessories & OEM', desc: 'Custom Logo & Private Label Orders' }
-  ]}
+  { key: 'tools', label: 'tools', icon: 'fa-solid fa-screwdriver-wrench' },
+  { key: 'machinery', label: 'machinery', icon: 'fa-solid fa-gears' },
+  { key: 'materials', label: 'materials', icon: 'fa-solid fa-cubes' },
+  { key: 'watches-bracelets', label: 'watches & bracelets', icon: 'fa-regular fa-clock' },
+  { key: 'jewelry', label: 'jewelry', icon: 'fa-regular fa-gem' },
+  { key: 'fashion-apparel', label: 'fashion & apparel', icon: 'fa-solid fa-shirt' },
+  { key: 'footwear-bags', label: 'footwear & bags', icon: 'fa-solid fa-bag-shopping' },
+  { key: 'accessories', label: 'accessories', icon: 'fa-solid fa-glasses' },
+  { key: 'wall-art-clocks', label: 'wall art & clocks', icon: 'fa-solid fa-image' },
+  { key: 'lamps-lighting', label: 'lamps & lighting', icon: 'fa-regular fa-lightbulb' },
+  { key: 'furniture-living', label: 'furniture & living', icon: 'fa-solid fa-couch' },
+  { key: 'kids-toys', label: 'kids & toys', icon: 'fa-solid fa-puzzle-piece' },
+  { key: 'health-beauty', label: 'health & beauty', icon: 'fa-solid fa-wand-magic-sparkles' },
+  { key: 'luxury-gifts', label: 'luxury gifts', icon: 'fa-solid fa-gift' }
 ];
 
 const CATEGORY_MATCH_RULES = {
-  'electronics-gadgets': { exact: ['electronics-gadgets', 'clocks', 'lamps-lighting', 'watch-bracelet'], keywords: ['clock', 'lamp', 'led', 'light', 'watch', 'electronic', 'gadget'] },
-  'fashion-apparel': { exact: ['fashion-apparel', 'jewelry', 'accessories', 'watch-bracelet'], keywords: ['watch', 'bracelet', 'jewelry', 'bag', 'wallet', 'fashion', 'shoe'] },
-  'health-beauty-care': { exact: ['health-beauty-care'], keywords: ['beauty', 'skin', 'care', 'perfume', 'grooming'] },
-  'home-furniture-living': { exact: ['home-furniture-living', 'furniture', 'wall-art', 'kitchen-dining', 'home-living', 'clocks', 'lamps-lighting'], keywords: ['furniture', 'lamp', 'clock', 'wall', 'kitchen', 'home', 'decor'] },
-  'groceries-food-essentials': { exact: ['groceries-food-essentials'], keywords: ['food', 'organic', 'tea', 'coffee', 'spice'] },
-  'mother-baby-kids': { exact: ['mother-baby-kids', 'toys-games'], keywords: ['toy', 'game', 'kids', 'baby'] },
-  'sports-fitness-outdoors': { exact: ['sports-fitness-outdoors'], keywords: ['gym', 'fitness', 'sport', 'camp', 'travel'] },
-  'automotive-tools-industrial': { exact: ['automotive-tools-industrial'], keywords: ['tool', 'hardware', 'industrial', 'safety'] },
-  'books-stationery-hobbies': { exact: ['books-stationery-hobbies', 'desk-office'], keywords: ['desk', 'office', 'book', 'craft', 'art'] },
-  'pet-supplies': { exact: ['pet-supplies'], keywords: ['pet'] },
-  'luxury-gifts': { exact: ['luxury-gifts', 'accessories'], keywords: ['gift', 'luxury', 'accessory', 'oem'] },
-  'watch-bracelet': { exact: ['watch-bracelet'], keywords: ['watch', 'bracelet'] },
-  'wall-art': { exact: ['wall-art'], keywords: ['wall', 'art', 'clock', 'lamp'] },
-  'kitchen-dining': { exact: ['kitchen-dining'], keywords: ['kitchen', 'dining'] },
-  'accessories': { exact: ['accessories'], keywords: ['accessory', 'accessories'] }
+  'tools': { exact: ['tools', 'automotive-tools-industrial', 'power-hand-tools'], keywords: ['tool', 'carving', 'router', 'blade', 'clamp', 'drill', 'wrench'] },
+  'machinery': { exact: ['machinery', 'industrial'], keywords: ['machine', 'machinery', 'laser', 'lathe', 'press', 'cnc'] },
+  'materials': { exact: ['materials', 'raw-materials'], keywords: ['material', 'wood', 'gamar', 'mahogany', 'teak', 'mdf', 'resin', 'leather'] },
+  'watches-bracelets': { exact: ['watches-bracelets', 'watch-bracelet'], keywords: ['watch', 'bracelet', 'cuff', 'strap', 'timepiece'] },
+  'jewelry': { exact: ['jewelry'], keywords: ['jewelry', 'ring', 'pendant', 'necklace', 'earring'] },
+  'fashion-apparel': { exact: ['fashion-apparel', 'mens-fashion', 'womens-fashion'], keywords: ['fashion', 'apparel', 'shirt', 't-shirt', 'kurti', 'saree', 'panjabi', 'hoodie'] },
+  'footwear-bags': { exact: ['footwear-bags', 'footwear', 'bags'], keywords: ['footwear', 'shoe', 'sandal', 'bag', 'tote', 'sling', 'wallet', 'backpack'] },
+  'accessories': { exact: ['accessories'], keywords: ['accessory', 'accessories', 'eyewear', 'sunglass', 'belt', 'cap', 'key'] },
+  'wall-art-clocks': { exact: ['wall-art-clocks', 'wall-art', 'clocks'], keywords: ['wall', 'art', 'clock', 'stencil', 'relief', 'canvas'] },
+  'lamps-lighting': { exact: ['lamps-lighting', 'lighting'], keywords: ['lamp', 'lighting', 'light', 'led', 'ambient'] },
+  'furniture-living': { exact: ['furniture-living', 'furniture', 'home-living', 'kitchen-dining'], keywords: ['furniture', 'living', 'chair', 'table', 'decor', 'kitchen', 'dining'] },
+  'kids-toys': { exact: ['kids-toys', 'toys-games', 'mother-baby-kids'], keywords: ['kid', 'kids', 'baby', 'toy', 'puzzle', 'block', 'playset'] },
+  'health-beauty': { exact: ['health-beauty', 'health-beauty-care'], keywords: ['health', 'beauty', 'skin', 'care', 'perfume', 'aroma', 'grooming'] },
+  'luxury-gifts': { exact: ['luxury-gifts'], keywords: ['gift', 'luxury', 'hamper', 'box', 'custom', 'oem'] }
 };
 
 let globalMasterProductsList = [
-  { id: '201', seller_id: 'mahmud-factory', brand_name: 'Mahmud Factory', village: 'Boalia', upazila_thana: 'Rajshahi Sadar', district: 'Rajshahi', sku: 'WS-201', title: 'Wholesale Brass Watch & Bracelet Lot', category: 'watch-bracelet', moq: 100, wholesale_tier2_qty: 300, currency: 'BDT', retail_min_price: 5040, wholesale_min_price: 4032, wholesale_max_price: 3480, affiliate_commission_pct: 3, image_url: FALLBACK_LOGO, video_url: DEMO_VIDEO, description: 'Factory direct wholesale brass watches & bracelets with custom OEM logo engraving.' },
-  { id: '202', seller_id: 'noor-atelier', brand_name: 'Noor Export House', village: 'Zindabazar', upazila_thana: 'Sylhet Sadar', district: 'Sylhet', sku: 'WS-202', title: 'Bulk Artisan Carved Lamps', category: 'wall-art', moq: 100, wholesale_tier2_qty: 300, currency: 'USD', legacy_usd: true, retail_min_price: 28.50, wholesale_min_price: 21.80, wholesale_max_price: 18.50, affiliate_commission_pct: 2, image_url: FALLBACK_LOGO, video_url: DEMO_VIDEO, description: 'Export quality handcrafted wooden lamps available in bulk wholesale lots.' },
-  { id: '203', seller_id: 'dhaka-craft', brand_name: 'Padma Craft Co.', village: 'Motijheel', upazila_thana: 'Motijheel', district: 'Dhaka', sku: 'WS-203', title: 'Resin & Teak Wall Clock Lot', category: 'wall-art', moq: 100, wholesale_tier2_qty: 300, currency: 'BDT', retail_min_price: 4320, wholesale_min_price: 3300, wholesale_max_price: 2760, affiliate_commission_pct: 5, image_url: FALLBACK_LOGO, video_url: DEMO_VIDEO, description: 'Premium resin and wood clocks for showroom & corporate bulk orders.' },
+  { id: '201', seller_id: 'mahmud-factory', brand_name: 'Mahmud Factory', village: 'Boalia', upazila_thana: 'Rajshahi Sadar', district: 'Rajshahi', sku: 'WS-201', title: 'Wholesale Brass Watch & Bracelet Lot', category: 'watches-bracelets', moq: 100, wholesale_tier2_qty: 300, currency: 'BDT', retail_min_price: 5040, wholesale_min_price: 4032, wholesale_max_price: 3480, affiliate_commission_pct: 3, image_url: FALLBACK_LOGO, video_url: DEMO_VIDEO, description: 'Factory direct wholesale brass watches & bracelets with custom OEM logo engraving.' },
+  { id: '202', seller_id: 'noor-atelier', brand_name: 'Noor Export House', village: 'Zindabazar', upazila_thana: 'Sylhet Sadar', district: 'Sylhet', sku: 'WS-202', title: 'Bulk Artisan Carved Lamps', category: 'lamps-lighting', moq: 100, wholesale_tier2_qty: 300, currency: 'USD', legacy_usd: true, retail_min_price: 28.50, wholesale_min_price: 21.80, wholesale_max_price: 18.50, affiliate_commission_pct: 2, image_url: FALLBACK_LOGO, video_url: DEMO_VIDEO, description: 'Export quality handcrafted wooden lamps available in bulk wholesale lots.' },
+  { id: '203', seller_id: 'dhaka-craft', brand_name: 'Padma Craft Co.', village: 'Motijheel', upazila_thana: 'Motijheel', district: 'Dhaka', sku: 'WS-203', title: 'Resin & Teak Wall Clock Lot', category: 'wall-art-clocks', moq: 100, wholesale_tier2_qty: 300, currency: 'BDT', retail_min_price: 4320, wholesale_min_price: 3300, wholesale_max_price: 2760, affiliate_commission_pct: 5, image_url: FALLBACK_LOGO, video_url: DEMO_VIDEO, description: 'Premium resin and wood clocks for showroom & corporate bulk orders.' },
   { id: '204', seller_id: 'chittagong-oem', brand_name: 'Portside OEM', village: 'Agrabad', upazila_thana: 'Double Mooring', district: 'Chattogram', sku: 'WS-204', title: 'Executive Gift Box Set', category: 'luxury-gifts', moq: 100, wholesale_tier2_qty: 300, currency: 'BDT', retail_min_price: 3840, wholesale_min_price: 2880, wholesale_max_price: 2460, affiliate_commission_pct: 1, image_url: FALLBACK_LOGO, video_url: DEMO_VIDEO, description: 'Ready-to-ship luxury gift packaging sets in wholesale tiers.' }
 ];
 
@@ -658,8 +727,8 @@ let audioCtx = null;
 const $ = id => document.getElementById(id);
 function safeJsonParse(key, fallback) { try { const r = localStorage.getItem(key); return r ? JSON.parse(r) : fallback; } catch (_) { return fallback; } }
 function safeStorageSet(key, val) { try { localStorage.setItem(key, typeof val === 'string' ? val : JSON.stringify(val)); } catch (_) {} }
-function escapeJsStr(str) { return String(str ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
-function escapeHtml(str) { return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function escapeJsStr(str) { return String(str ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '"'); }
+function escapeHtml(str) { return String(str ?? '').replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>').replace(/"/g, '"'); }
 function normalizeProductId(p) { return String((p && (p.id || p.product_id || p.sku || p.product_code)) || '').trim(); }
 function normalizeCatToken(str) { return String(str || '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }
 function getSku(p) { return String((p && (p.sku || p.product_code)) || '').trim().toUpperCase(); }
@@ -684,7 +753,7 @@ function fmtBDTFromResolved(bdtAmount) {
   return `৳${Math.max(0, Math.round(Number(bdtAmount) || 0)).toLocaleString('en-US')}`;
 }
 
-/* Internal Affiliate (min 1%) & Platform Fee (2%) - Hidden from UI */
+/* Internal Affiliate (min 1%) & Platform Fee (2%) */
 function getAffiliateCommissionPct(product) {
   const raw = parseFloat(
     product?.affiliate_commission_pct ??
@@ -830,11 +899,10 @@ function getWholesalePricing(p) {
   return { samplePriceBDT, tier1Qty, tier100PriceBDT, tier2Qty, tier300PriceBDT };
 }
 
-/* Redesigned Price Tiers: Price on top, Slash divider, Qty below (First price omits "1") */
 function wholesaleTiersHtml(p) {
   const { samplePriceBDT, tier1Qty, tier100PriceBDT, tier2Qty, tier300PriceBDT } = getWholesalePricing(p);
   return `<div class="wholesale-tiers-line">` +
-    `<div class="tier-item"><span class="tier-p shimmer-gold-text">${fmtBDTFromResolved(samplePriceBDT)}</span><span class="tier-q tier-q-single">&nbsp;</span></div>` +
+    `<div class="tier-item"><span class="tier-p shimmer-gold-text">${fmtBDTFromResolved(samplePriceBDT)}</span><span class="tier-q tier-q-single"> </span></div>` +
     `<span class="tier-slash">/</span>` +
     `<div class="tier-item"><span class="tier-p shimmer-gold-text">${fmtBDTFromResolved(tier100PriceBDT)}</span><span class="tier-q">${tier1Qty}</span></div>` +
     `<span class="tier-slash">/</span>` +
@@ -844,10 +912,8 @@ function wholesaleTiersHtml(p) {
 
 function filterProductsByCategoryKey(key, label = '') {
   const cleanKey = normalizeCatToken(key);
-  const catObj = WHOLESALE_CATEGORIES.find(c => normalizeCatToken(c.key) === cleanKey || (c.subs || []).some(s => normalizeCatToken(s.key) === cleanKey));
   const rules = CATEGORY_MATCH_RULES[cleanKey] || { exact: [cleanKey, normalizeCatToken(label)], keywords: cleanKey.split('-').filter(w => w.length > 2) };
   const exactSet = new Set((rules.exact || []).map(normalizeCatToken).filter(Boolean));
-  if (catObj) (catObj.subs || []).forEach(s => exactSet.add(normalizeCatToken(s.key)));
   const keywords = (rules.keywords || []).map(k => k.toLowerCase());
   const out = [], seen = new Set();
   globalMasterProductsList.forEach(p => {
@@ -1073,7 +1139,7 @@ function openBuyPreviewModal(product) {
       <button type="button" class="buy-now-direct-btn" onclick="selectToWholesaleCart(event,true)"><span>BUY NOW</span><i class="fa-solid fa-arrow-right"></i></button>
     </div>
     <button type="button" class="more-customize-direct-btn" onclick="openMoreCustomizeDirect(event)">
-      <span>MORE CUSTOMIZE DIRECT</span><i class="fa-solid fa-arrow-right"></i>
+      <span class="shimmer-gold-text">MORE CUSTOMIZE DIRECT</span><i class="fa-solid fa-arrow-right shimmer-gold-text"></i>
     </button>
   `;
   $('buyPreviewOverlay').style.display = 'flex';
@@ -1152,7 +1218,7 @@ function selectToWholesaleCart(e, goCheckout = false) {
   else showSoftToast(`Added ${addQty} PCS to Cart!`);
 }
 
-/* Universal Share (Web Share API + Clipboard Fallback) & Affiliate Sign In/Up Prompt */
+/* Universal Share */
 async function performNativeShare(product, shareUrl) {
   const title = product?.title || 'rorraxy Wholesale';
   const text = `${title} - Wholesale Direct`;
@@ -1281,14 +1347,29 @@ function toggleReelSearchBox() {
   if (!sb?.classList.contains('search-hidden')) $('floatingSearchInput')?.focus();
 }
 
+/* চূড়ান্ত ক্যাটাগরি প্লেট রেন্ডারার (হুবহু আমাদের ডিজাইনকৃত ১৪টি প্লেট) */
 function buildCategoriesGrid() {
   const box = $('categoryMainListView'); if (!box) return;
-  const activeCat = window._activeWsCatKey ? WHOLESALE_CATEGORIES.find(c => c.key === window._activeWsCatKey) : null;
-  if (activeCat) {
-    box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;"><button type="button" class="shimmer-back-home-btn" onclick="window._activeWsCatKey=null;buildCategoriesGrid()"><i class="fa-solid fa-arrow-left"></i> ALL CATEGORIES</button><span class="shimmer-gold-text" style="font-size:0.82rem;font-weight:800;">${activeCat.title}</span><button type="button" onclick="handleHomeToggle()" style="background:rgba(255,255,255,0.08);color:#fff;width:30px;height:30px;border-radius:50%;font-size:1.2rem;cursor:pointer;">×</button></div><div class="subcat-retail-grid">${(activeCat.subs || []).map(sub => `<button type="button" class="subcat-retail-btn" onclick="selectWholesaleCategory('${escapeJsStr(sub.key)}','${escapeJsStr(sub.label.toUpperCase())}',event)"><strong class="shimmer-gold-text">${escapeHtml(sub.label)}</strong><small>${escapeHtml(sub.desc)}</small></button>`).join('')}</div>`;
-    return;
-  }
-  box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;"><button type="button" class="shimmer-back-home-btn" onclick="handleHomeToggle()"><i class="fa-solid fa-arrow-left"></i> HOME</button><span class="shimmer-gold-text" style="font-size:0.92rem;font-weight:800;">WHOLESALE CATEGORIES</span><button type="button" onclick="handleHomeToggle()" style="background:rgba(255,255,255,0.08);color:#fff;width:30px;height:30px;border-radius:50%;font-size:1.2rem;cursor:pointer;">×</button></div><div class="direct-cat-grid">${WHOLESALE_CATEGORIES.map(c => `<div class="direct-cat-card" onclick="window._activeWsCatKey='${escapeJsStr(c.key)}';buildCategoriesGrid()"><i class="${c.icon} shimmer-gold-text"></i><span>${escapeHtml(c.title)}</span></div>`).join('')}</div>`;
+  const selectedKey = activeCategoryFilterState?.key || '';
+  box.innerHTML = `
+    <div class="cat-topbar">
+      <button type="button" class="cat-all-pill ${!selectedKey ? 'active' : ''}" onclick="handleHomeToggle()">
+        <i class="fa-solid fa-layer-group"></i><span>all reels</span>
+      </button>
+      <div class="cat-heading-gold">category</div>
+      <button type="button" class="cat-close-circle" onclick="$('categoryTransparentOverlay').style.display='none';updateBottomNavActiveState();" aria-label="close">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <div class="cat-luxury-grid">
+      ${WHOLESALE_CATEGORIES.map(c => `
+        <button type="button" class="cat-luxury-plate ${selectedKey === c.key ? 'selected' : ''}" onclick="selectWholesaleCategory('${escapeJsStr(c.key)}','${escapeJsStr(c.label.toUpperCase())}',event)">
+          <div class="cat-luxury-icon"><i class="${c.icon}"></i></div>
+          <div class="cat-luxury-title">${escapeHtml(c.label)}</div>
+        </button>
+      `).join('')}
+    </div>
+  `;
 }
 
 function toggleCategoryModal(e) {
@@ -1303,10 +1384,8 @@ function selectWholesaleCategory(key, label, e) {
   e?.stopPropagation();
   $('categoryTransparentOverlay').style.display = 'none';
   const matched = filterProductsByCategoryKey(key, label);
-  const parentCat = WHOLESALE_CATEGORIES.find(c => c.key === key || (c.subs || []).some(s => s.key === key));
   activeCategoryFilterState = { key, label };
-  const subChips = parentCat?.subs?.length ? `<div class="cat-active-substrip"><button type="button" class="cat-sub-chip ${parentCat.key === key ? 'active' : ''}" onclick="selectWholesaleCategory('${escapeJsStr(parentCat.key)}','${escapeJsStr(parentCat.title)}',event)">ALL ${escapeHtml(parentCat.title)}</button>${parentCat.subs.map(s => `<button type="button" class="cat-sub-chip ${s.key === key ? 'active' : ''}" onclick="selectWholesaleCategory('${escapeJsStr(s.key)}','${escapeJsStr(s.label.toUpperCase())}',event)">${escapeHtml(s.label)}</button>`).join('')}</div>` : '';
-  const headerHtml = `<div class="search-section-header"><span class="search-section-title shimmer-gold-text">${escapeHtml(label)} (${matched.length})</span><button type="button" class="variant-mini-btn" onclick="toggleCategoryModal(event)">CATEGORIES</button></div>${subChips}${matched.length ? '' : `<div class="cat-empty-notice">No wholesale products in ${escapeHtml(label)} yet.</div>`}`;
+  const headerHtml = `<div class="search-section-header"><span class="search-section-title shimmer-gold-text">${escapeHtml(label)} (${matched.length})</span><button type="button" class="variant-mini-btn" onclick="toggleCategoryModal(event)">CATEGORIES</button></div>${matched.length ? '' : `<div class="cat-empty-notice">No wholesale products in ${escapeHtml(label)} yet.</div>`}`;
   renderPinterestHomeGrid(matched, headerHtml);
 }
 
