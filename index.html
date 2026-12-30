@@ -13,13 +13,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&family=Noto+Sans+JP:wght@400;600;700&family=Noto+Sans+KR:wght@400;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <style>
 :root {
   --bg-retail: #000000;
   --card-retail: #0b0b12;
   --surface: #141420;
+  --graph-well: #050508;
   --gold: linear-gradient(135deg, #bf953f 0%, #fcf6ba 35%, #b38728 65%, #aa771c 100%);
   --gold-shimmer: linear-gradient(110deg, #aa771c 0%, #bf953f 22%, #fcf6ba 46%, #BE7522 68%, #fbf5b7 84%, #b38728 100%);
   --gold-rich: linear-gradient(115deg, #9e6b16 0%, #f6d365 25%, #fff3b0 50%, #d49b27 75%, #ffe999 100%);
@@ -29,9 +30,10 @@
   --bd-green: #006a4e;
   --text-white: #ffffff;
   --text-gray: #a1a1aa;
-  --font-main: 'Poppins', sans-serif;
+  --text-muted: #b0b0bc;
+  --font-main: 'Poppins', 'Hind Siliguri', 'Noto Sans Arabic', 'Noto Sans Devanagari', 'Noto Sans SC', 'Noto Sans JP', 'Noto Sans KR', sans-serif;
   --nav-h: 56px;
-  --header-h: 44px;
+  --header-h: 48px;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; border: none; outline: none; scrollbar-width: none; -ms-overflow-style: none; }
 *::-webkit-scrollbar { display: none; width: 0; height: 0; }
@@ -39,6 +41,16 @@ html, body {
   width: 100%; max-width: 100vw; min-height: 100dvh; background: var(--bg-retail);
   color: var(--text-white); font-family: var(--font-main); overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+}
+body.script-non-latin .mode-toggle-btn,
+body.script-non-latin .lang-quick-btn,
+body.script-non-latin .bottom-nav-item span,
+body.script-non-latin .cat-luxury-title,
+body.script-non-latin .cat-heading-gold,
+body.script-non-latin .search-section-title,
+body.script-non-latin .buy-order-header-title {
+  letter-spacing: 0 !important;
+  text-transform: none !important;
 }
 button, input, textarea, select { font-family: var(--font-main); border: none; outline: none; }
 
@@ -49,36 +61,104 @@ button, input, textarea, select { font-family: var(--font-main); border: none; o
   -webkit-text-fill-color: transparent;
 }
 
-/* Top Header & Mode Dropdown */
+/* Top Header: Left = Retail/Wholesale Toggle, Right = 12-Language Toggle */
 header.app-header {
   position: fixed; top: 0; left: 0; width: 100%; height: var(--header-h); z-index: 6000;
-  background: transparent; display: flex; align-items: center; justify-content: flex-end; padding: 0 14px; pointer-events: none;
+  background: rgba(3, 3, 4, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px;
+  padding: 0 10px;
+  pointer-events: auto;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.65);
 }
-.mode-selector-wrapper { position: relative; display: inline-flex; align-items: center; z-index: 6100; pointer-events: auto; }
-.mode-dropdown-trigger {
-  background: rgba(0, 0, 0, 0.55); border-radius: 999px; padding: 5px 10px;
-  display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
+
+/* Left Mode Toggle Pill (Retail / Wholesale) */
+.mode-toggle-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--graph-well);
+  padding: 3px;
+  border-radius: 999px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(252, 246, 186, 0.14);
+  flex-shrink: 0;
 }
-.mode-dropdown-trigger .mode-label-gold {
-  font-size: 0.72rem; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; line-height: 1;
-  background: var(--gold); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+.mode-toggle-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-main);
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  padding: 5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
 }
-.mode-dropdown-trigger i { font-size: 0.65rem; color: #fcf6ba; transition: transform 0.18s ease; }
-.mode-selector-wrapper.open .mode-dropdown-trigger i { transform: rotate(180deg); }
-.mode-dropdown-menu {
-  position: absolute; top: calc(100% + 4px); right: 0; min-width: 116px;
-  background: #0d0d15; border-radius: 12px; padding: 4px;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.9); display: none; flex-direction: column; gap: 2px; z-index: 6200;
+.mode-toggle-btn.active {
+  background: var(--gold);
+  color: #030304;
+  box-shadow: 0 2px 10px rgba(212, 175, 55, 0.35);
 }
-.mode-selector-wrapper.open .mode-dropdown-menu { display: flex; }
-.mode-dropdown-option {
-  width: 100%; background: transparent; padding: 7px 10px; border-radius: 8px;
-  display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; text-align: left;
+
+/* Right 12-Language Switcher (EN -> বাংলা -> 12 Global Languages) */
+.lang-bar-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--graph-well);
+  padding: 3px;
+  border-radius: 999px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(252, 246, 186, 0.14);
+  flex-shrink: 0;
 }
-.mode-dropdown-option span { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.7px; text-transform: uppercase; color: #e4e4e7; }
-.mode-dropdown-option.active { background: rgba(212, 175, 55, 0.16); }
-.mode-dropdown-option.active span { color: #fcf6ba; }
-.mode-dropdown-option.active i { font-size: 0.6rem; color: var(--pink); }
+.lang-quick-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-main);
+  font-size: 0.64rem;
+  font-weight: 800;
+  padding: 5px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+.lang-quick-btn.active {
+  background: var(--gold);
+  color: #030304;
+  box-shadow: 0 2px 10px rgba(212, 175, 55, 0.35);
+}
+.lang-select-12 {
+  background: #0d0d14;
+  color: var(--gold-light);
+  font-family: var(--font-main);
+  font-size: 0.64rem;
+  font-weight: 700;
+  padding: 5px 6px;
+  border-radius: 999px;
+  cursor: pointer;
+  outline: none;
+  border: none;
+  max-width: 96px;
+}
+.lang-select-12 option {
+  background: #09090d;
+  color: #ffffff;
+}
+@media (min-width: 480px) {
+  header.app-header { padding: 0 14px; }
+  .mode-toggle-btn { font-size: 0.68rem; padding: 5px 12px; }
+  .lang-quick-btn { font-size: 0.68rem; padding: 5px 10px; }
+  .lang-select-12 { font-size: 0.68rem; padding: 5px 10px; max-width: 132px; }
+}
 
 /* Toast & Initial Loader */
 .soft-toast {
@@ -368,7 +448,7 @@ header.app-header {
 .product-details-gold-title { font-size: 1.02rem; font-weight: 800; background: var(--gold); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
 .product-details-white-desc { font-size: 0.82rem; line-height: 1.65; color: #ffffff; white-space: pre-line; }
 
-/* Exact Wholesale Luxury Categories Overlay (Mobile 2-Col, Desktop 3-4 Col, Smooth Scroll) */
+/* Exact Wholesale Luxury Categories Overlay */
 #categoryTransparentOverlay {
   display: none;
   position: fixed;
@@ -450,9 +530,7 @@ header.app-header {
   transform: translateY(-2px);
   box-shadow: inset 0 0 0 1px rgba(246, 211, 101, 0.45), 0 10px 22px rgba(0, 0, 0, 0.65);
 }
-.cat-luxury-plate:active {
-  transform: scale(0.97);
-}
+.cat-luxury-plate:active { transform: scale(0.97); }
 .cat-luxury-plate.selected {
   background:
     radial-gradient(circle at 18% 18%, rgba(246, 211, 101, 0.28), transparent 58%),
@@ -498,27 +576,37 @@ header.app-header {
 <body>
 
 <header class="app-header" id="mainHeader">
-  <div class="mode-selector-wrapper" id="modeDropdownWrapper">
-    <button type="button" class="mode-dropdown-trigger" id="modeDropdownTrigger" aria-haspopup="listbox" aria-expanded="false" onclick="toggleModeDropdown(event)">
-      <span class="mode-label-gold" id="activeModeLabel">RETAIL</span>
-      <i class="fa-solid fa-caret-down"></i>
-    </button>
-    <div class="mode-dropdown-menu" id="modeDropdownMenu" role="listbox">
-      <button type="button" class="mode-dropdown-option active" id="modeOptRetail" role="option" aria-selected="true" onclick="selectStoreMode('retail', event)">
-        <span>RETAIL</span>
-        <i class="fa-solid fa-check"></i>
-      </button>
-      <button type="button" class="mode-dropdown-option" id="modeOptWholesale" role="option" aria-selected="false" onclick="selectStoreMode('wholesale', event)">
-        <span>WHOLESALE</span>
-      </button>
-    </div>
+  <!-- LEFT: Retail / Wholesale Toggle System -->
+  <div class="mode-toggle-wrap" role="group" aria-label="Store Mode Switcher">
+    <button type="button" class="mode-toggle-btn active" id="modeToggleRetail" onclick="selectStoreMode('retail', event)" data-i18n="mode_retail">RETAIL</button>
+    <button type="button" class="mode-toggle-btn" id="modeToggleWholesale" onclick="selectStoreMode('wholesale', event)" data-i18n="mode_wholesale">WHOLESALE</button>
+  </div>
+
+  <!-- RIGHT: 12-Language Switcher (EN -> বাংলা -> 12 Global Languages) -->
+  <div class="lang-bar-wrap" aria-label="12 Language Switcher">
+    <button type="button" class="lang-quick-btn active" id="quickLangEn" onclick="setRetailLanguage('en')">EN</button>
+    <button type="button" class="lang-quick-btn" id="quickLangBn" onclick="setRetailLanguage('bn')">বাংলা</button>
+    <select id="langSelect12" class="lang-select-12" aria-label="More Languages" onchange="setRetailLanguage(this.value)">
+      <option value="en">English</option>
+      <option value="bn">বাংলা</option>
+      <option value="ar">العربية</option>
+      <option value="hi">हिन्दी</option>
+      <option value="zh">中文</option>
+      <option value="es">Español</option>
+      <option value="fr">Français</option>
+      <option value="de">Deutsch</option>
+      <option value="ja">日本語</option>
+      <option value="ko">한국어</option>
+      <option value="pt">Português</option>
+      <option value="tr">Türkçe</option>
+    </select>
   </div>
 </header>
 
 <div id="softToast" class="soft-toast"></div>
 <div id="rorraxyLoaderOverlay">
   <div class="loader-brand-name">rorraxy</div>
-  <div class="loader-sub-tag">RETAIL STORE</div>
+  <div class="loader-sub-tag" data-i18n="loader_sub">RETAIL STORE</div>
 </div>
 
 <div id="floatingSearchContainer" class="top-floating-search-bar search-hidden">
@@ -551,19 +639,19 @@ header.app-header {
   </div>
   <div class="side-action-item" id="sideTrendingActionBtn" onclick="openTrendingGallery(event)" title="Trending & New">
     <i class="fa-solid fa-fire-flame-curved action-pure-icon" style="font-size:1.12rem;"></i>
-    <span class="side-count-text" style="font-size:0.46rem;letter-spacing:0.15px;">TRENDING</span>
+    <span class="side-count-text" style="font-size:0.46rem;letter-spacing:0.15px;" data-i18n="trending">TRENDING</span>
   </div>
   <div class="side-action-item" onclick="openNewProductsGallery(event)" title="New Products">
-    <span class="side-new-icon-badge">NEW</span>
+    <span class="side-new-icon-badge" data-i18n="new_badge">NEW</span>
   </div>
 </div>
 
 <nav class="bottom-nav-bar">
-  <div id="bottomWorldBtn" class="bottom-nav-item" onclick="toggleWorldPortal()"><i class="fa-solid fa-globe"></i><span>MORE</span></div>
-  <div id="bottomCategoryBtn" class="bottom-nav-item" onclick="toggleCategoryModal(event)"><i class="fa-solid fa-list-check"></i><span>CATEGORY</span></div>
-  <div id="bottomBuyBtn" class="bottom-nav-item order-cta-pill" onclick="handleBottomBuy(event)"><span>ORDER NOW</span></div>
-  <div id="bottomInboxBtn" class="bottom-nav-item" onclick="toggleInboxHub()"><i class="fa-solid fa-inbox"></i><span>INBOX</span></div>
-  <div id="bottomHomeToggleBtn" class="bottom-nav-item nav-active" onclick="handleHomeToggle()"><i class="fa-solid fa-house"></i><span>HOME</span></div>
+  <div id="bottomWorldBtn" class="bottom-nav-item" onclick="toggleWorldPortal()"><i class="fa-solid fa-globe"></i><span data-i18n="nav_more">MORE</span></div>
+  <div id="bottomCategoryBtn" class="bottom-nav-item" onclick="toggleCategoryModal(event)"><i class="fa-solid fa-list-check"></i><span data-i18n="nav_category">CATEGORY</span></div>
+  <div id="bottomBuyBtn" class="bottom-nav-item order-cta-pill" onclick="handleBottomBuy(event)"><span data-i18n="nav_order_now">ORDER NOW</span></div>
+  <div id="bottomInboxBtn" class="bottom-nav-item" onclick="toggleInboxHub()"><i class="fa-solid fa-inbox"></i><span data-i18n="nav_inbox">INBOX</span></div>
+  <div id="bottomHomeToggleBtn" class="bottom-nav-item nav-active" onclick="handleHomeToggle()"><i class="fa-solid fa-house"></i><span data-i18n="nav_home">HOME</span></div>
 </nav>
 
 <div id="inboxHubOverlay" class="inbox-hub-overlay"><iframe id="inboxAccountIframe" class="inbox-iframe-panel" src=""></iframe></div>
@@ -572,7 +660,7 @@ header.app-header {
   <div class="cart-drawer-bottom-bar">
     <button type="button" class="animated-back-arrow-btn" onclick="closeCartDrawerModal()">
       <i class="fa-solid fa-arrow-left"></i>
-      <span>BACK</span>
+      <span data-i18n="back">BACK</span>
     </button>
   </div>
   <iframe id="cartDrawerIframe" class="inbox-iframe-panel" src=""></iframe>
@@ -597,7 +685,7 @@ header.app-header {
 <div id="shareSheetOverlay" class="overlay-sheet" onclick="if(event.target===this) closeShareSheet()">
   <div class="buy-preview-modal" style="max-width:380px;gap:10px;padding:14px;">
     <div style="display:flex;justify-content:space-between;align-items:center;">
-      <span style="font-size:0.86rem;font-weight:800;letter-spacing:0.6px;background:var(--gold);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">SHARE PRODUCT</span>
+      <span style="font-size:0.86rem;font-weight:800;letter-spacing:0.6px;background:var(--gold);-webkit-background-clip:text;-webkit-text-fill-color:transparent;" data-i18n="share_title">SHARE PRODUCT</span>
       <button type="button" onclick="closeShareSheet()" style="background:rgba(255,255,255,0.1);color:#fff;width:28px;height:28px;border-radius:50%;font-size:1.1rem;cursor:pointer;">×</button>
     </div>
     <div id="shareSheetBody" style="display:flex;flex-direction:column;gap:9px;"></div>
@@ -608,8 +696,8 @@ header.app-header {
   <div class="similar-modal-content" style="width:100%;max-width:680px;background:#0e0e16;border-radius:18px;padding:16px;margin:auto;">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
       <div>
-        <h3 style="font-size:0.95rem;font-weight:800;background:var(--gold);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">SAVED PRODUCTS</h3>
-        <span id="savedSubText" style="font-size:0.68rem;color:var(--text-gray);font-weight:600;">YOUR SAVED COLLECTION</span>
+        <h3 style="font-size:0.95rem;font-weight:800;background:var(--gold);-webkit-background-clip:text;-webkit-text-fill-color:transparent;" data-i18n="saved_title">SAVED PRODUCTS</h3>
+        <span id="savedSubText" style="font-size:0.68rem;color:var(--text-gray);font-weight:600;" data-i18n="saved_sub">YOUR SAVED COLLECTION</span>
       </div>
       <button type="button" onclick="closeSavedGalleryModal()" style="background:rgba(255,42,133,0.18);color:var(--pink);width:32px;height:32px;border-radius:10px;font-size:1.2rem;font-weight:800;cursor:pointer;">×</button>
     </div>
@@ -619,7 +707,7 @@ header.app-header {
 
 <main id="appContainer" class="pinterest-feed-container"></main>
 <div id="galleryFloatingBackBar" class="gallery-floating-back-bar">
-  <button type="button" class="shimmer-back-home-btn" onclick="handleHomeToggle()"><i class="fa-solid fa-arrow-left"></i><span>BACK TO REELS</span></button>
+  <button type="button" class="shimmer-back-home-btn" onclick="handleHomeToggle()"><i class="fa-solid fa-arrow-left"></i><span data-i18n="back_to_reels">BACK TO REELS</span></button>
 </div>
 
 <div id="reelModalOverlay" class="reel-modal-overlay">
@@ -637,6 +725,8 @@ const RETAIL_CART_KEY = 'rorraxy_cart';
 const RETAIL_SAVED_KEY = 'rorraxy_saved_items';
 const ADMIN_CURRENCY_RATES_KEY = 'rorraxy_admin_currency_rates';
 const ADMIN_COUNTRY_DISCOUNTS_KEY = 'rorraxy_admin_country_discounts';
+const RORRAXY_LANG_KEY = 'rorraxy_lang_12';
+const AUTO_TRANSLATE_CACHE_KEY = 'rorraxy_auto_tr_cache_v1';
 const PLATFORM_FEE_PERCENT = 7;
 const MIN_RETAIL_AFFILIATE_PERCENT = 3;
 const REELS_BATCH_SIZE = 14;
@@ -644,6 +734,220 @@ const GRID_CHUNK_SIZE = 18;
 const SLIDE_DURATION_MS = 4000;
 const MANUAL_LIKE_MILESTONES = [33, 38, 55, 100, 250, 300, 500, 700, 750, 950, 1300, 1500, 1900, 2600, 2700, 5000, 10000, 100000, 200000, 1000000];
 const SLIDE_MOTION_CLASSES = ['motion-zoom-in', 'motion-pan-left', 'motion-pan-right', 'motion-zoom-out'];
+
+const RTL_LANGS = new Set(['ar']);
+const NON_LATIN_LANGS = new Set(['bn', 'ar', 'hi', 'zh', 'ja', 'ko']);
+let activeLang = 'en';
+
+const RT_I18N_12 = {
+  en: {
+    mode_retail: 'RETAIL', mode_wholesale: 'WHOLESALE',
+    loader_sub: 'RETAIL STORE',
+    search_ph: 'SEARCH PRODUCTS...',
+    nav_more: 'MORE', nav_category: 'CATEGORY', nav_order_now: 'ORDER NOW', nav_inbox: 'INBOX', nav_home: 'HOME',
+    similar: 'SIMILAR', subscribe: 'SUBSCRIBE', trending: 'TRENDING', new_badge: 'NEW',
+    cat_all_reels: 'all reels', cat_heading: 'category', categories_btn: 'CATEGORIES',
+    saved_title: 'SAVED PRODUCTS', saved_sub: 'YOUR SAVED COLLECTION', share_title: 'SHARE PRODUCT',
+    details_btn: 'PRODUCT DETAILS', details_title: 'PRODUCT DETAILS',
+    pcs: 'PCS', qty: 'QUANTITY', note_ph: 'Enter size or note...',
+    select_cart: 'SELECT TO CART', buy_now: 'BUY NOW', more_custom: 'MORE CUSTOMIZE DIRECT',
+    back: 'BACK', back_to_reels: 'BACK TO REELS', search_lbl: 'SEARCH',
+    new_trending_title: 'NEW & TRENDING', trending_new_title: 'TRENDING & NEW', similar_title: 'SIMILAR & RELATED PRODUCTS'
+  },
+  bn: {
+    mode_retail: 'রিটেইল', mode_wholesale: 'হোলসেল',
+    loader_sub: 'রিটেইল স্টোর',
+    search_ph: 'পণ্য খুঁজুন...',
+    nav_more: 'আরও', nav_category: 'ক্যাটাগরি', nav_order_now: 'অর্ডার করুন', nav_inbox: 'ইনবক্স', nav_home: 'হোম',
+    similar: 'একই রকম', subscribe: 'সাবস্ক্রাইব', trending: 'ট্রেন্ডিং', new_badge: 'নতুন',
+    cat_all_reels: 'সব রিলস', cat_heading: 'ক্যাটাগরি', categories_btn: 'ক্যাটাগরি',
+    saved_title: 'সংরক্ষিত পণ্য', saved_sub: 'আপনার সংরক্ষিত কালেকশন', share_title: 'শেয়ার করুন',
+    details_btn: 'পণ্যের বিবরণ', details_title: 'পণ্যের বিবরণ',
+    pcs: 'পিস', qty: 'পরিমাণ', note_ph: 'সাইজ বা নোট লিখুন...',
+    select_cart: 'কার্টে যোগ করুন', buy_now: 'এখনই কিনুন', more_custom: 'আরও কাস্টমাইজ করুন',
+    back: 'ফিরে যান', back_to_reels: 'রিলসে ফিরুন', search_lbl: 'অনুসন্ধান',
+    new_trending_title: 'নতুন ও ট্রেন্ডিং', trending_new_title: 'ট্রেন্ডিং ও নতুন', similar_title: 'একই রকম পণ্য'
+  },
+  ar: {
+    mode_retail: 'تجزئة', mode_wholesale: 'جملة',
+    loader_sub: 'متجر التجزئة',
+    search_ph: 'ابحث عن المنتجات...',
+    nav_more: 'المزيد', nav_category: 'الأقسام', nav_order_now: 'اطلب الآن', nav_inbox: 'الرسائل', nav_home: 'الرئيسية',
+    similar: 'مشابه', subscribe: 'اشتراك', trending: 'الرائج', new_badge: 'جديد',
+    cat_all_reels: 'كل الريلز', cat_heading: 'الأقسام', categories_btn: 'الأقسام',
+    saved_title: 'المنتجات المحفوظة', saved_sub: 'مجموعتك المحفوظة', share_title: 'مشاركة المنتج',
+    details_btn: 'تفاصيل المنتج', details_title: 'تفاصيل المنتج',
+    pcs: 'قطعة', qty: 'الكمية', note_ph: 'أدخل المقاس أو ملاحظة...',
+    select_cart: 'أضف للسلة', buy_now: 'اشتري الآن', more_custom: 'تخصيص مباشر',
+    back: 'رجوع', back_to_reels: 'العودة للريلز', search_lbl: 'بحث',
+    new_trending_title: 'جديد ورائج', trending_new_title: 'الرائج والجديد', similar_title: 'منتجات مشابهة'
+  },
+  hi: {
+    mode_retail: 'रिटेल', mode_wholesale: 'होलसेल',
+    loader_sub: 'रिटेल स्टोर',
+    search_ph: 'उत्पाद खोजें...',
+    nav_more: 'अधिक', nav_category: 'श्रेणी', nav_order_now: 'ऑर्डर करें', nav_inbox: 'इनबॉक्स', nav_home: 'होम',
+    similar: 'समान', subscribe: 'सब्सक्राइब', trending: 'ट्रेंडिंग', new_badge: 'नया',
+    cat_all_reels: 'सभी रील्स', cat_heading: 'श्रेणी', categories_btn: 'श्रेणियां',
+    saved_title: 'सेव किए गए उत्पाद', saved_sub: 'आपका कलेक्शन', share_title: 'उत्पाद शेयर करें',
+    details_btn: 'उत्पाद विवरण', details_title: 'उत्पाद विवरण',
+    pcs: 'पीस', qty: 'मात्रा', note_ph: 'साइज़ या नोट लिखें...',
+    select_cart: 'कार्ट में जोड़ें', buy_now: 'अभी खरीदें', more_custom: 'सीधे कस्टमाइज़ करें',
+    back: 'वापस', back_to_reels: 'रील्स पर वापस', search_lbl: 'खोज',
+    new_trending_title: 'नया और ट्रेंडिंग', trending_new_title: 'ट्रेंडिंग और नया', similar_title: 'समान उत्पाद'
+  },
+  zh: {
+    mode_retail: '零售', mode_wholesale: '批发',
+    loader_sub: '零售商城',
+    search_ph: '搜索商品...',
+    nav_more: '更多', nav_category: '分类', nav_order_now: '立即订购', nav_inbox: '消息', nav_home: '首页',
+    similar: '相似', subscribe: '关注', trending: '热门', new_badge: '新品',
+    cat_all_reels: '全部视频', cat_heading: '分类', categories_btn: '分类',
+    saved_title: '已收藏商品', saved_sub: '您的收藏夹', share_title: '分享商品',
+    details_btn: '商品详情', details_title: '商品详情',
+    pcs: '件', qty: '数量', note_ph: '输入尺码或备注...',
+    select_cart: '加入购物车', buy_now: '立即购买', more_custom: '直接定制',
+    back: '返回', back_to_reels: '返回视频', search_lbl: '搜索',
+    new_trending_title: '新品与热门', trending_new_title: '热门与新品', similar_title: '相似商品'
+  },
+  es: {
+    mode_retail: 'MINORISTA', mode_wholesale: 'MAYORISTA',
+    loader_sub: 'TIENDA MINORISTA',
+    search_ph: 'BUSCAR PRODUCTOS...',
+    nav_more: 'MÁS', nav_category: 'CATEGORÍA', nav_order_now: 'ORDENAR', nav_inbox: 'BUZÓN', nav_home: 'INICIO',
+    similar: 'SIMILAR', subscribe: 'SEGUIR', trending: 'TENDENCIA', new_badge: 'NUEVO',
+    cat_all_reels: 'todos', cat_heading: 'categoría', categories_btn: 'CATEGORÍAS',
+    saved_title: 'GUARDADOS', saved_sub: 'TU COLECCIÓN', share_title: 'COMPARTIR',
+    details_btn: 'DETALLES', details_title: 'DETALLES DEL PRODUCTO',
+    pcs: 'PZS', qty: 'CANTIDAD', note_ph: 'Talla o nota...',
+    select_cart: 'AÑADIR', buy_now: 'COMPRAR', more_custom: 'PERSONALIZAR',
+    back: 'ATRÁS', back_to_reels: 'VOLVER', search_lbl: 'BUSCAR',
+    new_trending_title: 'NUEVO Y TENDENCIA', trending_new_title: 'TENDENCIA', similar_title: 'SIMILARES'
+  },
+  fr: {
+    mode_retail: 'DÉTAIL', mode_wholesale: 'GROSSISTE',
+    loader_sub: 'BOUTIQUE DÉTAIL',
+    search_ph: 'RECHERCHER...',
+    nav_more: 'PLUS', nav_category: 'CATÉGORIE', nav_order_now: 'COMMANDER', nav_inbox: 'MESSAGES', nav_home: 'ACCUEIL',
+    similar: 'SIMILAIRE', subscribe: 'SUIVRE', trending: 'TENDANCE', new_badge: 'NOUVEAU',
+    cat_all_reels: 'tous', cat_heading: 'catégorie', categories_btn: 'CATÉGORIES',
+    saved_title: 'ENREGISTRÉS', saved_sub: 'VOTRE COLLECTION', share_title: 'PARTAGER',
+    details_btn: 'DÉTAILS', details_title: 'DÉTAILS',
+    pcs: 'PCS', qty: 'QUANTITÉ', note_ph: 'Taille ou note...',
+    select_cart: 'AJOUTER', buy_now: 'ACHETER', more_custom: 'PERSONNALISER',
+    back: 'RETOUR', back_to_reels: 'RETOUR', search_lbl: 'RECHERCHE',
+    new_trending_title: 'NOUVEAU & TENDANCE', trending_new_title: 'TENDANCE', similar_title: 'SIMILAIRES'
+  },
+  de: {
+    mode_retail: 'RETAIL', mode_wholesale: 'GROSSHANDEL',
+    loader_sub: 'RETAIL STORE',
+    search_ph: 'PRODUKTE SUCHEN...',
+    nav_more: 'MEHR', nav_category: 'KATEGORIE', nav_order_now: 'BESTELLEN', nav_inbox: 'INBOX', nav_home: 'START',
+    similar: 'ÄHNLICH', subscribe: 'FOLGEN', trending: 'TREND', new_badge: 'NEU',
+    cat_all_reels: 'alle', cat_heading: 'kategorie', categories_btn: 'KATEGORIEN',
+    saved_title: 'GESPEICHERT', saved_sub: 'IHRE SAMMLUNG', share_title: 'TEILEN',
+    details_btn: 'DETAILS', details_title: 'PRODUKTDETAILS',
+    pcs: 'STK', qty: 'MENGE', note_ph: 'Größe oder Notiz...',
+    select_cart: 'IN WARENKORB', buy_now: 'KAUFEN', more_custom: 'ANPASSEN',
+    back: 'ZURÜCK', back_to_reels: 'ZURÜCK', search_lbl: 'SUCHE',
+    new_trending_title: 'NEU & TREND', trending_new_title: 'TREND', similar_title: 'ÄHNLICHE'
+  },
+  ja: {
+    mode_retail: '小売', mode_wholesale: '卸売',
+    loader_sub: '小売ストア',
+    search_ph: '商品を検索...',
+    nav_more: 'その他', nav_category: 'カテゴリ', nav_order_now: '注文する', nav_inbox: '受信箱', nav_home: 'ホーム',
+    similar: '類似', subscribe: '登録', trending: 'トレンド', new_badge: '新着',
+    cat_all_reels: 'すべて', cat_heading: 'カテゴリ', categories_btn: 'カテゴリ',
+    saved_title: '保存した商品', saved_sub: 'コレクション', share_title: 'シェア',
+    details_btn: '商品詳細', details_title: '商品詳細',
+    pcs: '点', qty: '数量', note_ph: 'サイズやメモ...',
+    select_cart: 'カートへ', buy_now: '今すぐ購入', more_custom: '直接カスタム',
+    back: '戻る', back_to_reels: 'リールに戻る', search_lbl: '検索',
+    new_trending_title: '新着・トレンド', trending_new_title: 'トレンド', similar_title: '類似商品'
+  },
+  ko: {
+    mode_retail: '소매', mode_wholesale: '도매',
+    loader_sub: '리테일 스토어',
+    search_ph: '상품 검색...',
+    nav_more: '더보기', nav_category: '카테고리', nav_order_now: '주문하기', nav_inbox: '메시지', nav_home: '홈',
+    similar: '유사', subscribe: '구독', trending: '인기', new_badge: '신상',
+    cat_all_reels: '전체', cat_heading: '카테고리', categories_btn: '카테고리',
+    saved_title: '저장된 상품', saved_sub: '내 저장 목록', share_title: '공유하기',
+    details_btn: '상품 상세', details_title: '상품 상세',
+    pcs: '개', qty: '수량', note_ph: '사이즈 또는 메모...',
+    select_cart: '장바구니', buy_now: '바로구매', more_custom: '직접 커스텀',
+    back: '뒤로', back_to_reels: '릴스로 돌아가기', search_lbl: '검색',
+    new_trending_title: '신상 & 인기', trending_new_title: '인기 & 신상', similar_title: '유사 상품'
+  },
+  pt: {
+    mode_retail: 'VAREJO', mode_wholesale: 'ATACADO',
+    loader_sub: 'LOJA VAREJO',
+    search_ph: 'BUSCAR PRODUTOS...',
+    nav_more: 'MAIS', nav_category: 'CATEGORIA', nav_order_now: 'PEDIR', nav_inbox: 'INBOX', nav_home: 'INÍCIO',
+    similar: 'SIMILAR', subscribe: 'SEGUIR', trending: 'EM ALTA', new_badge: 'NOVO',
+    cat_all_reels: 'todos', cat_heading: 'categoria', categories_btn: 'CATEGORIAS',
+    saved_title: 'SALVOS', saved_sub: 'SUA COLEÇÃO', share_title: 'COMPARTILHAR',
+    details_btn: 'DETALHES', details_title: 'DETALHES',
+    pcs: 'PÇS', qty: 'QUANTIDADE', note_ph: 'Tamanho ou nota...',
+    select_cart: 'ADICIONAR', buy_now: 'COMPRAR', more_custom: 'PERSONALIZAR',
+    back: 'VOLTAR', back_to_reels: 'VOLTAR', search_lbl: 'BUSCA',
+    new_trending_title: 'NOVOS & ALTA', trending_new_title: 'EM ALTA', similar_title: 'SIMILARES'
+  },
+  tr: {
+    mode_retail: 'PERAKENDE', mode_wholesale: 'TOPTAN',
+    loader_sub: 'PERAKENDE MAĞAZA',
+    search_ph: 'ÜRÜN ARA...',
+    nav_more: 'DAHA', nav_category: 'KATEGORİ', nav_order_now: 'SİPARİŞ', nav_inbox: 'MESAJ', nav_home: 'ANA SAYFA',
+    similar: 'BENZER', subscribe: 'TAKİP', trending: 'TREND', new_badge: 'YENİ',
+    cat_all_reels: 'tümü', cat_heading: 'kategori', categories_btn: 'KATEGORİLER',
+    saved_title: 'KAYDEDİLENLER', saved_sub: 'KOLEKSİYON', share_title: 'PAYLAŞ',
+    details_btn: 'DETAYLAR', details_title: 'ÜRÜN DETAYI',
+    pcs: 'ADET', qty: 'MİKTAR', note_ph: 'Beden veya not...',
+    select_cart: 'SEPETE EKLE', buy_now: 'HEMEN AL', more_custom: 'ÖZELLEŞTİR',
+    back: 'GERİ', back_to_reels: 'GERİ DÖN', search_lbl: 'ARA',
+    new_trending_title: 'YENİ & TREND', trending_new_title: 'TREND', similar_title: 'BENZER ÜRÜNLER'
+  }
+};
+
+function getRtDict(lang) {
+  return Object.assign({}, RT_I18N_12.en, RT_I18N_12[lang] || {});
+}
+
+function setRetailLanguage(lang) {
+  const code = RT_I18N_12[lang] ? lang : 'en';
+  activeLang = code;
+  const dict = getRtDict(code);
+
+  document.documentElement.lang = code;
+  document.documentElement.dir = RTL_LANGS.has(code) ? 'rtl' : 'ltr';
+  document.body.classList.toggle('script-non-latin', NON_LATIN_LANGS.has(code));
+
+  document.getElementById('quickLangEn')?.classList.toggle('active', code === 'en');
+  document.getElementById('quickLangBn')?.classList.toggle('active', code === 'bn');
+  const sel = document.getElementById('langSelect12');
+  if (sel && sel.value !== code) sel.value = code;
+
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (dict[key]) el.textContent = dict[key];
+  });
+
+  const searchInput = document.getElementById('floatingSearchInput');
+  if (searchInput && dict.search_ph) searchInput.placeholder = dict.search_ph;
+
+  if ($('categoryTransparentOverlay')?.style.display === 'flex') {
+    buildCategoriesGrid();
+  }
+  if ($('buyPreviewOverlay')?.style.display === 'flex' && currentModalProduct) {
+    openBuyPreviewModal(currentModalProduct);
+  }
+  if ($('productDetailsPopupOverlay')?.style.display === 'flex' && currentModalProduct) {
+    openProductDetailsPopup();
+  }
+
+  try { localStorage.setItem(RORRAXY_LANG_KEY, code); } catch (_) {}
+}
 
 const BLOCKED_COUNTRY_CODES_PATTERN = /(\+\s*\d{1,4}|\b(?:00\s*)?(?:880|1|44|91|971|966|61|49|33|81|65|60|92|974|965|968|973|39|34|46|47|31|41|55|52|27|20|234|254)\s*[-.\s]?\d{5,12}\b)/i;
 const EMAIL_PATTERN = /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i;
@@ -658,7 +962,6 @@ const BASE_COUNTRY_CONFIG = {
 let liveCurrencyRates = {};
 let liveCountryDiscounts = {};
 
-/* Exact 14 Luxury Flat Categories (Identical to Wholesale) */
 const RETAIL_CATEGORIES = [
   { key: 'tools', label: 'tools', icon: 'fa-solid fa-screwdriver-wrench' },
   { key: 'machinery', label: 'machinery', icon: 'fa-solid fa-gears' },
@@ -722,6 +1025,37 @@ function safeJsonParse(key, fallback) { try { const raw = localStorage.getItem(k
 function safeStorageSet(key, val) { try { localStorage.setItem(key, typeof val === 'string' ? val : JSON.stringify(val)); } catch (_) {} }
 function escapeJsStr(str) { return String(str ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
 function escapeHtml(str) { return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+/* Shared Auto-Translate Engine (Cloudflare English -> Active Language with Caching) */
+let autoTrCache = safeJsonParse(AUTO_TRANSLATE_CACHE_KEY, {});
+
+function getLocalizedProductField(prod, field, lang) {
+  if (!prod) return '';
+  const localizedKey = `${field}_${lang}`;
+  if (prod[localizedKey] && String(prod[localizedKey]).trim()) return String(prod[localizedKey]).trim();
+  if (lang === 'bn' && prod[`${field}_bengali`]) return String(prod[`${field}_bengali`]).trim();
+  return String(prod[field] || '').trim();
+}
+
+async function autoTranslateText(text, targetLang) {
+  const clean = String(text || '').trim();
+  if (!clean || targetLang === 'en') return clean;
+  const cacheKey = `${targetLang}::${clean.slice(0, 120)}::${clean.length}`;
+  if (autoTrCache[cacheKey]) return autoTrCache[cacheKey];
+  try {
+    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(targetLang)}&dt=t&q=${encodeURIComponent(clean)}`;
+    const res = await fetch(url);
+    if (!res.ok) return clean;
+    const data = await res.json();
+    const translated = Array.isArray(data?.[0]) ? data[0].map(part => part?.[0] || '').join('') : clean;
+    if (translated && translated.trim()) {
+      autoTrCache[cacheKey] = translated.trim();
+      safeStorageSet(AUTO_TRANSLATE_CACHE_KEY, autoTrCache);
+      return translated.trim();
+    }
+  } catch (_) {}
+  return clean;
+}
 
 function captureIncomingReferralAffiliate() {
   try {
@@ -1223,6 +1557,7 @@ async function syncRightSellerAvatar(prod) {
 function appendReelsBatch(count) {
   const wrapper = $('reelModalWrapperBody');
   if (!wrapper || !activeProductList.length) return;
+  const dict = getRtDict(activeLang);
   if (renderedReelsCount >= activeProductList.length) {
     const loopPool = activeFeedContextList?.length ? activeFeedContextList : globalMasterProductsList;
     activeProductList = activeProductList.concat(shuffleArray(getReelMediaFeedList(loopPool)));
@@ -1276,7 +1611,7 @@ function appendReelsBatch(count) {
         <div class="reel-bottom-dock">
           <div class="reel-middle-controls-row">
             <div class="reel-bottom-price-overlay" onclick="event.stopPropagation();openBuyPreviewByIndex(${idx}, event)">${priceBadgeHtml(p, false)}</div>
-            <div class="reel-similar-popup" role="button" tabindex="0" onclick="event.stopPropagation();openSimilarGallery(${idx}, event)"><span class="ai-golden-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></span><span class="reel-similar-label">SIMILAR</span></div>
+            <div class="reel-similar-popup" role="button" tabindex="0" onclick="event.stopPropagation();openSimilarGallery(${idx}, event)"><span class="ai-golden-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></span><span class="reel-similar-label">${escapeHtml(dict.similar)}</span></div>
           </div>
           <div class="reel-seller-subscribe-bar ${isSub ? 'is-subscribed' : ''}" onclick="event.stopPropagation();openCurrentSellerProfile(event)">
             <div class="reel-seller-avatar-with-plus"><div class="reel-seller-mini-avatar"><img src="${sLogo}" onerror="handleAvatarImgError(this,'${sLetter}')" alt="${sName}"></div></div>
@@ -1284,7 +1619,7 @@ function appendReelsBatch(count) {
               <span class="reel-seller-mini-name">${sName}</span>
               ${sAddr ? `<span class="reel-seller-addr-line"><i class="fa-solid fa-location-dot"></i><span>${sAddr}</span></span>` : ''}
             </div>
-            <button type="button" class="reel-bottom-sub-btn" onclick="event.stopPropagation();subscribeFromBottomBar(event, ${idx})">SUBSCRIBE</button>
+            <button type="button" class="reel-bottom-sub-btn" onclick="event.stopPropagation();subscribeFromBottomBar(event, ${idx})">${escapeHtml(dict.subscribe)}</button>
           </div>
         </div>
         <div class="reel-progress-scrubber-zone">
@@ -1373,6 +1708,7 @@ function subscribeFromBottomBar(e, idx) {
 }
 
 async function openSellerProfileById(sid, fallbackProd = null) {
+  const dict = getRtDict(activeLang);
   const info = await fetchSellerInfo(sid, fallbackProd);
   const name = getCleanSellerName(info, fallbackProd);
   const letter = getSellerInitial(name, 'R');
@@ -1384,7 +1720,7 @@ async function openSellerProfileById(sid, fallbackProd = null) {
       <p style="font-size:0.74rem;color:var(--text-gray);line-height:1.4;max-width:340px;">${info.business_desc || OFFICIAL_BRAND_DESC}</p>
     </div>
     <div class="seller-compact-grid">${displayItems.map(sp => `<div class="seller-mini-thumb" onclick="closeSellerProfileModal();openProductInReels('${escapeJsStr(sp.id || sp.product_id)}')"><img src="${extractImages(sp)[0]}" loading="lazy"></div>`).join('')}</div>
-    <div style="text-align:center;margin-top:4px;"><button type="button" class="shimmer-back-home-btn" onclick="closeSellerProfileModal()"><i class="fa-solid fa-arrow-left"></i> BACK</button></div>
+    <div style="text-align:center;margin-top:4px;"><button type="button" class="shimmer-back-home-btn" onclick="closeSellerProfileModal()"><i class="fa-solid fa-arrow-left"></i> ${escapeHtml(dict.back)}</button></div>
   `;
   $('sellerProfileOverlay').style.display = 'flex';
 }
@@ -1454,15 +1790,11 @@ function prepareGalleryView() {
   $('galleryFloatingBackBar')?.classList.add('visible');
 }
 
-function toggleModeDropdown(e) {
-  if (e) { e.preventDefault(); e.stopPropagation(); }
-  const wrap = $('modeDropdownWrapper'); if (!wrap) return;
-  const open = wrap.classList.toggle('open');
-  $('modeDropdownTrigger')?.setAttribute('aria-expanded', open ? 'true' : 'false');
-}
+/* Direct Retail / Wholesale Toggle Switcher */
 function selectStoreMode(mode, e) {
   if (e) { e.preventDefault(); e.stopPropagation(); }
-  $('modeDropdownWrapper')?.classList.remove('open');
+  $('modeToggleRetail')?.classList.toggle('active', mode === 'retail');
+  $('modeToggleWholesale')?.classList.toggle('active', mode === 'wholesale');
   if (String(mode).toLowerCase() === 'wholesale') {
     showSoftToast('Opening Wholesale...');
     window.location.href = `/wholesale?t=${Date.now()}`;
@@ -1470,26 +1802,25 @@ function selectStoreMode(mode, e) {
   }
   handleHomeToggle();
 }
-document.addEventListener('click', e => {
-  const wrap = $('modeDropdownWrapper');
-  if (wrap && wrap.classList.contains('open') && !wrap.contains(e.target)) wrap.classList.remove('open');
-});
 
 function openNewProductsGallery(e) {
+  const dict = getRtDict(activeLang);
   activeCategoryFilterState = null; triggerClickParticles(e); prepareGalleryView();
   gridSourceList = interleaveByCategory([...globalMasterProductsList].sort((a, b) => (parseInt(b.id, 10) || 0) - (parseInt(a.id, 10) || 0)));
   gridRenderedCount = 0; gridRenderingActive = true;
-  if ($('appContainer')) $('appContainer').innerHTML = `<div class="search-section-header"><span class="search-section-title">NEW & TRENDING</span></div>`;
+  if ($('appContainer')) $('appContainer').innerHTML = `<div class="search-section-header"><span class="search-section-title">${escapeHtml(dict.new_trending_title)}</span></div>`;
   appendGridChunk(); updateBottomNavActiveState();
 }
 function openTrendingGallery(e) {
+  const dict = getRtDict(activeLang);
   activeCategoryFilterState = null; triggerClickParticles(e); prepareGalleryView();
   gridSourceList = interleaveByCategory([...globalMasterProductsList].sort((a, b) => getEffectiveLikeScore(b) - getEffectiveLikeScore(a)));
   gridRenderedCount = 0; gridRenderingActive = true;
-  if ($('appContainer')) $('appContainer').innerHTML = `<div class="search-section-header"><span class="search-section-title">TRENDING & NEW</span></div>`;
+  if ($('appContainer')) $('appContainer').innerHTML = `<div class="search-section-header"><span class="search-section-title">${escapeHtml(dict.trending_new_title)}</span></div>`;
   appendGridChunk(); updateBottomNavActiveState();
 }
 function openSimilarGallery(idx, e) {
+  const dict = getRtDict(activeLang);
   activeCategoryFilterState = null;
   if (e) { e.preventDefault(); e.stopPropagation(); triggerClickParticles(e); }
   const current = activeProductList[idx] || globalMasterProductsList[0];
@@ -1498,7 +1829,7 @@ function openSimilarGallery(idx, e) {
   const sameCat = globalMasterProductsList.filter(p => String(p.id) !== String(current.id) && String(p.category || '').toLowerCase() === curCat);
   const others = globalMasterProductsList.filter(p => String(p.id) !== String(current.id) && String(p.category || '').toLowerCase() !== curCat);
   prepareGalleryView();
-  if ($('appContainer')) $('appContainer').innerHTML = `<div class="search-section-header"><span class="search-section-title">SIMILAR & RELATED PRODUCTS</span></div>`;
+  if ($('appContainer')) $('appContainer').innerHTML = `<div class="search-section-header"><span class="search-section-title">${escapeHtml(dict.similar_title)}</span></div>`;
   gridSourceList = [current, ...shuffleArray(sameCat), ...shuffleArray(others)];
   gridRenderedCount = 0; gridRenderingActive = true; appendGridChunk(); updateBottomNavActiveState();
 }
@@ -1518,12 +1849,13 @@ function appendGridChunk() {
   container.appendChild(frag); gridRenderedCount = end;
 }
 function executeSmartSearch(rawQuery, e) {
+  const dict = getRtDict(activeLang);
   activeCategoryFilterState = null; if (e) triggerClickParticles(e);
   const q = String(rawQuery || '').trim().toLowerCase();
   if (!q) { handleHomeToggle(); return; }
   const matched = globalMasterProductsList.filter(p => `${p.title || ''} ${p.category || ''} ${p.material || ''} ${getSku(p)}`.toLowerCase().includes(q));
   prepareGalleryView();
-  if ($('appContainer')) $('appContainer').innerHTML = `<div class="search-section-header"><span class="search-section-title">SEARCH (${matched.length})</span></div>`;
+  if ($('appContainer')) $('appContainer').innerHTML = `<div class="search-section-header"><span class="search-section-title">${escapeHtml(dict.search_lbl)} (${matched.length})</span></div>`;
   gridSourceList = matched.length ? matched : globalMasterProductsList;
   gridRenderedCount = 0; gridRenderingActive = true; appendGridChunk(); updateBottomNavActiveState();
 }
@@ -1537,8 +1869,51 @@ function openBuyPreviewByIndex(idx, e) { triggerClickParticles(e); if (activePro
 function openProductDetailsPopup(e) {
   if (e) e.stopPropagation();
   if (!currentModalProduct) return;
-  $('productDetailsPopupContent').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:0.72rem;font-weight:800;background:var(--gold);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">PRODUCT DETAILS</span><button type="button" onclick="closeProductDetailsPopup()" style="background:rgba(255,255,255,0.1);color:#fff;width:30px;height:30px;border-radius:50%;font-size:1.2rem;cursor:pointer;">×</button></div><div class="soft-details-scroll-body"><div class="product-details-gold-title">${currentModalProduct.title || 'Luxury Retail Item'}</div><div class="product-details-white-desc">${currentModalProduct.description || 'Handcrafted luxury retail edition.'}</div></div>`;
+  const prod = currentModalProduct;
+  const lang = activeLang || 'en';
+  const dict = getRtDict(lang);
+  const initialTitle = getLocalizedProductField(prod, 'title', lang) || 'Luxury Retail Item';
+  const initialDesc = getLocalizedProductField(prod, 'description', lang) || 'Handcrafted luxury retail edition.';
+
+  $('productDetailsPopupContent').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:0.72rem;font-weight:800;background:var(--gold);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">${escapeHtml(dict.details_title)}</span>
+      <button type="button" onclick="closeProductDetailsPopup()" style="background:rgba(255,255,255,0.1);color:#fff;width:30px;height:30px;border-radius:50%;font-size:1.2rem;cursor:pointer;">×</button>
+    </div>
+    <div class="soft-details-scroll-body">
+      <div id="popupProdTitle" class="product-details-gold-title">${escapeHtml(initialTitle)}</div>
+      <div id="popupProdDesc" class="product-details-white-desc">${escapeHtml(initialDesc)}</div>
+    </div>`;
   $('productDetailsPopupOverlay').style.display = 'flex';
+
+  // Auto-translate Cloudflare English title/description when a non-English language is selected
+  if (lang !== 'en') {
+    const reqPid = String(prod.id || prod.product_id || '');
+    const hasNativeTitle = Boolean(prod[`title_${lang}`] || (lang === 'bn' && prod.title_bengali));
+    const hasNativeDesc = Boolean(prod[`description_${lang}`] || (lang === 'bn' && prod.description_bengali));
+
+    if (!hasNativeTitle && prod.title) {
+      autoTranslateText(prod.title, lang).then(trTitle => {
+        const el = $('popupProdTitle');
+        if (el && activeLang === lang && currentModalProduct && String(currentModalProduct.id || currentModalProduct.product_id || '') === reqPid) {
+          el.textContent = trTitle;
+        }
+      });
+    }
+    if (!hasNativeDesc && prod.description) {
+      const descEl = $('popupProdDesc');
+      if (descEl && !autoTrCache[`${lang}::${String(prod.description).trim().slice(0, 120)}::${String(prod.description).trim().length}`]) {
+        descEl.style.opacity = '0.65';
+      }
+      autoTranslateText(prod.description, lang).then(trDesc => {
+        const el = $('popupProdDesc');
+        if (el && activeLang === lang && currentModalProduct && String(currentModalProduct.id || currentModalProduct.product_id || '') === reqPid) {
+          el.textContent = trDesc;
+          el.style.opacity = '1';
+        }
+      });
+    }
+  }
 }
 function closeProductDetailsPopup() { if ($('productDetailsPopupOverlay')) $('productDetailsPopupOverlay').style.display = 'none'; }
 
@@ -1565,7 +1940,7 @@ function openDirectBuyNowCheckout(e) {
   }
 }
 
-/* More Customize Direct Handler (Links to https://chat.rorraxy.com) */
+/* More Customize Direct Handler */
 function openMoreCustomizeDirect(e) {
   if (e) { e.preventDefault(); e.stopPropagation(); }
   const prod = currentModalProduct || activeProductList[currentReelIndex] || globalMasterProductsList[0];
@@ -1609,36 +1984,38 @@ function handleCustomNoteLiveInput(el) {
 
 function openBuyPreviewModal(product) {
   if (!product) return;
+  const dict = getRtDict(activeLang);
   currentModalProduct = product; selectedRetailQty = 1;
   const imgs = extractImages(product); selectedVariantsList = [imgs[0]];
   const sku = getSku(product); const { usdText } = getRetailPriceStrings(product);
   const imgsHtml = imgs.map((img, i) => `<div class="preview-img-item ${i === 0 ? 'selected' : ''}" onclick="toggleVariant(this,'${escapeJsStr(img)}')"><img src="${img}" loading="lazy"><div class="variant-check-badge"><i class="fa-solid fa-check"></i></div></div>`).join('');
 
   $('buyPreviewModalContent').innerHTML = `
-    <div class="buy-order-header-row"><div class="buy-order-header-shimmer"><span class="buy-order-header-title">ORDER NOW</span></div><button type="button" class="buy-order-close-btn" onclick="closeBuyPreview()">×</button></div>
+    <div class="buy-order-header-row"><div class="buy-order-header-shimmer"><span class="buy-order-header-title">${escapeHtml(dict.nav_order_now)}</span></div><button type="button" class="buy-order-close-btn" onclick="closeBuyPreview()">×</button></div>
     <div class="retail-order-top-summary">
-      <div class="retail-order-meta-row"><div style="display:flex;align-items:center;gap:8px;">${priceBadgeHtml(product, false)}</div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">${sku ? `<span style="font-size:0.64rem;font-weight:800;color:#fff;">SKU: ${sku}</span>` : ''}<button type="button" class="product-details-toggle-btn" onclick="openProductDetailsPopup(event)"><i class="fa-solid fa-circle-info"></i><span>PRODUCT DETAILS</span></button></div></div>
-      <div class="retail-qty-stepper-row"><span class="retail-qty-label">QUANTITY</span><div class="retail-qty-controls"><button type="button" class="retail-qty-btn" onclick="stepRetailQuantity(-1)"><i class="fa-solid fa-minus"></i></button><span class="retail-qty-value" id="retailQtyValue">1 PCS</span><button type="button" class="retail-qty-btn" onclick="stepRetailQuantity(1)"><i class="fa-solid fa-plus"></i></button></div></div>
+      <div class="retail-order-meta-row"><div style="display:flex;align-items:center;gap:8px;">${priceBadgeHtml(product, false)}</div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">${sku ? `<span style="font-size:0.64rem;font-weight:800;color:#fff;">SKU: ${sku}</span>` : ''}<button type="button" class="product-details-toggle-btn" onclick="openProductDetailsPopup(event)"><i class="fa-solid fa-circle-info"></i><span>${escapeHtml(dict.details_btn)}</span></button></div></div>
+      <div class="retail-qty-stepper-row"><span class="retail-qty-label">${escapeHtml(dict.qty)}</span><div class="retail-qty-controls"><button type="button" class="retail-qty-btn" onclick="stepRetailQuantity(-1)"><i class="fa-solid fa-minus"></i></button><span class="retail-qty-value" id="retailQtyValue">1 ${escapeHtml(dict.pcs)}</span><button type="button" class="retail-qty-btn" onclick="stepRetailQuantity(1)"><i class="fa-solid fa-plus"></i></button></div></div>
     </div>
     <div class="preview-horizontal-scroll" id="variantGrid">${imgsHtml}</div>
-    <div><textarea id="orderCustomNoteInput" class="soft-textarea" rows="1" oninput="handleCustomNoteLiveInput(this)" placeholder="Enter size or note...">${persistentCustomNote}</textarea><div id="customNoteGuardMsg" class="custom-note-guard-msg"></div></div>
-    <div id="retailOrderSummaryCaption" class="retail-order-summary-caption"><span>1 PCS</span><span style="opacity:0.5;">•</span><span class="retail-order-summary-total">${usdText}</span></div>
-    <button type="button" id="retailSelectToCartBtn" class="confirm-order-shimmer-btn" style="width:100%;" onclick="selectToCart(event)">SELECT TO CART</button>
-    <button type="button" class="customize-direct-btn" onclick="openDirectBuyNowCheckout(event)"><span>BUY NOW</span><i class="fa-solid fa-arrow-right"></i></button>
+    <div><textarea id="orderCustomNoteInput" class="soft-textarea" rows="1" oninput="handleCustomNoteLiveInput(this)" placeholder="${escapeHtml(dict.note_ph)}">${persistentCustomNote}</textarea><div id="customNoteGuardMsg" class="custom-note-guard-msg"></div></div>
+    <div id="retailOrderSummaryCaption" class="retail-order-summary-caption"><span>1 ${escapeHtml(dict.pcs)}</span><span style="opacity:0.5;">•</span><span class="retail-order-summary-total">${usdText}</span></div>
+    <button type="button" id="retailSelectToCartBtn" class="confirm-order-shimmer-btn" style="width:100%;" onclick="selectToCart(event)">${escapeHtml(dict.select_cart)}</button>
+    <button type="button" class="customize-direct-btn" onclick="openDirectBuyNowCheckout(event)"><span>${escapeHtml(dict.buy_now)}</span><i class="fa-solid fa-arrow-right"></i></button>
     <button type="button" class="more-customize-direct-btn" onclick="openMoreCustomizeDirect(event)">
-      <span class="shimmer-gold-text">MORE CUSTOMIZE DIRECT</span><i class="fa-solid fa-arrow-right shimmer-gold-text"></i>
+      <span class="shimmer-gold-text">${escapeHtml(dict.more_custom)}</span><i class="fa-solid fa-arrow-right shimmer-gold-text"></i>
     </button>
-    <button type="button" class="plain-home-text-link" onclick="handleHomeToggle()">HOME</button>
+    <button type="button" class="plain-home-text-link" onclick="handleHomeToggle()">${escapeHtml(dict.nav_home)}</button>
   `;
   $('buyPreviewOverlay').style.display = 'flex';
   updateBottomNavActiveState();
 }
 
 function stepRetailQuantity(delta) {
+  const dict = getRtDict(activeLang);
   selectedRetailQty = Math.max(1, selectedRetailQty + (delta > 0 ? 1 : -1));
   const { unitBdt } = getRetailPriceStrings(currentModalProduct);
-  if ($('retailQtyValue')) $('retailQtyValue').textContent = `${selectedRetailQty} PCS`;
-  if ($('retailOrderSummaryCaption')) $('retailOrderSummaryCaption').innerHTML = `<span>${selectedRetailQty} PCS</span><span style="opacity:0.5;">•</span><span class="retail-order-summary-total">৳${(unitBdt * selectedRetailQty).toLocaleString('en-US')}</span>`;
+  if ($('retailQtyValue')) $('retailQtyValue').textContent = `${selectedRetailQty} ${dict.pcs}`;
+  if ($('retailOrderSummaryCaption')) $('retailOrderSummaryCaption').innerHTML = `<span>${selectedRetailQty} ${dict.pcs}</span><span style="opacity:0.5;">•</span><span class="retail-order-summary-total">৳${(unitBdt * selectedRetailQty).toLocaleString('en-US')}</span>`;
 }
 function toggleVariant(el, url) {
   const active = !el.classList.contains('selected');
@@ -1680,16 +2057,17 @@ function syncCartBadges() {
   if (b) { b.textContent = String(total); b.style.display = total > 0 ? 'flex' : 'none'; }
 }
 
-/* Exact Wholesale Luxury Category Grid Renderer (Mobile 2-Col, Desktop 3-4 Col) */
+/* Luxury Category Grid Renderer */
 function buildCategoriesGrid() {
   const box = $('categoryMainListView'); if (!box) return;
+  const dict = getRtDict(activeLang);
   const selectedKey = activeCategoryFilterState?.key || '';
   box.innerHTML = `
     <div class="cat-topbar">
       <button type="button" class="cat-all-pill ${!selectedKey ? 'active' : ''}" onclick="handleHomeToggle()">
-        <i class="fa-solid fa-layer-group"></i><span>all reels</span>
+        <i class="fa-solid fa-layer-group"></i><span>${escapeHtml(dict.cat_all_reels)}</span>
       </button>
-      <div class="cat-heading-gold">category</div>
+      <div class="cat-heading-gold">${escapeHtml(dict.cat_heading)}</div>
       <button type="button" class="cat-close-circle" onclick="closeCategoryOverlay()" aria-label="close">
         <i class="fa-solid fa-xmark"></i>
       </button>
@@ -1734,12 +2112,13 @@ function toggleCategoryModal(e) {
 function selectRetailCategory(key, label, e) {
   if (e) { e.stopPropagation(); triggerClickParticles(e); }
   closeCategoryOverlay();
+  const dict = getRtDict(activeLang);
   const matched = filterProductsByCategoryKey(key, label);
   const ranked = [...matched].sort((a, b) => (getEffectiveLikeScore(b) + ((parseInt(b.id, 10) || 0) * 15)) - (getEffectiveLikeScore(a) + ((parseInt(a.id, 10) || 0) * 15)));
   activeCategoryFilterState = { key, label };
   prepareGalleryView();
   if ($('appContainer')) {
-    $('appContainer').innerHTML = `<div class="search-section-header"><span class="search-section-title">${escapeHtml(label)} (${ranked.length})</span><button type="button" class="variant-mini-btn" onclick="toggleCategoryModal(event)">CATEGORIES</button></div>${ranked.length ? '' : `<div class="cat-empty-notice">No products in ${escapeHtml(label)} yet.</div>`}`;
+    $('appContainer').innerHTML = `<div class="search-section-header"><span class="search-section-title">${escapeHtml(label)} (${ranked.length})</span><button type="button" class="variant-mini-btn" onclick="toggleCategoryModal(event)">${escapeHtml(dict.categories_btn)}</button></div>${ranked.length ? '' : `<div class="cat-empty-notice">No products in ${escapeHtml(label)} yet.</div>`}`;
   }
   gridSourceList = interleaveByCategory(ranked);
   gridRenderedCount = 0; gridRenderingActive = true; appendGridChunk(); updateBottomNavActiveState();
@@ -1890,13 +2269,11 @@ function openShareSheet(p) {
 }
 function closeShareSheet() { if ($('shareSheetOverlay')) $('shareSheetOverlay').style.display = 'none'; }
 
-/* Smooth Keyboard, Mouse & Touch Navigation for Categories + Reels */
+/* Smooth Keyboard, Mouse & Touch Navigation */
 function setupKeyboardAndScrollControls() {
   const catOverlay = $('categoryTransparentOverlay');
-
   document.addEventListener('keydown', e => {
     const tag = (e.target?.tagName || '').toUpperCase();
-
     if (catOverlay && catOverlay.style.display === 'flex') {
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       const plates = Array.from(catOverlay.querySelectorAll('.cat-luxury-plate'));
@@ -1904,25 +2281,20 @@ function setupKeyboardAndScrollControls() {
       const cols = window.innerWidth >= 1024 ? 4 : (window.innerWidth >= 700 ? 3 : 2);
       const step = Math.round(window.innerHeight * 0.28);
       const pageStep = Math.round(window.innerHeight * 0.72);
-
       switch (e.key) {
         case 'ArrowDown':
           e.preventDefault();
           if (activeIdx >= 0 && activeIdx + cols < plates.length) {
             plates[activeIdx + cols].focus({ preventScroll: true });
             plates[activeIdx + cols].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-          } else {
-            catOverlay.scrollBy({ top: step, behavior: 'smooth' });
-          }
+          } else catOverlay.scrollBy({ top: step, behavior: 'smooth' });
           return;
         case 'ArrowUp':
           e.preventDefault();
           if (activeIdx >= 0 && activeIdx - cols >= 0) {
             plates[activeIdx - cols].focus({ preventScroll: true });
             plates[activeIdx - cols].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-          } else {
-            catOverlay.scrollBy({ top: -step, behavior: 'smooth' });
-          }
+          } else catOverlay.scrollBy({ top: -step, behavior: 'smooth' });
           return;
         case 'ArrowRight':
           if (activeIdx >= 0 && activeIdx + 1 < plates.length) {
@@ -1938,35 +2310,16 @@ function setupKeyboardAndScrollControls() {
             plates[activeIdx - 1].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
           }
           return;
-        case 'PageDown':
-          e.preventDefault();
-          catOverlay.scrollBy({ top: pageStep, behavior: 'smooth' });
-          return;
-        case 'PageUp':
-          e.preventDefault();
-          catOverlay.scrollBy({ top: -pageStep, behavior: 'smooth' });
-          return;
-        case 'Home':
-          e.preventDefault();
-          catOverlay.scrollTo({ top: 0, behavior: 'smooth' });
-          return;
-        case 'End':
-          e.preventDefault();
-          catOverlay.scrollTo({ top: catOverlay.scrollHeight, behavior: 'smooth' });
-          return;
+        case 'PageDown': e.preventDefault(); catOverlay.scrollBy({ top: pageStep, behavior: 'smooth' }); return;
+        case 'PageUp': e.preventDefault(); catOverlay.scrollBy({ top: -pageStep, behavior: 'smooth' }); return;
+        case 'Home': e.preventDefault(); catOverlay.scrollTo({ top: 0, behavior: 'smooth' }); return;
+        case 'End': e.preventDefault(); catOverlay.scrollTo({ top: catOverlay.scrollHeight, behavior: 'smooth' }); return;
         case ' ':
-          if (tag !== 'BUTTON') {
-            e.preventDefault();
-            catOverlay.scrollBy({ top: e.shiftKey ? -pageStep : pageStep, behavior: 'smooth' });
-          }
+          if (tag !== 'BUTTON') { e.preventDefault(); catOverlay.scrollBy({ top: e.shiftKey ? -pageStep : pageStep, behavior: 'smooth' }); }
           return;
-        case 'Escape':
-          e.preventDefault();
-          closeCategoryOverlay();
-          return;
+        case 'Escape': e.preventDefault(); closeCategoryOverlay(); return;
       }
     }
-
     if (e.key === 'Escape') {
       if ($('productDetailsPopupOverlay')?.style.display === 'flex') { closeProductDetailsPopup(); return; }
       if ($('buyPreviewOverlay')?.style.display === 'flex') { closeBuyPreview(); return; }
@@ -1977,12 +2330,10 @@ function setupKeyboardAndScrollControls() {
       if ($('inboxHubOverlay')?.style.display === 'flex') { $('inboxHubOverlay').style.display = 'none'; updateBottomNavActiveState(); return; }
       return;
     }
-
     if (tag === 'INPUT' || tag === 'TEXTAREA') return;
     const anyOverlayOpen = ['buyPreviewOverlay', 'categoryTransparentOverlay', 'shareSheetOverlay', 'savedGalleryOverlay', 'sellerProfileOverlay', 'cartDrawerOverlay', 'inboxHubOverlay']
       .some(id => $(id)?.style.display === 'flex');
     if (anyOverlayOpen) return;
-
     if (!$('reelModalOverlay')?.classList.contains('hidden-reels')) {
       if (e.key === 'ArrowDown') { e.preventDefault(); navigateReelStep(1); }
       if (e.key === 'ArrowUp') { e.preventDefault(); navigateReelStep(-1); }
@@ -2030,6 +2381,10 @@ window.addEventListener('DOMContentLoaded', () => {
   syncCartBadges();
   setupKeyboardAndScrollControls();
   loadRetailProducts(false, false);
+  try {
+    const savedLang = localStorage.getItem(RORRAXY_LANG_KEY);
+    if (savedLang && RT_I18N_12[savedLang]) setRetailLanguage(savedLang);
+  } catch (_) {}
   const sInput = $('floatingSearchInput'), sBtn = $('floatingSearchBtn');
   const runSearch = e => { const q = (sInput?.value || '').trim(); if (!q) handleHomeToggle(); else executeSmartSearch(q, e); };
   sBtn?.addEventListener('click', runSearch);
