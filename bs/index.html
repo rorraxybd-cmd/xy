@@ -2043,40 +2043,6 @@
             input.select(); await copyTextToClipboard(input.value);
             if (btn) { btn.innerText = activeLang === 'bn' ? 'কপি হয়েছে' : 'COPIED'; setTimeout(() => { btn.innerText = activeLang === 'bn' ? 'কপি' : 'COPY'; }, 1400); }
         }
-        function getActiveAffiliateId() { return localStorage.getItem('rorraxy_active_affiliate_ref') || 'Direct/None'; }
-        function buildShareUrl() {
-            const affId = localStorage.getItem('rorraxy_active_affiliate_ref');
-            const baseUrl = window.location.origin + window.location.pathname;
-            if (!affId) return baseUrl;
-            return `${baseUrl}?ref=${encodeURIComponent(affId)}&rate=${localStorage.getItem('rorraxy_active_commission_rate') || '15'}&platform=${localStorage.getItem('rorraxy_active_platform') || 'business'}`;
-        }
-        async function copyTextToClipboard(text) {
-            try {
-                const ta = document.createElement('textarea');
-                ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px';
-                document.body.appendChild(ta); ta.focus(); ta.select();
-                const ok = document.execCommand('copy'); document.body.removeChild(ta); return ok;
-            } catch (e) { return false; }
-        }
-        async function openShareModal() {
-            const shareUrl = buildShareUrl();
-            if (navigator.share) { try { await navigator.share({ title: 'rorraxy | Global Ecosystem', url: shareUrl }); return; } catch (err) { if (err && err.name === 'AbortError') return; } }
-            await copyTextToClipboard(shareUrl);
-            const modal = document.getElementById('universalShareModal');
-            const urlInput = document.getElementById('shareModalUrlInput');
-            const copyBtn = document.getElementById('shareModalCopyBtn');
-            if (urlInput) urlInput.value = shareUrl;
-            if (copyBtn) { copyBtn.innerText = 'COPIED'; setTimeout(() => { copyBtn.innerText = 'COPY'; }, 1600); }
-            if (modal) modal.classList.add('active');
-        }
-        function closeShareModal() { document.getElementById('universalShareModal').classList.remove('active'); }
-        async function copyShareLinkFromModal() {
-            const input = document.getElementById('shareModalUrlInput');
-            const btn = document.getElementById('shareModalCopyBtn');
-            if (!input) return;
-            input.select(); await copyTextToClipboard(input.value);
-            if (btn) { btn.innerText = 'COPIED'; setTimeout(() => { btn.innerText = 'COPY'; }, 1400); }
-        }
 
         const BS_COUNTRIES = [
             { code: "BD", name: "Bangladesh", dial: "+880" }, { code: "US", name: "United States", dial: "+1" }, { code: "GB", name: "United Kingdom", dial: "+44" },
@@ -2223,10 +2189,15 @@
                         if (response.ok) {
                             resData = await response.json().catch(() => ({ success: true }));
                         } else {
-                            resData = { success: true, previewFallback: true };
-                            response = { ok: true };
+                            throw new Error(`HTTP ${response.status}`);
                         }
                     } catch (netErr) {
+                        try {
+                            const queueKey = 'rorraxy_business_offline_queue';
+                            const existingQueue = JSON.parse(localStorage.getItem(queueKey) || '[]');
+                            existingQueue.push(Object.assign({}, payload, { queuedAt: new Date().toISOString() }));
+                            localStorage.setItem(queueKey, JSON.stringify(existingQueue.slice(-50)));
+                        } catch (_) {}
                         resData = { success: true, queuedOffline: true };
                         response = { ok: true };
                     } finally {
