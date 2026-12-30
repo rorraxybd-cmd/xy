@@ -35,6 +35,13 @@
         @keyframes nodePulse { 0%, 100% { transform: scale(0.92); } 50% { transform: scale(1.12); } }
         @keyframes snakeFlow { 0% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -120; } }
         @keyframes shakeLock { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+        @keyframes arrowPulseSlide { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(4px); } }
+        @keyframes meterShimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(200%); } }
+        @keyframes sparkBeacon { 0%, 100% { r: 3.6; opacity: 1; } 50% { r: 5.5; opacity: 0.72; } }
+        @keyframes waveDashFast { 0% { stroke-dashoffset: 48; } 100% { stroke-dashoffset: 0; } }
+        @keyframes milestoneGlow { 0%, 100% { transform: translateY(0); box-shadow: 0 0 0 rgba(255, 42, 133, 0); } 50% { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(255, 42, 133, 0.25); } }
+
+        .btn-arrow-live { display: inline-block; animation: arrowPulseSlide 1.15s ease-in-out infinite; will-change: transform; }
 
         .wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 14px; display: flex; flex-direction: column; gap: 20px; }
 
@@ -121,6 +128,31 @@
         .g-bar { flex: 1; background: var(--gold-gradient); border-radius: 4px; transform-origin: bottom; animation: barPulse 1.35s ease-in-out infinite alternate; }
         .g-bar.pink { background: linear-gradient(180deg, #ff63a6 0%, #ff2a85 100%); }
 
+        /* Distinct Visualization 2: Dual Precision Meter (Computer Operator) */
+        .meter-stack { display: flex; flex-direction: column; justify-content: center; gap: 9px; height: 54px; }
+        .meter-row { display: flex; flex-direction: column; gap: 4px; }
+        .meter-lbl { display: flex; justify-content: space-between; font-size: 0.65rem; color: var(--text-muted); font-weight: 600; }
+        .meter-lbl span:last-child { color: var(--gold-bright); font-weight: 700; }
+        .meter-track { position: relative; width: 100%; height: 6px; background: rgba(255,255,255,0.07); border-radius: 999px; overflow: hidden; }
+        .meter-fill { position: relative; height: 100%; border-radius: 999px; background: var(--gold-gradient); overflow: hidden; }
+        .meter-fill::after { content: ''; position: absolute; inset: 0; width: 55%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.65), transparent); animation: meterShimmer 1.4s linear infinite; will-change: transform; }
+        .meter-fill.pink { background: linear-gradient(90deg, #ff2a85 0%, #ff78b2 100%); }
+
+        /* Distinct Visualization 3: Smooth Growth Sparkline (Affiliate) */
+        .spark-wrap { height: 54px; width: 100%; display: flex; align-items: center; }
+        .spark-svg { width: 100%; height: 52px; overflow: visible; }
+        .spark-live-pulse { stroke-dasharray: 12 36; animation: waveDashFast 1.3s linear infinite; }
+        .spark-beacon { animation: sparkBeacon 1.2s ease-in-out infinite; }
+
+        /* Distinct Visualization 4: 3-Stage Career Milestone Track (Factory) */
+        .milestone-track { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; align-items: center; height: 54px; }
+        .ms-node { background: rgba(255,255,255,0.03); border: 1px solid rgba(212, 175, 55, 0.22); border-radius: 9px; padding: 6px 5px; text-align: center; display: flex; flex-direction: column; gap: 2px; animation: milestoneGlow 2.4s ease-in-out infinite; will-change: transform; }
+        .ms-node:nth-child(2) { animation-delay: 0.8s; }
+        .ms-node.active-ms { border-color: rgba(255, 42, 133, 0.55); background: rgba(255, 42, 133, 0.12); animation-delay: 1.6s; }
+        .ms-node strong { font-size: 0.66rem; color: var(--gold-bright); font-weight: 800; line-height: 1.2; }
+        .ms-node.active-ms strong { color: #ff78b2; }
+        .ms-node span { font-size: 0.58rem; color: var(--text-muted); line-height: 1.2; }
+
         /* Clean Commission Tier List */
         .tier-list { display: flex; flex-direction: column; gap: 7px; margin-top: 12px; }
         .tier-row { background: var(--graph-well); border-radius: 11px; padding: 9px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -157,57 +189,74 @@
         .ethic-card h3 { font-size: 0.86rem; margin-bottom: 4px; }
         .ethic-card p { font-size: 0.73rem; color: var(--text-muted); }
 
-        /* WAVY STEPPER */
-        .stepper-wrap { position: relative; max-width: 820px; margin: 0 auto 16px; padding: 8px 0; }
-        .stepper-wave-svg { position: absolute; top: 22px; left: 10%; width: 80%; height: 26px; pointer-events: none; z-index: 1; overflow: visible; }
-        .stepper-nodes { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; align-items: start; }
-        .stepper-nodes.four-col { grid-template-columns: repeat(4, 1fr); }
-        .wiz-step { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
+        /* WAVY STEPPER - Compact & Refined for Mobile + Desktop */
+        .stepper-wrap { position: relative; max-width: 780px; margin: 0 auto 14px; padding: 6px 0; }
+        .stepper-wave-svg { position: absolute; top: 18px; left: 9%; width: 82%; height: 22px; pointer-events: none; z-index: 1; overflow: visible; }
+        .stepper-nodes { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; align-items: start; }
+        .stepper-nodes.four-col { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        .wiz-step { display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; user-select: none; min-width: 0; }
         .wiz-step.hidden-step { display: none; }
         .wiz-step.locked { cursor: not-allowed; opacity: 0.62; }
         .wiz-step.shake { animation: shakeLock 0.32s ease; }
         .wiz-node {
-            width: 38px;
-            height: 38px;
+            width: 34px;
+            height: 34px;
             border-radius: 50%;
             background: var(--gold-gradient);
             color: #030304;
             font-family: var(--font-luxury);
-            font-size: 0.84rem;
+            font-size: 0.8rem;
             font-weight: 900;
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 4px 14px rgba(212, 175, 55, 0.35);
+            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.32);
             transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
         }
         .wiz-node.done {
             background: linear-gradient(135deg, #ff2a85 0%, #ff63a6 100%);
             color: #ffffff;
-            box-shadow: 0 4px 14px rgba(255, 42, 133, 0.4);
+            box-shadow: 0 4px 12px rgba(255, 42, 133, 0.38);
         }
         .wiz-node.active {
             background: linear-gradient(135deg, #ff2a85 0%, #ff78b2 100%);
             color: #ffffff;
-            transform: scale(1.12);
-            box-shadow: 0 0 0 4px rgba(255, 42, 133, 0.24), 0 6px 18px rgba(255, 42, 133, 0.55);
+            transform: scale(1.08);
+            box-shadow: 0 0 0 3px rgba(255, 42, 133, 0.22), 0 5px 14px rgba(255, 42, 133, 0.5);
             animation: nodePulse 1.6s ease-in-out infinite;
         }
-        .wiz-label { font-family: var(--font-luxury); font-size: 0.62rem; font-weight: 800; color: var(--gold-bright); text-align: center; }
-        body.lang-bn .wiz-label { font-family: 'Hind Siliguri', sans-serif; font-size: 0.68rem; }
+        .wiz-label { font-family: var(--font-luxury); font-size: 0.58rem; font-weight: 800; color: var(--gold-bright); text-align: center; line-height: 1.2; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        body.lang-bn .wiz-label { font-family: 'Hind Siliguri', sans-serif; font-size: 0.64rem; }
         .wiz-step.active .wiz-label, .wiz-step.done .wiz-label { color: #ff78b2; }
+
+        @media (max-width: 480px) {
+            .panel { padding: 18px 13px; border-radius: 18px; }
+            .stepper-wrap { margin-bottom: 12px; padding: 4px 0; }
+            .stepper-wave-svg { top: 15px; height: 18px; }
+            .wiz-node { width: 28px; height: 28px; font-size: 0.72rem; }
+            .wiz-label { font-size: 0.52rem; letter-spacing: 0; }
+            body.lang-bn .wiz-label { font-size: 0.58rem; }
+            .f-group { gap: 4px; }
+            .f-label { font-size: 0.64rem; }
+            body.lang-bn .f-label { font-size: 0.72rem; }
+            .f-input, .f-select { padding: 10px 12px; font-size: 0.79rem; border-radius: 10px; }
+            .wizard-panel { gap: 10px; }
+            .form-grid { gap: 9px; }
+            .wizard-nav { gap: 8px; }
+            .wizard-nav .gold-btn, .wizard-nav .ghost-btn { padding: 10px 16px !important; font-size: 0.72rem; border-radius: 10px; }
+        }
 
         .role-notice-banner {
             display: none;
             background: rgba(212, 175, 55, 0.12);
             border: 1px solid rgba(212, 175, 55, 0.32);
             border-radius: 13px;
-            padding: 11px 14px;
-            font-size: 0.78rem;
+            padding: 10px 13px;
+            font-size: 0.75rem;
             color: var(--gold-bright);
-            margin-bottom: 14px;
+            margin-bottom: 12px;
             align-items: center;
-            gap: 10px;
+            gap: 9px;
             line-height: 1.45;
         }
         .role-notice-banner.show { display: flex; }
@@ -364,7 +413,7 @@
                         </div>
                     </div>
                     <button type="button" class="gold-btn" onclick="selectRole('Marketing Executive')">
-                        <i class="fa-solid fa-arrow-right"></i> <span data-i18n="mkt_btn">Select Marketing</span>
+                        <span data-i18n="mkt_btn">Apply Marketing</span> <i class="fa-solid fa-arrow-right btn-arrow-live"></i>
                     </button>
                 </article>
 
@@ -379,13 +428,15 @@
                         <p class="role-sub" data-i18n="op_sub">Accurate records, data entries, and smooth portal synchronization.</p>
                         <div class="graph-well" style="margin-top:12px;">
                             <div class="graph-top"><span data-i18n="op_g1">SYSTEM THROUGHPUT</span><span data-i18n="op_g2">ZERO-LOSS</span></div>
-                            <div class="graph-bars">
-                                <div class="g-bar" style="height:70%;animation-delay:-0.6s;"></div>
-                                <div class="g-bar" style="height:52%;animation-delay:-0.1s;"></div>
-                                <div class="g-bar" style="height:88%;animation-delay:-0.9s;"></div>
-                                <div class="g-bar" style="height:64%;animation-delay:-0.3s;"></div>
-                                <div class="g-bar" style="height:79%;animation-delay:-1.2s;"></div>
-                                <div class="g-bar pink" style="height:92%;animation-delay:-0.5s;"></div>
+                            <div class="meter-stack">
+                                <div class="meter-row">
+                                    <div class="meter-lbl"><span data-i18n="op_bar1">Data Accuracy</span><span>99.9%</span></div>
+                                    <div class="meter-track"><div class="meter-fill" style="width:96%;"></div></div>
+                                </div>
+                                <div class="meter-row">
+                                    <div class="meter-lbl"><span data-i18n="op_bar2">Portal Sync Speed</span><span>100%</span></div>
+                                    <div class="meter-track"><div class="meter-fill pink" style="width:92%;"></div></div>
+                                </div>
                             </div>
                         </div>
                         <div class="meta-grid" style="margin-top:12px;">
@@ -396,7 +447,7 @@
                         </div>
                     </div>
                     <button type="button" class="gold-btn" onclick="selectRole('Computer Operator')">
-                        <i class="fa-solid fa-arrow-right"></i> <span data-i18n="op_btn">Select Operator</span>
+                        <span data-i18n="op_btn">Apply Computer Operator</span> <i class="fa-solid fa-arrow-right btn-arrow-live"></i>
                     </button>
                 </article>
 
@@ -405,19 +456,33 @@
                     <div>
                         <div class="card-badge-row">
                             <span class="soft-pill pink"><i class="fa-solid fa-house-laptop"></i> <span data-i18n="aff_badge1">Work From Home</span></span>
-                            <span class="soft-pill">affiliate.rooraxy.com</span>
+                            <span class="soft-pill">affiliate.rorraxy.com</span>
                         </div>
                         <h3 class="gold-title" data-i18n="aff_title">Earn From Home Affiliate</h3>
                         <p class="role-sub" data-i18n="aff_sub">Start earning online with zero investment by sharing retail products, wholesale deals, and business solutions.</p>
                         
                         <div class="graph-well" style="margin-top:12px;">
-                            <div class="graph-top"><span data-i18n="aff_g1">COMMISSION TIERS</span><span>3% — 75% RANGE</span></div>
-                            <div class="graph-bars">
-                                <div class="g-bar" style="height:32%;animation-delay:-0.2s;"></div>
-                                <div class="g-bar" style="height:48%;animation-delay:-0.5s;"></div>
-                                <div class="g-bar" style="height:64%;animation-delay:-0.8s;"></div>
-                                <div class="g-bar" style="height:80%;animation-delay:-0.3s;"></div>
-                                <div class="g-bar pink" style="height:98%;animation-delay:-0.6s;"></div>
+                            <div class="graph-top"><span data-i18n="aff_g1">EARNING CURVE</span><span>3% — 75% RANGE</span></div>
+                            <div class="spark-wrap">
+                                <svg class="spark-svg" viewBox="0 0 260 52" preserveAspectRatio="none">
+                                    <defs>
+                                        <linearGradient id="affAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%" stop-color="#ff2a85" stop-opacity="0.38"/>
+                                            <stop offset="100%" stop-color="#d4af37" stop-opacity="0.0"/>
+                                        </linearGradient>
+                                        <linearGradient id="affLineGrad" x1="0" y1="0" x2="1" y2="0">
+                                            <stop offset="0%" stop-color="#d4af37"/>
+                                            <stop offset="55%" stop-color="#fcf6ba"/>
+                                            <stop offset="100%" stop-color="#ff2a85"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <path d="M 4,44 C 55,42 85,30 130,26 C 175,22 210,12 256,6 L 256,50 L 4,50 Z" fill="url(#affAreaGrad)"/>
+                                    <path d="M 4,44 C 55,42 85,30 130,26 C 175,22 210,12 256,6" fill="none" stroke="url(#affLineGrad)" stroke-width="2.6" stroke-linecap="round"/>
+                                    <path class="spark-live-pulse" d="M 4,44 C 55,42 85,30 130,26 C 175,22 210,12 256,6" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity="0.85"/>
+                                    <circle cx="4" cy="44" r="3.2" fill="#d4af37"/>
+                                    <circle cx="130" cy="26" r="3.5" fill="#fcf6ba"/>
+                                    <circle class="spark-beacon" cx="256" cy="6" r="4" fill="#ff2a85"/>
+                                </svg>
                             </div>
                         </div>
 
@@ -425,7 +490,7 @@
                             <div class="tier-row">
                                 <div class="tier-info">
                                     <strong data-i18n="aff_t1_k">Retail Products</strong>
-                                    <small data-i18n="aff_t1_v">Seller-set rates: 3%, 10%, 15%, 20%, 50% up to 75%</small>
+                                    <small data-i18n="aff_t1_v">Earn 3% to 75% commission per product</small>
                                 </div>
                                 <span class="tier-rate hot">3% – 75%</span>
                             </div>
@@ -445,8 +510,8 @@
                             </div>
                         </div>
                     </div>
-                    <a href="https://affiliate.rooraxy.com" target="_blank" rel="noopener noreferrer" class="pink-gold-btn">
-                        <i class="fa-solid fa-arrow-up-right-from-square"></i> <span data-i18n="aff_btn">Join Affiliate Portal</span>
+                    <a href="https://affiliate.rorraxy.com/" target="_blank" rel="noopener noreferrer" class="pink-gold-btn">
+                        <span data-i18n="aff_btn">Join Affiliate Portal</span> <i class="fa-solid fa-arrow-right btn-arrow-live"></i>
                     </a>
                 </article>
 
@@ -461,13 +526,20 @@
                         <p class="role-sub" data-i18n="fac_sub">Craft handmade products and operate compact factory machines. Includes a 50-day paid hands-on training program.</p>
 
                         <div class="graph-well" style="margin-top:12px;">
-                            <div class="graph-top"><span data-i18n="fac_g1">50-DAY TRAINING &amp; GROWTH</span><span data-i18n="fac_g2">HIGH-VALUE PAY</span></div>
-                            <div class="graph-bars">
-                                <div class="g-bar" style="height:46%;animation-delay:-0.3s;"></div>
-                                <div class="g-bar" style="height:58%;animation-delay:-0.7s;"></div>
-                                <div class="g-bar" style="height:72%;animation-delay:-0.2s;"></div>
-                                <div class="g-bar" style="height:86%;animation-delay:-0.9s;"></div>
-                                <div class="g-bar pink" style="height:98%;animation-delay:-0.4s;"></div>
+                            <div class="graph-top"><span data-i18n="fac_g1">CAREER PROGRESSION</span><span data-i18n="fac_g2">HIGH-VALUE PAY</span></div>
+                            <div class="milestone-track">
+                                <div class="ms-node">
+                                    <strong data-i18n="fac_s1_t">50 Days</strong>
+                                    <span data-i18n="fac_s1_s">3,000 BDT Paid</span>
+                                </div>
+                                <div class="ms-node">
+                                    <strong data-i18n="fac_s2_t">Skill Craft</strong>
+                                    <span data-i18n="fac_s2_s">Machine Mastery</span>
+                                </div>
+                                <div class="ms-node active-ms">
+                                    <strong data-i18n="fac_s3_t">Permanent</strong>
+                                    <span data-i18n="fac_s3_s">High-Value Salary</span>
+                                </div>
                             </div>
                         </div>
 
@@ -475,11 +547,11 @@
                             <div class="meta-cell"><small data-i18n="fac_m1_k">Training Stipend</small><span data-i18n="fac_m1_v">50 Days · 3,000 BDT</span></div>
                             <div class="meta-cell"><small data-i18n="fac_m2_k">Permanent Salary</small><span data-i18n="fac_m2_v">High-Value Structure</span></div>
                             <div class="meta-cell"><small data-i18n="fac_m3_k">Work Type</small><span data-i18n="fac_m3_v">Handmade &amp; Machines</span></div>
-                            <div class="meta-cell"><small data-i18n="fac_m4_k">Application</small><span data-i18n="fac_m4_v">Direct · No Quiz</span></div>
+                            <div class="meta-cell"><small data-i18n="fac_m4_k">Core Value</small><span data-i18n="fac_m4_v">Honest &amp; Dedicated</span></div>
                         </div>
                     </div>
                     <button type="button" class="gold-btn" onclick="selectRole('Factory Artisan & Machine Operator')">
-                        <i class="fa-solid fa-industry"></i> <span data-i18n="fac_btn">Apply as Factory Artisan</span>
+                        <span data-i18n="fac_btn">Apply Factory Artisan</span> <i class="fa-solid fa-arrow-right btn-arrow-live"></i>
                     </button>
                 </article>
 
@@ -506,8 +578,8 @@
             </div>
 
             <div class="role-notice-banner" id="factoryNoticeBanner">
-                <i class="fa-solid fa-circle-check" style="font-size:1.1rem;color:#ff78b2;flex-shrink:0;"></i>
-                <span data-i18n="fac_banner"><strong>Factory Artisan Direct Mode:</strong> No 20-question quiz required. Complete 4 simple steps with your ID document to apply.</span>
+                <i class="fa-solid fa-circle-check" style="font-size:1.05rem;color:#ff78b2;flex-shrink:0;"></i>
+                <span data-i18n="fac_banner"><strong>Factory Artisan Track:</strong> Honesty, dedication, and willingness to learn are our top priorities. Complete 4 simple steps to apply.</span>
             </div>
 
             <div class="stepper-wrap" id="wizardStepper">
@@ -665,7 +737,7 @@
     <nav class="bottom-nav" aria-label="Bottom Navigation">
         <a href="news.html" target="_self"><i class="fa-solid fa-newspaper"></i><span>News</span></a>
         <a href="/wholesale/index.html" target="_self"><i class="fa-solid fa-boxes-stacked"></i><span>Wholesale</span></a>
-        <a href="https://affiliate.rooraxy.com" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-hand-holding-dollar"></i><span>Affiliate</span></a>
+        <a href="https://affiliate.rorraxy.com/" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-hand-holding-dollar"></i><span>Affiliate</span></a>
         <a href="https://rorraxy.com/" target="_self"><i class="fa-solid fa-bag-shopping"></i><span>Retail</span></a>
         <a href="index.html" target="_self"><i class="fa-solid fa-house"></i><span>Home</span></a>
     </nav>
@@ -700,13 +772,15 @@
                 mkt_m3_v: 'Calm Pitch',
                 mkt_m4_k: 'Fit',
                 mkt_m4_v: 'Verified',
-                mkt_btn: 'Select Marketing',
+                mkt_btn: 'Apply Marketing',
                 op_badge1: 'Digital Operations',
                 op_badge2: 'Zero-Loss',
                 op_title: 'Computer Operator',
                 op_sub: 'Accurate records, data entries, and smooth portal synchronization.',
                 op_g1: 'SYSTEM THROUGHPUT',
                 op_g2: 'ZERO-LOSS',
+                op_bar1: 'Data Accuracy',
+                op_bar2: 'Portal Sync Speed',
                 op_m1_k: 'Scope',
                 op_m1_v: 'Data & Logs',
                 op_m2_k: 'Schedule',
@@ -715,13 +789,13 @@
                 op_m3_v: 'Zero-Loss',
                 op_m4_k: 'Fit',
                 op_m4_v: 'Accuracy',
-                op_btn: 'Select Operator',
+                op_btn: 'Apply Computer Operator',
                 aff_badge1: 'Work From Home',
                 aff_title: 'Earn From Home Affiliate',
                 aff_sub: 'Start earning online with zero investment by sharing retail products, wholesale deals, and business solutions.',
-                aff_g1: 'COMMISSION TIERS',
+                aff_g1: 'EARNING CURVE',
                 aff_t1_k: 'Retail Products',
-                aff_t1_v: 'Seller-set rates: 3%, 10%, 15%, 20%, 50% up to 75%',
+                aff_t1_v: 'Earn 3% to 75% commission per product',
                 aff_t2_k: 'Wholesale Orders',
                 aff_t2_v: 'High-volume bulk orders with steady payouts',
                 aff_t3_k: 'Business Problem Service',
@@ -731,17 +805,23 @@
                 fac_badge2: 'Men & Women',
                 fac_title: 'Factory Artisan & Operator',
                 fac_sub: 'Craft handmade products and operate compact factory machines. Includes a 50-day paid hands-on training program.',
-                fac_g1: '50-DAY TRAINING & GROWTH',
+                fac_g1: 'CAREER PROGRESSION',
                 fac_g2: 'HIGH-VALUE PAY',
+                fac_s1_t: '50 Days',
+                fac_s1_s: '3,000 BDT Paid',
+                fac_s2_t: 'Skill Craft',
+                fac_s2_s: 'Machine Mastery',
+                fac_s3_t: 'Permanent',
+                fac_s3_s: 'High-Value Salary',
                 fac_m1_k: 'Training Stipend',
                 fac_m1_v: '50 Days · 3,000 BDT',
                 fac_m2_k: 'Permanent Salary',
                 fac_m2_v: 'High-Value Structure',
                 fac_m3_k: 'Work Type',
                 fac_m3_v: 'Handmade & Machines',
-                fac_m4_k: 'Application',
-                fac_m4_v: 'Direct · No Quiz',
-                fac_btn: 'Apply as Factory Artisan',
+                fac_m4_k: 'Core Value',
+                fac_m4_v: 'Honest & Dedicated',
+                fac_btn: 'Apply Factory Artisan',
                 std_title: 'Standards',
                 std_sub: 'Core workplace conduct',
                 std_1_t: 'Politeness',
@@ -754,7 +834,7 @@
                 std_4_p: 'On-time',
                 wiz_title: 'Application Wizard',
                 wiz_sub: 'Complete sequential steps to submit your application',
-                fac_banner: '<strong>Factory Artisan Direct Mode:</strong> No 20-question quiz required. Complete 4 simple steps with your ID document to apply.',
+                fac_banner: '<strong>Factory Artisan Track:</strong> Honesty, dedication, and willingness to learn are our top priorities. Complete 4 simple steps to apply.',
                 st_1: 'Role & Fit',
                 st_2: 'Identity',
                 st_3: 'Address',
@@ -830,13 +910,15 @@
                 mkt_m3_v: 'মার্জিত উপস্থাপনা',
                 mkt_m4_k: 'যোগ্যতা',
                 mkt_m4_v: 'যাচাইকৃত',
-                mkt_btn: 'মার্কেটিং নির্বাচন করুন',
+                mkt_btn: 'মার্কেটিং আবেদন করুন',
                 op_badge1: 'ডিজিটাল অপারেশন',
                 op_badge2: 'নির্ভুল কাজ',
                 op_title: 'কম্পিউটার অপারেটর',
                 op_sub: 'নির্ভুল ডাটা এন্ট্রি, রেকর্ড সংরক্ষণ ও পোর্টাল পরিচালনা।',
                 op_g1: 'সিস্টেম গতি',
                 op_g2: 'নির্ভুলতা',
+                op_bar1: 'ডাটা নির্ভুলতা',
+                op_bar2: 'পোর্টাল সিঙ্ক গতি',
                 op_m1_k: 'কাজের ক্ষেত্র',
                 op_m1_v: 'ডাটা ও রেকর্ড',
                 op_m2_k: 'সময়সূচি',
@@ -845,13 +927,13 @@
                 op_m3_v: 'জিরো-লস',
                 op_m4_k: 'দক্ষতা',
                 op_m4_v: 'নির্ভুল টাইপিং',
-                op_btn: 'অপারেটর নির্বাচন করুন',
+                op_btn: 'কম্পিউটার অপারেটর আবেদন',
                 aff_badge1: 'ঘরে বসেই ইনকাম',
                 aff_title: 'ঘরে বসে এফিলিয়েট ইনকাম',
                 aff_sub: 'কোনো বিনিয়োগ ছাড়াই প্রোডাক্ট ও সার্ভিস শেয়ার করে আকর্ষণীয় কমিশন আয় করুন।',
-                aff_g1: 'কমিশন রেঞ্জ',
+                aff_g1: 'আয়ের গ্রাফ',
                 aff_t1_k: 'রিটেইল প্রোডাক্ট',
-                aff_t1_v: 'সেলারভেদে ৩%, ১০%, ১৫%, ২০%, ৫০% থেকে সর্বোচ্চ ৭৫%',
+                aff_t1_v: 'প্রতিটি প্রোডাক্টে ৩% থেকে ৭৫% পর্যন্ত কমিশন',
                 aff_t2_k: 'হোলসেল অর্ডার',
                 aff_t2_v: 'বড় ভলিউম অর্ডারে নিয়মিত কমিশন আয়',
                 aff_t3_k: 'বিজনেস প্রবলেম সার্ভিস',
@@ -861,17 +943,23 @@
                 fac_badge2: 'নারী ও পুরুষ',
                 fac_title: 'কারখানা শিল্পকর্মী ও অপারেটর',
                 fac_sub: 'হাতের তৈরি পণ্য উৎপাদন ও কারখানার ছোট মেশিন পরিচালনা। সাথে থাকছে ৫০ দিনের সম্মানীযুক্ত প্রশিক্ষণ।',
-                fac_g1: '৫০ দিন ট্রেনিং ও ক্যারিয়ার',
+                fac_g1: 'ক্যারিয়ার ধাপসমূহ',
                 fac_g2: 'হাই-ভ্যালু বেতন',
+                fac_s1_t: '৫০ দিন',
+                fac_s1_s: '৩,০০০ টাকা সম্মানী',
+                fac_s2_t: 'দক্ষতা অর্জন',
+                fac_s2_s: 'হাতের কাজ ও মেশিন',
+                fac_s3_t: 'স্থায়ী চাকরি',
+                fac_s3_s: 'সম্মানজনক উচ্চ বেতন',
                 fac_m1_k: 'ট্রেনিং সম্মানী',
                 fac_m1_v: '৫০ দিন · ৩,০০০ টাকা',
                 fac_m2_k: 'স্থায়ী বেতন',
                 fac_m2_v: 'আলোচনা সাপেক্ষে উচ্চ বেতন',
                 fac_m3_k: 'কাজের ধরন',
                 fac_m3_v: 'হাতের কাজ ও মেশিন',
-                fac_m4_k: 'আবেদন প্রক্রিয়া',
-                fac_m4_v: 'সরাসরি · কুইজ ছাড়াই',
-                fac_btn: 'শিল্পকর্মী হিসেবে আবেদন করুন',
+                fac_m4_k: 'মূল নীতি',
+                fac_m4_v: 'সৎ ও নিষ্ঠাবান',
+                fac_btn: 'কারখানা শিল্পকর্মী আবেদন',
                 std_title: 'কর্মপরিবেশের মানদণ্ড',
                 std_sub: 'আমাদের মূল নীতিমালা',
                 std_1_t: 'ভদ্রতা',
@@ -884,7 +972,7 @@
                 std_4_p: 'সঠিক সময়ে কাজ',
                 wiz_title: 'আবেদন ফর্ম',
                 wiz_sub: 'ধাপে ধাপে তথ্য পূরণ করে সহজেই আবেদন জমা দিন',
-                fac_banner: '<strong>কারখানা শিল্পকর্মী মোড চালু:</strong> কোনো ২০টি কুইজের প্রয়োজন নেই। সাধারণ তথ্য ও আইডি আপলোড করে ৪ ধাপে আবেদন করুন।',
+                fac_banner: '<strong>কারখানা শিল্পকর্মী ট্র্যাক:</strong> সততা, নিষ্ঠা ও কাজ শেখার আগ্রহই আমাদের মূল অগ্রাধিকার। ৪টি সহজ ধাপে তথ্য দিয়ে আবেদন করুন।',
                 st_1: 'পদ ও যোগ্যতা',
                 st_2: 'পরিচয়',
                 st_3: 'ঠিকানা',
@@ -953,7 +1041,98 @@
                 }
             });
 
+            populateRoleRelevantOptions(true);
             syncSequenceState();
+        }
+
+        const ROLE_OPTIONS_CONFIG = {
+            default: {
+                modes: [
+                    { val: 'Full-Time', en: 'Full-Time', bn: 'ফুল-টাইম' },
+                    { val: 'Part-Time', en: 'Part-Time', bn: 'পার্ট-টাইম' },
+                    { val: 'Hybrid', en: 'Hybrid', bn: 'হাইব্রিড' }
+                ],
+                exps: [
+                    { val: 'None', en: 'Fresher / New Trainee', bn: 'নতুন / প্রশিক্ষণার্থী' },
+                    { val: 'Executive & Principal Pitch', en: 'Executive & Principal Pitch', bn: 'কর্পোরেট প্রেজেন্টেশন' },
+                    { val: 'Field & Online Outreach', en: 'Field & Online Outreach', bn: 'ফিল্ড ও অনলাইন মার্কেটিং' },
+                    { val: 'Spreadsheet & Portal Ops', en: 'Spreadsheet & Portal Ops', bn: 'স্প্রেডশিট ও পোর্টাল পরিচালনা' },
+                    { val: 'Handcrafted Product & Small Machine', en: 'Handcrafted Product & Small Machine', bn: 'হাতের কাজ ও ছোট মেশিন চালনা' }
+                ]
+            },
+            'Marketing Executive': {
+                modes: [
+                    { val: 'Part-Time', en: 'Part-Time', bn: 'পার্ট-টাইম' },
+                    { val: 'Full-Time', en: 'Full-Time', bn: 'ফুল-টাইম' },
+                    { val: 'Hybrid', en: 'Hybrid (Field & Online)', bn: 'হাইব্রিড (ফিল্ড ও অনলাইন)' }
+                ],
+                exps: [
+                    { val: 'None', en: 'Fresher / Ready to Learn', bn: 'নতুন / কাজ শিখতে আগ্রহী' },
+                    { val: 'Executive & Principal Pitch', en: 'Executive & Principal Pitch', bn: 'কর্পোরেট ও ভিআইপি প্রেজেন্টেশন' },
+                    { val: 'Field & Online Outreach', en: 'Field & Online Outreach', bn: 'ফিল্ড ও অনলাইন মার্কেটিং' },
+                    { val: 'Client Relationship Management', en: 'Client Relationship Management', bn: 'ক্লায়েন্ট রিলেশনশিপ ম্যানেজমেন্ট' }
+                ]
+            },
+            'Computer Operator': {
+                modes: [
+                    { val: 'Full-Time', en: 'Full-Time', bn: 'ফুল-টাইম' },
+                    { val: 'Hybrid', en: 'Hybrid', bn: 'হাইব্রিড' },
+                    { val: 'Part-Time', en: 'Part-Time', bn: 'পার্ট-টাইম' }
+                ],
+                exps: [
+                    { val: 'None', en: 'Basic Computer Knowledge', bn: 'বেসিক কম্পিউটার দক্ষতা' },
+                    { val: 'Typing & Data Accuracy', en: 'Fast Typing & Data Entry', bn: 'দ্রুত টাইপিং ও ডাটা এন্ট্রি' },
+                    { val: 'Spreadsheet & Portal Ops', en: 'Excel, Sheet & Portal Sync', bn: 'এক্সেল, শিট ও পোর্টাল পরিচালনা' },
+                    { val: 'Records & Digital Reporting', en: 'Records & Digital Reporting', bn: 'ডিজিটাল রেকর্ড ও রিপোর্টিং' }
+                ]
+            },
+            'Factory Artisan & Machine Operator': {
+                modes: [
+                    { val: 'Full-Time', en: 'Full-Time (Factory Shift)', bn: 'ফুল-টাইম (কারখানা শিফট)' },
+                    { val: 'Part-Time', en: 'Part-Time Shift', bn: 'পার্ট-টাইম শিফট' }
+                ],
+                exps: [
+                    { val: 'None', en: 'Fresher (50-Day Paid Training)', bn: 'নতুন (৫০ দিনের সম্মানীযুক্ত ট্রেনিং)' },
+                    { val: 'Handcrafted Product & Small Machine', en: 'Handmade Craft & Small Machine', bn: 'হাতের তৈরি পণ্য ও ছোট মেশিন চালনা' },
+                    { val: 'Handcrafting & Finishing', en: 'Product Assembly & Finishing', bn: 'পণ্য তৈরি ও ফিনিশিং দক্ষতা' }
+                ]
+            }
+        };
+
+        let lastFilteredRoleKey = null;
+
+        function populateRoleRelevantOptions(forceRefresh = false) {
+            const posVal = document.getElementById('position')?.value || '';
+            const roleKey = ROLE_OPTIONS_CONFIG[posVal] ? posVal : 'default';
+            if (!forceRefresh && lastFilteredRoleKey === roleKey) return;
+            lastFilteredRoleKey = roleKey;
+
+            const cfg = ROLE_OPTIONS_CONFIG[roleKey];
+            const dict = I18N[currentLang];
+            const modeSel = document.getElementById('workMode');
+            const expSel = document.getElementById('experience');
+
+            if (modeSel) {
+                const prevMode = modeSel.value;
+                modeSel.innerHTML = `<option value="">${dict.opt_mode_0}</option>` +
+                    cfg.modes.map(m => `<option value="${m.val}">${currentLang === 'bn' ? m.bn : m.en}</option>`).join('');
+                if (cfg.modes.some(m => m.val === prevMode)) {
+                    modeSel.value = prevMode;
+                } else if (posVal && cfg.modes.length) {
+                    modeSel.value = cfg.modes[0].val;
+                }
+            }
+
+            if (expSel) {
+                const prevExp = expSel.value;
+                expSel.innerHTML = `<option value="">${dict.opt_exp_0}</option>` +
+                    cfg.exps.map(x => `<option value="${x.val}">${currentLang === 'bn' ? x.bn : x.en}</option>`).join('');
+                if (cfg.exps.some(x => x.val === prevExp)) {
+                    expSel.value = prevExp;
+                } else if (posVal === FACTORY_ROLE_VALUE) {
+                    expSel.value = 'None';
+                }
+            }
         }
 
         const QUIZ_QUESTIONS = [
@@ -1003,12 +1182,7 @@
             const sel = document.getElementById('position');
             if (sel) {
                 sel.value = roleName;
-                if (roleName === FACTORY_ROLE_VALUE) {
-                    const modeSel = document.getElementById('workMode');
-                    const expSel = document.getElementById('experience');
-                    if (modeSel && !modeSel.value) modeSel.value = 'Full-Time';
-                    if (expSel && !expSel.value) expSel.value = 'None';
-                }
+                populateRoleRelevantOptions(true);
                 syncSequenceState();
             }
             document.getElementById('apply-wizard')?.scrollIntoView({ behavior: 'smooth' });
@@ -1197,6 +1371,7 @@
         }
 
         function syncSequenceState() {
+            populateRoleRelevantOptions(false);
             updateRoleSpecificUI();
             const factory = isFactoryRole();
             const dict = I18N[currentLang];
