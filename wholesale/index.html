@@ -1403,22 +1403,88 @@ function toggleVariant(el, url) {
 }
 function closeBuyPreview() { closeProductDetailsPopup(); if ($('buyPreviewOverlay')) $('buyPreviewOverlay').style.display = 'none'; updateBottomNavActiveState(); }
 
+const AUTO_TRANSLATE_CACHE_KEY = 'rorraxy_auto_tr_cache_v1';
+let autoTrCache = safeJsonParse(AUTO_TRANSLATE_CACHE_KEY, {});
+
+function getLocalizedProductField(prod, field, lang) {
+  if (!prod) return '';
+  const localizedKey = `${field}_${lang}`;
+  if (prod[localizedKey] && String(prod[localizedKey]).trim()) return String(prod[localizedKey]).trim();
+  if (lang === 'bn' && prod[`${field}_bengali`]) return String(prod[`${field}_bengali`]).trim();
+  return String(prod[field] || '').trim();
+}
+
+async function autoTranslateText(text, targetLang) {
+  const clean = String(text || '').trim();
+  if (!clean || targetLang === 'en') return clean;
+  const cacheKey = `${targetLang}::${clean.slice(0, 120)}::${clean.length}`;
+  if (autoTrCache[cacheKey]) return autoTrCache[cacheKey];
+
+  try {
+    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(targetLang)}&dt=t&q=${encodeURIComponent(clean)}`;
+    const res = await fetch(url);
+    if (!res.ok) return clean;
+    const data = await res.json();
+    const translated = Array.isArray(data?.[0]) ? data[0].map(part => part?.[0] || '').join('') : clean;
+    if (translated && translated.trim()) {
+      autoTrCache[cacheKey] = translated.trim();
+      safeStorageSet(AUTO_TRANSLATE_CACHE_KEY, autoTrCache);
+      return translated.trim();
+    }
+  } catch (_) {}
+  return clean;
+}
+
 function openProductDetailsPopup(e) {
   e?.stopPropagation();
   if (!currentModalProduct) return;
-  const dict = getWsDict(activeLang);
-  const addr = getSellerAddressShort(currentModalProduct);
+  const prod = currentModalProduct;
+  const lang = activeLang || 'en';
+  const dict = getWsDict(lang);
+  const addr = getSellerAddressShort(prod);
+  const initialTitle = getLocalizedProductField(prod, 'title', lang) || 'Wholesale Bulk Lot';
+  const initialDesc = getLocalizedProductField(prod, 'description', lang) || 'Factory direct wholesale lot.';
+
   $('productDetailsPopupContent').innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;">
       <span class="shimmer-gold-text" style="font-size:0.72rem;font-weight:800;">${escapeHtml(dict.details_title)}</span>
       <button type="button" onclick="closeProductDetailsPopup()" style="background:rgba(255,255,255,0.1);color:#fff;width:30px;height:30px;border-radius:50%;font-size:1.2rem;cursor:pointer;">×</button>
     </div>
     <div class="soft-details-scroll-body">
-      <div class="product-details-gold-title shimmer-gold-text">${escapeHtml(currentModalProduct.title || 'Wholesale Bulk Lot')}</div>
+      <div id="popupProdTitle" class="product-details-gold-title shimmer-gold-text">${escapeHtml(initialTitle)}</div>
       ${addr ? `<div style="font-size:0.72rem;font-weight:700;color:#10b981;"><i class="fa-solid fa-location-dot" style="color:#fcf6ba;margin-right:4px;"></i>${escapeHtml(addr)}</div>` : ''}
-      <div class="product-details-white-desc">${escapeHtml(currentModalProduct.description || 'Factory direct wholesale lot.')}</div>
+      <div id="popupProdDesc" class="product-details-white-desc">${escapeHtml(initialDesc)}</div>
     </div>`;
   $('productDetailsPopupOverlay').style.display = 'flex';
+
+  // Auto-translate Cloudflare English title/description when a non-English language is active
+  if (lang !== 'en') {
+    const reqPid = normalizeProductId(prod);
+    const hasNativeTitle = Boolean(prod[`title_${lang}`] || (lang === 'bn' && prod.title_bengali));
+    const hasNativeDesc = Boolean(prod[`description_${lang}`] || (lang === 'bn' && prod.description_bengali));
+
+    if (!hasNativeTitle && prod.title) {
+      autoTranslateText(prod.title, lang).then(trTitle => {
+        const el = $('popupProdTitle');
+        if (el && activeLang === lang && currentModalProduct && normalizeProductId(currentModalProduct) === reqPid) {
+          el.textContent = trTitle;
+        }
+      });
+    }
+    if (!hasNativeDesc && prod.description) {
+      const descEl = $('popupProdDesc');
+      if (descEl && !autoTrCache[`${lang}::${String(prod.description).trim().slice(0, 120)}::${String(prod.description).trim().length}`]) {
+        descEl.style.opacity = '0.65';
+      }
+      autoTranslateText(prod.description, lang).then(trDesc => {
+        const el = $('popupProdDesc');
+        if (el && activeLang === lang && currentModalProduct && normalizeProductId(currentModalProduct) === reqPid) {
+          el.textContent = trDesc;
+          el.style.opacity = '1';
+        }
+      });
+    }
+  }
 }
 function closeProductDetailsPopup() { if ($('productDetailsPopupOverlay')) $('productDetailsPopupOverlay').style.display = 'none'; }
 
