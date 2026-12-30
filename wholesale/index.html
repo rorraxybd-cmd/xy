@@ -13,23 +13,27 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&family=Noto+Sans+JP:wght@400;600;700&family=Noto+Sans+KR:wght@400;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <style>
 :root {
   --bg-wholesale: #000000;
   --card-wholesale: #0b0b12;
   --surface: #141420;
+  --graph-well: #050508;
+  --gold-gradient: linear-gradient(135deg, #bf953f 0%, #fcf6ba 35%, #b38728 65%, #fbf5b7 100%);
   --gold-shimmer: linear-gradient(110deg, #aa771c 0%, #bf953f 22%, #fcf6ba 46%, #BE7522 68%, #fbf5b7 84%, #b38728 100%);
   --gold-rich: linear-gradient(115deg, #9e6b16 0%, #f6d365 25%, #fff3b0 50%, #d49b27 75%, #ffe999 100%);
   --gold-solid: #d4af37;
+  --gold-bright: #fcf6ba;
   --pink: #ff2a85;
   --text-white: #ffffff;
   --text-gray: #a1a1aa;
-  --font-main: 'Poppins', sans-serif;
+  --text-muted: #b0b0bc;
+  --font-main: 'Poppins', 'Hind Siliguri', 'Noto Sans Arabic', 'Noto Sans Devanagari', 'Noto Sans SC', 'Noto Sans JP', 'Noto Sans KR', sans-serif;
   --font-price: 'Barlow Condensed', sans-serif;
   --nav-h: 56px;
-  --header-h: 44px;
+  --header-h: 48px;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; border: none; outline: none; scrollbar-width: none; -ms-overflow-style: none; }
 *::-webkit-scrollbar { display: none; width: 0; height: 0; }
@@ -37,6 +41,16 @@ html, body {
   width: 100%; max-width: 100vw; min-height: 100dvh; background: var(--bg-wholesale);
   color: var(--text-white); font-family: var(--font-main); overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+}
+body.script-non-latin .mode-toggle-btn,
+body.script-non-latin .lang-quick-btn,
+body.script-non-latin .bottom-nav-item span,
+body.script-non-latin .cat-luxury-title,
+body.script-non-latin .cat-heading-gold,
+body.script-non-latin .search-section-title,
+body.script-non-latin .buy-order-header-title {
+  letter-spacing: 0 !important;
+  text-transform: none !important;
 }
 button, input, textarea, select { font-family: var(--font-main); border: none; outline: none; }
 
@@ -52,33 +66,104 @@ button, input, textarea, select { font-family: var(--font-main); border: none; o
   box-shadow: 0 6px 18px rgba(190, 117, 34, 0.25);
 }
 
-/* Top Header */
+/* Top Header: Left = Retail/Wholesale Toggle, Right = 12-Language Toggle */
 header.app-header {
   position: fixed; top: 0; left: 0; width: 100%; height: var(--header-h); z-index: 6000;
-  background: transparent; display: flex; align-items: center; justify-content: flex-end; padding: 0 14px; pointer-events: none;
+  background: rgba(3, 3, 4, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px;
+  padding: 0 10px;
+  pointer-events: auto;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.65);
 }
-.mode-selector-wrapper { position: relative; display: inline-flex; align-items: center; z-index: 6100; pointer-events: auto; }
-.mode-dropdown-trigger {
-  background: rgba(0, 0, 0, 0.55); border-radius: 999px; padding: 5px 10px;
-  display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
+
+/* Left Mode Toggle Pill (Retail / Wholesale) */
+.mode-toggle-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--graph-well);
+  padding: 3px;
+  border-radius: 999px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(252, 246, 186, 0.14);
+  flex-shrink: 0;
 }
-.mode-dropdown-trigger .mode-label-gold { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; }
-.mode-dropdown-trigger i { font-size: 0.65rem; color: #fcf6ba; }
-.mode-dropdown-menu {
-  position: absolute; top: calc(100% + 4px); right: 0; min-width: 116px;
-  background: #0d0d15; border-radius: 12px; padding: 4px;
-  display: none; flex-direction: column; gap: 2px; z-index: 6200;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.9);
+.mode-toggle-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-main);
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  padding: 5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
 }
-.mode-selector-wrapper.open .mode-dropdown-menu { display: flex; }
-.mode-dropdown-option {
-  width: 100%; background: transparent; padding: 7px 10px; border-radius: 8px;
-  display: flex; align-items: center; justify-content: space-between; cursor: pointer; text-align: left;
+.mode-toggle-btn.active {
+  background: var(--gold-gradient);
+  color: #030304;
+  box-shadow: 0 2px 10px rgba(212, 175, 55, 0.35);
 }
-.mode-dropdown-option span { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.7px; color: #e4e4e7; }
-.mode-dropdown-option.active { background: rgba(212, 175, 55, 0.16); }
-.mode-dropdown-option.active span { color: #fcf6ba; }
-.mode-dropdown-option.active i { font-size: 0.6rem; color: var(--pink); }
+
+/* Right 12-Language Switcher (EN -> বাংলা -> 12 Global Languages) */
+.lang-bar-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--graph-well);
+  padding: 3px;
+  border-radius: 999px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(252, 246, 186, 0.14);
+  flex-shrink: 0;
+}
+.lang-quick-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-main);
+  font-size: 0.64rem;
+  font-weight: 800;
+  padding: 5px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+.lang-quick-btn.active {
+  background: var(--gold-gradient);
+  color: #030304;
+  box-shadow: 0 2px 10px rgba(212, 175, 55, 0.35);
+}
+.lang-select-12 {
+  background: #0d0d14;
+  color: var(--gold-bright);
+  font-family: var(--font-main);
+  font-size: 0.64rem;
+  font-weight: 700;
+  padding: 5px 6px;
+  border-radius: 999px;
+  cursor: pointer;
+  outline: none;
+  border: none;
+  max-width: 96px;
+}
+.lang-select-12 option {
+  background: #09090d;
+  color: #ffffff;
+}
+@media (min-width: 480px) {
+  header.app-header { padding: 0 14px; }
+  .mode-toggle-btn { font-size: 0.68rem; padding: 5px 12px; }
+  .lang-quick-btn { font-size: 0.68rem; padding: 5px 10px; }
+  .lang-select-12 { font-size: 0.68rem; padding: 5px 10px; max-width: 132px; }
+}
 
 /* Toast & Loader */
 .soft-toast {
@@ -344,7 +429,7 @@ header.app-header {
 .product-details-gold-title { font-size: 1.02rem; font-weight: 800; }
 .product-details-white-desc { font-size: 0.82rem; line-height: 1.65; color: #fff; white-space: pre-line; }
 
-/* Ultra-Fast Luxury Categories Overlay (Mobile 2-Col, Desktop 3-4 Col, Smooth Scroll) */
+/* Ultra-Fast Luxury Categories Overlay */
 #categoryTransparentOverlay {
   display: none;
   position: fixed;
@@ -394,7 +479,6 @@ header.app-header {
   display: inline-flex; align-items: center; justify-content: center;
 }
 
-/* Responsive Category Grid: Mobile 2 Columns, Tablet 3 Columns, Desktop 4 Columns */
 .cat-luxury-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -482,22 +566,37 @@ header.app-header {
 <body>
 
 <header class="app-header" id="mainHeader">
-  <div class="mode-selector-wrapper" id="modeDropdownWrapper">
-    <button type="button" class="mode-dropdown-trigger" id="modeDropdownTrigger" aria-haspopup="listbox" aria-expanded="false" onclick="toggleModeDropdown(event)">
-      <span class="mode-label-gold shimmer-gold-text" id="activeModeLabel">WHOLESALE</span>
-      <i class="fa-solid fa-caret-down"></i>
-    </button>
-    <div class="mode-dropdown-menu" id="modeDropdownMenu" role="listbox">
-      <button type="button" class="mode-dropdown-option" id="modeOptRetail" role="option" aria-selected="false" onclick="selectStoreMode('retail', event)"><span>RETAIL</span></button>
-      <button type="button" class="mode-dropdown-option active" id="modeOptWholesale" role="option" aria-selected="true" onclick="selectStoreMode('wholesale', event)"><span>WHOLESALE</span><i class="fa-solid fa-check"></i></button>
-    </div>
+  <!-- LEFT: Retail / Wholesale Toggle System -->
+  <div class="mode-toggle-wrap" role="group" aria-label="Store Mode Switcher">
+    <button type="button" class="mode-toggle-btn" id="modeToggleRetail" onclick="selectStoreMode('retail', event)" data-i18n="mode_retail">RETAIL</button>
+    <button type="button" class="mode-toggle-btn active" id="modeToggleWholesale" onclick="selectStoreMode('wholesale', event)" data-i18n="mode_wholesale">WHOLESALE</button>
+  </div>
+
+  <!-- RIGHT: 12-Language Switcher (EN -> বাংলা -> 12 Global Languages) -->
+  <div class="lang-bar-wrap" aria-label="12 Language Switcher">
+    <button type="button" class="lang-quick-btn active" id="quickLangEn" onclick="setWholesaleLanguage('en')">EN</button>
+    <button type="button" class="lang-quick-btn" id="quickLangBn" onclick="setWholesaleLanguage('bn')">বাংলা</button>
+    <select id="langSelect12" class="lang-select-12" aria-label="More Languages" onchange="setWholesaleLanguage(this.value)">
+      <option value="en">English</option>
+      <option value="bn">বাংলা</option>
+      <option value="ar">العربية</option>
+      <option value="hi">हिन्दी</option>
+      <option value="zh">中文</option>
+      <option value="es">Español</option>
+      <option value="fr">Français</option>
+      <option value="de">Deutsch</option>
+      <option value="ja">日本語</option>
+      <option value="ko">한국어</option>
+      <option value="pt">Português</option>
+      <option value="tr">Türkçe</option>
+    </select>
   </div>
 </header>
 
 <div id="softToast" class="soft-toast"></div>
 <div id="rorraxyLoaderOverlay">
   <div class="loader-brand-name shimmer-gold-text">rorraxy</div>
-  <div class="loader-sub-tag">WHOLESALE STORE</div>
+  <div class="loader-sub-tag" data-i18n="loader_sub">WHOLESALE STORE</div>
 </div>
 
 <div id="floatingSearchContainer" class="top-floating-search-bar search-hidden">
@@ -533,11 +632,11 @@ header.app-header {
 </div>
 
 <nav class="bottom-nav-bar">
-  <div id="bottomWorldBtn" class="bottom-nav-item" onclick="toggleWorldPortal()"><i class="fa-solid fa-globe shimmer-gold-text"></i><span class="shimmer-gold-text">MORE</span></div>
-  <div id="bottomCategoryBtn" class="bottom-nav-item" onclick="toggleCategoryModal(event)"><i class="fa-solid fa-list-check shimmer-gold-text"></i><span class="shimmer-gold-text">CATEGORY</span></div>
-  <div id="bottomBuyBtn" class="bottom-nav-item order-cta-pill" onclick="handleBottomBuy(event)"><span>BULK ORDER</span></div>
-  <div id="bottomInboxBtn" class="bottom-nav-item" onclick="toggleInboxHub()"><i class="fa-solid fa-inbox shimmer-gold-text"></i><span class="shimmer-gold-text">INBOX</span></div>
-  <div id="bottomHomeToggleBtn" class="bottom-nav-item nav-active" onclick="handleHomeToggle()"><i class="fa-solid fa-house shimmer-gold-text"></i><span class="shimmer-gold-text">HOME</span></div>
+  <div id="bottomWorldBtn" class="bottom-nav-item" onclick="toggleWorldPortal()"><i class="fa-solid fa-globe shimmer-gold-text"></i><span class="shimmer-gold-text" data-i18n="nav_more">MORE</span></div>
+  <div id="bottomCategoryBtn" class="bottom-nav-item" onclick="toggleCategoryModal(event)"><i class="fa-solid fa-list-check shimmer-gold-text"></i><span class="shimmer-gold-text" data-i18n="nav_category">CATEGORY</span></div>
+  <div id="bottomBuyBtn" class="bottom-nav-item order-cta-pill" onclick="handleBottomBuy(event)"><span data-i18n="nav_bulk_order">BULK ORDER</span></div>
+  <div id="bottomInboxBtn" class="bottom-nav-item" onclick="toggleInboxHub()"><i class="fa-solid fa-inbox shimmer-gold-text"></i><span class="shimmer-gold-text" data-i18n="nav_inbox">INBOX</span></div>
+  <div id="bottomHomeToggleBtn" class="bottom-nav-item nav-active" onclick="handleHomeToggle()"><i class="fa-solid fa-house shimmer-gold-text"></i><span class="shimmer-gold-text" data-i18n="nav_home">HOME</span></div>
 </nav>
 
 <div id="inboxHubOverlay" class="inbox-hub-overlay">
@@ -574,8 +673,8 @@ header.app-header {
   <div class="similar-modal-content">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
       <div>
-        <h3 class="shimmer-gold-text" style="font-size:0.95rem;font-weight:800;">SAVED WHOLESALE ITEMS</h3>
-        <span id="savedSubText" style="font-size:0.68rem;color:var(--text-gray);font-weight:600;">YOUR SAVED WHOLESALE COLLECTION</span>
+        <h3 class="shimmer-gold-text" style="font-size:0.95rem;font-weight:800;" data-i18n="saved_title">SAVED WHOLESALE ITEMS</h3>
+        <span id="savedSubText" style="font-size:0.68rem;color:var(--text-gray);font-weight:600;" data-i18n="saved_sub">YOUR SAVED WHOLESALE COLLECTION</span>
       </div>
       <button type="button" onclick="closeSavedGalleryModal()" style="background:rgba(255,42,133,0.18);color:var(--pink);width:32px;height:32px;border-radius:10px;font-size:1.2rem;font-weight:800;cursor:pointer;">×</button>
     </div>
@@ -601,8 +700,235 @@ const CACHE_KEY = 'rorraxy_wholesale_feed_cache_v3';
 const WHOLESALE_CART_KEY = 'rorraxy_wholesale_cart';
 const WHOLESALE_SAVED_KEY = 'rorraxy_wholesale_saved_items';
 const AFFILIATE_REF_KEY = 'rorraxy_active_affiliate_ref';
+const RORRAXY_LANG_KEY = 'rorraxy_lang_12';
 const REELS_BATCH_SIZE = 14;
 const GRID_CHUNK_SIZE = 20;
+
+const RTL_LANGS = new Set(['ar']);
+const NON_LATIN_LANGS = new Set(['bn', 'ar', 'hi', 'zh', 'ja', 'ko']);
+let activeLang = 'en';
+
+const WS_I18N_12 = {
+  en: {
+    mode_retail: 'RETAIL', mode_wholesale: 'WHOLESALE',
+    loader_sub: 'WHOLESALE STORE',
+    search_ph: 'SEARCH WHOLESALE PRODUCTS, FACTORIES OR SKU...',
+    nav_more: 'MORE', nav_category: 'CATEGORY', nav_bulk_order: 'BULK ORDER', nav_inbox: 'INBOX', nav_home: 'HOME',
+    similar: 'SIMILAR', subscribe: 'SUBSCRIBE',
+    cat_all_reels: 'all reels', cat_heading: 'category', categories_btn: 'CATEGORIES',
+    saved_title: 'SAVED WHOLESALE ITEMS', saved_sub: 'YOUR SAVED WHOLESALE COLLECTION',
+    bulk_order_title: 'BULK ORDER', details_btn: 'PRODUCT DETAILS', details_title: 'WHOLESALE DETAILS',
+    sample: 'SAMPLE', single_piece: 'SINGLE PIECE', pcs: 'PCS',
+    ws_tier: 'WHOLESALE TIER', factory_tier: 'FACTORY TIER',
+    qty: 'QUANTITY', variants: 'VARIANTS / COLORS', expand: 'EXPAND',
+    note_ph: 'Enter size or note...', add_cart: 'ADD TO CART', buy_now: 'BUY NOW',
+    more_custom: 'MORE CUSTOMIZE DIRECT', clear: 'CLEAR', back: 'BACK', search_lbl: 'SEARCH'
+  },
+  bn: {
+    mode_retail: 'রিটেইল', mode_wholesale: 'হোলসেল',
+    loader_sub: 'হোলসেল স্টোর',
+    search_ph: 'হোলসেল পণ্য, ফ্যাক্টরি বা SKU খুঁজুন...',
+    nav_more: 'আরও', nav_category: 'ক্যাটাগরি', nav_bulk_order: 'বাল্ক অর্ডার', nav_inbox: 'ইনবক্স', nav_home: 'হোম',
+    similar: 'একই রকম', subscribe: 'সাবস্ক্রাইব',
+    cat_all_reels: 'সব রিলস', cat_heading: 'ক্যাটাগরি', categories_btn: 'ক্যাটাগরি',
+    saved_title: 'সংরক্ষিত হোলসেল পণ্য', saved_sub: 'আপনার সংরক্ষিত হোলসেল কালেকশন',
+    bulk_order_title: 'বাল্ক অর্ডার', details_btn: 'পণ্যের বিবরণ', details_title: 'হোলসেল বিবরণ',
+    sample: 'স্যাম্পল', single_piece: '১ পিস', pcs: 'পিস',
+    ws_tier: 'হোলসেল টায়ার', factory_tier: 'ফ্যাক্টরি টায়ার',
+    qty: 'পরিমাণ', variants: 'ভ্যারিয়েন্ট / কালার', expand: 'বড় করুন',
+    note_ph: 'সাইজ বা নোট লিখুন...', add_cart: 'কার্টে যোগ করুন', buy_now: 'এখনই কিনুন',
+    more_custom: 'আরও কাস্টমাইজ করুন', clear: 'মুছুন', back: 'ফিরে যান', search_lbl: 'অনুসন্ধান'
+  },
+  ar: {
+    mode_retail: 'تجزئة', mode_wholesale: 'جملة',
+    loader_sub: 'متجر الجملة',
+    search_ph: 'ابحث عن منتجات الجملة أو المصانع...',
+    nav_more: 'المزيد', nav_category: 'الأقسام', nav_bulk_order: 'طلب جملة', nav_inbox: 'الرسائل', nav_home: 'الرئيسية',
+    similar: 'مشابه', subscribe: 'اشتراك',
+    cat_all_reels: 'كل الريلز', cat_heading: 'الأقسام', categories_btn: 'الأقسام',
+    saved_title: 'العناصر المحفوظة', saved_sub: 'مجموعة الجملة المحفوظة',
+    bulk_order_title: 'طلب جملة', details_btn: 'تفاصيل المنتج', details_title: 'تفاصيل الجملة',
+    sample: 'عينة', single_piece: 'قطعة واحدة', pcs: 'قطعة',
+    ws_tier: 'سعر الجملة', factory_tier: 'سعر المصنع',
+    qty: 'الكمية', variants: 'الألوان / الخيارات', expand: 'توسيع',
+    note_ph: 'أدخل المقاس أو ملاحظة...', add_cart: 'أضف للسلة', buy_now: 'اشتري الآن',
+    more_custom: 'تخصيص مباشر', clear: 'مسح', back: 'رجوع', search_lbl: 'بحث'
+  },
+  hi: {
+    mode_retail: 'रिटेल', mode_wholesale: 'होलसेल',
+    loader_sub: 'होलसेल स्टोर',
+    search_ph: 'होलसेल उत्पाद, फ़ैक्ट्री या SKU खोजें...',
+    nav_more: 'अधिक', nav_category: 'श्रेणी', nav_bulk_order: 'बल्क ऑर्डर', nav_inbox: 'इनबॉक्स', nav_home: 'होम',
+    similar: 'समान', subscribe: 'सब्सक्राइब',
+    cat_all_reels: 'सभी रील्स', cat_heading: 'श्रेणी', categories_btn: 'श्रेणियां',
+    saved_title: 'सेव किए गए आइटम', saved_sub: 'आपका होलसेल कलेक्शन',
+    bulk_order_title: 'बल्क ऑर्डर', details_btn: 'उत्पाद विवरण', details_title: 'होलसेल विवरण',
+    sample: 'सैंपल', single_piece: 'एक पीस', pcs: 'पीस',
+    ws_tier: 'होलसेल टियर', factory_tier: 'फ़ैक्ट्री टियर',
+    qty: 'मात्रा', variants: 'वेरिएंट / रंग', expand: 'बड़ा करें',
+    note_ph: 'साइज़ या नोट लिखें...', add_cart: 'कार्ट में जोड़ें', buy_now: 'अभी खरीदें',
+    more_custom: 'सीधे कस्टमाइज़ करें', clear: 'साफ़ करें', back: 'वापस', search_lbl: 'खोज'
+  },
+  zh: {
+    mode_retail: '零售', mode_wholesale: '批发',
+    loader_sub: '批发商城',
+    search_ph: '搜索批发产品、工厂或SKU...',
+    nav_more: '更多', nav_category: '分类', nav_bulk_order: '批量订购', nav_inbox: '消息', nav_home: '首页',
+    similar: '相似', subscribe: '关注',
+    cat_all_reels: '全部视频', cat_heading: '分类', categories_btn: '分类',
+    saved_title: '已收藏批发商品', saved_sub: '您的批发收藏夹',
+    bulk_order_title: '批量订购', details_btn: '商品详情', details_title: '批发详情',
+    sample: '样品', single_piece: '单件', pcs: '件',
+    ws_tier: '批发价', factory_tier: '出厂价',
+    qty: '数量', variants: '颜色 / 规格', expand: '展开',
+    note_ph: '输入尺码或备注...', add_cart: '加入购物车', buy_now: '立即购买',
+    more_custom: '直接定制', clear: '清除', back: '返回', search_lbl: '搜索'
+  },
+  es: {
+    mode_retail: 'MINORISTA', mode_wholesale: 'MAYORISTA',
+    loader_sub: 'TIENDA MAYORISTA',
+    search_ph: 'BUSCAR PRODUCTOS AL POR MAYOR O SKU...',
+    nav_more: 'MÁS', nav_category: 'CATEGORÍA', nav_bulk_order: 'PEDIDO', nav_inbox: 'BUZÓN', nav_home: 'INICIO',
+    similar: 'SIMILAR', subscribe: 'SEGUIR',
+    cat_all_reels: 'todos', cat_heading: 'categoría', categories_btn: 'CATEGORÍAS',
+    saved_title: 'GUARDADOS', saved_sub: 'TU COLECCIÓN MAYORISTA',
+    bulk_order_title: 'PEDIDO MAYORISTA', details_btn: 'DETALLES', details_title: 'DETALLES MAYORISTA',
+    sample: 'MUESTRA', single_piece: 'UNA PIEZA', pcs: 'PZS',
+    ws_tier: 'MAYORISTA', factory_tier: 'FÁBRICA',
+    qty: 'CANTIDAD', variants: 'VARIANTES', expand: 'VER MÁS',
+    note_ph: 'Talla o nota...', add_cart: 'AÑADIR', buy_now: 'COMPRAR',
+    more_custom: 'PERSONALIZAR', clear: 'LIMPIAR', back: 'ATRÁS', search_lbl: 'BUSCAR'
+  },
+  fr: {
+    mode_retail: 'DÉTAIL', mode_wholesale: 'GROSSISTE',
+    loader_sub: 'BOUTIQUE GROS',
+    search_ph: 'RECHERCHER DES PRODUITS EN GROS...',
+    nav_more: 'PLUS', nav_category: 'CATÉGORIE', nav_bulk_order: 'COMMANDE', nav_inbox: 'MESSAGES', nav_home: 'ACCUEIL',
+    similar: 'SIMILAIRE', subscribe: 'SUIVRE',
+    cat_all_reels: 'tous', cat_heading: 'catégorie', categories_btn: 'CATÉGORIES',
+    saved_title: 'ENREGISTRÉS', saved_sub: 'VOTRE COLLECTION GROS',
+    bulk_order_title: 'COMMANDE EN GROS', details_btn: 'DÉTAILS', details_title: 'DÉTAILS GROS',
+    sample: 'ÉCHANTILLON', single_piece: 'UNE PIÈCE', pcs: 'PCS',
+    ws_tier: 'TARIF GROS', factory_tier: 'USINE',
+    qty: 'QUANTITÉ', variants: 'VARIANTES', expand: 'AGRANDIR',
+    note_ph: 'Taille ou note...', add_cart: 'AJOUTER', buy_now: 'ACHETER',
+    more_custom: 'PERSONNALISER', clear: 'EFFACER', back: 'RETOUR', search_lbl: 'RECHERCHE'
+  },
+  de: {
+    mode_retail: 'RETAIL', mode_wholesale: 'GROSSHANDEL',
+    loader_sub: 'GROSSHANDEL-STORE',
+    search_ph: 'GROSSHANDELSPRODUKTE ODER SKU SUCHEN...',
+    nav_more: 'MEHR', nav_category: 'KATEGORIE', nav_bulk_order: 'GROSSBEST.', nav_inbox: 'INBOX', nav_home: 'START',
+    similar: 'ÄHNLICH', subscribe: 'FOLGEN',
+    cat_all_reels: 'alle', cat_heading: 'kategorie', categories_btn: 'KATEGORIEN',
+    saved_title: 'GESPEICHERT', saved_sub: 'IHRE SAMMLUNG',
+    bulk_order_title: 'GROSSBESTELLUNG', details_btn: 'DETAILS', details_title: 'GROSSHANDEL-DETAILS',
+    sample: 'MUSTER', single_piece: 'EINZELSTÜCK', pcs: 'STK',
+    ws_tier: 'GROSSHANDEL', factory_tier: 'FABRIK',
+    qty: 'MENGE', variants: 'VARIANTEN', expand: 'MEHR',
+    note_ph: 'Größe oder Notiz...', add_cart: 'IN WARENKORB', buy_now: 'KAUFEN',
+    more_custom: 'ANPASSEN', clear: 'LÖSCHEN', back: 'ZURÜCK', search_lbl: 'SUCHE'
+  },
+  ja: {
+    mode_retail: '小売', mode_wholesale: '卸売',
+    loader_sub: '卸売ストア',
+    search_ph: '卸売商品・工場・SKUを検索...',
+    nav_more: 'その他', nav_category: 'カテゴリ', nav_bulk_order: '大口注文', nav_inbox: '受信箱', nav_home: 'ホーム',
+    similar: '類似', subscribe: '登録',
+    cat_all_reels: 'すべて', cat_heading: 'カテゴリ', categories_btn: 'カテゴリ',
+    saved_title: '保存した卸売商品', saved_sub: '保存コレクション',
+    bulk_order_title: '大口注文', details_btn: '商品詳細', details_title: '卸売詳細',
+    sample: 'サンプル', single_piece: '1点', pcs: '点',
+    ws_tier: '卸売価格', factory_tier: '工場価格',
+    qty: '数量', variants: 'カラー / 種類', expand: '展開',
+    note_ph: 'サイズやメモ...', add_cart: 'カートへ', buy_now: '今すぐ購入',
+    more_custom: '直接カスタム', clear: 'クリア', back: '戻る', search_lbl: '検索'
+  },
+  ko: {
+    mode_retail: '소매', mode_wholesale: '도매',
+    loader_sub: '도매 스토어',
+    search_ph: '도매 상품, 공장 또는 SKU 검색...',
+    nav_more: '더보기', nav_category: '카테고리', nav_bulk_order: '대량주문', nav_inbox: '메시지', nav_home: '홈',
+    similar: '유사', subscribe: '구독',
+    cat_all_reels: '전체', cat_heading: '카테고리', categories_btn: '카테고리',
+    saved_title: '저장된 도매 상품', saved_sub: '내 저장 목록',
+    bulk_order_title: '대량 주문', details_btn: '상품 상세', details_title: '도매 상세',
+    sample: '샘플', single_piece: '1개', pcs: '개',
+    ws_tier: '도매가', factory_tier: '공장가',
+    qty: '수량', variants: '옵션 / 색상', expand: '확대',
+    note_ph: '사이즈 또는 메모...', add_cart: '장바구니', buy_now: '바로구매',
+    more_custom: '직접 커스텀', clear: '지우기', back: '뒤로', search_lbl: '검색'
+  },
+  pt: {
+    mode_retail: 'VAREJO', mode_wholesale: 'ATACADO',
+    loader_sub: 'LOJA ATACADO',
+    search_ph: 'BUSCAR PRODUTOS ATACADO OU SKU...',
+    nav_more: 'MAIS', nav_category: 'CATEGORIA', nav_bulk_order: 'PEDIDO', nav_inbox: 'INBOX', nav_home: 'INÍCIO',
+    similar: 'SIMILAR', subscribe: 'SEGUIR',
+    cat_all_reels: 'todos', cat_heading: 'categoria', categories_btn: 'CATEGORIAS',
+    saved_title: 'ITENS SALVOS', saved_sub: 'SUA COLEÇÃO',
+    bulk_order_title: 'PEDIDO EM LOTE', details_btn: 'DETALHES', details_title: 'DETALHES ATACADO',
+    sample: 'AMOSTRA', single_piece: '1 PEÇA', pcs: 'PÇS',
+    ws_tier: 'ATACADO', factory_tier: 'FÁBRICA',
+    qty: 'QUANTIDADE', variants: 'VARIANTES', expand: 'EXPANDIR',
+    note_ph: 'Tamanho ou nota...', add_cart: 'ADICIONAR', buy_now: 'COMPRAR',
+    more_custom: 'PERSONALIZAR', clear: 'LIMPAR', back: 'VOLTAR', search_lbl: 'BUSCA'
+  },
+  tr: {
+    mode_retail: 'PERAKENDE', mode_wholesale: 'TOPTAN',
+    loader_sub: 'TOPTAN MAĞAZA',
+    search_ph: 'TOPTAN ÜRÜN, FABRİKA VEYA SKU ARA...',
+    nav_more: 'DAHA', nav_category: 'KATEGORİ', nav_bulk_order: 'TOPLU', nav_inbox: 'MESAJ', nav_home: 'ANA SAYFA',
+    similar: 'BENZER', subscribe: 'TAKİP',
+    cat_all_reels: 'tümü', cat_heading: 'kategori', categories_btn: 'KATEGORİLER',
+    saved_title: 'KAYDEDİLENLER', saved_sub: 'TOPTAN KOLEKSİYON',
+    bulk_order_title: 'TOPLU SİPARİŞ', details_btn: 'DETAYLAR', details_title: 'TOPTAN DETAY',
+    sample: 'NUMUNE', single_piece: 'TEK ADET', pcs: 'ADET',
+    ws_tier: 'TOPTAN', factory_tier: 'FABRİKA',
+    qty: 'MİKTAR', variants: 'SEÇENEKLER', expand: 'GENİŞLET',
+    note_ph: 'Beden veya not...', add_cart: 'SEPETE EKLE', buy_now: 'HEMEN AL',
+    more_custom: 'ÖZELLEŞTİR', clear: 'TEMİZLE', back: 'GERİ', search_lbl: 'ARA'
+  }
+};
+
+function getWsDict(lang) {
+  return Object.assign({}, WS_I18N_12.en, WS_I18N_12[lang] || {});
+}
+
+function setWholesaleLanguage(lang) {
+  const code = WS_I18N_12[lang] ? lang : 'en';
+  activeLang = code;
+  const dict = getWsDict(code);
+
+  document.documentElement.lang = code;
+  document.documentElement.dir = RTL_LANGS.has(code) ? 'rtl' : 'ltr';
+  document.body.classList.toggle('script-non-latin', NON_LATIN_LANGS.has(code));
+
+  document.getElementById('quickLangEn')?.classList.toggle('active', code === 'en');
+  document.getElementById('quickLangBn')?.classList.toggle('active', code === 'bn');
+  const sel = document.getElementById('langSelect12');
+  if (sel && sel.value !== code) sel.value = code;
+
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (dict[key]) el.textContent = dict[key];
+  });
+
+  const searchInput = document.getElementById('floatingSearchInput');
+  if (searchInput && dict.search_ph) searchInput.placeholder = dict.search_ph;
+
+  if ($('categoryTransparentOverlay')?.style.display === 'flex') {
+    buildCategoriesGrid();
+  }
+  if ($('buyPreviewOverlay')?.style.display === 'flex' && currentModalProduct) {
+    openBuyPreviewModal(currentModalProduct);
+  }
+  if (gridRenderingActive && gridSourceList.length) {
+    renderPinterestHomeGrid(gridSourceList, '');
+  }
+
+  try { localStorage.setItem(RORRAXY_LANG_KEY, code); } catch (_) {}
+}
 
 const BLOCKED_COUNTRY_CODES_PATTERN = /(\+\s*\d{1,4}|\b(?:00\s*)?(?:880|1|44|91|971|966|61|49|33|81|65|60|92|974|965|968|973|39|34|46|47|31|41|55|52|27|20|234|254)\s*[-.\s]?\d{5,12}\b)/i;
 const EMAIL_PATTERN = /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i;
@@ -843,9 +1169,10 @@ function filterProductsByCategoryKey(key, label = '') {
   return out;
 }
 
-function toggleModeDropdown(e) { e?.preventDefault(); e?.stopPropagation(); $('modeDropdownWrapper')?.classList.toggle('open'); }
 function selectStoreMode(mode, e) {
-  e?.preventDefault(); e?.stopPropagation(); $('modeDropdownWrapper')?.classList.remove('open');
+  e?.preventDefault(); e?.stopPropagation();
+  $('modeToggleRetail')?.classList.toggle('active', mode === 'retail');
+  $('modeToggleWholesale')?.classList.toggle('active', mode === 'wholesale');
   if (mode === 'retail' && window.location.protocol.startsWith('http') && !String(window.location.hostname).includes('usercontent')) {
     window.location.href = `${window.location.origin}/index.html`;
   }
@@ -868,6 +1195,7 @@ function renderPinterestHomeGrid(list, headerHtml = '') {
 function appendGridChunk() {
   const container = $('appContainer');
   if (!container || !gridRenderingActive || gridRenderedCount >= gridSourceList.length) return;
+  const dict = getWsDict(activeLang);
   const end = Math.min(gridRenderedCount + GRID_CHUNK_SIZE, gridSourceList.length);
   const frag = document.createDocumentFragment();
   for (let i = gridRenderedCount; i < end; i++) {
@@ -877,8 +1205,8 @@ function appendGridChunk() {
       <div class="product-media-box">
         <img src="${extractImages(item)[0]}" onerror="this.src='${FALLBACK_LOGO}'" loading="lazy" decoding="async">
         ${item.video_url ? '<span class="search-card-video-badge"><i class="fa-solid fa-play"></i></span>' : ''}
-        <button type="button" class="card-similar-btn" onclick="event.stopPropagation();selectWholesaleCategory('${escapeJsStr(item.category || 'luxury-gifts')}','SIMILAR ITEMS',event)">
-          <i class="fa-solid fa-wand-magic-sparkles shimmer-gold-text"></i><span>SIMILAR</span>
+        <button type="button" class="card-similar-btn" onclick="event.stopPropagation();selectWholesaleCategory('${escapeJsStr(item.category || 'luxury-gifts')}','${escapeJsStr(dict.similar)}',event)">
+          <i class="fa-solid fa-wand-magic-sparkles shimmer-gold-text"></i><span>${escapeHtml(dict.similar)}</span>
         </button>
       </div>
       <div class="card-bottom-price-strip">${wholesaleTiersHtml(item)}</div>`;
@@ -894,6 +1222,7 @@ function appendGridChunk() {
 
 function appendReelsBatch(count) {
   const wrapper = $('reelModalWrapperBody'); if (!wrapper || !activeProductList.length) return;
+  const dict = getWsDict(activeLang);
   if (renderedReelsCount >= activeProductList.length) {
     activeProductList = activeProductList.concat(shuffleArray(activeFeedContextList || globalMasterProductsList));
   }
@@ -918,7 +1247,7 @@ function appendReelsBatch(count) {
         <div class="reel-bottom-dock">
           <div class="reel-middle-controls-row">
             <div class="reel-bottom-price-overlay" onclick="event.stopPropagation();openBuyPreviewByIndex(${idx},event)">${wholesaleTiersHtml(p)}</div>
-            <div class="reel-similar-popup" onclick="event.stopPropagation();openSimilarGallery(${idx})"><span class="ai-golden-icon"><i class="fa-solid fa-wand-magic-sparkles shimmer-gold-text"></i></span><span class="reel-similar-label">SIMILAR</span></div>
+            <div class="reel-similar-popup" onclick="event.stopPropagation();openSimilarGallery(${idx})"><span class="ai-golden-icon"><i class="fa-solid fa-wand-magic-sparkles shimmer-gold-text"></i></span><span class="reel-similar-label">${escapeHtml(dict.similar)}</span></div>
           </div>
           <div class="reel-seller-subscribe-bar ${isSub ? 'is-subscribed' : ''}" onclick="event.stopPropagation();openSellerProfileById('${escapeJsStr(sid)}')">
             <div class="reel-seller-mini-avatar"><span>${escapeHtml(sName[0] || 'W')}</span></div>
@@ -926,7 +1255,7 @@ function appendReelsBatch(count) {
               <span class="reel-seller-mini-name">${escapeHtml(sName)}</span>
               ${sAddr ? `<span class="reel-seller-addr-line"><i class="fa-solid fa-location-dot"></i><span>${escapeHtml(sAddr)}</span></span>` : ''}
             </div>
-            <button type="button" class="reel-bottom-sub-btn" onclick="event.stopPropagation();subscribeFromBottomBar(event,${idx})">SUBSCRIBE</button>
+            <button type="button" class="reel-bottom-sub-btn" onclick="event.stopPropagation();subscribeFromBottomBar(event,${idx})">${escapeHtml(dict.subscribe)}</button>
           </div>
         </div>
       </div>`;
@@ -976,8 +1305,9 @@ function openBuyPreviewByIndex(idx) { if (activeProductList[idx]) openBuyPreview
 
 function syncOrderQtyDisplay() {
   if (!currentModalProduct) return;
+  const dict = getWsDict(activeLang);
   const { tier1Qty, tier2Qty } = getWholesalePricing(currentModalProduct);
-  if ($('orderQtyReadout')) $('orderQtyReadout').textContent = `${selectedOrderQty} PCS`;
+  if ($('orderQtyReadout')) $('orderQtyReadout').textContent = `${selectedOrderQty} ${dict.pcs}`;
   document.querySelectorAll('.order-mode-pill').forEach(el => {
     const m = el.dataset.tierMode;
     const active = (m === 'sample' && selectedOrderQty === 1) || (m === 'tier1' && selectedOrderQty >= tier1Qty && selectedOrderQty < tier2Qty) || (m === 'tier2' && selectedOrderQty >= tier2Qty);
@@ -1006,6 +1336,7 @@ function stepOrderQuantity(delta) {
 
 function openBuyPreviewModal(product) {
   if (!product) return;
+  const dict = getWsDict(activeLang);
   currentModalProduct = product; selectedOrderTierMode = 'sample'; selectedOrderQty = 1;
   const imgs = extractImages(product); selectedVariantsList = [imgs[0]];
   const sku = getSku(product);
@@ -1014,7 +1345,7 @@ function openBuyPreviewModal(product) {
 
   $('buyPreviewModalContent').innerHTML = `
     <div class="buy-order-header-row">
-      <div class="buy-order-header-shimmer"><span class="buy-order-header-title shimmer-gold-text">BULK ORDER</span></div>
+      <div class="buy-order-header-shimmer"><span class="buy-order-header-title shimmer-gold-text">${escapeHtml(dict.bulk_order_title)}</span></div>
       <button type="button" class="buy-order-close-btn" onclick="closeBuyPreview()">×</button>
     </div>
     <div style="background:var(--surface);padding:6px 10px;border-radius:11px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
@@ -1022,39 +1353,39 @@ function openBuyPreviewModal(product) {
         ${sku ? `<span style="font-size:0.62rem;font-weight:800;color:#fff;">SKU: ${escapeHtml(sku)}</span>` : ''}
         ${addr ? `<span style="font-size:0.54rem;font-weight:700;color:#10b981;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><i class="fa-solid fa-location-dot" style="color:#fcf6ba;margin-right:3px;"></i>${escapeHtml(addr)}</span>` : ''}
       </div>
-      <button type="button" class="product-details-toggle-btn" onclick="openProductDetailsPopup(event)"><i class="fa-solid fa-circle-info"></i><span>PRODUCT DETAILS</span></button>
+      <button type="button" class="product-details-toggle-btn" onclick="openProductDetailsPopup(event)"><i class="fa-solid fa-circle-info"></i><span>${escapeHtml(dict.details_btn)}</span></button>
     </div>
     <div class="order-mode-selector">
-      <div class="order-mode-pill active" data-tier-mode="sample" onclick="setOrderTierMode('sample')"><span class="tier-pill-head">SAMPLE</span><span class="tier-pill-price shimmer-gold-text">${fmtBDTFromResolved(samplePriceBDT)}</span><span class="tier-pill-sub">SINGLE PIECE</span></div>
-      <div class="order-mode-pill" data-tier-mode="tier1" onclick="setOrderTierMode('tier1')"><span class="tier-pill-head">${tier1Qty} PCS</span><span class="tier-pill-price shimmer-gold-text">${fmtBDTFromResolved(tier100PriceBDT)}</span><span class="tier-pill-sub">WHOLESALE TIER</span></div>
-      <div class="order-mode-pill" data-tier-mode="tier2" onclick="setOrderTierMode('tier2')"><span class="tier-pill-head">${tier2Qty} PCS</span><span class="tier-pill-price shimmer-gold-text">${fmtBDTFromResolved(tier300PriceBDT)}</span><span class="tier-pill-sub">FACTORY TIER</span></div>
+      <div class="order-mode-pill active" data-tier-mode="sample" onclick="setOrderTierMode('sample')"><span class="tier-pill-head">${escapeHtml(dict.sample)}</span><span class="tier-pill-price shimmer-gold-text">${fmtBDTFromResolved(samplePriceBDT)}</span><span class="tier-pill-sub">${escapeHtml(dict.single_piece)}</span></div>
+      <div class="order-mode-pill" data-tier-mode="tier1" onclick="setOrderTierMode('tier1')"><span class="tier-pill-head">${tier1Qty} ${escapeHtml(dict.pcs)}</span><span class="tier-pill-price shimmer-gold-text">${fmtBDTFromResolved(tier100PriceBDT)}</span><span class="tier-pill-sub">${escapeHtml(dict.ws_tier)}</span></div>
+      <div class="order-mode-pill" data-tier-mode="tier2" onclick="setOrderTierMode('tier2')"><span class="tier-pill-head">${tier2Qty} ${escapeHtml(dict.pcs)}</span><span class="tier-pill-price shimmer-gold-text">${fmtBDTFromResolved(tier300PriceBDT)}</span><span class="tier-pill-sub">${escapeHtml(dict.factory_tier)}</span></div>
     </div>
     <div class="order-qty-stepper-bar">
-      <span class="order-qty-label">QUANTITY</span>
+      <span class="order-qty-label">${escapeHtml(dict.qty)}</span>
       <div class="order-qty-controls">
         <button type="button" class="qty-step-btn" onclick="stepOrderQuantity(-1)"><i class="fa-solid fa-minus"></i></button>
-        <span class="qty-value-readout" id="orderQtyReadout">1 PCS</span>
+        <span class="qty-value-readout" id="orderQtyReadout">1 ${escapeHtml(dict.pcs)}</span>
         <button type="button" class="qty-step-btn" onclick="stepOrderQuantity(1)"><i class="fa-solid fa-plus"></i></button>
       </div>
     </div>
     <div class="variant-selection-bar">
-      <div style="display:flex;align-items:center;gap:6px;font-size:0.65rem;font-weight:800;"><span class="num-badge shimmer-gold-btn" id="variantCountBadge">1</span><span>VARIANTS / COLORS</span></div>
-      <button type="button" class="variant-mini-btn" onclick="toggleExpandVariantsGrid()">EXPAND</button>
+      <div style="display:flex;align-items:center;gap:6px;font-size:0.65rem;font-weight:800;"><span class="num-badge shimmer-gold-btn" id="variantCountBadge">1</span><span>${escapeHtml(dict.variants)}</span></div>
+      <button type="button" class="variant-mini-btn" onclick="toggleExpandVariantsGrid()">${escapeHtml(dict.expand)}</button>
     </div>
     <div class="preview-horizontal-scroll" id="variantGrid">
       ${imgs.map((img, i) => `<div class="preview-img-item ${i === 0 ? 'selected' : ''}" onclick="toggleVariant(this,'${escapeJsStr(img)}')"><img src="${escapeHtml(img)}" onerror="this.src='${FALLBACK_LOGO}'"><div class="variant-check-badge"><i class="fa-solid fa-check"></i></div></div>`).join('')}
     </div>
     <div>
-      <textarea id="orderCustomNoteInput" class="soft-textarea" rows="1" placeholder="Enter size or note...">${escapeHtml(persistentCustomNote)}</textarea>
+      <textarea id="orderCustomNoteInput" class="soft-textarea" rows="1" placeholder="${escapeHtml(dict.note_ph)}">${escapeHtml(persistentCustomNote)}</textarea>
       <div id="customNoteGuardMsg" class="custom-note-guard-msg"></div>
     </div>
     <div id="bulkOrderSummaryCaption" class="bulk-order-summary-caption"></div>
     <div class="wholesale-modal-actions-row">
-      <button type="button" class="confirm-order-shimmer-btn shimmer-gold-btn" onclick="selectToWholesaleCart(event,false)">ADD TO CART</button>
-      <button type="button" class="buy-now-direct-btn" onclick="selectToWholesaleCart(event,true)"><span>BUY NOW</span><i class="fa-solid fa-arrow-right"></i></button>
+      <button type="button" class="confirm-order-shimmer-btn shimmer-gold-btn" onclick="selectToWholesaleCart(event,false)">${escapeHtml(dict.add_cart)}</button>
+      <button type="button" class="buy-now-direct-btn" onclick="selectToWholesaleCart(event,true)"><span>${escapeHtml(dict.buy_now)}</span><i class="fa-solid fa-arrow-right"></i></button>
     </div>
     <button type="button" class="more-customize-direct-btn" onclick="openMoreCustomizeDirect(event)">
-      <span class="shimmer-gold-text">MORE CUSTOMIZE DIRECT</span><i class="fa-solid fa-arrow-right shimmer-gold-text"></i>
+      <span class="shimmer-gold-text">${escapeHtml(dict.more_custom)}</span><i class="fa-solid fa-arrow-right shimmer-gold-text"></i>
     </button>
   `;
   $('buyPreviewOverlay').style.display = 'flex';
@@ -1075,10 +1406,11 @@ function closeBuyPreview() { closeProductDetailsPopup(); if ($('buyPreviewOverla
 function openProductDetailsPopup(e) {
   e?.stopPropagation();
   if (!currentModalProduct) return;
+  const dict = getWsDict(activeLang);
   const addr = getSellerAddressShort(currentModalProduct);
   $('productDetailsPopupContent').innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;">
-      <span class="shimmer-gold-text" style="font-size:0.72rem;font-weight:800;">WHOLESALE DETAILS</span>
+      <span class="shimmer-gold-text" style="font-size:0.72rem;font-weight:800;">${escapeHtml(dict.details_title)}</span>
       <button type="button" onclick="closeProductDetailsPopup()" style="background:rgba(255,255,255,0.1);color:#fff;width:30px;height:30px;border-radius:50%;font-size:1.2rem;cursor:pointer;">×</button>
     </div>
     <div class="soft-details-scroll-body">
@@ -1232,16 +1564,17 @@ function toggleReelSearchBox() {
   if (!sb?.classList.contains('search-hidden')) $('floatingSearchInput')?.focus();
 }
 
-/* Luxury Category Grid Renderer (Mobile 2-Col, Desktop 3-4 Col) */
+/* Luxury Category Grid Renderer */
 function buildCategoriesGrid() {
   const box = $('categoryMainListView'); if (!box) return;
+  const dict = getWsDict(activeLang);
   const selectedKey = activeCategoryFilterState?.key || '';
   box.innerHTML = `
     <div class="cat-topbar">
       <button type="button" class="cat-all-pill ${!selectedKey ? 'active' : ''}" onclick="handleHomeToggle()">
-        <i class="fa-solid fa-layer-group"></i><span>all reels</span>
+        <i class="fa-solid fa-layer-group"></i><span>${escapeHtml(dict.cat_all_reels)}</span>
       </button>
-      <div class="cat-heading-gold">category</div>
+      <div class="cat-heading-gold">${escapeHtml(dict.cat_heading)}</div>
       <button type="button" class="cat-close-circle" onclick="closeCategoryOverlay()" aria-label="close">
         <i class="fa-solid fa-xmark"></i>
       </button>
@@ -1286,13 +1619,14 @@ function toggleCategoryModal(e) {
 function selectWholesaleCategory(key, label, e) {
   e?.stopPropagation();
   closeCategoryOverlay();
+  const dict = getWsDict(activeLang);
   const matched = filterProductsByCategoryKey(key, label);
   activeCategoryFilterState = { key, label };
-  const headerHtml = `<div class="search-section-header"><span class="search-section-title shimmer-gold-text">${escapeHtml(label)} (${matched.length})</span><button type="button" class="variant-mini-btn" onclick="toggleCategoryModal(event)">CATEGORIES</button></div>${matched.length ? '' : `<div class="cat-empty-notice">No wholesale products in ${escapeHtml(label)} yet.</div>`}`;
+  const headerHtml = `<div class="search-section-header"><span class="search-section-title shimmer-gold-text">${escapeHtml(label)} (${matched.length})</span><button type="button" class="variant-mini-btn" onclick="toggleCategoryModal(event)">${escapeHtml(dict.categories_btn)}</button></div>${matched.length ? '' : `<div class="cat-empty-notice">No wholesale products in ${escapeHtml(label)} yet.</div>`}`;
   renderPinterestHomeGrid(matched, headerHtml);
 }
 
-function openSimilarGallery(idx) { const p = activeProductList[idx]; if (p) selectWholesaleCategory(p.category || 'luxury-gifts', 'SIMILAR ITEMS', null); }
+function openSimilarGallery(idx) { const p = activeProductList[idx]; if (p) selectWholesaleCategory(p.category || 'luxury-gifts', getWsDict(activeLang).similar, null); }
 
 function syncCartBadges() {
   const cart = safeJsonParse(WHOLESALE_CART_KEY, []);
@@ -1341,8 +1675,9 @@ function subscribeFromBottomBar(e, idx) {
   if (!subs.includes(p.seller_id)) { subs.push(p.seller_id); safeStorageSet('rorraxy_subs', subs); playCartSound(); showSoftToast('Subscribed to Supplier!'); }
 }
 function openSellerProfileById(sid) {
+  const dict = getWsDict(activeLang);
   const items = globalMasterProductsList.filter(p => (p.seller_id || 'rorraxy-wholesale') === sid);
-  $('sellerProfileModalContent').innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;gap:6px;"><div class="profile-avatar-ring"><div class="profile-avatar-inner">${escapeHtml((sid[0] || 'W').toUpperCase())}</div></div><div class="profile-brand-title shimmer-gold-text">${escapeHtml(sid)}</div></div><div class="seller-compact-grid">${items.map(it => `<div class="seller-mini-thumb" onclick="closeSellerProfileModal();activeProductList=[it,...globalMasterProductsList];openReelsModal(0)"><img src="${escapeHtml(extractImages(it)[0])}" loading="lazy"></div>`).join('')}</div><button type="button" class="shimmer-back-home-btn" style="align-self:center;" onclick="closeSellerProfileModal()">BACK</button>`;
+  $('sellerProfileModalContent').innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;gap:6px;"><div class="profile-avatar-ring"><div class="profile-avatar-inner">${escapeHtml((sid[0] || 'W').toUpperCase())}</div></div><div class="profile-brand-title shimmer-gold-text">${escapeHtml(sid)}</div></div><div class="seller-compact-grid">${items.map(it => `<div class="seller-mini-thumb" onclick="closeSellerProfileModal();activeProductList=[it,...globalMasterProductsList];openReelsModal(0)"><img src="${escapeHtml(extractImages(it)[0])}" loading="lazy"></div>`).join('')}</div><button type="button" class="shimmer-back-home-btn" style="align-self:center;" onclick="closeSellerProfileModal()">${escapeHtml(dict.back)}</button>`;
   $('sellerProfileOverlay').style.display = 'flex';
 }
 function closeSellerProfileModal() { $('sellerProfileOverlay').style.display = 'none'; }
@@ -1470,11 +1805,16 @@ window.addEventListener('DOMContentLoaded', () => {
   syncCartBadges();
   setupCategorySmoothScrollControls();
   loadWholesaleProducts();
+  try {
+    const savedLang = localStorage.getItem(RORRAXY_LANG_KEY);
+    if (savedLang && WS_I18N_12[savedLang]) setWholesaleLanguage(savedLang);
+  } catch (_) {}
   $('floatingSearchBtn')?.addEventListener('click', () => {
+    const dict = getWsDict(activeLang);
     const q = ($('floatingSearchInput')?.value || '').trim().toLowerCase();
     if (!q) { handleHomeToggle(); return; }
     const matched = globalMasterProductsList.filter(p => `${p.title} ${p.category} ${p.sku} ${p.district}`.toLowerCase().includes(q));
-    renderPinterestHomeGrid(matched, `<div class="search-section-header"><span class="search-section-title shimmer-gold-text">SEARCH (${matched.length})</span><button type="button" class="variant-mini-btn" onclick="handleHomeToggle()">CLEAR</button></div>`);
+    renderPinterestHomeGrid(matched, `<div class="search-section-header"><span class="search-section-title shimmer-gold-text">${escapeHtml(dict.search_lbl)} (${matched.length})</span><button type="button" class="variant-mini-btn" onclick="handleHomeToggle()">${escapeHtml(dict.clear)}</button></div>`);
   });
 });
 </script>
